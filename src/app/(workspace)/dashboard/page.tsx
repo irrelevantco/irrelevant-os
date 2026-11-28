@@ -11,6 +11,7 @@ import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LeadsTable } from "@/components/leads-table";
+import { BusinessInsightSummary } from "@/components/business-audits/summary";
 import { InventoryCard } from "@/components/engine/inventory";
 export const metadata = { title: "Overview" };
 export default async function Dashboard() {
@@ -42,8 +43,8 @@ export default async function Dashboard() {
     <>
       <PageHeading
         eyebrow={`Your workspace / ${day}`}
-        title="Make the next move."
-        description="A clear view of your pipeline. A little more focus on what matters."
+        title="Command center"
+        description="Your acquisition pipeline, business audits and validated customer needs in one workspace."
         action={
           <Button asChild>
             <Link href="/dashboard/leads/new">
@@ -60,6 +61,7 @@ export default async function Dashboard() {
           sales: salesMetrics,
         }}
       />
+      <BusinessInsightSummary />
       <InventoryCard />
       <div className="mb-7 grid gap-5 xl:grid-cols-[1.7fr_1fr]">
         <Card>

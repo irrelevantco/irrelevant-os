@@ -153,7 +153,7 @@ try {
       .getByRole("button", { name: "Enter your workspace", exact: true })
       .click();
     await expect(
-      window.getByRole("heading", { name: "Make the next move." }),
+      window.getByRole("heading", { name: "Command center" }),
     ).toBeVisible();
     const automation = await electronApp.evaluate(async ({ BrowserWindow }) => {
       return BrowserWindow.getAllWindows()[0].webContents.executeJavaScript(

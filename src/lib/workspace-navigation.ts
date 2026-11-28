@@ -1,5 +1,7 @@
 import {
   Activity,
+  ClipboardCheck,
+  ChartNoAxesCombined,
   CalendarDays,
   Columns3,
   FileInput,
@@ -25,6 +27,16 @@ export const workspaceNavigation = [
   {
     title: "Growth",
     items: [
+      {
+        href: "/dashboard/audits",
+        label: "Business audits",
+        icon: ClipboardCheck,
+      },
+      {
+        href: "/dashboard/demand",
+        label: "Market demand",
+        icon: ChartNoAxesCombined,
+      },
       { href: "/dashboard/research", label: "Research", icon: NotebookPen },
       { href: "/dashboard/outreach", label: "Outreach drafts", icon: Mail },
       {

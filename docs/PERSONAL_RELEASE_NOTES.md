@@ -1,3 +1,17 @@
+This update adds the **iRRELEVANT CO. Command center**, **Business audits** and **Market demand** to the existing CRM. Open a lead to create a five-category audit covering Revenue, Expenses, Workforce, Operations, and Ownership and Infrastructure. Save sourced findings or owner-interview evidence, transparent economic assumptions, proposed service pricing and prioritized recommendations. A complete verified assessment can produce an operator health score; partial coverage stays unscored.
+
+Client report export requires explicit approval of the saved revision. Use **Print / Save as PDF** on the approved report. Private interview notes and unverified observations are excluded from the rendered client report. Editing clears approval. The existing three-point Growth Review and email sending approvals remain separate.
+
+Record business-reported problems, spending/willingness, requested features and outcomes from the lead or audit. Market demand counts only records authorized for this organization's internal anonymous summary; repeated reports and distinct businesses are shown separately. These sensitive records currently require workspace-owner access.
+
+**Local Windows connections:** after updating and with your existing Docker containers running, choose **Workspace → Update local database…**, then reload. The additive migration preserves existing accounts, leads, notes and integrations. Hosted databases require the same migration separately. App updates do not move data between your local and hosted accounts.
+
+The expanded six-module business vision, current limits and phased backlog are documented in the repository. This personal preview does not add payroll, client-role onboarding, automatic billing or a combined CUT application. No new paid provider or model credential is needed.
+
+---
+
+Previous sidebar update:
+
 This update aligns the workspace shell with iRRELEVANT CUT: a fixed vertical sidebar from 768 pixels upward, grouped Workspace / Growth / Automation / Workspace tools navigation, sidebar business search, a compact section header and stronger sans-serif headings. Half-screen Windows windows keep the sidebar instead of the former horizontally scrolling tab bar.
 
 On phones, open the menu beside the current section to access the same vertical navigation. The drawer supports Escape, backdrop dismissal, keyboard focus, closing after navigation and safe resizing back to desktop. Opening and closing it preserves the current form. Long navigation lists scroll within the sidebar while workspace identity remains visible.

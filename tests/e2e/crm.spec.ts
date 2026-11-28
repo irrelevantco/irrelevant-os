@@ -27,7 +27,7 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
   await page.getByLabel("Organization name").fill(organization);
   await page.getByRole("button", { name: "Create organization" }).click();
   await expect(
-    page.getByRole("heading", { name: "Make the next move." }),
+    page.getByRole("heading", { name: "Command center" }),
   ).toBeVisible();
   await expect(
     page.getByText("Your next opportunity starts here."),
@@ -164,6 +164,6 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Enter your workspace" }).click();
   await expect(
-    page.getByRole("heading", { name: "Make the next move." }),
+    page.getByRole("heading", { name: "Command center" }),
   ).toBeVisible();
 });

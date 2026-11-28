@@ -9,6 +9,25 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      business_audits: {
+        Row: { id: string; organization_id: string; lead_id: string; document: Json; revision: number; approved_at: string | null; approved_by: string | null; approved_revision: number | null; approved_snapshot: Json | null; created_by: string; created_at: string; updated_at: string };
+        Insert: { id?: string; organization_id: string; lead_id: string; document: Json; revision?: number; approved_at?: string | null; approved_by?: string | null; approved_revision?: number | null; approved_snapshot?: Json | null; created_by: string; created_at?: string; updated_at?: string };
+        Update: { document?: Json; revision?: number };
+        Relationships: [{ foreignKeyName: "business_audits_organization_id_lead_id_fkey"; columns: ["organization_id", "lead_id"]; isOneToOne: true; referencedRelation: "leads"; referencedColumns: ["organization_id", "id"] }];
+      };
+      business_pain_points: {
+        Row: { id: string; organization_id: string; lead_id: string; audit_id: string | null; industry: string; document: Json; revision: number; created_by: string; created_at: string; updated_at: string };
+        Insert: { id?: string; organization_id: string; lead_id: string; audit_id?: string | null; industry: string; document: Json; revision?: number; created_by: string; created_at?: string; updated_at?: string };
+        Update: { document?: Json; revision?: number };
+        Relationships: [{ foreignKeyName: "business_pain_points_organization_id_lead_id_fkey"; columns: ["organization_id", "lead_id"]; isOneToOne: false; referencedRelation: "leads"; referencedColumns: ["organization_id", "id"] }];
+      };
+      business_insight_history: {
+        Row: { id: string; organization_id: string; entity_type: string; entity_id: string; revision: number; action: string; document: Json; actor_id: string; created_at: string };
+        Insert: { id?: string; organization_id: string; entity_type: string; entity_id: string; revision: number; action: string; document: Json; actor_id: string; created_at?: string };
+        Update: { document?: Json };
+        Relationships: [];
+      };
+
       agent_jobs: {
         Row: {
           approved_at: string | null
@@ -778,6 +797,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      business_audit_command: { Args: { org: string; payload: Json }; Returns: Json };
+      business_insight_summary: { Args: { org: string }; Returns: Json };
+
       assistant_schedule: { Args: { org: string }; Returns: Json }
       engine_state: { Args: { org: string; payload?: Json }; Returns: Json }
       engine_control: { Args: { org: string; payload: Json }; Returns: Json }
