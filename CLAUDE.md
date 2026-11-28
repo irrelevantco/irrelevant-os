@@ -1,6 +1,6 @@
 # iRRELEVANT OS — contributor instructions
 
-Read README.md and docs/ARCHITECTURE.md before changes. Current implementation includes Phase 1 plus Prospect Batch 001 CSV import, manual research reviews, evidence/owner approval gates and draft-only preparation. Preserve the Next.js App Router + TypeScript + Tailwind + source-owned shadcn/ui + Supabase architecture. Framer is not a dependency.
+Read README.md, PRODUCT_VISION.md, ARCHITECTURE.md, ROADMAP.md, SECURITY.md and docs/ARCHITECTURE.md before changes. Current implementation includes the CRM/acquisition foundation plus five-category business audits, owner-approved printable reports and authorized internal market-demand feedback. See docs/ENTERPRISE_FOUNDATION.md. Keep business-audit report approval separate from three-point outreach readiness and external communication permissions. Preserve the Next.js App Router + TypeScript + Tailwind + source-owned shadcn/ui + Supabase architecture. Framer is not a dependency.
 
 - Business goal: roughly one new $3k–$10k service-industry engagement monthly, eventually $25k/year partnerships. These are goals, not claimed results.
 - All business records belong to an organization. RLS is mandatory; never introduce application service-role bypasses.

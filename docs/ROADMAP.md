@@ -1,5 +1,7 @@
 # Roadmap
 
+Current priorities and status are in [../ROADMAP.md](../ROADMAP.md). The milestones below are historical; later sections supersede earlier implementation status.
+
 Business outcome: approximately one suitable $3k–$10k project/annual engagement monthly, expanding toward $25k/year partnerships. This is an operating goal, not a revenue claim. Fit takes precedence over volume. Long-term creator rankings, fulfillment networks and investing tools are explicitly excluded.
 
 ## Phase 1 — foundation (implemented)

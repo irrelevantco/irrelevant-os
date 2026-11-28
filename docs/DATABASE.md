@@ -1,5 +1,7 @@
 # Database
 
+Current business-audit/demand schema: [ENTERPRISE_FOUNDATION.md](ENTERPRISE_FOUNDATION.md).
+
 Migration: `supabase/migrations/202611170001_phase_one.sql`. Typed client schema: `src/lib/supabase/database.types.ts`. PostgreSQL 15+; use Supabase-managed Auth schema in hosted environments.
 
 | Table                | Purpose                                                          | Access                                                    |
@@ -68,3 +70,10 @@ Migration `20261118153305_lead_trash.sql` adds nullable deletion markers and par
 CSV preview capacity becomes 2,000 rows, with commit-time identity checks and original source_url/source_observed_at preservation. Domain and normalized name/location lookup indexes support larger batches. Current evidence/sender/policy revisions are checked again at delivery claim. Existing manual messages retain their five/day workflow while all attempts share a 500 rolling-24-hour fixed-sender ceiling. Migration tests use disposable databases and retain prior-row values; no user Windows database is accessed by cloud tests.
 
 `20261119021025_research_dispatch_limits.sql` adds the research dispatch guard without editing the previously published engine migration. Actual starts, including carried-over queued work, consume the current daily research allowance. Claim also checks the current enabled provider/model configuration. A separate worker check after public-page capture prevents starting model requests after pause, cancellation or lease expiry.
+
+
+## Independent business insights (0.4.0)
+
+The additive `20261128212036_independent_business_audits.sql` migration introduces `business_audits`, `business_pain_points` and `business_insight_history`. All are organization-owned and owner-readable under RLS; direct authenticated DML is revoked. `business_audit_command` mediates validated mutations with actor logging and optimistic content revisions. `business_insight_summary` returns active-lead audit counts and opt-in internal demand groups under caller RLS. Composite tenant foreign keys reject cross-organization associations; optional audit links must also match the lead.
+
+A lead has one editable business audit, separate from `growth_reviews`. Approval records a revision-bound business/report snapshot excluding private interview notes; any content update clears approval. History retains prior versions for owner accountability. Pain-point reports preserve CRM industry at creation, structured interaction evidence, reported spend/willingness and separate aggregation authorization. Unknown money stays null. See [ENTERPRISE_FOUNDATION.md](ENTERPRISE_FOUNDATION.md) for fields, permissions, workflow and verification.
