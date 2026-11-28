@@ -4,6 +4,10 @@ on:
   pull_request:
 permissions:
   contents: read
+# A feature push and its PR update share checks; keep only the latest run.
+concurrency:
+  group: acquisition-checks-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest

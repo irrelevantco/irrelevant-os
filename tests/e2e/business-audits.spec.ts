@@ -193,6 +193,11 @@ test("CRM business audit, private notes, approved PDF and authorized market feed
   await expect(
     page.getByRole("status").filter({ hasText: "Reported problem saved." }),
   ).toHaveText("Reported problem saved.");
+  // The first-save confirmation is still visible while this update is pending.
+  // Wait for the new persisted revision before navigating to the demand summary.
+  await expect(
+    page.getByText("Market validation / Revision 2", { exact: true }),
+  ).toBeVisible();
   await page
     .getByRole("link", { name: "Market demand summary", exact: true })
     .click();
