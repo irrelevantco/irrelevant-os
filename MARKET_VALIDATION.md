@@ -27,3 +27,10 @@ A reported problem links to a CRM business and optionally its audit. It records 
 6. Correct the record as sales and implementation develop. Reassess what to build from repeated authorized problems, not from unverified imported audit hypotheses.
 
 Next validation: interview independent owners across the initial PA/NY market, record actual responses without inventing target counts, select one recurring problem, scope a supported paid pilot and verify payment/outcomes separately. No customer success, budget, conversion or revenue claim is seeded by this feature.
+
+
+## Creator supply and founder pilot
+
+The Creator foundation records private owner-reported skills/services, region, availability, proposed rates, interests, goals and milestone notes. None is automatically verified or aggregated into the business-demand dashboard. Goals are not earnings, availability is not reliability and proposed rates are not contracted compensation.
+
+Use [PILOT_PROGRAM.md](PILOT_PROGRAM.md) for the N A R Y founder trial. Only authorized work/credits should be entered; development uses explicitly synthetic fixtures. Future supply-gap analysis needs separate participation/aggregation authorization and public/shared-field controls. A shortlist, introduction, application or paid membership is not evidence of a completed paid project. Preserve business interview permission and no cross-tenant intelligence by default.

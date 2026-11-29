@@ -18,3 +18,10 @@ Current software records owner-reported expenditure/willingness and proposed fee
 Before a pilot, agree deliverables, exclusions, revision limits, response/support windows, optional modules, one-time setup, third-party usage caps, customer-owned accounts, exit/export procedures and actual service costs. Use established payroll/payment providers for regulated work. No paid plan, infrastructure purchase or live charge is authorized by adding this document.
 
 Separate managed services from a future self-service license only after delivery economics and customer support are proven. Lead volume, drafts, estimated opportunity value and hypothetical savings are not proof of revenue.
+
+
+## Creator and agency expansion
+
+Creator Free / proposed Pro $19 per month / proposed Studio $39 per month / configurable Agency are market-validation hypotheses detailed in [MEMBERSHIP_MODEL.md](MEMBERSHIP_MODEL.md). No new price, subscription, paywall or fee is activated. Current private professional-data export requires no paid entitlement. A Creator/Agency experience is not a billing role or a promise that future tier features exist.
+
+Initially iRRELEVANT CO. coordinates legitimate scoped services and approved contractor work. Track real delivery, rights, compensation, hours/provider costs and verified payments before claiming revenue, profit or creator success. No regulated escrow, speculative $iRRE value, unlimited rendering promise or automated contract award is part of this expansion.

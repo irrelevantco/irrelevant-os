@@ -40,3 +40,18 @@ Directory, referrals, service requests and employment opportunities require acti
 ## Phase 5 — Repeatable geographic expansion
 
 Package validated region/industry configurations, supported migrations, service economics and eventually self-service onboarding. No separate app per town. Commercial pricing and infrastructure commitments remain decisions supported by pilot evidence.
+
+
+## Creator and network expansion — parallel staged dependencies
+
+The immediate business revenue priorities above remain in order. Do not delay proposals, signed agreements, verified payments and supported delivery to build an engagement network. The creator directive expands the mission rather than claiming the entire marketplace is complete.
+
+| Stage | Current status / next acceptance |
+| --- | --- |
+| A — Shared foundations | Implemented shared login/organization switching; Business/Creator/Agency experiences; owner/member authority preserved; private creator draft, goals/milestone/history/export as pilot preparation. Full account-role lifecycle still pending |
+| B — Creator MVP | Next after core commercial/account work: authorized portfolio records/media, public projection/privacy/publish review, moderated opportunities and manual applications, creator-specific CRM stages and public-source brand tools. Current CRM reuse is not the complete creator pipeline |
+| C — Economic connection | Approved audit → privately reviewed brief/real budget → explicitly shared shortlist/application/invitation → signed scope/deliverable tracking; explainable matching and participant RLS required |
+| D — Production and revenue | CUT worker/storage/rights contract, shared project delivery, verified payment providers, actual creator/agency cost/revenue reporting and configurable server entitlements |
+| E — Community and scale | Opt-in coarse discovery, member networking, moderated Vault/contributions/events/mentorship, blocking/reporting, non-monetary recognition and authorized supply/demand learning |
+
+Creator pricing experiments and the proposed $iRRE recognition layer are documented in [MEMBERSHIP_MODEL.md](MEMBERSHIP_MODEL.md), not activated. See [MARKETPLACE_SPEC.md](MARKETPLACE_SPEC.md), [MATCHING_ENGINE.md](MATCHING_ENGINE.md), [COMMUNITY_GUIDELINES.md](COMMUNITY_GUIDELINES.md), [CREATOR_ONBOARDING.md](CREATOR_ONBOARDING.md) and [PILOT_PROGRAM.md](PILOT_PROGRAM.md). No public creator data, financial assets, automated contract awards or self-service administrator role is introduced.

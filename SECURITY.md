@@ -20,3 +20,10 @@ The current account model is owner/member with a private production operator all
 Establish retention/erasure procedures, ownership transfer, full exports, backup/restore drills, production monitoring, legal/privacy terms and permission review before onboarding broader client data. Source review and automated tests do not constitute a penetration test or certification. Existing hosted advisor notices for preserved legacy tables and guarded older RPCs remain documented; this release does not claim a clean advisor report.
 
 Never buy paid infrastructure, activate a live campaign, execute a live payment or change security/account permissions as a side effect of installation. New operational providers must have least-privilege authorization, encrypted secrets, bounded spending and separately approved sensitive actions.
+
+
+## Creator foundation
+
+Business/Creator/Agency workspace kind never grants platform administration or changes owner/member permissions. Typed creation reuses the authenticated organization transaction; invalid kinds cannot leave orphan memberships. Creator profiles/history are owner-only, with no public projection. Private goals/rates/credits do not enter member activity bodies, which contain only changed field names. Owner-only JSON export uses the validated current workspace, no arbitrary query ID, private/no-store headers and no subscription gate. Type changes preserve data/export while disabling editing outside Creator.
+
+New write capabilities recheck ownership, serialize with organization locks, validate bounded documents and reject stale revisions. Direct client DML/history deletion is denied. Public profile publication, contributor rights/moderation, blocking/reporting, finer roles and participant sharing remain required before network launch. See [NETWORK_ARCHITECTURE.md](NETWORK_ARCHITECTURE.md) and [docs/CREATOR_FOUNDATION.md](docs/CREATOR_FOUNDATION.md).

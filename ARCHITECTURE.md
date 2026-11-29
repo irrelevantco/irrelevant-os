@@ -17,3 +17,12 @@ One existing Next.js App Router application, TypeScript, Tailwind and source-own
 9. **Keep future module boundaries real.** CUT stays separate until identity, tenant asset storage, job ownership, exports and cost limits have contracts. Workforce needs appropriately scoped permissions and retention before storing operational employee records. Module enablement must become a server capability, not a renamed sidebar label.
 
 Read path: verified session → organization membership/owner → caller-JWT Supabase client → RLS-protected rows. Write path: Zod server action → security-invoker public RPC wrapper → private, fixed-search-path capability that rechecks the caller and owner → transactional writes/history. No service-role application client is used.
+
+
+## Creator shared-foundation decisions (0.4.1)
+
+The same identity may own/join multiple isolated Business, Creator and Agency workspaces. `workspace_experiences` adds a presentation context without changing membership/auth claims. Legacy workspaces default to Business. The existing CRM, audit, Google and cost/approval boundaries are reused; no separate creator authentication/CRM service is created.
+
+Creator profiles/history are owner-only, private/self-reported documents with Zod/database validation and optimistic revisions. New write capabilities use public invoker wrappers/private owner-checked functions, organization-first locks and append-only private history. JSON export is scoped by validated active membership, not request IDs or paid tier. It remains available after switching experiences. No anonymous/public SELECT, media store, payment account or cross-tenant match is enabled.
+
+The four intended experiences and future participant sharing/moderation contracts are specified in [NETWORK_ARCHITECTURE.md](NETWORK_ARCHITECTURE.md). Complete field/rollout/test boundaries are in [docs/CREATOR_FOUNDATION.md](docs/CREATOR_FOUNDATION.md). Existing owner/member permissions and production operator allowlist remain; full account lifecycle is not replaced by an experience selector.

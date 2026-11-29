@@ -1,10 +1,16 @@
-# iRRELEVANT OS — Enterprise Infrastructure for Independent Businesses
+# iRRELEVANT OS — Enterprise Infrastructure for Independent Businesses and Creators
 
 **Enterprise capability. Small-town accessibility. Independent ownership.**
 
 Make useful business infrastructure affordable and manageable for independent businesses. Start by operating iRRELEVANT CO. as a supported growth and infrastructure department, learn from actual client conversations, and automate the work that proves valuable. A lead count, generated draft, suggested price or operator assessment is not a demonstrated business result.
 
 The complete founder directive is preserved in [docs/PRODUCT_DIRECTIVE_2026-11-28.md](docs/PRODUCT_DIRECTIVE_2026-11-28.md). This is a product direction, not a statement that every capability is implemented.
+
+## Shared business and creator direction
+
+Extend the mission to independent careers as well as independent businesses. Business, Creator and Agency experiences share identity, tenant isolation, CRM and integration boundaries. The current creator increment is private professional identity, manual goals/milestone tracking and portable export. A public network, marketplace, client/creator matching and full financial/production workflows remain phased development. Platform administrator is a separately governed future permission, not a self-selected experience.
+
+The expanded founder directive is preserved in [docs/CREATOR_DIRECTIVE_2026-11-28.md](docs/CREATOR_DIRECTIVE_2026-11-28.md). See [CREATOR_ECONOMY.md](CREATOR_ECONOMY.md) and [NETWORK_ARCHITECTURE.md](NETWORK_ARCHITECTURE.md). Preserve the revenue-focused proposal/contract/payment/delivery priorities before scaling a marketplace. Do not prioritize follower counts over skills, relevant work, reliability and verified outcomes.
 
 ## Six operating modules
 

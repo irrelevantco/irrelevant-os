@@ -21,3 +21,5 @@ Commands and setup are in README.md. `.env.local`, `work/`, `.next/`, and browse
 - Preserve original migrations; add versioned migrations without resetting existing organizations or data. Local startup uses port 3030; Windows and cloud databases are distinct.
 
 - Read docs/AGENT_CONTROL.md and docs/PERSONAL_APP.md for preparation jobs, suppression, owner-only worker authorization and the portable Electron shell. Keep the renderer sandboxed with no Node integration. Never package .env files, local-owner credentials or service-role keys. Desktop setup accepts publishable/anon keys only. Git autodeployment is explicitly gated until commercial hosting is approved.
+
+- Read CREATOR_ECONOMY.md, NETWORK_ARCHITECTURE.md and docs/CREATOR_FOUNDATION.md for creator workspace contracts. Experience kind is not an authorization role or paid entitlement. Preserve owner-only creator data, private/self-reported defaults, revision checks, portable export and the existing operator allowlist. Public profiles, matching, marketplace and $iRRE recognition remain staged work, not live features. Never seed fabricated founder/client credits or income.

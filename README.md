@@ -82,6 +82,7 @@ npm run build
 npm run test:rls
 npm run test:imports
 npm run test:business-audits
+npm run test:creator
 npm run test:agents
 npm run test:acquisition
 npm run test:engine
@@ -113,6 +114,12 @@ Membership invitations/management, password recovery UI, MFA enforcement, data e
 The public site is only a truthful brand homepage in this phase. Services, partnerships, work, review intake, contact, privacy, and terms pages are planned; no unauthorized client materials, invented results, or testimonials are included. No claim about another creator's sales results is relied upon.
 
 Next: validate this bounded personal engine with owner-reviewed evidence, then harden hosted scheduling, verified qualification scoring and commercial multi-company operations. Discovery, import and research proposals are implemented; fully autonomous contract closing is not. See `docs/ROADMAP.md` for acceptance criteria.
+
+## Creator shared foundation (0.4.1 development)
+
+The creator expansion adds typed Business/Creator/Agency workspaces under the same login, private creator identity/goals/milestone records and owner-only JSON export. The existing CRM and approval boundaries remain. Create a Creator workspace to begin; no public profile, marketplace, paid membership or CUT integration is claimed. Apply `20261129013053_creator_workspace_foundation.sql` to the intended database before using it. No new credentials are required.
+
+Product/rollout details: [CREATOR_ECONOMY.md](CREATOR_ECONOMY.md), [NETWORK_ARCHITECTURE.md](NETWORK_ARCHITECTURE.md), [docs/CREATOR_FOUNDATION.md](docs/CREATOR_FOUNDATION.md). This is staged development, not an already deployed update.
 
 ## Current release candidate
 
