@@ -402,6 +402,7 @@ input[type="date"] {
   transform: scale(0.97);
 }
 .workspace-nav-link {
+  transition-property: transform, opacity;
   position: relative;
   isolation: isolate;
   overflow: hidden;
