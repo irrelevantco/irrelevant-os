@@ -23,6 +23,16 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run local:env
+      - name: Preload verified test images from official mirrors
+        # Same image configurations/root filesystems as the pinned ECR images.
+        # Avoid ECR's anonymous data limit without changing local stack defaults.
+        run: |
+          docker pull docker.io/supabase/gotrue@sha256:b9c5b998bd6a79f77a391db7d6607f23af2ca4cb9df00505ccb9350aebbdbfae
+          test "$(docker image inspect --format '{{.Id}}' docker.io/supabase/gotrue@sha256:b9c5b998bd6a79f77a391db7d6607f23af2ca4cb9df00505ccb9350aebbdbfae)" = "sha256:26823f44444e6b767bcb2f3c2dd7a82d84aea55e539b54e861e4ad24aef81de6"
+          docker tag docker.io/supabase/gotrue@sha256:b9c5b998bd6a79f77a391db7d6607f23af2ca4cb9df00505ccb9350aebbdbfae public.ecr.aws/supabase/gotrue:v2.184.0
+          docker pull docker.io/postgrest/postgrest@sha256:c2e0f92f1029e8a9584786ad1f818caa79dfcd65cc0232754d3b6143ed6c57d0
+          test "$(docker image inspect --format '{{.Id}}' docker.io/postgrest/postgrest@sha256:c2e0f92f1029e8a9584786ad1f818caa79dfcd65cc0232754d3b6143ed6c57d0)" = "sha256:b2072864bba245c4c3aca1cab56612e7142c5a98c09f80528f70235ca443f3a3"
+          docker tag docker.io/postgrest/postgrest@sha256:c2e0f92f1029e8a9584786ad1f818caa79dfcd65cc0232754d3b6143ed6c57d0 public.ecr.aws/supabase/postgrest:v14.1
       - run: npm run local:up
       - run: npm run local:migrate
       - run: npm run test:rls
