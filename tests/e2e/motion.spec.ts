@@ -187,6 +187,13 @@ test("the first link click skips startup choreography without moving its target"
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
   await expect(page).toHaveURL(/dashboard$/);
+  // Text links are shorter targets than the large CTA. Repeated cold loads
+  // exercise the hydration/first-tap path without a sleep or a forced click.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.goto("/dashboard");
+    await page.getByRole("link", { name: "All leads", exact: true }).click();
+    await expect(page).toHaveURL(/dashboard\/leads$/);
+  }
   await page.goto("/dashboard");
   await page.getByRole("link", { name: "Add business", exact: true }).click();
   await expect(page).toHaveURL(/dashboard\/leads\/new$/);

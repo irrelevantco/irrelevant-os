@@ -5,9 +5,14 @@ import { motion, useAnimate, useReducedMotion } from "motion/react";
 import { useStudioBoot } from "./provider";
 export function PageTransition({ children }: { children: ReactNode }) {
   const path = usePathname();
+  const previousPath = useRef(path);
   const [scope, animate] = useAnimate();
   const reduce = useReducedMotion();
   useEffect(() => {
+    // The cold-load shell owns its entrance. Only animate later navigations,
+    // so hydration cannot move a small link underneath the first pointer tap.
+    if (previousPath.current === path) return;
+    previousPath.current = path;
     const element = scope.current;
     if (reduce) void animate(scope.current, { x: 0, y: 0 }, { duration: 0 });
     const control = animate(
