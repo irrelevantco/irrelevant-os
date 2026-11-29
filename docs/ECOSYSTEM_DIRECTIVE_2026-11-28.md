@@ -31,19 +31,19 @@ Internal rewards initially · Potential regulated ownership later
 1. Each platform feeds the next
 Imagine a cleaning company joins the platform.
 1. iRRELEVANT OS acquires the customer.
-   
+
    The AI identifies the business, analyzes its website, researches its market and generates an outreach proposal.
 2. iRRELEVANT CUT produces the content.
-   
+
    The business uploads footage and receives branded videos, advertisements, captions and social media posts.
 3. iRRELEVANT OS manages distribution.
-   
+
    Content calendars, website updates, analytics, customer inquiries and follow-ups are managed centrally.
 4. iRRELEVANT + retains the customer.
-   
+
    The business subscribes for ongoing access to tools, services and growth opportunities.
 5. $iRRE rewards participation.
-   
+
    Customers and creators earn internal credits through referrals, contributions and completed activities, with potential redemption for platform services.
 Your work with At Your Request Cleaning is effectively an early case study for this model. You're already testing website development, social media management, traffic generation and ongoing client services manually. The software can gradually automate that process.
 2. The $iRRE economy
