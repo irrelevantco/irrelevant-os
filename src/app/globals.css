@@ -1474,10 +1474,11 @@ input[type="radio"] {
   min-height: 36px;
 }
 .ir-jump-latest {
-  position: absolute;
-  bottom: 160px;
-  left: 50%;
-  transform: translateX(-50%);
+  position: relative;
+  align-self: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  margin-block: 4px;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1780,7 +1781,8 @@ input[type="radio"] {
 .ir-tooltip-anchor {
   position: fixed;
   z-index: 100;
-  max-width: 240px;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 24px));
   pointer-events: none;
 }
 .ir-tooltip-anchor > .ir-tooltip {

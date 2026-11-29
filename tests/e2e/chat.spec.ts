@@ -215,6 +215,11 @@ test("focus, reduced motion, letter-pop opt-in, dialogs and toast pause keep inp
   ).toBeChecked();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await expect(page.locator(".ir-prompt-chips")).toHaveCount(0);
+  const settingsTip = page.getByRole("tooltip");
+  await expect(settingsTip).toContainText("Model, memory and motion settings");
+  expect((await settingsTip.boundingBox())!.width).toBeGreaterThan(140);
+  await page.keyboard.press("Escape");
   await input.pressSequentially("a");
   await expect(page.locator(".ir-glyph-row")).toHaveText("a");
   await input.press("ArrowLeft");

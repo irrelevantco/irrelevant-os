@@ -43,7 +43,15 @@ export function AgentComposer({ dock = false }: { dock?: boolean }) {
   return (
     <div
       className={`ir-composer ${dock ? "ir-composer-floating" : ""}`}
-      onFocusCapture={() => setFocused(true)}
+      onFocusCapture={(e) => {
+        if (e.target instanceof HTMLElement && e.target.closest("dialog"))
+          setFocused(false);
+        else if (
+          e.target instanceof HTMLInputElement &&
+          e.target.getAttribute("aria-label") === "Message iR Agent"
+        )
+          setFocused(true);
+      }}
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null))
           setFocused(false);
