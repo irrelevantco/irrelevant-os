@@ -1,5 +1,7 @@
 # Architecture
 
+Current enterprise-foundation decisions: [../ARCHITECTURE.md](../ARCHITECTURE.md).
+
 ## Implemented boundary
 
 One Next.js App Router application serves the public brand homepage and private CRM. React Server Components load data; client components provide accessible forms using server actions. Zod validates every mutation. The domain layer is independent of pages. Source-owned shadcn/ui primitives use Tailwind, Radix Slot, and class-variance-authority. No Framer, Sites hosting runtime, or paid service dependency is required.

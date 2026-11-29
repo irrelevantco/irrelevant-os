@@ -251,3 +251,30 @@ input[type="date"] {
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  body:has(.business-audit-report) {
+    background: white;
+    color: #171816;
+  }
+  body:has(.business-audit-report) .workspace-shell > div {
+    margin-left: 0 !important;
+  }
+  body:has(.business-audit-report) .workspace-shell > div > header,
+  body:has(.business-audit-report) .workspace-shell > div > footer,
+  body:has(.business-audit-report) .audit-print-controls {
+    display: none !important;
+  }
+  body:has(.business-audit-report) main {
+    max-width: none;
+    padding: 0;
+  }
+  .business-audit-report {
+    border: 0;
+    padding: 0;
+    max-width: none;
+  }
+  .audit-report-section {
+    break-inside: avoid;
+  }
+}

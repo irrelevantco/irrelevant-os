@@ -50,13 +50,29 @@ export default async function LeadDetail({
   const notes = notesResult.data ?? [];
   return (
     <>
-      <div className="mb-5 flex gap-5 text-xs text-primary">
+      <div className="mb-5 flex flex-wrap gap-5 text-xs text-primary">
         <Link className="underline" href={`/dashboard/research/${id}`}>
           Growth Review
         </Link>
         <Link className="underline" href={`/dashboard/outreach/${id}`}>
           Outreach preparation
         </Link>
+        {role === "owner" && (
+          <>
+            <Link
+              className="underline"
+              href={`/dashboard/audits/new?lead=${id}`}
+            >
+              Business audit
+            </Link>
+            <Link
+              className="underline"
+              href={`/dashboard/demand/new?lead=${id}`}
+            >
+              Record reported problem
+            </Link>
+          </>
+        )}
       </div>
       <Link
         href="/dashboard/leads"

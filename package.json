@@ -1,6 +1,6 @@
 {
   "name": "irrelevant-os",
-  "version": "0.3.1",
+  "version": "0.4.1",
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",
@@ -29,7 +29,9 @@
     "test:upgrade": "node --env-file=.env.local --import tsx tests/integration/local-upgrade.ts",
     "test:acquisition": "node --env-file=.env.local --import tsx tests/integration/acquisition.ts && node --env-file=.env.local --import tsx tests/integration/acquisition-clock.ts",
     "test:engine": "node --env-file=.env.local --import tsx tests/integration/engine.ts",
-    "test:import-performance": "node --env-file=.env.local --import tsx tests/integration/import-performance.ts"
+    "test:import-performance": "node --env-file=.env.local --import tsx tests/integration/import-performance.ts",
+    "test:business-audits": "node --env-file=.env.local --import tsx tests/integration/business-audits.ts",
+    "test:creator": "node --env-file=.env.local --import tsx tests/integration/creator.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "4.0.121",

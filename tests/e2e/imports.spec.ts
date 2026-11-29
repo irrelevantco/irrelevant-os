@@ -26,7 +26,7 @@ test("CSV preview, mapping, import, research approval and draft preparation", as
     .fill(`Import UI ${testInfo.project.name} ${run}`);
   await page.getByRole("button", { name: "Create organization" }).click();
   await expect(
-    page.getByRole("heading", { name: "Make the next move." }),
+    page.getByRole("heading", { name: "Command center" }),
   ).toBeVisible();
   await navigateWorkspace(page, "Imports");
   const csv = `Company,City,Sector,URL,Phone,Priority,Hypothesis,Email\n${name},Erie PA,Cleaning,https://${run}.example.test,814-555-0100,A,Unverified synthetic research question,public@${run}.example.test\n${name.toUpperCase()},erie pa,Cleaning,https://www.${run}.example.test/path,,A,Duplicate synthetic row,public@${run}.example.test\nX,Erie PA,Cleaning,javascript:alert(1),,B,Invalid synthetic row,\nSynthetic Other ${run},Warren PA,HVAC,,814-555-0101,C,Another unverified question,`;

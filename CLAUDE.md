@@ -1,6 +1,6 @@
 # iRRELEVANT OS — contributor instructions
 
-Read README.md and docs/ARCHITECTURE.md before changes. Current implementation includes Phase 1 plus Prospect Batch 001 CSV import, manual research reviews, evidence/owner approval gates and draft-only preparation. Preserve the Next.js App Router + TypeScript + Tailwind + source-owned shadcn/ui + Supabase architecture. Framer is not a dependency.
+Read README.md, PRODUCT_VISION.md, ARCHITECTURE.md, ROADMAP.md, SECURITY.md and docs/ARCHITECTURE.md before changes. Current implementation includes the CRM/acquisition foundation plus five-category business audits, owner-approved printable reports and authorized internal market-demand feedback. See docs/ENTERPRISE_FOUNDATION.md. Keep business-audit report approval separate from three-point outreach readiness and external communication permissions. Preserve the Next.js App Router + TypeScript + Tailwind + source-owned shadcn/ui + Supabase architecture. Framer is not a dependency.
 
 - Business goal: roughly one new $3k–$10k service-industry engagement monthly, eventually $25k/year partnerships. These are goals, not claimed results.
 - All business records belong to an organization. RLS is mandatory; never introduce application service-role bypasses.
@@ -21,3 +21,5 @@ Commands and setup are in README.md. `.env.local`, `work/`, `.next/`, and browse
 - Preserve original migrations; add versioned migrations without resetting existing organizations or data. Local startup uses port 3030; Windows and cloud databases are distinct.
 
 - Read docs/AGENT_CONTROL.md and docs/PERSONAL_APP.md for preparation jobs, suppression, owner-only worker authorization and the portable Electron shell. Keep the renderer sandboxed with no Node integration. Never package .env files, local-owner credentials or service-role keys. Desktop setup accepts publishable/anon keys only. Git autodeployment is explicitly gated until commercial hosting is approved.
+
+- Read CREATOR_ECONOMY.md, NETWORK_ARCHITECTURE.md and docs/CREATOR_FOUNDATION.md for creator workspace contracts. Experience kind is not an authorization role or paid entitlement. Preserve owner-only creator data, private/self-reported defaults, revision checks, portable export and the existing operator allowlist. Public profiles, matching, marketplace and $iRRE recognition remain staged work, not live features. Never seed fabricated founder/client credits or income.

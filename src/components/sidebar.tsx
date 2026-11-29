@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Menu, Search, X } from "lucide-react";
 import { APP_VERSION } from "@/lib/version";
-import { workspaceNavigation } from "@/lib/workspace-navigation";
+import type { WorkspaceKind } from "@/lib/creator/fields";
+import { navigationForWorkspace } from "@/lib/workspace-navigation";
 import { Brand } from "./brand";
 import { cn } from "@/lib/utils";
 import { NavigationPending } from "./navigation-pending";
@@ -13,9 +14,13 @@ import { NavigationPending } from "./navigation-pending";
 function SidebarContents({
   organization,
   close,
+  kind,
+  creatorOwner,
 }: {
   organization: string;
   close?: () => void;
+  kind: WorkspaceKind;
+  creatorOwner: boolean;
 }) {
   const path = usePathname();
   const searchId = useId();
@@ -67,7 +72,7 @@ function SidebarContents({
         aria-label="Workspace navigation"
         className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5"
       >
-        {workspaceNavigation.map((group) => (
+        {navigationForWorkspace(kind, creatorOwner).map((group) => (
           <div key={group.title}>
             <p className="eyebrow mb-2 px-3 text-muted-foreground">
               {group.title}
@@ -130,7 +135,15 @@ function SidebarContents({
   );
 }
 
-export function Sidebar({ organization }: { organization: string }) {
+export function Sidebar({
+  organization,
+  kind = "business",
+  creatorOwner = false,
+}: {
+  organization: string;
+  kind?: WorkspaceKind;
+  creatorOwner?: boolean;
+}) {
   const path = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
   const openedPath = useRef<string | null>(null);
@@ -166,7 +179,11 @@ export function Sidebar({ organization }: { organization: string }) {
         aria-label="Workspace sidebar"
         className="fixed inset-y-0 left-0 z-30 hidden w-[216px] flex-col border-r border-border bg-[#131411] md:flex"
       >
-        <SidebarContents organization={organization} />
+        <SidebarContents
+          organization={organization}
+          kind={kind}
+          creatorOwner={creatorOwner}
+        />
       </aside>
       <button
         ref={trigger}
@@ -203,7 +220,12 @@ export function Sidebar({ organization }: { organization: string }) {
         }}
       >
         <div className="flex h-full min-h-0 flex-col">
-          <SidebarContents organization={organization} close={close} />
+          <SidebarContents
+            organization={organization}
+            close={close}
+            kind={kind}
+            creatorOwner={creatorOwner}
+          />
         </div>
       </dialog>
     </>

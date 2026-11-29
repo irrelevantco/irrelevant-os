@@ -4,6 +4,10 @@ on:
   pull_request:
 permissions:
   contents: read
+# A feature push and its PR update share checks; keep only the latest run.
+concurrency:
+  group: acquisition-checks-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -19,11 +23,21 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run local:env
+      - name: Preload pinned test images from official mirrors
+        # Same image configurations/root filesystems as the pinned ECR images.
+        # Avoid ECR's anonymous data limit without changing local stack defaults.
+        run: |
+          docker pull docker.io/supabase/gotrue@sha256:b9c5b998bd6a79f77a391db7d6607f23af2ca4cb9df00505ccb9350aebbdbfae
+          docker tag docker.io/supabase/gotrue@sha256:b9c5b998bd6a79f77a391db7d6607f23af2ca4cb9df00505ccb9350aebbdbfae public.ecr.aws/supabase/gotrue:v2.184.0
+          docker pull docker.io/postgrest/postgrest@sha256:c2e0f92f1029e8a9584786ad1f818caa79dfcd65cc0232754d3b6143ed6c57d0
+          docker tag docker.io/postgrest/postgrest@sha256:c2e0f92f1029e8a9584786ad1f818caa79dfcd65cc0232754d3b6143ed6c57d0 public.ecr.aws/supabase/postgrest:v14.1
       - run: npm run local:up
       - run: npm run local:migrate
       - run: npm run test:rls
       - run: npm run test:imports
       - run: npm run test:import-performance
+      - run: npm run test:creator
+      - run: npm run test:business-audits
       - run: npm run test:agents
       - run: npm run test:acquisition
       - run: npm run test:engine

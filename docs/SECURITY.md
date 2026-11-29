@@ -1,5 +1,7 @@
 # Security
 
+Current business-insight access boundaries and remaining launch work: [../SECURITY.md](../SECURITY.md).
+
 ## Phase 1 controls implemented
 
 - Supabase email/password authentication with server-verified `getUser()` identity. The proxy refreshes sessions; protected pages and actions check independently.

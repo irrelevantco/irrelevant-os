@@ -1,6 +1,8 @@
 # iRRELEVANT OS
 
-**Build your position.** A business-first client acquisition workspace for iRRELEVANT CO.
+**Build your position.** Enterprise capability. Small-town accessibility. Independent ownership.
+
+Current product direction: [PRODUCT_VISION.md](PRODUCT_VISION.md). The next implemented revenue-foundation increment adds the Command Center, five-category Business Audit Engine, approved printable reports and CRM-linked market-demand feedback. See [docs/ENTERPRISE_FOUNDATION.md](docs/ENTERPRISE_FOUNDATION.md), [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md). The broader operations/workforce/payment/CUT platform remains phased work.
 
 A Next.js App Router acquisition CRM with Supabase authentication, organization-level RLS, businesses, leads, notes, pipeline, and Prospect Batch 001 import/research. CSV preview/mapping, deduplication, editable three-point reviews, owner approval gates and draft-only outreach preparation are implemented. Controlled preparation agents, bounded free OpenStreetMap discovery, optional Explee discovery, and a browser-local XLSX/CSV converter are implemented. Opt-in hourly discovery, agreed appointments and ten-second dashboard refresh are implemented. The local acquisition engine adds public-web research, optional Ollama/OpenAI recommendations and explicitly approved seven-day Gmail/follow-up/appointment policies. Google setup and owner approval are required; installing does not activate a campaign. Payments and unattended hosted scheduling remain unimplemented.
 
@@ -79,6 +81,8 @@ npm test
 npm run build
 npm run test:rls
 npm run test:imports
+npm run test:business-audits
+npm run test:creator
 npm run test:agents
 npm run test:acquisition
 npm run test:engine
@@ -103,13 +107,19 @@ Regenerate database types after schema changes: `npm run db:types` for the stand
 
 ## Production path and current limits
 
-Vercel-compatible `npm run build` / `npm run start`; no Vercel-specific runtime or Framer dependency. Use a managed Supabase project, HTTPS, reviewed environment settings, and run the migration in staging before production. Keep `.env.local` and `work/` out of Git. The checked-in code is a Phase 1 foundation, not an audited production deployment. No deployment has been performed. The supplied GitHub remote is configured; check the latest session handoff for whether authentication and push completed.
+Vercel-compatible `npm run build` / `npm run start`; no Vercel-specific runtime or Framer dependency. Use a managed Supabase project, HTTPS, reviewed environment settings, and run the migration in staging before production. Keep `.env.local` and `work/` out of Git. The application is a private operator preview, not a certified enterprise SaaS. Previous personal previews run on Render; this increment must pass the checks and receive its database migration before rollout. The source remains compatible with Vercel; no Vercel deployment is required.
 
 Membership invitations/management, password recovery UI, MFA enforcement, data export/deletion tooling, database backup/restore drills, error monitoring, and production abuse controls remain hardening work. Members can edit CRM records in their own organization; only owners can rename it. There is no in-app membership mutation. Import and review approval require owner role; members may edit research and drafts. Administrators may provision memberships through reviewed database administration until invitations are built. Users must not be allowed to self-enroll into existing organizations.
 
 The public site is only a truthful brand homepage in this phase. Services, partnerships, work, review intake, contact, privacy, and terms pages are planned; no unauthorized client materials, invented results, or testimonials are included. No claim about another creator's sales results is relied upon.
 
 Next: validate this bounded personal engine with owner-reviewed evidence, then harden hosted scheduling, verified qualification scoring and commercial multi-company operations. Discovery, import and research proposals are implemented; fully autonomous contract closing is not. See `docs/ROADMAP.md` for acceptance criteria.
+
+## Creator shared foundation (0.4.1 development)
+
+The creator expansion adds typed Business/Creator/Agency workspaces under the same login, private creator identity/goals/milestone records and owner-only JSON export. The existing CRM and approval boundaries remain. Create a Creator workspace to begin; no public profile, marketplace, paid membership or CUT integration is claimed. Apply `20261129013053_creator_workspace_foundation.sql` to the intended database before using it. No new credentials are required.
+
+Product/rollout details: [CREATOR_ECONOMY.md](CREATOR_ECONOMY.md), [NETWORK_ARCHITECTURE.md](NETWORK_ARCHITECTURE.md), [docs/CREATOR_FOUNDATION.md](docs/CREATOR_FOUNDATION.md). This is staged development, not an already deployed update.
 
 ## Current release candidate
 
