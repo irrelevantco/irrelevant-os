@@ -1,6 +1,6 @@
 # Studio validation and release gate
 
-The unified module is a source development change. It has not yet been deployed to hosted Supabase/Render or published as a Windows installer. Existing hosted accounts and the previous desktop release remain unchanged until an explicitly approved release.
+The user approved release of the unified module. Hosted schema changes and application deployment are additive; existing accounts and acquisition records are retained. The Windows publishing workflow gates publication on native startup, installed update-cycle tests and real captioned video/audio processing from the packaged CUT module. Deployment and publication success must be observed before reporting it live.
 
 Validated locally using synthetic accounts and generated media:
 
@@ -11,4 +11,4 @@ Validated locally using synthetic accounts and generated media:
 - Browser flow creates an employee and shift, rejects a conflict, cancels a shift and exports planned time.
 - Browser-to-proxy-to-worker flow creates a real project, analyzes generated footage with the offline speech model, imports captions, renders an MP4, downloads bytes and range previews, and runs the Audio Studio tool. No private customer footage was used.
 
-The source checkout test environment uses the previously installed Linux CUT Python runtime and local model. Fresh Windows runtime installation and native packaged video processing require a Windows validation run. Do not describe this as a fully bundled or signed new Windows release. Standard app type/lint/build/browser checks and the local migration tests are recorded in the implementation report.
+The source checkout test environment uses the previously installed Linux CUT Python runtime and local model. Fresh checksum-pinned Python dependency installation and private worker checks passed in Windows CI. The installer release additionally verifies real FFmpeg processing from its packaged module. Python/FFmpeg are not bundled and the release is unsigned. Standard app type/lint/build/browser checks and the local migration tests are recorded in the implementation report.
