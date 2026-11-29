@@ -1,3 +1,5 @@
+import { GuidedStart } from "@/components/studio/guided-start";
+import { studioPreferences } from "@/lib/studio/data";
 import { requireContext } from "@/lib/context";
 import { LiveMetrics } from "@/components/acquisition/live-metrics";
 import { DatabaseUpdate } from "@/components/database-update";
@@ -15,6 +17,7 @@ import { BusinessInsightSummary } from "@/components/business-audits/summary";
 import { InventoryCard } from "@/components/engine/inventory";
 export const metadata = { title: "Overview" };
 export default async function Dashboard() {
+  const setup = await studioPreferences();
   const [summary, recent, due] = await Promise.all([
     getSummary(),
     getLeads({ limit: 5 }),
@@ -41,6 +44,11 @@ export default async function Dashboard() {
     .parse(sales.data);
   return (
     <>
+      <GuidedStart
+        workflow={setup.workflow}
+        hasLeads={summary.total > 0}
+        hasFollowups={due.leads.length > 0}
+      />
       <PageHeading
         eyebrow={`Your workspace / ${day}`}
         title="Command center"

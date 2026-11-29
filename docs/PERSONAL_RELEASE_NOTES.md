@@ -1,6 +1,24 @@
+# Unified Studio / 0.5.0
+
+CUT production now lives inside iRRELEVANT OS: source projects, clip editing, captions, local renders, audio and editing tools. The application has five main navigation choices and guided Agency/Company/Creator presets; **All tools** keeps the existing CRM and acquisition features available.
+
+Company mode adds separate owner-only employee work records, Eastern-Time planned shifts with conflict checks, cancellation and schedule exports. Payroll covers provider setup and planned-time preparation; tax calculation, filing and direct deposit are future work.
+
+**Windows:** choose the bundled app connection to use your PC for processing. The app can reuse the existing CUT runtime; Python/FFmpeg are not bundled in this installer. Fresh runtime setup is documented in [STUDIO.md](https://github.com/irrelevantco/irrelevant-os/blob/main/docs/STUDIO.md). Existing standalone CUT libraries are retained separately. Project names/client labels sync to the chosen workspace; source media and exports stay on the PC.
+
+**Phone:** use the hosted HTTPS app for CRM, company operations and synced project labels with your PC off. Editing/rendering runs locally on the PC; phone-triggered rendering is not enabled. Hosting costs and the approved sending/billing safeguards are unchanged.
+
+**Database:** hosted migration is handled separately during this approved release. Local Docker connections need **Workspace → Update local database…** after updating. The additive migration preserves leads, notes, reviews and integrations. App updates do not move local data or accounts to a hosted database.
+
+This remains an unsigned personal preview. No email, calendar invitation or billing change is part of this release.
+
+---
+
+Previous Creator foundation update:
+
 This increment adds **Business / Creator / Agency workspace experiences** under the existing login. Choose the experience when creating a workspace, or change it in Settings as its owner. Existing organizations default to Business. Experiences preserve data and owner/member permissions; Agency does not grant platform administration or new billing authority.
 
-Creator owners can save a **private creator profile** with professional identity, self-reported credits/services, authorized links, availability, proposed rates, personal goals and an editable milestone/progress note. Export the saved profile as JSON without a paid subscription, including after changing back to Business or Agency. Type changes preserve the profile; choose Creator again to edit. Profiles and income goals stay owner-only. No public storefront, marketplace, matching, verified credential, paid plan or CUT integration is enabled.
+Creator owners can save a **private creator profile** with professional identity, self-reported credits/services, authorized links, availability, proposed rates, personal goals and an editable milestone/progress note. Export the saved profile as JSON without a paid subscription, including after changing back to Business or Agency. Type changes preserve the profile; choose Creator again to edit. Profiles and income goals stay owner-only. No public storefront, marketplace, matching, verified credential or paid plan is enabled.
 
 **After a subsequently approved release:** local Windows connections need the additive database update through **Workspace → Update local database…**, with existing Docker containers running. Hosted migration is separate. App updates do not copy local data to hosted accounts. No new API keys or paid service are needed.
 

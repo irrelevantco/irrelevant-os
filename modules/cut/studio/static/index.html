@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101110">
+  <meta name="description" content="A local editing studio for turning source footage into captioned content.">
+  <title>Studio | iRRELEVANT OS</title>
+  <link rel="icon" href="/api/studio/assets/mark.svg?v=lime" type="image/svg+xml">
+  <link rel="stylesheet" href="/api/studio/assets/studio.css?v=tools">
+  <script src="/api/studio/assets/tools.js?v=1" defer></script>
+  <script src="/api/studio/assets/studio.js?v=tools" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" hidden>
+      <a class="brand" href="#dashboard">
+        <img src="/api/studio/assets/mark.svg?v=lime" alt="" width="38" height="38">
+        <span><b>iRRELEVANT<span class="brand-cut"> CUT</span></b><small>iRRELEVANT CO.</small></span>
+      </a>
+
+      <div class="sidebar-footer"><span class="engine-dot"></span><span><b>Local workspace</b><small>Media stays on this device</small></span></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <nav id="navigation" aria-label="Studio tools"></nav><span id="breadcrumb" hidden>Studio <span>/</span> Dashboard</span>
+        <div class="top-actions"><button type="button" id="sound-toggle" class="button ghost" aria-pressed="true">Sound on</button><span class="local"><i></i> Local mode</span><button id="top-new" class="button primary" data-action="new">New project</button></div>
+      </header>
+      <div id="notice" aria-live="polite" hidden></div>
+      <main id="view" tabindex="-1"><p>Opening local workspace…</p></main>
+    </div>
+  </div>
+  <dialog id="create-dialog" aria-labelledby="create-title">
+    <form id="create-form">
+      <div class="section-head"><div><div class="eyebrow">PROJECTS</div><h2 id="create-title">New project</h2></div><button type="button" class="icon-button" data-action="close" aria-label="Close">×</button></div>
+      <label>Project name<input name="name" required maxlength="100" placeholder="e.g. Studio interview" autofocus></label>
+      <div class="form-grid"><label>Client<input name="client" maxlength="100"></label><label>Artist<input name="artist" maxlength="100"></label></div>
+      <div class="form-grid"><label>Campaign<input name="campaign" maxlength="100"></label><label>Content type<select name="contentType"><option>Video</option><option>Podcast</option><option>Interview</option><option>Music</option><option>Social</option></select></label></div>
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-action="close">Cancel</button><button class="button primary" type="submit">Create project</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

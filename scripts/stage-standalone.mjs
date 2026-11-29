@@ -5,6 +5,10 @@ await mkdir(path.join(target, ".next"), { recursive: true });
 await cp(".next/static", path.join(target, ".next", "static"), {
   recursive: true,
 });
+await cp("modules/cut", path.join(target, "modules/cut"), {
+  recursive: true,
+  filter: (source) => !source.includes("__pycache__"),
+});
 await cp("public", path.join(target, "public"), { recursive: true });
 await mkdir(path.join(target, "data", "imports"), { recursive: true });
 await cp(

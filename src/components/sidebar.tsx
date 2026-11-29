@@ -5,8 +5,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Menu, Search, X } from "lucide-react";
 import { APP_VERSION } from "@/lib/version";
+import type { StudioWorkflow } from "@/lib/studio/contracts";
 import type { WorkspaceKind } from "@/lib/creator/fields";
-import { navigationForWorkspace } from "@/lib/workspace-navigation";
+import {
+  navigationForWorkspace,
+  studioNavigation,
+} from "@/lib/workspace-navigation";
 import { Brand } from "./brand";
 import { cn } from "@/lib/utils";
 import { NavigationPending } from "./navigation-pending";
@@ -16,11 +20,13 @@ function SidebarContents({
   close,
   kind,
   creatorOwner,
+  workflow,
 }: {
   organization: string;
   close?: () => void;
   kind: WorkspaceKind;
   creatorOwner: boolean;
+  workflow: StudioWorkflow;
 }) {
   const path = usePathname();
   const searchId = useId();
@@ -45,24 +51,30 @@ function SidebarContents({
         )}
       </div>
       <Form
-        action="/dashboard/leads"
+        action={
+          workflow === "company" ? "/dashboard/company" : "/dashboard/leads"
+        }
         onSubmit={() => close?.()}
         className="mx-4 mb-5 flex min-w-0 items-center rounded-lg border border-border bg-background px-2.5 focus-within:border-primary/60"
       >
         <label htmlFor={searchId} className="sr-only">
-          Search businesses
+          {workflow === "company" ? "Search team" : "Search businesses"}
         </label>
         <input
           id={searchId}
           name="q"
           type="search"
-          placeholder="Find a business…"
+          placeholder={
+            workflow === "company" ? "Find a team member…" : "Find a business…"
+          }
           maxLength={160}
           className="h-10 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-xs"
         />
         <button
           type="submit"
-          aria-label="Run business search"
+          aria-label={
+            workflow === "company" ? "Run team search" : "Run business search"
+          }
           className="rounded p-1 text-muted-foreground hover:text-primary"
         >
           <Search className="size-4" />
@@ -72,7 +84,7 @@ function SidebarContents({
         aria-label="Workspace navigation"
         className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5"
       >
-        {navigationForWorkspace(kind, creatorOwner).map((group) => (
+        {studioNavigation(workflow).map((group) => (
           <div key={group.title}>
             <p className="eyebrow mb-2 px-3 text-muted-foreground">
               {group.title}
@@ -82,15 +94,22 @@ function SidebarContents({
                 const active =
                   href === "/dashboard"
                     ? path === href
-                    : path === href || path.startsWith(`${href}/`);
+                    : path === href.split("#")[0] ||
+                      path.startsWith(`${href}/`);
                 return (
                   <Link
                     key={href}
                     href={href}
                     aria-label={label}
-                    aria-current={active ? "page" : undefined}
+                    aria-current={
+                      active
+                        ? href.includes("#")
+                          ? "location"
+                          : "page"
+                        : undefined
+                    }
                     onNavigate={() => {
-                      if (path === href) close?.();
+                      if (path === href.split("#")[0]) close?.();
                     }}
                     className={cn(
                       "workspace-nav-link flex min-h-10 items-center gap-3 rounded-lg border px-3 py-2.5 text-[13px] transition-colors duration-150 md:min-h-9 md:py-2",
@@ -108,6 +127,45 @@ function SidebarContents({
             </div>
           </div>
         ))}
+        <details className="mt-5">
+          <summary className="cursor-pointer rounded-lg px-3 py-3 text-xs text-muted-foreground">
+            All tools
+          </summary>
+          {navigationForWorkspace(kind, creatorOwner).map((group) => (
+            <div key={group.title} className="mt-4">
+              <p className="eyebrow px-3 text-muted-foreground">
+                {group.title}
+              </p>
+              {group.items
+                .filter(
+                  (item) =>
+                    !studioNavigation(workflow)[0].items.some(
+                      (primary) => primary.href === item.href,
+                    ),
+                )
+                .map(({ href, label, icon: Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onNavigate={() => {
+                      if (path === href.split("#")[0]) close?.();
+                    }}
+                    aria-label={label}
+                    aria-current={
+                      path === href || path.startsWith(`${href}/`)
+                        ? "page"
+                        : undefined
+                    }
+                    className="workspace-nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] text-foreground/85 hover:bg-secondary"
+                  >
+                    <Icon className="size-4" />
+                    <span>{label}</span>
+                    <NavigationPending label={label} />
+                  </Link>
+                ))}
+            </div>
+          ))}
+        </details>
       </nav>
       <div className="shrink-0 border-t border-border p-4">
         <div className="rounded-lg border border-border bg-card/50 px-3 py-3">
@@ -139,10 +197,12 @@ export function Sidebar({
   organization,
   kind = "business",
   creatorOwner = false,
+  workflow = "agency",
 }: {
   organization: string;
   kind?: WorkspaceKind;
   creatorOwner?: boolean;
+  workflow?: StudioWorkflow;
 }) {
   const path = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -183,6 +243,7 @@ export function Sidebar({
           organization={organization}
           kind={kind}
           creatorOwner={creatorOwner}
+          workflow={workflow}
         />
       </aside>
       <button
@@ -225,6 +286,7 @@ export function Sidebar({
             close={close}
             kind={kind}
             creatorOwner={creatorOwner}
+            workflow={workflow}
           />
         </div>
       </dialog>

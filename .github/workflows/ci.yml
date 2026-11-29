@@ -36,6 +36,7 @@ jobs:
       - run: npm run test:rls
       - run: npm run test:imports
       - run: npm run test:import-performance
+      - run: npm run test:studio
       - run: npm run test:creator
       - run: npm run test:business-audits
       - run: npm run test:agents
@@ -58,13 +59,27 @@ jobs:
         run: npm run local:down
   windows-startup:
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify pinned Windows CUT runtime
+        run: python -m pip install --require-hashes --no-deps -r modules/cut/windows-amd64.lock
+      - name: Test private Windows media worker boundary
+        run: python tests/integration/cut-worker.py
+      - name: Parse local Studio setup script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'scripts/setup-studio.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { throw ($errors | Out-String) }
       - run: npm.cmd ci
         shell: pwsh
       - name: Verify native Windows listener on port 3030

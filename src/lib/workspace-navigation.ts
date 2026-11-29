@@ -1,6 +1,9 @@
 import type { WorkspaceKind } from "./creator/fields";
 import {
   Activity,
+  Clapperboard,
+  Building2,
+  Sparkles,
   ClipboardCheck,
   ChartNoAxesCombined,
   CalendarDays,
@@ -94,6 +97,15 @@ export function navigationForWorkspace(kind: WorkspaceKind, owner: boolean) {
   ];
 }
 export function workspaceLocation(path: string) {
+  for (const [slug, label] of [
+    ["studio", "Studio"],
+    ["company", "Company operations"],
+    ["workspace", "Workspace setup"],
+    ["grow", "Grow"],
+  ]) {
+    if (path === `/dashboard/${slug}` || path.startsWith(`/dashboard/${slug}/`))
+      return { group: "Studio", label };
+  }
   if (path === "/dashboard/creator" || path.startsWith("/dashboard/creator/"))
     return { group: "Creator", label: "Creator profile" };
   for (const group of workspaceNavigation) {
@@ -105,4 +117,46 @@ export function workspaceLocation(path: string) {
     if (item) return { group: group.title, label: item.label };
   }
   return { group: "Workspace", label: "Overview" };
+}
+
+export function studioNavigation(workflow: "agency" | "company" | "creator") {
+  return [
+    {
+      title: "Your studio",
+      items: [
+        { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+        ...(workflow === "company"
+          ? [
+              {
+                href: "/dashboard/company#people",
+                label: "People",
+                icon: UsersRound,
+              },
+              {
+                href: "/dashboard/company#schedule",
+                label: "Schedule",
+                icon: CalendarDays,
+              },
+            ]
+          : [{ href: "/dashboard/grow", label: "Grow", icon: Sparkles }]),
+        { href: "/dashboard/studio", label: "Studio", icon: Clapperboard },
+        ...(workflow !== "company"
+          ? [
+              workflow === "creator"
+                ? {
+                    href: "/dashboard/creator",
+                    label: "Creator profile",
+                    icon: UserRound,
+                  }
+                : {
+                    href: "/dashboard/company",
+                    label: "Company",
+                    icon: Building2,
+                  },
+            ]
+          : []),
+        { href: "/dashboard/workspace", label: "Workspace", icon: Settings2 },
+      ],
+    },
+  ];
 }

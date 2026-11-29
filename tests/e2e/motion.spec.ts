@@ -115,6 +115,11 @@ test("pending navigation follows real routing and the splash does not replay on 
     .getByRole("navigation", { name: "Workspace navigation" })
     .getByRole("link", { name: "Research", exact: true });
   try {
+    if (!(await link.isVisible()))
+      await page
+        .getByRole("navigation", { name: "Workspace navigation", exact: true })
+        .getByText("All tools", { exact: true })
+        .click();
     await link.click();
     await expect(link.locator("[data-pending]")).toHaveAttribute(
       "data-pending",
@@ -132,6 +137,11 @@ test("pending navigation follows real routing and the splash does not replay on 
     release();
     await expect(page).toHaveURL(/\/dashboard\/research$/);
     await openWorkspaceNavigation(page);
+    if (!(await link.isVisible()))
+      await page
+        .getByRole("navigation", { name: "Workspace navigation", exact: true })
+        .getByText("All tools", { exact: true })
+        .click();
     await expect(link).toHaveAttribute("aria-current", "page");
     await expect(link.locator("[data-pending]")).toHaveAttribute(
       "data-pending",

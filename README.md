@@ -117,7 +117,7 @@ Next: validate this bounded personal engine with owner-reviewed evidence, then h
 
 ## Creator shared foundation (0.4.1 development)
 
-The creator expansion adds typed Business/Creator/Agency workspaces under the same login, private creator identity/goals/milestone records and owner-only JSON export. The existing CRM and approval boundaries remain. Create a Creator workspace to begin; no public profile, marketplace, paid membership or CUT integration is claimed. Apply `20261129013053_creator_workspace_foundation.sql` to the intended database before using it. No new credentials are required.
+The creator expansion adds typed Business/Creator/Agency workspaces under the same login, private creator identity/goals/milestone records and owner-only JSON export. The existing CRM and approval boundaries remain. Create a Creator workspace to begin; no public profile, marketplace or paid membership is claimed. Apply `20261129013053_creator_workspace_foundation.sql` to the intended database before using it. No new credentials are required.
 
 Product/rollout details: [CREATOR_ECONOMY.md](CREATOR_ECONOMY.md), [NETWORK_ARCHITECTURE.md](NETWORK_ARCHITECTURE.md), [docs/CREATOR_FOUNDATION.md](docs/CREATOR_FOUNDATION.md). This is staged development, not an already deployed update.
 
@@ -128,3 +128,11 @@ The standalone build can be packaged as a personal Electron Windows application.
 Production requires `OPERATOR_EMAIL_ALLOWLIST` (exact operator emails, comma-separated). It defaults to deny in production; local development signup remains available. Runtime server aliases `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` let the desktop choose a backend without rebuilding. No privileged key is accepted by desktop setup.
 
 `vercel.json` disables automatic Git deployments while the commercial hosting plan decision is pending. This prevents a source push from silently publishing this release. Remove that gate only when the authorized hosting plan and release configuration are ready. No database contents are synchronized through Git or desktop packaging.
+
+## Unified Studio development
+
+The OS now includes the CUT 0.3.0 production engine, five-choice guided navigation and Agency/Company/Creator workflow presets. Company operations store owner-only employee records and conflict-checked planned shifts separately from CRM leads. Payroll remains provider setup and schedule export preparation. See [ECOSYSTEM.md](ECOSYSTEM.md) and [docs/STUDIO.md](docs/STUDIO.md) for actual capabilities and local runtime setup.
+
+Apply `20261129041700_unified_studio_company.sql` with `npm run local:migrate` for the local database. Existing data is retained. Hosted databases require the same additive migration before a new web release. The desktop includes worker source, not Python/FFmpeg binaries; it can reuse the installed CUT runtime. Hosting costs are unchanged; PC-off phone access does not include video processing.
+
+`npm run test:studio` checks local company permissions and shift concurrency. The full local media browser test requires `IR_STUDIO_TEST=true`, a configured Python environment and offline speech model; it is explicitly skipped without them. No production fixtures are created.

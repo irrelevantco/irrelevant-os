@@ -1,13 +1,22 @@
 import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  allowedDevOrigins: ["127.0.0.1"],
   output: "standalone",
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
-  outputFileTracingIncludes: { "/*": ["./data/imports/*.csv"] },
+  outputFileTracingIncludes: {
+    "/*": [
+      "./data/imports/*.csv",
+      "./modules/cut/*.py",
+      "./modules/cut/*.txt",
+      "./modules/cut/studio/*.py",
+      "./modules/cut/studio/static/*",
+    ],
+  },
   async headers() {
     return [
       {
-        source: "/(.*)",
+        source: "/((?!api/studio/view$).*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },

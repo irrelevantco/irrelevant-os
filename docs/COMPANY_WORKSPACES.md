@@ -2,7 +2,7 @@
 
 The near-term product remains the acquisition workspace used by iRRELEVANT CO. Prove the complete lead → verified review → approved preparation → conversation → signed work → delivery process with real, permissioned records before selling outcomes. No client revenue, savings or conversion performance is established by the software itself.
 
-The next commercial hypothesis is a flat-rate company installation/license plus a clearly scoped migration and support service. Companies could receive one focused template: acquisition (Leads/Pipeline/Research), workforce (Employees/Schedule/Applicants), or production (Orders/Operations/Delivery). The present converter is shared transition tooling; these alternative operational modules and configurable navigation are not implemented yet. Renaming a CRM lead to an employee is not a valid HR implementation.
+The next commercial hypothesis is a flat-rate company installation/license plus a clearly scoped migration and support service. Companies could receive one focused template: acquisition (Leads/Pipeline/Research), workforce (Employees/Schedule/Applicants), or production (Orders/Operations/Delivery). The present converter is shared transition tooling; the unified Studio increment now implements configurable navigation, owner-only employee work records and planned shift scheduling. Full workforce/payroll execution, applicants and production orders remain future work. Renaming a CRM lead to an employee is not a valid HR implementation.
 
 ## Pilot acceptance before selling an annual engagement
 
@@ -14,8 +14,8 @@ The next commercial hypothesis is a flat-rate company installation/license plus 
 
 $750 projects and $10k–$25k/year agreements are pricing hypotheses to validate through scoped paid pilots, not proven savings or warranted ROI. A flat software license and ongoing migration/support engagement can be priced separately. Hosting, provider usage, support hours, implementation scope and cancellation/export terms must be explicit. Never imply a subscription replaces a signed annual agreement.
 
-Keep OpenStreetMap attribution and ODbL obligations with map-derived data, including when redistributing a database. A software license does not make that source data exclusive. Do not advertise vendor integrations, payroll processing, employee scheduling or production management until implemented and tested.
+Keep OpenStreetMap attribution and ODbL obligations with map-derived data, including when redistributing a database. A software license does not make that source data exclusive. Do not advertise vendor integrations, payroll processing or production management until implemented and tested. Describe current employee scheduling accurately as owner-only planned shifts, not attendance or payable hours.
 
 ## Guided operator direction
 
-The November 24 proposal in [OPERATOR_BUSINESS_MODEL.md](OPERATOR_BUSINESS_MODEL.md) makes iR Agent the entry point for one business and a scoped growth workflow, with implementation and ongoing support. It uses the public Foundable/Ted operator pattern as a reference while retaining the existing independent application, tenant controls and approval boundaries. Alternative HR and production templates remain later work.
+The November 24 proposal in [OPERATOR_BUSINESS_MODEL.md](OPERATOR_BUSINESS_MODEL.md) makes iR Agent the entry point for one business and a scoped growth workflow, with implementation and ongoing support. It uses the public Foundable/Ted operator pattern as a reference while retaining the existing independent application, tenant controls and approval boundaries. The initial people/schedule preset is now implemented; delegated HR access, attendance, payroll execution and production order templates remain later work.

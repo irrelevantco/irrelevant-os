@@ -48,6 +48,23 @@ jobs:
       - name: Build native NSIS installer and update metadata
         if: steps.prepare.outputs.skip != 'true'
         run: node scripts/build-windows-installer.mjs
+      - name: Verify packaged Studio video and audio on Windows
+        if: steps.prepare.outputs.skip != 'true'
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'studio-ffmpeg.zip'
+          Invoke-WebRequest 'https://github.com/jellyfin/jellyfin-ffmpeg/releases/download/v8.1.3-2/jellyfin-ffmpeg_8.1.3-2_portable_win64-clang-gpl.zip' -OutFile $archive
+          $expected = 'b65dd5011a80b5abec08bd559489cf188217238c8e38b5bf553504c974f5694d'
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'FFmpeg release checksum mismatch' }
+          $mediaTools = Join-Path $env:RUNNER_TEMP 'studio-ffmpeg'
+          Expand-Archive $archive -DestinationPath $mediaTools
+          $env:CUT_FFMPEG = (Get-ChildItem $mediaTools -Filter ffmpeg.exe -Recurse | Select-Object -First 1).FullName
+          $env:CUT_FFPROBE = (Get-ChildItem $mediaTools -Filter ffprobe.exe -Recurse | Select-Object -First 1).FullName
+          if (-not $env:CUT_FFMPEG -or -not $env:CUT_FFPROBE) { throw 'Verified FFmpeg tools missing' }
+          $env:CUT_TEST_ENGINE_ROOT = Join-Path $env:GITHUB_WORKSPACE 'work\desktop-release\iRRELEVANT-OS-win32-x64\resources\app\web\modules\cut'
+          python tests/desktop/studio-media.py
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged Studio media verification failed' }
       - name: Verify native Windows desktop startup
         if: steps.prepare.outputs.skip != 'true'
         shell: pwsh

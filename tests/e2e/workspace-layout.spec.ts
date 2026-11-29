@@ -40,8 +40,9 @@ test("CUT-style sidebar fits split windows and the phone menu preserves the curr
     ).toBeHidden();
     const links = sidebar
       .getByRole("navigation", { name: "Workspace navigation" })
-      .getByRole("link");
-    await expect(links).toHaveCount(15);
+      .getByRole("link")
+      .filter({ visible: true });
+    await expect(links).toHaveCount(5);
     const first = await links.nth(0).boundingBox(),
       second = await links.nth(1).boundingBox();
     expect(second!.x).toBe(first!.x);

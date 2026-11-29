@@ -39,6 +39,7 @@ shutil.copytree(root/'public',app/'web'/'public',dirs_exist_ok=True)
 # The standalone tracer may omit the fs-loaded example CSV; include only the authorized source file.
 (app/'web'/'data'/'imports').mkdir(parents=True,exist_ok=True)
 shutil.copy2(root/'data'/'imports'/'irrelevant_os_30_prospects.csv',app/'web'/'data'/'imports'/'irrelevant_os_30_prospects.csv')
+shutil.copytree(root/'modules'/'cut',app/'web'/'modules'/'cut',dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
 readme=root/'docs'/'PERSONAL_APP.md'
 if readme.exists():shutil.copy2(readme,app_dir/'START-HERE.md')
 for file in app.rglob('*'):

@@ -242,6 +242,7 @@ async function openWorkspace(config) {
           HOSTNAME: "127.0.0.1",
           APP_URL: origin,
           IRRELEVANT_DESKTOP: "true",
+          IR_STUDIO_DATA_DIR: path.join(app.getPath("userData"), "studio"),
           GOOGLE_CLIENT_ID: google?.clientId || "",
           GOOGLE_CLIENT_SECRET: google?.clientSecret || "",
           GOOGLE_REDIRECT_URI: `${origin}/api/integrations/google/callback`,

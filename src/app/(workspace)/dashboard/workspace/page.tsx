@@ -1,0 +1,63 @@
+import Link from "next/link";
+import { requireContext } from "@/lib/context";
+import { studioPreferences } from "@/lib/studio/data";
+import { StudioSetup } from "@/components/studio/company-forms";
+import { Card } from "@/components/ui/card";
+import { PageHeading } from "@/components/page-heading";
+import { DatabaseUpdate } from "@/components/database-update";
+export default async function WorkspaceSetup() {
+  const { role } = await requireContext();
+  const settings = await studioPreferences();
+  if (settings.missing) return <DatabaseUpdate />;
+  return (
+    <>
+      <PageHeading
+        eyebrow="Workspace / Guided setup"
+        title="Make this your studio."
+        description="Choose how you work. Your existing records stay in their own tools."
+      />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card className="p-6">
+          <h2 className="mb-4 text-lg font-semibold">Your starting setup</h2>
+          {role === "owner" ? (
+            <StudioSetup settings={settings} />
+          ) : (
+            <p>Only the owner can change workspace setup.</p>
+          )}
+        </Card>
+        <Card id="payroll" className="space-y-4 p-6">
+          <h2 className="text-lg font-semibold">Payroll preparation</h2>
+          <p className="text-sm text-muted-foreground">
+            Keep your payroll provider while you organize work records here.
+          </p>
+          <ol className="list-inside list-decimal space-y-3 text-sm">
+            <li>Add employee work names and codes.</li>
+            <li>Plan shifts and review schedule conflicts.</li>
+            <li>Export planned shifts for reconciliation.</li>
+            <li>
+              Confirm actual attendance, pay rates and tax setup with your
+              payroll provider.
+            </li>
+          </ol>
+          <p className="text-xs text-muted-foreground">
+            Payroll calculation, tax filing, direct deposit and ADP/Kronos
+            integrations are not implemented. Schedule exports are not payroll
+            submissions.
+          </p>
+          <Link
+            className="inline-block text-primary underline"
+            href="/dashboard/company"
+          >
+            Open company operations →
+          </Link>
+        </Card>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-4 text-sm text-primary">
+        <Link href="/dashboard/imports">Import contacts</Link>
+        <Link href="/dashboard/converter">Convert CSV / XLSX</Link>
+        <Link href="/dashboard/connections">Connections</Link>
+        <Link href="/dashboard/settings">Account settings</Link>
+      </div>
+    </>
+  );
+}
