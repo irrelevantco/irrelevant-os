@@ -6,6 +6,7 @@ import { localStudioEnabled } from "@/lib/studio/policy";
 import { requireContext } from "@/lib/context";
 import { stateSchema } from "./contracts";
 import type { WorkspaceContext } from "./context";
+import { chatGPTAvailable, chatGPTState } from "./chatgpt";
 export async function chatOwner() {
   const c = await requireContext();
   if (c.role !== "owner") throw Error("Workspace owner required");
@@ -37,6 +38,7 @@ export async function chatCapabilities() {
   } catch {}
   const cap = Number(process.env.AI_CHAT_DAILY_USD_CAP);
   return {
+    chatgpt: await chatGPTAvailable(),
     local:
       localStudioEnabled(hostname) ||
       localStudioEnabled(hostname, {
@@ -60,10 +62,21 @@ export async function chatState(c: WorkspaceContext, thread?: string | null) {
   const data = z
     .record(z.string(), z.unknown())
     .parse(await chatRpc(c, "state", thread ? { thread_id: thread } : {}));
+  const capabilities = await chatCapabilities();
+  const connection = capabilities.chatgpt
+    ? await chatGPTState(c).catch(() => null)
+    : null;
   return stateSchema.parse({
     ...data,
     organization_id: c.organization.id,
-    capabilities: await chatCapabilities(),
+    capabilities: {
+      ...capabilities,
+      chatgpt_connected: Boolean(
+        connection?.accounts.some(
+          (a) => a.id === connection.active_id && a.connected,
+        ),
+      ),
+    },
   });
 }
 export const privateHeaders = { "Cache-Control": "private, no-store" };

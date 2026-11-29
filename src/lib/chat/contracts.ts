@@ -1,4 +1,20 @@
 import { z } from "zod";
+export const chatGPTConnectionSchema = z.object({
+  accounts: z.array(
+    z.object({
+      id: z.string().regex(/^[a-f0-9]{64}$/),
+      email: z.string(),
+      client_label: z.string(),
+      connected: z.boolean(),
+      expires_at: z.number().nullable(),
+      notice_pending: z.boolean(),
+    }),
+  ),
+  active_id: z.string().nullable(),
+  pending: z.boolean(),
+  message: z.string(),
+});
+export type ChatGPTConnectionState = z.infer<typeof chatGPTConnectionSchema>;
 export const actionKinds = [
   "resume",
   "pause",
@@ -33,7 +49,9 @@ export const messageSchema = z.object({
   created_at: z.string(),
 });
 export const settingsSchema = z.object({
-  provider: z.enum(["workspace", "ollama", "openai"]).default("workspace"),
+  provider: z
+    .enum(["workspace", "ollama", "openai", "chatgpt"])
+    .default("workspace"),
   model: z
     .string()
     .max(100)
@@ -66,6 +84,8 @@ export const stateSchema = z.object({
     paid: z.boolean(),
     paid_model: z.string(),
     server_daily_cap: z.number(),
+    chatgpt: z.boolean().default(false),
+    chatgpt_connected: z.boolean().default(false),
   }),
 });
 export type ChatAction = z.infer<typeof actionSchema>;

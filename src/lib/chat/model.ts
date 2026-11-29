@@ -4,14 +4,51 @@ import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { boundedCost } from "./contracts";
 import type { ChatSettings } from "./contracts";
 import type { chatCapabilities } from "./server";
-export function chatModel(
+import { chatGPTCall, chatGPTState } from "./chatgpt";
+import type { WorkspaceContext } from "./context";
+export async function chatModel(
   settings: ChatSettings,
   capabilities: Awaited<ReturnType<typeof chatCapabilities>>,
   prompt: string,
   transport: typeof fetch = fetch,
+  context?: WorkspaceContext,
 ) {
   if (settings.provider === "workspace")
     return { model: null, modelName: "Workspace guide", budget: null };
+  if (settings.provider === "chatgpt") {
+    if (!capabilities.chatgpt || !context)
+      throw Error(
+        "Use the updated bundled Windows app to connect your ChatGPT plan. No API billing fallback was used.",
+      );
+    const connection = await chatGPTState(context);
+    const account = connection.accounts.find(
+      (p) => p.id === connection.active_id && p.connected,
+    );
+    if (!account || !settings.model)
+      throw Error(
+        "Connect ChatGPT and choose an available model in Agent settings first.",
+      );
+    return {
+      model: createOpenAI({
+        apiKey: "desktop-chatgpt-plan",
+        fetch: (input, init) => {
+          if (
+            String(input) !== "https://api.openai.com/v1/responses" ||
+            typeof init?.body !== "string"
+          )
+            throw Error("Unexpected ChatGPT plan endpoint");
+          return chatGPTCall(
+            context,
+            "/inference",
+            { account_id: account.id, payload: JSON.parse(init.body) },
+            init.signal ?? undefined,
+          );
+        },
+      }).responses(settings.model),
+      modelName: settings.model,
+      budget: null,
+    };
+  }
   if (settings.provider === "ollama") {
     if (!capabilities.local)
       throw Error(

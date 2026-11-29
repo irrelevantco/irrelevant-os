@@ -5,6 +5,7 @@ import { Dialog, Toggle, Checkbox } from "@/components/interaction/controls";
 import { useExpressiveInput } from "@/components/interaction/preferences";
 import { StudioButton } from "@/components/studio/motion/button";
 import type { ChatState } from "@/lib/chat/contracts";
+import { ChatGPTConnection } from "./chatgpt-connection";
 export function AgentSettings({
   open,
   onClose,
@@ -39,6 +40,7 @@ export function AgentSettings({
           <ModelSettings
             key={JSON.stringify(agent.state.settings)}
             state={agent.state}
+            active={open}
             onClose={onClose}
           />
         ) : tab === "memory" ? (
@@ -65,9 +67,11 @@ export function AgentSettings({
 function ModelSettings({
   state,
   onClose,
+  active,
 }: {
   state: ChatState;
   onClose: () => void;
+  active: boolean;
 }) {
   const agent = useAgent();
   const [provider, setProvider] = useState(state.settings.provider);
@@ -118,6 +122,9 @@ function ModelSettings({
           <option value="ollama" disabled={!state.capabilities.local}>
             Local Ollama · PC runtime required
           </option>
+          <option value="chatgpt" disabled={!state.capabilities.chatgpt}>
+            ChatGPT plan · Windows connection
+          </option>
           <option value="openai" disabled={!state.capabilities.paid}>
             Configured OpenAI API · bounded usage
           </option>
@@ -128,6 +135,9 @@ function ModelSettings({
           This mode answers from live CRM summaries and product knowledge. It is
           not an LLM, proprietary trained model or simulated token stream.
         </p>
+      )}
+      {provider === "chatgpt" && active && (
+        <ChatGPTConnection model={model} onModel={setModel} busy={agent.busy} />
       )}
       {provider === "ollama" && (
         <>
@@ -229,9 +239,9 @@ function ModelSettings({
       )}
       {!state.capabilities.paid && (
         <p className="ir-help">
-          Paid chat is disabled until the server has a model, credential,
-          verified pricing and explicit daily/per-call caps. Local Ollama is
-          available only in bundled PC mode.
+          {provider === "chatgpt"
+            ? "Separate API billing is disabled. ChatGPT plan usage is managed through the connection above."
+            : "Paid chat is disabled until the server has a model, credential, verified pricing and explicit daily/per-call caps. Local Ollama is available only in an enabled PC runtime."}
         </p>
       )}
       <Toggle

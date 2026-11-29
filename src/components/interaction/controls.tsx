@@ -276,10 +276,14 @@ export function Dialog({
       aria-labelledby={id}
       className="ir-dialog"
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
+        e.stopPropagation();
         onClose();
       }}
-      onClose={onClose}
+      onClose={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           const r = e.currentTarget.getBoundingClientRect();

@@ -61,3 +61,8 @@ A free personal phone preview option is documented in `FREE_PHONE_PREVIEW.md`; i
 ## Acquisition controls
 
 After applying the local database update, open Connections to enable hourly targets. The PC must remain awake with the app open and an owner signed in. Use Calls & meetings only for an actual agreed time; the main opportunity metric counts each open lead estimate once. Google setup is separate: import an official Desktop OAuth client JSON from Google Cloud through the Workspace menu, then open the Google connection in your system browser. OS encryption is required. No Google credentials are included in the package. See GOOGLE_INTEGRATION.md and ACQUISITION_AUTOMATION.md.
+
+
+## Development: ChatGPT plan connection
+
+The next personal update can connect an eligible ChatGPT account through the bundled Windows app while keeping separate API billing off. It requires the updated installer and additive database migration; existing published installers do not gain the feature through a web reload. See [CHATGPT_PLAN.md](CHATGPT_PLAN.md) for eligibility, browser consent, model selection, usage controls and sign-out. The connection is personal/desktop-scoped and is not transferred to Render/iPhone.

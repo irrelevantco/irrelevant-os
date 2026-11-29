@@ -5,6 +5,7 @@
   "private": true,
   "main": "main.cjs",
   "dependencies": {
-    "electron-updater": "6.8.11"
+    "electron-updater": "6.8.11",
+    "jose": "6.2.18"
   }
 }

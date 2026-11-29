@@ -33,7 +33,8 @@
     "test:business-audits": "node --env-file=.env.local --import tsx tests/integration/business-audits.ts",
     "test:creator": "node --env-file=.env.local --import tsx tests/integration/creator.ts",
     "test:studio": "node --env-file=.env.local --import tsx tests/integration/studio.ts",
-    "test:chat": "node --env-file=.env.local --import tsx tests/integration/chat.ts"
+    "test:chat": "node --env-file=.env.local --import tsx tests/integration/chat.ts",
+    "test:chatgpt-e2e": "node --env-file=.env.local --import tsx scripts/test-chatgpt-e2e.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "4.0.121",
@@ -69,6 +70,7 @@
     "electron-builder": "26.18.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
+    "jose": "6.2.18",
     "prettier": "^3.10.1",
     "rcedit": "5.0.2",
     "supabase": "^2.67.1",

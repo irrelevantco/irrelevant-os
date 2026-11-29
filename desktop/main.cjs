@@ -16,6 +16,8 @@ const { validateConfig, importEnvironment } = require("./config.cjs");
 const { installedClient } = require("./google-setup.cjs");
 const { upgradeLocal, validateLocalTarget } = require("./local-upgrade.cjs");
 const { createAppUpdater } = require("./app-updater.cjs");
+const { createChatGPTPlanBroker } = require("./chatgpt-plan.cjs");
+let chatgptBroker;
 let appUpdater, updateTimer, firstUpdateTimer;
 let automationTimer,
   automationBusy = false,
@@ -33,6 +35,8 @@ function connectionFile() {
   return path.join(app.getPath("userData"), "connection.json");
 }
 function stopServer() {
+  chatgptBroker?.close();
+  chatgptBroker = null;
   clearInterval(automationTimer);
   activeOrigin = undefined;
   if (child) {
@@ -230,6 +234,11 @@ async function openWorkspace(config) {
       origin = `http://127.0.0.1:${port}`;
       // Embedded Electron Node runtime: no system Node/npm and no port 3030 dependency.
       await startupProgress(next, "server");
+      chatgptBroker = await createChatGPTPlanBroker({
+        directory: app.getPath("userData"),
+        safeStorage,
+        openExternal: (url) => shell.openExternal(url),
+      }).catch(() => null);
       child = spawn(process.execPath, [path.join(webRoot, "server.js")], {
         cwd: webRoot,
         windowsHide: true,
@@ -242,6 +251,10 @@ async function openWorkspace(config) {
           HOSTNAME: "127.0.0.1",
           APP_URL: origin,
           IRRELEVANT_DESKTOP: "true",
+          IR_CHATGPT_BROKER_URL: chatgptBroker?.url || "",
+          IR_CHATGPT_BROKER_TOKEN: chatgptBroker?.token || "",
+          OPENAI_API_KEY: "",
+          AI_CHAT_DAILY_USD_CAP: "0",
           IR_STUDIO_DATA_DIR: path.join(app.getPath("userData"), "studio"),
           GOOGLE_CLIENT_ID: google?.clientId || "",
           GOOGLE_CLIENT_SECRET: google?.clientSecret || "",

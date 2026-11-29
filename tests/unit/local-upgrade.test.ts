@@ -99,8 +99,9 @@ describe("local database updater", () => {
       "20261129013053",
       "20261129041700",
       "20261129153910",
+      "20261129165914",
     ]);
-    expect(f.writes).toHaveLength(14);
+    expect(f.writes).toHaveLength(15);
     expect(f.writes.every((s) => s.trim().endsWith("commit;"))).toBe(true);
     expect(f.writes[0]).toContain("values ('20261117175427')");
     expect(result.preserved.leads).toBe(30);
@@ -108,7 +109,7 @@ describe("local database updater", () => {
   it("repeated upgrade writes nothing when the database is current", () => {
     const f = fake({
       versions:
-        "202611170001\n202611170002\n20261117175427\n20261117203425\n20261117221021\n20261117231231\n20261118153305\n20261118191851\n20261119021025\n20261119024350\n20261119201405\n20261124230803\n20261128212036\n20261129013053\n20261129041700\n20261129153910",
+        "202611170001\n202611170002\n20261117175427\n20261117203425\n20261117221021\n20261117231231\n20261118153305\n20261118191851\n20261119021025\n20261119024350\n20261119201405\n20261124230803\n20261128212036\n20261129013053\n20261129041700\n20261129153910\n20261129165914",
     });
     expect(upgradeLocal({ ...options, execute: f.execute }).applied).toEqual(
       [],

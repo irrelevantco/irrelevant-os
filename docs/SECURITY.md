@@ -1,5 +1,9 @@
 # Security
 
+## Personal desktop ChatGPT plan
+
+The optional Windows flow uses a main-process loopback credential broker with an ephemeral server-only capability. Each route derives the author/organization from authenticated ownership; encrypted records are scoped to backend/organization/operator. Browser OAuth uses state, nonce, PKCE and verified issuer/audience/signature/expiry plus plan scopes. Atomic Electron safeStorage writes reject plaintext/basic_text fallback. Refresh is serialized; sign-out cancels in-flight requests and prevents late refresh resurrection. No ChatGPT credentials enter Supabase, browser storage, logs, renderer IPC or Render. Only fixed public OpenAI endpoints and allowlisted namespaced tools are accepted. Plan usage shares the account allowance; API-key billing is disabled in the desktop launcher. Eligibility and limitations: [CHATGPT_PLAN.md](CHATGPT_PLAN.md).
+
 ## Conversational Agent boundary
 
 Chat requires authenticated current organization ownership and author-matching RLS. Six additive tables have SELECT-only application grants; all writes use an owner-checked private capability with explicit grants, empty search path, serialized reservations, request leases and one-time action claims. No service-role or anonymous worker access is introduced. POSTs validate Origin, Zod contracts and a 32 KB streamed body limit; private responses use no-store. Provider credentials remain server-only.

@@ -42,10 +42,12 @@ export async function POST(request: Request) {
       ...history,
       { role: "user" as const, content: body.text },
     ];
-    const provider = chatModel(
+    const provider = await chatModel(
       state.settings,
       state.capabilities,
       system + JSON.stringify(messages),
+      fetch,
+      c,
     );
     const started = z
       .object({
@@ -151,25 +153,56 @@ export async function POST(request: Request) {
             send("delta", { text });
             for (const proposal of guide.proposals) await propose(proposal);
           } else {
+            let planCompleted = 0;
+            const planTools =
+              state.settings.provider === "chatgpt"
+                ? {
+                    providerOptions: {
+                      openai: {
+                        namespace: {
+                          name: "ir_workspace",
+                          description:
+                            "Read bounded CRM evidence or propose existing workflows. Never execute external actions.",
+                        },
+                      },
+                    },
+                  }
+                : {};
             const output = streamText({
               model: provider.model,
               system,
               messages,
               abortSignal: signal,
               maxRetries: 0,
-              ...(state.settings.provider === "openai"
-                ? { providerOptions: { openai: { store: false } } }
+              // Surface controlled errors below; do not log raw model frames or tool arguments.
+              onError: () => {},
+              ...(state.settings.provider === "openai" ||
+              state.settings.provider === "chatgpt"
+                ? {
+                    providerOptions: {
+                      openai: {
+                        store: false,
+                        ...(state.settings.provider === "chatgpt"
+                          ? { systemMessageMode: "developer" }
+                          : {}),
+                      },
+                    },
+                  }
                 : {}),
-              maxOutputTokens: 800,
+              ...(state.settings.provider === "chatgpt"
+                ? { includeRawChunks: true }
+                : { maxOutputTokens: 800 }),
               stopWhen: isStepCount(3),
               tools: {
                 propose_workflow: tool({
+                  ...planTools,
                   description:
                     "Propose an existing app workflow for the user to review and click. This never executes a job or sends email. Use a real lead ID from context/lookup when needed.",
                   inputSchema: proposalSchema,
                   execute: propose,
                 }),
                 read_growth_review: tool({
+                  ...planTools,
                   description:
                     "Read the three-point Growth Review for an active prospect in this workspace, including verification, source URLs and current human approval. Private owner-interview and employee/payroll fields are excluded.",
                   inputSchema: z.object({ lead_id: z.uuid() }),
@@ -179,6 +212,7 @@ export async function POST(request: Request) {
                   },
                 }),
                 find_prospects: tool({
+                  ...planTools,
                   description:
                     "Read at most eight active CRM prospects by business-name fragment inside the current workspace. Public CRM fields only; no employee, payroll or credential access.",
                   inputSchema: z.object({
@@ -210,6 +244,20 @@ export async function POST(request: Request) {
               },
             });
             for await (const part of output.fullStream) {
+              if (
+                part.type === "raw" &&
+                state.settings.provider === "chatgpt"
+              ) {
+                const raw = part.rawValue as { type?: string };
+                if (raw.type === "response.completed") planCompleted++;
+                else if (
+                  raw.type === "response.failed" ||
+                  raw.type === "response.incomplete"
+                )
+                  throw Error(
+                    "ChatGPT did not complete the response. Check your plan usage in ChatGPT Settings. No separate API billing was used.",
+                  );
+              }
               if (part.type === "text-delta") {
                 text += part.text;
                 if (text.length > 12000) {
@@ -227,6 +275,13 @@ export async function POST(request: Request) {
                 });
             }
             usage = await output.totalUsage;
+            if (
+              state.settings.provider === "chatgpt" &&
+              planCompleted !== (await output.steps).length
+            )
+              throw Error(
+                "ChatGPT stream ended without confirmed completion. No automatic retry or API billing fallback was used.",
+              );
             if (signal.aborted) status = "stopped";
             if (!text.trim())
               throw Error(

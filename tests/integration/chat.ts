@@ -263,6 +263,66 @@ try {
     (
       await call(a, org, {
         op: "settings",
+        provider: "chatgpt",
+        model: "synthetic-chatgpt-model",
+        daily_paid_usd: 0,
+        use_activity: false,
+      })
+    ).error,
+  );
+  check(
+    Boolean(
+      (
+        await call(a, org, {
+          op: "settings",
+          provider: "chatgpt",
+          model: "synthetic-chatgpt-model",
+          daily_paid_usd: 0.01,
+        })
+      ).error,
+    ),
+    "ChatGPT plan rejects an API-dollar allowance",
+  );
+  check(
+    Boolean(
+      (
+        await call(a, org, {
+          ...p,
+          request_id: randomUUID(),
+          provider: "chatgpt",
+          reserved_usd: 0.01,
+        })
+      ).error,
+    ),
+    "ChatGPT plan cannot reserve API spending",
+  );
+  const planTurn = requestSchema.parse(
+    (
+      await call(a, org, {
+        ...p,
+        request_id: randomUUID(),
+        provider: "chatgpt",
+        reserved_usd: 0,
+      })
+    ).data,
+  );
+  assert.ifError(
+    (
+      await call(a, org, {
+        op: "finish",
+        request_id: planTurn.request.id,
+        lease_token: planTurn.request.lease_token!,
+        status: "complete",
+        body: "Synthetic plan turn without inference",
+        estimated_usd: 0,
+      })
+    ).error,
+  );
+  checks++;
+  assert.ifError(
+    (
+      await call(a, org, {
+        op: "settings",
         provider: "openai",
         model: "",
         daily_paid_usd: 0.8,

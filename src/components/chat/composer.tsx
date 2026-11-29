@@ -37,9 +37,13 @@ export function AgentComposer({ dock = false }: { dock?: boolean }) {
       ? "Agent unavailable"
       : provider === "ollama"
         ? `Ollama · ${agent.state?.settings.model || "choose model"}`
-        : provider === "openai"
-          ? "OpenAI · bounded API"
-          : "Workspace guide";
+        : provider === "chatgpt"
+          ? agent.state?.capabilities.chatgpt_connected
+            ? "Using ChatGPT plan"
+            : "ChatGPT plan · reconnect on Windows"
+          : provider === "openai"
+            ? "OpenAI · bounded API"
+            : "Workspace guide";
   return (
     <div
       className={`ir-composer ${dock ? "ir-composer-floating" : ""}`}
@@ -130,6 +134,16 @@ export function AgentComposer({ dock = false }: { dock?: boolean }) {
       </form>
       <div className="ir-composer-meta">
         <span className="ir-model-pill">{name}</span>
+        {provider === "chatgpt" && (
+          <a
+            href="https://chatgpt.com/settings/usage"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            Manage usage
+          </a>
+        )}
         <span>
           {agent.busy ? agent.status : "Review proposals before running work"}
         </span>

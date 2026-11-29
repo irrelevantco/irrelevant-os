@@ -14,7 +14,7 @@ jobs:
       IR_AGENT_LOCAL: "true"
       IR_CHAT_LOCAL_TEST: "true"
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,6 +51,7 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: npm run test:chatgpt-e2e
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

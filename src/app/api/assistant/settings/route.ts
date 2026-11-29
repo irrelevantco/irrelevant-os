@@ -9,6 +9,7 @@ import {
   privateHeaders,
   chatRpc,
 } from "@/lib/chat/server";
+import { chatGPTCall, chatGPTState } from "@/lib/chat/chatgpt";
 const bodySchema = z.discriminatedUnion("op", [
   settingsSchema.extend({
     op: z.literal("settings"),
@@ -29,6 +30,30 @@ export async function POST(request: Request) {
     const body = bodySchema.parse(await readChatJSON(request));
     if (body.op === "settings") {
       const cap = await chatCapabilities();
+      if (body.provider === "chatgpt") {
+        if (!cap.chatgpt || !body.model || body.daily_paid_usd !== 0)
+          throw Error(
+            "ChatGPT plan use requires the updated bundled desktop app, a model and zero API allowance.",
+          );
+        const connection = await chatGPTState(c);
+        if (
+          !connection.accounts.some(
+            (a) =>
+              a.id === connection.active_id && a.connected && !a.notice_pending,
+          )
+        )
+          throw Error(
+            "Connect your ChatGPT account and confirm plan usage first.",
+          );
+        const r = await chatGPTCall(c, "/models", {
+          account_id: connection.active_id,
+        });
+        const catalog = z
+          .object({ models: z.array(z.object({ id: z.string() })) })
+          .parse(await r.json());
+        if (!r.ok || !catalog.models.some((m) => m.id === body.model))
+          throw Error("Choose a model available to your ChatGPT account.");
+      }
       if (body.provider === "ollama" && !cap.local)
         throw Error("Local models require the bundled PC application.");
       if (body.provider === "ollama" && !body.model)

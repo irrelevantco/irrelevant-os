@@ -4,9 +4,9 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Electron sandboxed preloads use CommonJS; keep this exception scoped to desktop.
+  // Electron modules and their isolated Node protocol fixtures use CommonJS.
   {
-    files: ["desktop/**/*.cjs"],
+    files: ["desktop/**/*.cjs", "tests/fixtures/**/*.cjs"],
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
   globalIgnores([
