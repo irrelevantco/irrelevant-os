@@ -17,13 +17,18 @@ class WorkerBoundary(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         cls.token = secrets.token_urlsafe(40)
         port = Path(cls.temp.name) / "port"
-        env = {key: value for key, value in os.environ.items() if key in {"PATH", "HOME", "USERPROFILE", "SystemRoot", "WINDIR", "TEMP", "TMP", "LD_LIBRARY_PATH"}}
+        env = {key: value for key, value in os.environ.items() if key in {"PATH", "HOME", "USERPROFILE", "SystemRoot", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "APPDATA", "LOCALAPPDATA", "LD_LIBRARY_PATH"}}
         env.update(CUT_DATA_DIR=cls.temp.name, CUT_INTEGRATION_TOKEN=cls.token, HF_HUB_OFFLINE="1")
-        cls.process = subprocess.Popen([sys.executable, "modules/cut/run.py", str(port)], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+        cls.log_path=Path(cls.temp.name) / "startup.log"
+        cls.log=cls.log_path.open("wb")
+        cls.process = subprocess.Popen([sys.executable, "modules/cut/run.py", str(port)], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=cls.log, env=env)
         cls.base = None
         for _ in range(100):
             if cls.process.poll() is not None:
-                raise RuntimeError("Worker runtime unavailable")
+                cls.log.close()
+                detail=cls.log_path.read_text(errors="replace")[-2500:]
+                cls.temp.cleanup()
+                raise RuntimeError("Worker runtime unavailable: " + detail)
             if port.exists():
                 cls.base = "http://127.0.0.1:" + port.read_text()
                 try:
@@ -43,6 +48,7 @@ class WorkerBoundary(unittest.TestCase):
         except subprocess.TimeoutExpired:
             cls.process.kill()
             cls.process.wait()
+        cls.log.close()
         cls.temp.cleanup()
 
     @classmethod
