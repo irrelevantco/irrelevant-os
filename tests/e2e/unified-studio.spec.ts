@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { assertLocalTestEnvironment } from "../integration/local-guard";
 import { navigateWorkspace } from "./navigation";
 assertLocalTestEnvironment();
@@ -83,7 +83,9 @@ test("guided company mode preserves tools and supports people, shifts and export
   await expect(page).toHaveURL(/dashboard\/imports/);
   await navigateWorkspace(page, "Studio");
   await expect(
-    page.getByRole("heading", { name: "Make work that moves people." }),
+    page.getByRole("heading", {
+      name: "Make work that moves people.",
+    }),
   ).toBeVisible();
 });
 test("local Studio creates, analyzes, captions and renders real footage through the signed-in app", async ({
@@ -96,9 +98,12 @@ test("local Studio creates, analyzes, captions and renders real footage through 
   test.setTimeout(240000);
   await workspace(page, "studio");
   await navigateWorkspace(page, "Studio");
-  const frame = page.frameLocator('iframe[title="iRRELEVANT Studio editor"]');
+  const frame = page.getByRole("region", {
+    name: "iRRELEVANT Studio editor",
+    exact: true,
+  });
   await expect(
-    frame.getByRole("heading", { name: "One upload.", exact: false }),
+    frame.getByRole("heading", { name: "One workspace.", exact: false }),
   ).toBeVisible({ timeout: 30000 });
   await frame.getByRole("button", { name: "New project", exact: true }).click();
   await frame.getByLabel("Project name").fill("Synthetic integrated edit");
@@ -144,18 +149,7 @@ test("local Studio creates, analyzes, captions and renders real footage through 
   ]);
   expect(ff.status, ff.stderr?.toString()).toBe(0);
   const root = `/api/studio/engine/api/projects/${project.id}`;
-  const upload = await page.request.post(root + "/source", {
-    headers,
-    multipart: {
-      file: {
-        name: "synthetic.mp4",
-        mimeType: "video/mp4",
-        buffer: await readFile(source),
-      },
-      count: "1",
-    },
-  });
-  expect(upload.status(), await upload.text()).toBe(202);
+  await frame.getByLabel("Source media", { exact: true }).setInputFiles(source);
   await expect
     .poll(
       async () => {
@@ -165,43 +159,59 @@ test("local Studio creates, analyzes, captions and renders real footage through 
       { timeout: 120000, intervals: [1000, 2000] },
     )
     .toBe("complete");
-  const captions = await page.request.post(root + "/captions", {
-    headers,
-    multipart: {
-      file: {
-        name: "synthetic.srt",
-        mimeType: "text/plain",
-        buffer: Buffer.from(
-          "1\n00:00:00,000 --> 00:00:01,900\nClearly synthetic studio test.\n",
-        ),
-      },
-    },
+  await frame
+    .getByRole("button", { name: "Captions & transcript", exact: true })
+    .click();
+  await frame.getByLabel("Import SRT captions", { exact: true }).setInputFiles({
+    name: "synthetic.srt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(
+      "1\n00:00:00,000 --> 00:00:01,900\nClearly synthetic studio test.\n",
+    ),
   });
-  expect(captions.status(), await captions.text()).toBe(200);
-  const clip = await page.request.post(root + "/clips", {
-    headers,
-    data: {
-      title: "Approved fixture",
-      start: 0,
-      end: 1.9,
-      ratio: "1:1",
-      framing: "fit",
-      captions: true,
-      approval: "approved",
-    },
-  });
-  expect(clip.status(), await clip.text()).toBe(201);
+  await frame
+    .getByRole("button", { name: "Import captions", exact: true })
+    .click();
+  await expect(
+    frame.getByText("Captions imported.", { exact: true }),
+  ).toBeVisible();
+  await frame
+    .getByLabel("Caption cue 1", { exact: true })
+    .fill("Caption edited inside iRRELEVANT OS.");
+  await frame.getByRole("button", { name: "Save cue 1", exact: true }).click();
+  await expect(frame.getByText("Cue 1 saved.", { exact: true })).toBeVisible();
+  await frame
+    .getByRole("button", { name: "Clips & framing", exact: true })
+    .click();
+  await frame
+    .getByLabel("Clip title", { exact: true })
+    .fill("Approved fixture");
+  await frame.getByLabel("Out point (seconds)", { exact: true }).fill("1.9");
+  await frame.getByLabel("Aspect ratio", { exact: true }).selectOption("1:1");
+  await frame.getByLabel("Framing", { exact: true }).selectOption("fit");
+  await frame
+    .getByLabel("Clip approval", { exact: true })
+    .selectOption("approved");
+  await frame.getByRole("button", { name: "Add clip", exact: true }).click();
+  await expect(frame.getByText("Clip saved.", { exact: true })).toBeVisible();
   const detail = await (await page.request.get(root)).json();
   const selected = detail.clips.find(
     (c: { title: string }) => c.title === "Approved fixture",
   );
   expect(selected).toBeTruthy();
-  const render = await page.request.post(root + "/render", {
-    headers,
-    data: { clips: [selected.id] },
-  });
-  expect(render.status(), await render.text()).toBe(202);
-  const job = await render.json();
+  await frame
+    .getByRole("button", { name: "Select approved", exact: true })
+    .click();
+  await frame
+    .getByRole("button", { name: "Render selected (1)", exact: true })
+    .click();
+  await expect(
+    frame.getByRole("heading", { name: "Work in motion.", exact: true }),
+  ).toBeVisible();
+  const job = (
+    await (await page.request.get("/api/studio/engine/api/jobs")).json()
+  ).find((j: { type: string }) => j.type === "render");
+  expect(job).toBeTruthy();
   await expect
     .poll(
       async () => {
@@ -230,19 +240,26 @@ test("local Studio creates, analyzes, captions and renders real footage through 
   );
   expect(preview.status()).toBe(206);
   expect((await preview.body()).length).toBe(32);
-  const audio = await page.request.post("/api/studio/engine/api/tools", {
-    headers,
-    multipart: {
-      settings: JSON.stringify({ tool: "audio", speed: 1, bass: 2 }),
-      file: {
-        name: "synthetic.mp4",
-        mimeType: "video/mp4",
-        buffer: await readFile(source),
-      },
-    },
-  });
-  expect(audio.status(), await audio.text()).toBe(202);
-  const audioJob = await audio.json();
+  const downloadPromise = page.waitForEvent("download");
+  await frame
+    .getByRole("link", { name: "Download package", exact: true })
+    .click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("content-package.zip");
+  await frame.getByRole("button", { name: "Tools", exact: true }).click();
+  await frame.getByRole("button", { name: /^Audio Studio/ }).click();
+  await frame.getByLabel("Source file", { exact: true }).setInputFiles(source);
+  await frame.getByLabel("Bass gain (dB)", { exact: true }).fill("2");
+  await frame
+    .getByRole("button", { name: "Queue local processing", exact: true })
+    .click();
+  await expect(
+    frame.getByRole("heading", { name: "Work in motion.", exact: true }),
+  ).toBeVisible();
+  const audioJob = (
+    await (await page.request.get("/api/studio/engine/api/jobs")).json()
+  ).find((j: { type: string }) => j.type === "tool");
+  expect(audioJob).toBeTruthy();
   await expect
     .poll(
       async () => {
@@ -262,9 +279,6 @@ test("local Studio creates, analyzes, captions and renders real footage through 
   expect(synced.status(), await synced.text()).toBe(200);
   expect((await synced.json()).message).toContain("0 updated");
   await page.reload();
-  await page
-    .getByRole("button", { name: "Show workspace details", exact: true })
-    .click();
   await expect(
     page.getByRole("heading", {
       name: "Synthetic integrated edit",
@@ -273,6 +287,6 @@ test("local Studio creates, analyzes, captions and renders real footage through 
   ).toBeVisible();
   await page.screenshot({
     path: info.outputPath("unified-studio.png"),
-    fullPage: true,
+    fullPage: false,
   });
 });

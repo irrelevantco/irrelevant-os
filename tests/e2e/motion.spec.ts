@@ -164,3 +164,31 @@ test("pending navigation follows real routing and the splash does not replay on 
     release();
   }
 });
+
+test("the first link click skips startup choreography without moving its target", async ({
+  page,
+}) => {
+  const run = randomUUID().slice(0, 8);
+  await page.goto("/signup");
+  await page
+    .getByLabel("Email address")
+    .fill(`first-click-${run}@example.test`);
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill(`Synthetic-only-${randomUUID()}!`);
+  await page
+    .getByRole("button", { name: "Create account", exact: true })
+    .click();
+  await expect(page).toHaveURL(/onboarding$/);
+  await page
+    .getByLabel("Organization name")
+    .fill(`Synthetic first click ${run}`);
+  await page
+    .getByRole("button", { name: "Create organization", exact: true })
+    .click();
+  await expect(page).toHaveURL(/dashboard$/);
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: "Add business", exact: true }).click();
+  await expect(page).toHaveURL(/dashboard\/leads\/new$/);
+  await expect(page.getByLabel("Business name", { exact: true })).toBeVisible();
+});

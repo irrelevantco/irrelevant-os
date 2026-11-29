@@ -2,6 +2,12 @@
 
 The CUT 0.3.0 editing source is part of this repository under `modules/cut`. It is a module inside the authenticated OS shell, not a redirect to an unrelated app. Agency, Company and Creator workflow presets each have five primary choices. **All tools** retains the previous CRM, automation, import, audit and creator screens. Presets do not grant permissions or convert leads into employees.
 
+## Native Studio interface (0.6)
+
+CUT now uses native React controls in the OS shell rather than an embedded legacy page. Projects, Editor, Tools and Render queue share the same identity, theme, notifications and loading system. Upload, caption editing, clip approval, render selection and downloads call the existing authenticated engine boundary. The recovered HTML remains in the repository for compatibility and provenance; it is no longer the default editor. Existing media libraries and runtime requirements are unchanged.
+
+The charcoal/lime shell uses Motion for the cold-load splash, navigation pill, card entrances, buttons and notifications. Reduced motion removes spatial movement and shimmer. The branding track does not report actual job completion; upload bytes and engine job stages have separate real progress indicators.
+
 ## What works
 
 The local engine supports source upload, project library, proxy preview, editable clips, imported/editable captions, manually queued batch render with clip approval controls and downloadable exports. Quality, slow-motion, motion-blur, audio, beat-marker and supported AE header-conversion tools are preserved from CUT. These are deterministic media tools and local Whisper transcription, not a new proprietary language model. AE conversion changes a supported version header on a copy; it cannot guarantee compatibility of effects, plugins or project features in older Adobe versions.

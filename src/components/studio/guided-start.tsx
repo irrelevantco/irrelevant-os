@@ -1,3 +1,4 @@
+import { StaggerContainer, StaggerItem } from "./motion/primitives";
 import Link from "next/link";
 import type { StudioWorkflow } from "@/lib/studio/contracts";
 export function GuidedStart({
@@ -45,17 +46,18 @@ export function GuidedStart({
           Suggested: {suggested[0]} →
         </Link>
       </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <StaggerContainer className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {choices.map(([label, href]) => (
-          <Link
-            key={href}
-            href={href}
-            className="rounded-lg border border-primary/20 bg-background px-4 py-4 text-sm transition-colors hover:border-primary hover:bg-primary/10"
-          >
-            {label} →
-          </Link>
+          <StaggerItem key={href}>
+            <Link
+              href={href}
+              className="studio-action-link block rounded-lg border border-primary/20 bg-background px-4 py-4 text-sm hover:border-primary hover:bg-primary/10"
+            >
+              {label} <span className="studio-arrow">→</span>
+            </Link>
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerContainer>
     </section>
   );
 }

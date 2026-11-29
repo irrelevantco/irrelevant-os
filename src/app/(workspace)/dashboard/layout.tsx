@@ -9,6 +9,7 @@ import { requireContext } from "@/lib/context";
 import { Sidebar } from "@/components/sidebar";
 import { Button } from "@/components/ui/button";
 import { signOut, switchOrganization } from "@/app/actions";
+import { ShellEntrance } from "@/components/studio/motion/primitives";
 import { WorkspaceTransition } from "@/components/workspace-transition";
 export const dynamic = "force-dynamic";
 export default async function WorkspaceLayout({
@@ -48,8 +49,8 @@ export default async function WorkspaceLayout({
           }
         />
       )}
-      <div className="min-w-0 md:ml-[216px]">
-        <header className="flex min-h-[72px] flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3 md:px-7">
+      <div className="min-w-0 md:ml-[240px]">
+        <header className="flex min-h-[48px] flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-2 md:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <Sidebar
               organization={organization.name}
@@ -57,13 +58,18 @@ export default async function WorkspaceLayout({
               creatorOwner={role === "owner"}
               workflow={setup.workflow}
             />
-            <WorkspaceBreadcrumb />
-            <span
-              className="text-[10px] capitalize text-muted-foreground"
-              aria-label="Current workspace experience"
+            <ShellEntrance
+              part="header"
+              className="flex min-w-0 items-center gap-3"
             >
-              {experience.kind} workspace
-            </span>
+              <WorkspaceBreadcrumb />
+              <span
+                className="text-[10px] capitalize text-muted-foreground"
+                aria-label="Current workspace experience"
+              >
+                {experience.kind} workspace
+              </span>
+            </ShellEntrance>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {memberships.length > 1 && (
@@ -129,7 +135,9 @@ export default async function WorkspaceLayout({
           id="main"
           className="mx-auto max-w-[1600px] px-5 py-7 md:px-7 md:py-8"
         >
-          <WorkspaceTransition>{children}</WorkspaceTransition>
+          <ShellEntrance part="content">
+            <WorkspaceTransition>{children}</WorkspaceTransition>
+          </ShellEntrance>
         </main>
         <footer className="mx-5 flex flex-wrap justify-between gap-2 border-t border-border py-5 text-[10px] text-muted-foreground md:mx-7">
           <span>iRRELEVANT OS / Build your position.</span>

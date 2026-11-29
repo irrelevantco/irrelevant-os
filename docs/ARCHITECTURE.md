@@ -34,9 +34,11 @@ The private workspace uses CUT-style grouped vertical navigation. From 768px upw
 
 ## Loading and motion
 
-The root layout renders a decorative, non-interactive branded startup layer once per document. Hydration releases it with a short fade (immediately for reduced motion); it does not wait for a pretend percentage or add a minimum startup delay. A no-script rule and an eight-second CSS fail-open prevent the layer from hiding server-rendered content if scripts cannot run. The shared route loading artwork is announced as status; decorative startup content is excluded from the accessibility tree.
+The root layout provides a typed Motion context and a non-interactive cold-load splash. The approximately 1.1-second branding sequence uses transform and opacity, skips on interaction, honors reduced motion and retains no-script/eight-second fail-open behavior. Its track is decorative; it never claims to measure server or job readiness. A free host's wake page precedes application HTML and cannot be covered by this splash.
 
-Sidebar pending indicators use Next.js `useLinkStatus` inside each Link, so completion and cancellation follow the router. The stable workspace container uses the Web Animations API for route entrance without keyed subtree remounts that could reset forms or dialogs. CSS and native Windows startup both honor reduced-motion preferences. Native desktop progress still represents actual main-process readiness stages, with no new renderer privileges. No animation library, external asset host, database migration or private-page caching is introduced. A free host's wake page precedes application HTML and cannot be covered by this splash.
+`src/components/studio/motion` exports SplashScreen, PageTransition, StaggerContainer, StaggerItem, StudioButton, StudioSkeleton and StudioToast. Sidebar links share a spring-driven active pill. Route entrances animate a stable container without remounting forms, and remove their transform on completion so fixed dialogs/context menus retain viewport positioning. Layout properties and colors are not animated. Motion is an open-source client library, not a Framer website/CMS service dependency.
+
+The native CUT React workbench is dynamically loaded only on the local Studio route. It validates worker responses, streams uploads through the existing owner-authenticated proxy, polls while jobs are active and aborts requests on unmount. No iframe or private worker credential is exposed by the default editor. Reserved skeleton geometry, actual async button states and four-second dismissible notifications cover loading and operation results. No database migration, new hosted service, private-page caching or renderer privilege is introduced.
 
 ## Remaining module contracts
 

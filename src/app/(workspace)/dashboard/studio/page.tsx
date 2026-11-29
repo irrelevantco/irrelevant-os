@@ -1,4 +1,4 @@
-import { StudioEditor } from "@/components/studio/editor";
+import { NativeStudio } from "@/components/studio/native-entry";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { requireContext } from "@/lib/context";
@@ -13,7 +13,7 @@ export default async function StudioPage() {
   if (role !== "owner")
     return <p>Studio is available to the workspace owner.</p>;
   const h = await headers();
-  const host = (h.get("host") ?? "").split(":")[0];
+  const host = new URL(`http://${h.get("host") ?? "invalid"}`).hostname;
   const local = localStudioEnabled(host);
   const projects = await db
     .from("studio_projects")
@@ -25,14 +25,18 @@ export default async function StudioPage() {
   if (projects.error) throw Error("Could not load Studio projects.");
   return (
     <>
-      <PageHeading
-        eyebrow="Studio / Powered by iRRELEVANT CUT"
-        title="Make work that moves people."
-        description="Edit clips, captions and audio with your PC. Project names sync to this workspace; media stays on the device."
-      />
+      {!local && (
+        <PageHeading
+          eyebrow="Studio / Powered by iRRELEVANT CUT"
+          title="Make work that moves people."
+          description="Edit clips, captions and audio with your PC. Project names sync to this workspace; media stays on the device."
+        />
+      )}
       {local ? (
         <>
-          <details className="mb-4 rounded-lg border border-border p-4 text-sm">
+          <h1 className="sr-only">Make work that moves people.</h1>
+          <NativeStudio key={organization.id} />
+          <details className="mt-6 rounded-lg border border-border p-4 text-sm">
             <summary className="cursor-pointer">
               Local runtime and media setup
             </summary>
@@ -44,7 +48,6 @@ export default async function StudioPage() {
               automatically. Existing CUT libraries are retained separately.
             </p>
           </details>
-          <StudioEditor />
         </>
       ) : (
         <Card className="mb-6 p-6">

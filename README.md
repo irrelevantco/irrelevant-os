@@ -131,7 +131,7 @@ Production requires `OPERATOR_EMAIL_ALLOWLIST` (exact operator emails, comma-sep
 
 ## Unified Studio development
 
-The OS now includes the CUT 0.3.0 production engine, five-choice guided navigation and Agency/Company/Creator workflow presets. Company operations store owner-only employee records and conflict-checked planned shifts separately from CRM leads. Payroll remains provider setup and schedule export preparation. See [ECOSYSTEM.md](ECOSYSTEM.md) and [docs/STUDIO.md](docs/STUDIO.md) for actual capabilities and local runtime setup.
+The OS now includes a native React CUT workbench (projects, editor, captions, tools and render queue), a shared charcoal/lime motion system, and the CUT 0.3.0 production engine, five-choice guided navigation and Agency/Company/Creator workflow presets. Company operations store owner-only employee records and conflict-checked planned shifts separately from CRM leads. Payroll remains provider setup and schedule export preparation. See [ECOSYSTEM.md](ECOSYSTEM.md) and [docs/STUDIO.md](docs/STUDIO.md) for actual capabilities and local runtime setup.
 
 Apply `20261129041700_unified_studio_company.sql` with `npm run local:migrate` for the local database. Existing data is retained. Hosted databases require the same additive migration before a new web release. The desktop includes worker source, not Python/FFmpeg binaries; it can reuse the installed CUT runtime. Hosting costs are unchanged; PC-off phone access does not include video processing.
 

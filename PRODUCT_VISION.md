@@ -20,7 +20,7 @@ The expanded founder directive is preserved in [docs/CREATOR_DIRECTIVE_2026-11-2
 | Growth | CRM, outreach, acquisition and retention | CRM, three-point review, approved outreach boundaries, meetings, five-category business audits and client report printing |
 | Operations | Business administration, tasks, estimates, invoices and costs | Agreed sales appointments and notes; operational task, contract and accounting systems remain planned |
 | Workforce | Recruitment and employee workflows | Browser-local conversion templates only; no operational HR database or native payroll processor |
-| CUT | Creative production and content infrastructure | Separate existing CUT product/recovered worker; no shared OS asset store, SSO or rendering service is claimed |
+| CUT | Creative production and content infrastructure | Native OS editing controls with an owner-authenticated local CUT worker; media stays on the PC, project labels sync through RLS |
 | Infrastructure | Ownership, access, integrations, portability and continuity | Organization RLS, encrypted Google credentials, integration controls, audit history, PWA and checked Windows updates; complete customer lifecycle/backup controls remain planned |
 
 The first market is NW Pennsylvania and SW New York: Corry, Youngsville, Warren, Erie, North East, Meadville, Cambridge Springs, Edinboro, Titusville, Oil City, Jamestown and surrounding communities. Existing regional acquisition settings also support nearby Ohio and western New York locations. Store region/category as data; do not fork the application by town.

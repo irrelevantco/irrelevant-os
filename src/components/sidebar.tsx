@@ -3,6 +3,8 @@ import Link from "next/link";
 import Form from "next/form";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { ShellEntrance } from "./studio/motion/primitives";
 import { Menu, Search, X } from "lucide-react";
 import { APP_VERSION } from "@/lib/version";
 import type { StudioWorkflow } from "@/lib/studio/contracts";
@@ -30,6 +32,8 @@ function SidebarContents({
 }) {
   const path = usePathname();
   const searchId = useId();
+  const groupId = useId();
+  const reduce = useReducedMotion();
   return (
     <>
       <div className="flex items-start justify-between gap-2 px-5 pb-5 pt-6">
@@ -80,93 +84,108 @@ function SidebarContents({
           <Search className="size-4" />
         </button>
       </Form>
-      <nav
-        aria-label="Workspace navigation"
-        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5"
-      >
-        {studioNavigation(workflow).map((group) => (
-          <div key={group.title}>
-            <p className="eyebrow mb-2 px-3 text-muted-foreground">
-              {group.title}
-            </p>
-            <div className="space-y-1">
-              {group.items.map(({ href, label, icon: Icon }) => {
-                const active =
-                  href === "/dashboard"
-                    ? path === href
-                    : path === href.split("#")[0] ||
-                      path.startsWith(`${href}/`);
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-label={label}
-                    aria-current={
-                      active
-                        ? href.includes("#")
-                          ? "location"
-                          : "page"
-                        : undefined
-                    }
-                    onNavigate={() => {
-                      if (path === href.split("#")[0]) close?.();
-                    }}
-                    className={cn(
-                      "workspace-nav-link flex min-h-10 items-center gap-3 rounded-lg border px-3 py-2.5 text-[13px] transition-colors duration-150 md:min-h-9 md:py-2",
-                      active
-                        ? "border-primary/25 bg-primary/10 text-primary"
-                        : "border-transparent text-foreground/85 hover:border-border hover:bg-secondary",
-                    )}
-                  >
-                    <Icon className="size-4 shrink-0" strokeWidth={1.6} />
-                    <span>{label}</span>
-                    <NavigationPending label={label} />
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-        <details className="mt-5">
-          <summary className="cursor-pointer rounded-lg px-3 py-3 text-xs text-muted-foreground">
-            All tools
-          </summary>
-          {navigationForWorkspace(kind, creatorOwner).map((group) => (
-            <div key={group.title} className="mt-4">
-              <p className="eyebrow px-3 text-muted-foreground">
+      <LayoutGroup id={groupId}>
+        <nav
+          aria-label="Workspace navigation"
+          className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5"
+        >
+          {studioNavigation(workflow).map((group) => (
+            <div key={group.title}>
+              <p className="eyebrow mb-2 px-3 text-muted-foreground">
                 {group.title}
               </p>
-              {group.items
-                .filter(
-                  (item) =>
-                    !studioNavigation(workflow)[0].items.some(
-                      (primary) => primary.href === item.href,
-                    ),
-                )
-                .map(({ href, label, icon: Icon }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    onNavigate={() => {
-                      if (path === href.split("#")[0]) close?.();
-                    }}
-                    aria-label={label}
-                    aria-current={
-                      path === href || path.startsWith(`${href}/`)
-                        ? "page"
-                        : undefined
-                    }
-                    className="workspace-nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] text-foreground/85 hover:bg-secondary"
-                  >
-                    <Icon className="size-4" />
-                    <span>{label}</span>
-                    <NavigationPending label={label} />
-                  </Link>
-                ))}
+              <div className="space-y-1">
+                {group.items.map(({ href, label, icon: Icon }) => {
+                  const active = href.endsWith("#schedule")
+                    ? false
+                    : href === "/dashboard"
+                      ? path === href
+                      : path === href.split("#")[0] ||
+                        path.startsWith(`${href}/`);
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      aria-label={label}
+                      aria-current={
+                        active
+                          ? href.includes("#")
+                            ? "location"
+                            : "page"
+                          : undefined
+                      }
+                      onNavigate={() => {
+                        if (path === href.split("#")[0]) close?.();
+                      }}
+                      className={cn(
+                        "workspace-nav-link flex min-h-10 items-center gap-3 rounded-lg border px-3 py-2.5 text-[13px] transition-colors duration-150 md:min-h-9 md:py-2",
+                        active
+                          ? "border-transparent text-primary"
+                          : "border-transparent text-foreground/85 hover:border-border hover:bg-secondary",
+                      )}
+                    >
+                      {active && (
+                        <motion.span
+                          aria-hidden="true"
+                          className="studio-active-pill"
+                          layoutId="active-nav-pill"
+                          transition={
+                            reduce
+                              ? { duration: 0.15 }
+                              : { type: "spring", stiffness: 380, damping: 32 }
+                          }
+                        />
+                      )}
+                      <Icon className="size-4 shrink-0" strokeWidth={1.6} />
+                      <span>{label}</span>
+                      <NavigationPending label={label} />
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           ))}
-        </details>
-      </nav>
+          <details className="mt-5">
+            <summary className="cursor-pointer rounded-lg px-3 py-3 text-xs text-muted-foreground">
+              All tools
+            </summary>
+            {navigationForWorkspace(kind, creatorOwner).map((group) => (
+              <div key={group.title} className="mt-4">
+                <p className="eyebrow px-3 text-muted-foreground">
+                  {group.title}
+                </p>
+                {group.items
+                  .filter(
+                    (item) =>
+                      !studioNavigation(workflow)[0].items.some(
+                        (primary) => primary.href === item.href,
+                      ),
+                  )
+                  .map(({ href, label, icon: Icon }) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      onNavigate={() => {
+                        if (path === href.split("#")[0]) close?.();
+                      }}
+                      aria-label={label}
+                      aria-current={
+                        path === href || path.startsWith(`${href}/`)
+                          ? "page"
+                          : undefined
+                      }
+                      className="workspace-nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] text-foreground/85 hover:bg-secondary"
+                    >
+                      <Icon className="size-4" />
+                      <span>{label}</span>
+                      <NavigationPending label={label} />
+                    </Link>
+                  ))}
+              </div>
+            ))}
+          </details>
+        </nav>
+      </LayoutGroup>
       <div className="shrink-0 border-t border-border p-4">
         <div className="rounded-lg border border-border bg-card/50 px-3 py-3">
           <p className="flex items-center gap-2 text-xs font-semibold">
@@ -237,14 +256,16 @@ export function Sidebar({
     <>
       <aside
         aria-label="Workspace sidebar"
-        className="fixed inset-y-0 left-0 z-30 hidden w-[216px] flex-col border-r border-border bg-[#131411] md:flex"
+        className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col border-r border-border bg-card md:flex"
       >
-        <SidebarContents
-          organization={organization}
-          kind={kind}
-          creatorOwner={creatorOwner}
-          workflow={workflow}
-        />
+        <ShellEntrance part="rail" className="flex h-full min-h-0 flex-col">
+          <SidebarContents
+            organization={organization}
+            kind={kind}
+            creatorOwner={creatorOwner}
+            workflow={workflow}
+          />
+        </ShellEntrance>
       </aside>
       <button
         ref={trigger}

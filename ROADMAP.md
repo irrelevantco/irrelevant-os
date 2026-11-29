@@ -31,7 +31,7 @@ Prioritize from authorized demand records: operational tasks/reminders, subscrip
 
 Expand the guided assistant only with scoped data access, auditable proposals and separately authorized actions. Current rules/local/optional-provider boundaries remain. Reliable unattended workers need an explicit hosting/cost decision; free sleeping Render is not an always-on worker.
 
-Integrate CUT through defined local/remote worker, storage, identity and budget contracts. Existing separate creative functionality must remain usable. FCPXML, hosted rendering and social publishing are not implemented by the audit increment.
+CUT is integrated through native OS editing controls and a tenant-scoped local worker. Preserve the existing standalone library while extending asset migration, phone-triggered PC work and delivery contracts. FCPXML, hosted rendering and social publishing remain future work.
 
 ## Phase 4 — Opt-in regional network
 

@@ -1,3 +1,13 @@
+# Native Studio / 0.6.0
+
+CUT now uses native OS controls instead of an embedded legacy interface. Create projects, upload footage, edit captions and clips, approve render selections, run the six media tools and download real exports from Projects, Editor, Tools and Render queue.
+
+The shared workspace uses matte charcoal, electric lime, a 240-pixel sidebar, a cold-load branded splash, route/card entrances, reserved loading skeletons and operation notifications. Reduced motion removes spatial movement and shimmer. Navigation preserves forms and does not replay the splash.
+
+Processing still runs on your PC with the existing local Python/FFmpeg runtime. The phone application shows CRM, company operations and synced project labels; it does not render footage with the PC off. No database migration, new provider, hosting charge, email or billing change is required by this update. Existing media, leads and accounts are preserved. See [STUDIO.md](STUDIO.md) for runtime setup.
+
+---
+
 # Unified Studio / 0.5.0
 
 CUT production now lives inside iRRELEVANT OS: source projects, clip editing, captions, local renders, audio and editing tools. The application has five main navigation choices and guided Agency/Company/Creator presets; **All tools** keeps the existing CRM and acquisition features available.

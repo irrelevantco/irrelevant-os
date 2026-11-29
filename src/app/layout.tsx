@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { PwaRegistration } from "@/components/pwa";
+import { StudioMotionProvider } from "@/components/studio/motion/provider";
 import { StartupSplash } from "@/components/startup-splash";
 export const metadata: Metadata = {
   title: {
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#101110",
+  themeColor: "#0D0E0D",
 };
 export default function RootLayout({
   children,
@@ -29,18 +30,20 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <StartupSplash />
-        <noscript>
-          <style>{`.startup-splash { display: none !important; }`}</style>
-        </noscript>
-        <a
-          href="#main"
-          className="sr-only z-50 bg-primary p-3 text-primary-foreground focus:not-sr-only focus:fixed"
-        >
-          Skip to content
-        </a>
-        {children}
-        <PwaRegistration />
+        <StudioMotionProvider>
+          <StartupSplash />
+          <noscript>
+            <style>{`.startup-splash { display: none !important; }`}</style>
+          </noscript>
+          <a
+            href="#main"
+            className="sr-only z-50 bg-primary p-3 text-primary-foreground focus:not-sr-only focus:fixed"
+          >
+            Skip to content
+          </a>
+          {children}
+          <PwaRegistration />
+        </StudioMotionProvider>
       </body>
     </html>
   );

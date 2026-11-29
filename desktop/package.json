@@ -1,7 +1,7 @@
 {
   "name": "irrelevant-os-personal",
   "productName": "iRRELEVANT OS",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "main": "main.cjs",
   "dependencies": {

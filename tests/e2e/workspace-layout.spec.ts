@@ -49,7 +49,7 @@ test("CUT-style sidebar fits split windows and the phone menu preserves the curr
     expect(second!.y).toBeGreaterThan(first!.y);
     expect(
       (await page.locator("main#main").boundingBox())!.x,
-    ).toBeGreaterThanOrEqual(216);
+    ).toBeGreaterThanOrEqual(240);
     if (size.width === 960)
       await page.screenshot({
         path: info.outputPath("cut-style-split-window.png"),

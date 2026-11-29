@@ -1,7 +1,8 @@
 "use client";
 import { cloneElement, useActionState, useId, type ReactElement } from "react";
 import { useFormStatus } from "react-dom";
-import { ArrowUpRight, LoaderCircle, Plus } from "lucide-react";
+import { StudioButton } from "./studio/motion/button";
+import { ArrowUpRight, Plus } from "lucide-react";
 import {
   addNote,
   createOrganization,
@@ -14,7 +15,6 @@ import {
 } from "@/app/actions";
 import { STATUSES, type ActionState } from "@/lib/domain";
 import type { Business, Lead } from "@/lib/data";
-import { Button } from "./ui/button";
 import { Input, Select, Textarea } from "./ui/input";
 export function Submit({
   children,
@@ -27,10 +27,14 @@ export function Submit({
 }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending || disabled} className={className}>
-      {pending ? <LoaderCircle className="animate-spin" /> : null}
+    <StudioButton
+      type="submit"
+      disabled={disabled}
+      busy={pending}
+      className={className}
+    >
       {pending ? "Saving…" : children}
-    </Button>
+    </StudioButton>
   );
 }
 export function Feedback({ state }: { state: ActionState }) {

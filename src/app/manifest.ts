@@ -4,12 +4,12 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "iRRELEVANT OS",
     short_name: "iRRELEVANT",
-    description: "Build your position. Your client acquisition workspace.",
+    description: "Build your position. Your business and brand studio.",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
-    background_color: "#101110",
-    theme_color: "#101110",
+    background_color: "#0d0e0d",
+    theme_color: "#0d0e0d",
     icons: [
       {
         src: "/icon-192.png",
