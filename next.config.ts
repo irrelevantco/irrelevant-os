@@ -3,7 +3,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: ["127.0.0.1"],
   output: "standalone",
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" },
+    turbopackFileSystemCacheForDev: process.env.IR_DISABLE_DEV_CACHE !== "true",
+  },
   outputFileTracingIncludes: {
     "/*": [
       "./data/imports/*.csv",

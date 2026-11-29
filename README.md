@@ -136,3 +136,5 @@ The OS now includes a native React CUT workbench (projects, editor, captions, to
 Apply `20261129041700_unified_studio_company.sql` with `npm run local:migrate` for the local database. Existing data is retained. Hosted databases require the same additive migration before a new web release. The desktop includes worker source, not Python/FFmpeg binaries; it can reuse the installed CUT runtime. Hosting costs are unchanged; PC-off phone access does not include video processing.
 
 `npm run test:studio` checks local company permissions and shift concurrency. The full local media browser test requires `IR_STUDIO_TEST=true`, a configured Python environment and offline speech model; it is explicitly skipped without them. No production fixtures are created.
+
+On a development machine with limited disk space, set `IR_DISABLE_DEV_CACHE=true` to skip the optional Turbopack disk cache. This trades warm restarts for lower temporary storage use; it does not change application data or production behavior. Motion library notices are served at `/licenses/motion.txt`.
