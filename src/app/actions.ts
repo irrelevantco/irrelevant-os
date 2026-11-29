@@ -16,6 +16,8 @@ import {
   type ActionState,
 } from "@/lib/domain";
 
+import { workspaceKindSchema } from "@/lib/creator/contracts";
+import { missingDatabaseMigration } from "@/lib/database-failure";
 import { operatorAllowed } from "@/lib/operator-access";
 function databaseMessage(code?: string) {
   if (code === "23505")
@@ -104,13 +106,28 @@ export async function createOrganization(
   const { db } = await requireUser();
   const parsed = organizationSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: validationMessage(parsed.error) };
-  const { data, error } = await db.rpc("create_organization", {
-    organization_name: parsed.data.name,
-  });
+  const kind = workspaceKindSchema.safeParse(
+    form.get("workspace_kind") || "business",
+  );
+  if (!kind.success) return { error: "Choose Business, Creator or Agency." };
+  const { data, error } =
+    kind.data === "business"
+      ? await db.rpc("create_organization", {
+          organization_name: parsed.data.name,
+        })
+      : await db.rpc("create_typed_workspace", {
+          workspace_name: parsed.data.name,
+          kind: kind.data,
+        });
+  if (missingDatabaseMigration(error))
+    return {
+      error:
+        "Apply the Creator foundation database update before creating Creator or Agency workspaces. Existing Business workspace creation remains available.",
+    };
   if (error || !data) return { error: databaseMessage(error?.code) };
   (await cookies()).set("ir_org", data, orgCookie);
   revalidatePath("/dashboard", "layout");
-  redirect("/dashboard");
+  redirect(kind.data === "creator" ? "/dashboard/creator" : "/dashboard");
 }
 export async function switchOrganization(form: FormData) {
   const { db, user } = await requireUser();

@@ -1,3 +1,4 @@
+import type { WorkspaceKind } from "./creator/fields";
 import {
   Activity,
   ClipboardCheck,
@@ -13,6 +14,7 @@ import {
   Settings2,
   UsersRound,
   Workflow,
+  UserRound,
 } from "lucide-react";
 
 export const workspaceNavigation = [
@@ -73,7 +75,27 @@ export const workspaceNavigation = [
   },
 ];
 
+export function navigationForWorkspace(kind: WorkspaceKind, owner: boolean) {
+  if (kind !== "creator" || !owner) return workspaceNavigation;
+  return [
+    {
+      ...workspaceNavigation[0],
+      items: [
+        workspaceNavigation[0].items[0],
+        {
+          href: "/dashboard/creator",
+          label: "Creator profile",
+          icon: UserRound,
+        },
+        ...workspaceNavigation[0].items.slice(1),
+      ],
+    },
+    ...workspaceNavigation.slice(1),
+  ];
+}
 export function workspaceLocation(path: string) {
+  if (path === "/dashboard/creator" || path.startsWith("/dashboard/creator/"))
+    return { group: "Creator", label: "Creator profile" };
   for (const group of workspaceNavigation) {
     const item = group.items.find((item) =>
       item.href === "/dashboard"

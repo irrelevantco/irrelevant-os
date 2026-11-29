@@ -1,3 +1,5 @@
+import { workspaceExperience, creatorProfile } from "@/lib/creator/data";
+import { WorkspaceExperienceForm } from "@/components/creator/forms";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { requireContext } from "@/lib/context";
 import { PageHeading } from "@/components/page-heading";
@@ -9,6 +11,9 @@ import Link from "next/link";
 export const metadata = { title: "Settings" };
 export default async function Settings() {
   const { organization, user, role } = await requireContext();
+  const experience = await workspaceExperience();
+  const profile =
+    role === "owner" && !experience.missing ? await creatorProfile() : null;
   const backend = supabaseConfig().url;
   const appUrl = process.env.APP_URL;
   const hostedUrl =
@@ -23,6 +28,38 @@ export default async function Settings() {
         description="Manage your organization and keep your workspace in order."
       />
       <div className="grid max-w-5xl gap-6 lg:grid-cols-2">
+        <Card className="p-6">
+          <h2 className="mb-4 font-medium">Workspace experience</h2>
+          <p className="mb-4 text-sm text-muted-foreground">
+            One account can own separate Business, Creator and Agency
+            workspaces. Experience choices do not change membership roles,
+            billing, visibility or automation settings. Platform administration
+            is not self-service.
+          </p>
+          {experience.missing ? (
+            <p className="text-sm">
+              Apply the creator-foundation database update before changing
+              experiences.
+            </p>
+          ) : role === "owner" ? (
+            <WorkspaceExperienceForm
+              kind={experience.kind}
+              revision={experience.revision}
+            />
+          ) : (
+            <p className="capitalize">
+              {experience.kind} · Ask the owner to change this experience.
+            </p>
+          )}
+          {(experience.kind === "creator" || profile) && role === "owner" && (
+            <Link
+              className="mt-4 block text-sm text-primary underline"
+              href="/dashboard/creator"
+            >
+              Open private creator profile
+            </Link>
+          )}
+        </Card>
         <Card className="p-6">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-base font-medium">Organization</h2>

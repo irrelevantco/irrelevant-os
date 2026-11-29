@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.1 — Creator shared foundation (development, 2026-11-28)
+
+- Added Business/Creator/Agency experiences under the existing identity, membership and mobile workspace switcher, with no self-assigned platform-administrator role.
+- Added private creator professional/onboarding drafts, self-reported credits, availability, proposed rates, goals and manual milestone/progress tracking.
+- Added owner-only JSON export independent of paid membership and current workspace kind, expected revisions, concurrent-edit protection and private history.
+- Preserved current CRM, audit, outreach and payment boundaries; no profile, opportunity, installer, campaign or billing plan was published/activated.
+- Added the creator/network/marketplace/matching/membership/community/pilot documentation and kept the business-first revenue backlog in place.
+- Added creator Data API/security and desktop/mobile flow tests, plus old-schema updater coverage.
+
+Migration: `20261129013053_creator_workspace_foundation.sql`. No new credentials or provider dependency. Public profiles, marketplace, matching, full creator roles, CUT integration and regulated financial features remain future stages. See [docs/CREATOR_FOUNDATION.md](docs/CREATOR_FOUNDATION.md).
+
 ## 0.4.0 — Independent business revenue foundation (2026-11-28)
 
 - Adopted the enterprise-infrastructure product vision and documented a phased six-module roadmap, managed-service pricing experiments, market-validation workflow, repository assessment and security boundaries.

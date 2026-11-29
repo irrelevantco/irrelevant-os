@@ -1,3 +1,4 @@
+import { workspaceExperience } from "@/lib/creator/data";
 import { headers } from "next/headers";
 import { AcquisitionRunner } from "@/components/acquisition/runner";
 import { LogOut, Plus } from "lucide-react";
@@ -15,6 +16,7 @@ export default async function WorkspaceLayout({
   children: React.ReactNode;
 }) {
   const { db, organization, memberships, role } = await requireContext();
+  const experience = await workspaceExperience();
   const automatic =
     role === "owner"
       ? await db.rpc("acquisition_state", {
@@ -47,8 +49,18 @@ export default async function WorkspaceLayout({
       <div className="min-w-0 md:ml-[216px]">
         <header className="flex min-h-[72px] flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3 md:px-7">
           <div className="flex min-w-0 items-center gap-3">
-            <Sidebar organization={organization.name} />
+            <Sidebar
+              organization={organization.name}
+              kind={experience.kind}
+              creatorOwner={role === "owner"}
+            />
             <WorkspaceBreadcrumb />
+            <span
+              className="text-[10px] capitalize text-muted-foreground"
+              aria-label="Current workspace experience"
+            >
+              {experience.kind} workspace
+            </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {memberships.length > 1 && (

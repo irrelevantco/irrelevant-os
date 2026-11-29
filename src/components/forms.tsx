@@ -33,7 +33,7 @@ export function Submit({
     </Button>
   );
 }
-function Feedback({ state }: { state: ActionState }) {
+export function Feedback({ state }: { state: ActionState }) {
   return (
     <div aria-live="polite">
       {state.error && (
@@ -147,6 +147,15 @@ export function OrganizationForm({ name }: { name?: string }) {
           maxLength={100}
         />
       </Field>
+      {!name && (
+        <Field label="New workspace experience">
+          <Select name="workspace_kind" defaultValue="business">
+            <option value="business">Business</option>
+            <option value="creator">Creator</option>
+            <option value="agency">Agency</option>
+          </Select>
+        </Field>
+      )}
       <Feedback state={state} />
       <Submit>
         {name ? "Save organization" : "Create organization"}

@@ -28,6 +28,7 @@ jobs:
       - run: npm run test:rls
       - run: npm run test:imports
       - run: npm run test:import-performance
+      - run: npm run test:creator
       - run: npm run test:business-audits
       - run: npm run test:agents
       - run: npm run test:acquisition

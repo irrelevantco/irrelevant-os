@@ -1,3 +1,13 @@
+This increment adds **Business / Creator / Agency workspace experiences** under the existing login. Choose the experience when creating a workspace, or change it in Settings as its owner. Existing organizations default to Business. Experiences preserve data and owner/member permissions; Agency does not grant platform administration or new billing authority.
+
+Creator owners can save a **private creator profile** with professional identity, self-reported credits/services, authorized links, availability, proposed rates, personal goals and an editable milestone/progress note. Export the saved profile as JSON without a paid subscription, including after changing back to Business or Agency. Type changes preserve the profile; choose Creator again to edit. Profiles and income goals stay owner-only. No public storefront, marketplace, matching, verified credential, paid plan or CUT integration is enabled.
+
+**After a subsequently approved release:** local Windows connections need the additive database update through **Workspace → Update local database…**, with existing Docker containers running. Hosted migration is separate. App updates do not copy local data to hosted accounts. No new API keys or paid service are needed.
+
+---
+
+Previous business-foundation update:
+
 This update adds the **iRRELEVANT CO. Command center**, **Business audits** and **Market demand** to the existing CRM. Open a lead to create a five-category audit covering Revenue, Expenses, Workforce, Operations, and Ownership and Infrastructure. Save sourced findings or owner-interview evidence, transparent economic assumptions, proposed service pricing and prioritized recommendations. A complete verified assessment can produce an operator health score; partial coverage stays unscored.
 
 Client report export requires explicit approval of the saved revision. Use **Print / Save as PDF** on the approved report. Private interview notes and unverified observations are excluded from the rendered client report. Editing clears approval. The existing three-point Growth Review and email sending approvals remain separate.
