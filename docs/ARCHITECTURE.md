@@ -91,3 +91,9 @@ The owner-session heartbeat runs bounded discovery/research plus at most one ema
 ## Guided operations
 
 The iR Agent route presents a closed set of task choices over the existing server actions and permission gates; it is a deterministic workflow interface. The prior controls remain under `/dashboard/agents/advanced`. Shared campaign presentation avoids separate approval implementations. Additive schedule fields enforce bounded weekday windows and cadence at the database claim/tick boundaries. See GUIDED_ASSISTANT.md.
+
+## Unified Studio boundary
+
+The user requested a merged application, superseding earlier separate-app plans. `modules/cut` vendors the recovered CUT 0.3.0 source from the user's Windows installer. The Next.js owner-authenticated proxy streams media to one loopback Python worker with an ephemeral server-only token. Every request derives organization membership again; worker roots are keyed by backend URL and organization. Token/session exchange, arbitrary proxy destinations and public worker credentials are disabled. An active job/request blocks workspace switching. The child watches stdin EOF for parent shutdown.
+
+Rendering is local only. Render continues to host the web shell and Supabase stores owner-only project labels. No cloud worker, new hosting tier, media bucket or remote-control bridge is introduced. `studio_preferences` selects a presentation workflow without changing roles or CRM schemas. Distinct employee/shift tables implement the first company module. See STUDIO.md for limits and runtime installation.

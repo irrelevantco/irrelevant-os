@@ -9,6 +9,10 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      studio_projects: { Row: {id: string; organization_id: string; name: string; client: string; updated_at: string}; Insert: {id: string; organization_id: string; name: string; client?: string; updated_at?: string}; Update: Partial<{id: string; organization_id: string; name: string; client?: string; updated_at?: string}>; Relationships: [] };
+      company_shifts: { Row: {id: string; organization_id: string; employee_id: string; starts_at: string; ends_at: string; status: string; created_at: string}; Insert: {id?: string; organization_id: string; employee_id: string; starts_at: string; ends_at: string; status?: string; created_at?: string}; Update: Partial<{id?: string; organization_id: string; employee_id: string; starts_at: string; ends_at: string; status?: string; created_at?: string}>; Relationships: [] };
+      company_employees: { Row: {id: string; organization_id: string; name: string; work_email: string; employee_code: string; department: string; status: string; created_at: string}; Insert: {id?: string; organization_id: string; name: string; work_email?: string; employee_code?: string; department?: string; status?: string; created_at?: string}; Update: Partial<{id?: string; organization_id: string; name: string; work_email?: string; employee_code?: string; department?: string; status?: string; created_at?: string}>; Relationships: [] };
+      studio_preferences: { Row: {organization_id: string; workflow: string; payroll_provider: string; payroll_cadence: string; updated_at: string}; Insert: {organization_id: string; workflow?: string; payroll_provider?: string; payroll_cadence?: string; updated_at?: string}; Update: Partial<{organization_id: string; workflow?: string; payroll_provider?: string; payroll_cadence?: string; updated_at?: string}>; Relationships: [] };
       workspace_experiences: {
         Row: {organization_id: string; kind: string; revision: number; updated_at: string};
         Insert: {organization_id: string; kind: string; revision?: number; updated_at?: string};

@@ -63,3 +63,9 @@ Next acceptance work: owner validates real contacts/research and a small campaig
 ## November 24 business-model proposal
 
 Use the guided-operator direction in [OPERATOR_BUSINESS_MODEL.md](OPERATOR_BUSINESS_MODEL.md): prove one local-business growth workflow, add verified payments and reliable hosted processing, then validate paid supported pilots. The immediate acceptance gate is reliable large-batch import. Public pricing, natural-language agents, licensing and broader company modules are not implemented by this proposal.
+
+## Unified business/brand Studio increment
+
+Implemented in the development branch: same-repository CUT module and owner-authenticated local processing, project-label sync, five-choice primary navigation with all legacy tools retained, deterministic next-action suggestions, persisted workflow/payroll-setup preferences, separate owner-only employees and Eastern-Time shift scheduling/cancellation/export. These supersede older statements that no company operational tables or CUT integration exist.
+
+Next gates: native fresh Windows runtime/setup verification and packaged end-to-end media testing; explicit release authorization and hosted migration/deployment; optional reviewed old-CUT-library import; bounded phone-to-PC queue bridge only if requested; worked-time approval and provider-specific payroll exports before payroll execution. Membership, Exchange, public creator network, rewards/payouts and employee self-service remain future work.

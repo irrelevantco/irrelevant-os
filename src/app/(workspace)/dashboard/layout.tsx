@@ -1,3 +1,4 @@
+import { studioPreferences } from "@/lib/studio/data";
 import { workspaceExperience } from "@/lib/creator/data";
 import { headers } from "next/headers";
 import { AcquisitionRunner } from "@/components/acquisition/runner";
@@ -17,6 +18,7 @@ export default async function WorkspaceLayout({
 }) {
   const { db, organization, memberships, role } = await requireContext();
   const experience = await workspaceExperience();
+  const setup = await studioPreferences();
   const automatic =
     role === "owner"
       ? await db.rpc("acquisition_state", {
@@ -53,6 +55,7 @@ export default async function WorkspaceLayout({
               organization={organization.name}
               kind={experience.kind}
               creatorOwner={role === "owner"}
+              workflow={setup.workflow}
             />
             <WorkspaceBreadcrumb />
             <span
@@ -93,9 +96,21 @@ export default async function WorkspaceLayout({
               Private workspace
             </span>
             <Button asChild size="sm">
-              <Link href="/dashboard/leads/new">
+              <Link
+                href={
+                  setup.workflow === "company"
+                    ? "/dashboard/company#people"
+                    : setup.workflow === "creator"
+                      ? "/dashboard/studio"
+                      : "/dashboard/leads/new"
+                }
+              >
                 <Plus />
-                New business
+                {setup.workflow === "company"
+                  ? "Add employee"
+                  : setup.workflow === "creator"
+                    ? "Create content"
+                    : "New business"}
               </Link>
             </Button>
             <form action={signOut}>

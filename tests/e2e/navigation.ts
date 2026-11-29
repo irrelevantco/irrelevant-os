@@ -23,10 +23,14 @@ export async function openWorkspaceNavigation(page: Page) {
 
 export async function navigateWorkspace(page: Page, label: string) {
   await openWorkspaceNavigation(page);
-  await page
-    .getByRole("navigation", { name: "Workspace navigation", exact: true })
-    .getByRole("link", { name: label, exact: true })
-    .click();
+  const navigation = page.getByRole("navigation", {
+    name: "Workspace navigation",
+    exact: true,
+  });
+  const link = navigation.getByRole("link", { name: label, exact: true });
+  if (!(await link.isVisible()))
+    await navigation.getByText("All tools", { exact: true }).click();
+  await link.click();
   await expect(
     page.getByRole("dialog", { name: "Workspace menu", exact: true }),
   ).toBeHidden();

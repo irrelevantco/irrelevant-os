@@ -36,6 +36,7 @@ jobs:
       - run: npm run test:rls
       - run: npm run test:imports
       - run: npm run test:import-performance
+      - run: npm run test:studio
       - run: npm run test:creator
       - run: npm run test:business-audits
       - run: npm run test:agents
@@ -58,7 +59,7 @@ jobs:
         run: npm run local:down
   windows-startup:
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

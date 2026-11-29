@@ -82,3 +82,9 @@ A lead has one editable business audit, separate from `growth_reviews`. Approval
 ## Creator shared foundation (0.4.1)
 
 `20261129013053_creator_workspace_foundation.sql` adds `workspace_experiences`, `creator_profiles` and `creator_profile_history`, each keyed to its organization with RLS. Workspace kind metadata is member-readable; profiles/history are owner-only. Direct client DML is revoked. Typed organization creation, owner-only experience changes and private profile writes use revision-aware RPCs; profile saves serialize on the organization row and append private actor-attributed history. General activity contains field names only. See [CREATOR_FOUNDATION.md](CREATOR_FOUNDATION.md) for schemas, export/privacy and migration checks.
+
+## Studio and company operations
+
+`20261129041700_unified_studio_company.sql` adds four RLS tables: `studio_preferences`, `company_employees`, `company_shifts`, `studio_projects`. Authenticated owners alone may select/insert/update their rows; anonymous users, other organizations and ordinary members cannot. Delete is not granted: employees become inactive and shifts are cancelled. An immutable-organization audit trigger checks the owner and records field-neutral actor events. No new public definer RPC is exposed.
+
+Employee codes are unique per organization ignoring case. Shifts use a composite organization/employee foreign key, positive durations up to 24 hours, an employee-row lock and an overlap trigger, protecting concurrent inserts. Project metadata uses `(organization_id, engine_id)` identity and contains labels only. Preferences are separate from `workspace_experiences`: kind describes the workspace, while workflow chooses its navigation. Neither changes authorization. Migration repair applies this additively; no existing prospect is deleted or rewritten.
