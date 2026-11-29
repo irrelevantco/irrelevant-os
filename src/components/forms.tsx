@@ -1,6 +1,14 @@
 "use client";
-import { cloneElement, useActionState, useId, type ReactElement } from "react";
+import {
+  cloneElement,
+  useActionState,
+  useId,
+  useEffect,
+  useRef,
+  type ReactElement,
+} from "react";
 import { useFormStatus } from "react-dom";
+import { useStudioNotice } from "./studio/motion/provider";
 import { StudioButton } from "./studio/motion/button";
 import { ArrowUpRight, Plus } from "lucide-react";
 import {
@@ -38,6 +46,14 @@ export function Submit({
   );
 }
 export function Feedback({ state }: { state: ActionState }) {
+  const notify = useStudioNotice();
+  const last = useRef(state.success);
+  useEffect(() => {
+    // Inline feedback already announces this result. Keep the toast visual only.
+    if (state.success && state.success !== last.current)
+      notify(`Saved · ${state.success}`, "success", false);
+    last.current = state.success;
+  }, [state.success, notify]);
   return (
     <div aria-live="polite">
       {state.error && (

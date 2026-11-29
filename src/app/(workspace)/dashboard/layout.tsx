@@ -1,3 +1,5 @@
+import { AgentProvider } from "@/components/chat/provider";
+import { AgentDock } from "@/components/chat/composer";
 import { studioPreferences } from "@/lib/studio/data";
 import { workspaceExperience } from "@/lib/creator/data";
 import { headers } from "next/headers";
@@ -17,7 +19,7 @@ export default async function WorkspaceLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { db, organization, memberships, role } = await requireContext();
+  const { db, organization, memberships, role, user } = await requireContext();
   const experience = await workspaceExperience();
   const setup = await studioPreferences();
   const automatic =
@@ -38,8 +40,10 @@ export default async function WorkspaceLayout({
     (engine?.data as { enabled?: boolean } | null)?.enabled === true ||
     (automatic?.data as { settings?: { enabled?: boolean } } | null)?.settings
       ?.enabled === true;
-  return (
-    <div className="workspace-shell min-h-screen">
+  const shell = (
+    <div
+      className={`workspace-shell min-h-screen ${role === "owner" ? "ir-has-agent" : ""}`}
+    >
       {role === "owner" && automaticEnabled && (
         <AcquisitionRunner
           desktop={
@@ -139,6 +143,7 @@ export default async function WorkspaceLayout({
             <WorkspaceTransition>{children}</WorkspaceTransition>
           </ShellEntrance>
         </main>
+        {role === "owner" && <AgentDock />}
         <footer className="mx-5 flex flex-wrap justify-between gap-2 border-t border-border py-5 text-[10px] text-muted-foreground md:mx-7">
           <span>iRRELEVANT OS / Build your position.</span>
           <span>
@@ -155,5 +160,15 @@ export default async function WorkspaceLayout({
         </footer>
       </div>
     </div>
+  );
+  return role === "owner" ? (
+    <AgentProvider
+      key={`${organization.id}:${user.id}`}
+      organizationId={organization.id}
+    >
+      {shell}
+    </AgentProvider>
+  ) : (
+    shell
   );
 }

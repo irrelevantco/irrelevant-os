@@ -147,6 +147,12 @@ test("CSV preview, mapping, import, research approval and draft preparation", as
     .toBeLessThanOrEqual(page.viewportSize()!.width);
   await navigateWorkspace(page, "iR Agent");
   await page
+    .getByText("Existing workflows and approvals", { exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: "Work and approvals", exact: true })
+    .click();
+  await page
     .getByRole("link", { name: "Advanced preparation controls", exact: true })
     .click();
   await expect(

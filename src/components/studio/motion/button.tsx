@@ -1,6 +1,7 @@
 "use client";
 import { type ComponentProps } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/components/interaction/preferences";
 import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 export function StudioButton({
@@ -25,8 +26,6 @@ export function StudioButton({
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       initial={false}
-      whileHover={reduce || busy || disabled ? undefined : { scale: 1.02 }}
-      whileTap={reduce || busy || disabled ? undefined : { scale: 0.97 }}
       transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
       className={cn("studio-button", `studio-button-${variant}`, className)}
     >

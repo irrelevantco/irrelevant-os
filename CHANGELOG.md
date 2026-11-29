@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Conversational Agent and motion craft
+
+- Added one app-wide composer and private persistent chat with real workspace metrics, configurable Ollama/OpenAI streaming, explicit owner notes and bounded read/proposal tools. The default workspace guide is transparently rule-based; no weights are trained or bundled.
+- Preserved existing manual research, discovery, outreach, campaign and meeting controls at `/dashboard/agents/workflows`. Proposals require a click; email/campaign approval stays outside chat.
+- Added six author-and-owner-scoped RLS tables, idempotent turns, response leases, one-time action claims and serialized finite paid allowances. Paid API use is off by default, without automatic fallback or retry.
+- Put Command center and real KPIs first. Added reduced-motion-aware focus glow, opt-in letter pop, binary controls, tooltip/menu/dialog/drawer presence, real-number updates, toasts, shared pills and module/starters galleries. Removed routine card/button scaling and cold-shell choreography.
+- Added transport, privacy, RLS, allowance, additive-upgrade and responsive browser coverage. See [the A–E motion specification](docs/MOTION_LANGUAGE.md) and [Agent setup](docs/IR_AGENT_CHAT.md).
+
+Migration: `20261129153910_agent_chat_workspace_memory.sql`. This development entry does not mean the hosted migration, deployment or Windows installer has been published.
+
 ## 0.4.1 — Creator shared foundation (development, 2026-11-28)
 
 - Added Business/Creator/Agency experiences under the existing identity, membership and mobile workspace switcher, with no self-assigned platform-administrator role.

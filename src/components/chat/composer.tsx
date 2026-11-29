@@ -1,0 +1,141 @@
+"use client";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { ArrowUp, Square, Settings2 } from "lucide-react";
+import { STARTERS } from "@/lib/chat/contracts";
+import { PopInput } from "@/components/interaction/pop-input";
+import { useExpressiveInput } from "@/components/interaction/preferences";
+import { Tooltip } from "@/components/interaction/tooltip";
+import { useAgent } from "./provider";
+import { AgentSettings } from "./settings";
+export function AgentComposer({ dock = false }: { dock?: boolean }) {
+  const agent = useAgent();
+  const [focused, setFocused] = useState(false);
+  const [settings, setSettings] = useState(false);
+  const [expressive] = useExpressiveInput();
+  const provider = agent.state?.settings.provider;
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!focused || !viewport) return;
+    const sync = () =>
+      document.documentElement.style.setProperty(
+        "--ir-keyboard-inset",
+        `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`,
+      );
+    sync();
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      viewport.removeEventListener("scroll", sync);
+      document.documentElement.style.removeProperty("--ir-keyboard-inset");
+    };
+  }, [focused]);
+  const name = agent.loading
+    ? "Loading agent…"
+    : !agent.state
+      ? "Agent unavailable"
+      : provider === "ollama"
+        ? `Ollama · ${agent.state?.settings.model || "choose model"}`
+        : provider === "openai"
+          ? "OpenAI · bounded API"
+          : "Workspace guide";
+  return (
+    <div
+      className={`ir-composer ${dock ? "ir-composer-floating" : ""}`}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+          setFocused(false);
+      }}
+    >
+      {focused && (
+        <div className="ir-prompt-chips" aria-label="Agent quick prompts">
+          {STARTERS.map((prompt) => (
+            <button
+              key={prompt}
+              type="button"
+              disabled={agent.busy || agent.loading}
+              onClick={() => void agent.submit(prompt)}
+            >
+              {prompt}
+            </button>
+          ))}
+        </div>
+      )}
+      <form
+        aria-label={dock ? "Workspace agent composer" : "Agent chat composer"}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void agent.submit();
+        }}
+      >
+        <Tooltip label="Model, memory and motion settings">
+          <button
+            type="button"
+            className="ir-icon-button"
+            aria-label="Agent settings"
+            onClick={() => setSettings(true)}
+          >
+            <Settings2 size={17} />
+          </button>
+        </Tooltip>
+        <PopInput
+          aria-label="Message iR Agent"
+          placeholder="Ask IR Agent anything about your leads, audits, or outreach..."
+          value={agent.draft}
+          onValue={agent.setDraft}
+          expressive={expressive}
+          maxLength={4096}
+          autoComplete="off"
+          onKeyDown={(e) => {
+            if (
+              e.key === "Enter" &&
+              (e.nativeEvent.isComposing || e.keyCode === 229)
+            )
+              e.preventDefault();
+          }}
+        />
+        {agent.busy ? (
+          <Tooltip label="Stop this response">
+            <button
+              type="button"
+              className="ir-send"
+              aria-label="Stop agent response"
+              onClick={agent.stop}
+            >
+              <Square size={14} />
+            </button>
+          </Tooltip>
+        ) : (
+          <Tooltip label="Send message">
+            <button
+              type="submit"
+              className="ir-send"
+              aria-label="Send agent message"
+              disabled={!agent.draft.trim() || agent.loading || !agent.state}
+            >
+              <ArrowUp size={18} />
+            </button>
+          </Tooltip>
+        )}
+      </form>
+      <div className="ir-composer-meta">
+        <span className="ir-model-pill">{name}</span>
+        <span>
+          {agent.busy ? agent.status : "Review proposals before running work"}
+        </span>
+      </div>
+      <AgentSettings open={settings} onClose={() => setSettings(false)} />
+    </div>
+  );
+}
+export function AgentDock() {
+  const pathname = usePathname();
+  if (pathname === "/dashboard/agents") return null;
+  return (
+    <aside className="ir-agent-dock" aria-label="Persistent iR Agent">
+      <AgentComposer dock />
+    </aside>
+  );
+}

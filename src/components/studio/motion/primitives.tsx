@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { motion, useAnimate, useReducedMotion } from "motion/react";
-import { useStudioBoot } from "./provider";
+import { motion, useAnimate } from "motion/react";
+import { useReducedMotion } from "@/components/interaction/preferences";
 export function PageTransition({ children }: { children: ReactNode }) {
   const path = usePathname();
   const previousPath = useRef(path);
@@ -17,8 +17,8 @@ export function PageTransition({ children }: { children: ReactNode }) {
     if (reduce) void animate(scope.current, { x: 0, y: 0 }, { duration: 0 });
     const control = animate(
       scope.current,
-      { opacity: [0, 1], ...(reduce ? {} : { y: [12, 0] }) },
-      { duration: reduce ? 0.15 : 0.28, ease: [0.16, 1, 0.3, 1] },
+      { opacity: [0, 1], ...(reduce ? {} : { y: [4, 0] }) },
+      { duration: reduce ? 0.08 : 0.18, ease: [0.16, 1, 0.3, 1] },
     );
     let active = true;
     const settle = () => {
@@ -94,74 +94,11 @@ export function StaggerItem({
 }
 export function ShellEntrance({
   children,
-  part,
   className,
 }: {
   children: ReactNode;
   part: "rail" | "header" | "content";
   className?: string;
 }) {
-  const { ready, animateShell } = useStudioBoot();
-  const [scope, animate] = useAnimate();
-  const played = useRef(false);
-  const reduce = useReducedMotion();
-  useEffect(() => {
-    const element = scope.current;
-    if (reduce || !animateShell) {
-      element.style.removeProperty("transform");
-      element.style.setProperty("opacity", "1");
-      return;
-    }
-    if (!ready || played.current) return;
-    played.current = true;
-    const control = animate(
-      scope.current,
-      {
-        opacity: [0, 1],
-        ...(reduce
-          ? {}
-          : part === "rail"
-            ? { x: [-12, 0] }
-            : part === "header"
-              ? { y: [-8, 0] }
-              : { y: [12, 0] }),
-      },
-      {
-        duration: reduce
-          ? 0.15
-          : part === "rail"
-            ? 0.26
-            : part === "header"
-              ? 0.22
-              : 0.28,
-        delay: reduce
-          ? 0
-          : part === "header"
-            ? 0.06
-            : part === "content"
-              ? 0.12
-              : 0,
-        ease: [0.16, 1, 0.3, 1],
-      },
-    );
-    let active = true;
-    const settle = () => {
-      if (active) {
-        control.cancel();
-        element.style.removeProperty("transform");
-        element.style.setProperty("opacity", "1");
-      }
-    };
-    void control.then(settle).catch(() => {});
-    return () => {
-      active = false;
-      control.cancel();
-      element?.style.removeProperty("transform");
-    };
-  }, [ready, animateShell, animate, scope, part, reduce]);
-  return (
-    <div ref={scope} className={className}>
-      {children}
-    </div>
-  );
+  return <div className={className}>{children}</div>;
 }

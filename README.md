@@ -2,7 +2,7 @@
 
 **Build your position.** Enterprise capability. Small-town accessibility. Independent ownership.
 
-Current product direction: [PRODUCT_VISION.md](PRODUCT_VISION.md). The next implemented revenue-foundation increment adds the Command Center, five-category Business Audit Engine, approved printable reports and CRM-linked market-demand feedback. See [docs/ENTERPRISE_FOUNDATION.md](docs/ENTERPRISE_FOUNDATION.md), [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md). The broader operations/workforce/payment/CUT platform remains phased work.
+Current product direction: [PRODUCT_VISION.md](PRODUCT_VISION.md). Acquisition, business audits, company people/planned shifts and local CUT production share one Next.js workspace. The conversational Agent increment adds private chat and a persistent composer; paid models remain disabled until separately configured and approved. See [docs/IR_AGENT_CHAT.md](docs/IR_AGENT_CHAT.md), [docs/STUDIO.md](docs/STUDIO.md), [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md). Payroll execution, payments and the broader workforce platform remain phased work.
 
 A Next.js App Router acquisition CRM with Supabase authentication, organization-level RLS, businesses, leads, notes, pipeline, and Prospect Batch 001 import/research. CSV preview/mapping, deduplication, editable three-point reviews, owner approval gates and draft-only outreach preparation are implemented. Controlled preparation agents, bounded free OpenStreetMap discovery, optional Explee discovery, and a browser-local XLSX/CSV converter are implemented. Opt-in hourly discovery, agreed appointments and ten-second dashboard refresh are implemented. The local acquisition engine adds public-web research, optional Ollama/OpenAI recommendations and explicitly approved seven-day Gmail/follow-up/appointment policies. Google setup and owner approval are required; installing does not activate a campaign. Payments and unattended hosted scheduling remain unimplemented.
 
@@ -74,6 +74,8 @@ Marking a lead Won records a manual CRM stage; it does not verify a signed agree
 
 ## Checks
 
+The conversational Agent update adds persistent private chat, live workspace context, local Ollama streaming and explicit workflow proposals. The default guide makes no model calls; no trained weights or paid fallback are bundled. Apply the new additive migration before using chat. See [Agent setup and limits](docs/IR_AGENT_CHAT.md) and the [motion audit and implementation specification](docs/MOTION_LANGUAGE.md).
+
 ```sh
 npm run typecheck
 npm run lint
@@ -83,6 +85,7 @@ npm run test:rls
 npm run test:imports
 npm run test:business-audits
 npm run test:creator
+npm run test:chat
 npm run test:agents
 npm run test:acquisition
 npm run test:engine

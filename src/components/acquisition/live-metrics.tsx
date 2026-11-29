@@ -1,4 +1,5 @@
 "use client";
+import { AnimatedNumber } from "@/components/interaction/controls";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { money } from "@/lib/utils";
@@ -58,22 +59,26 @@ export function LiveMetrics({ initial }: { initial: Live }) {
   const metrics = [
     {
       label: "Businesses in pipeline",
-      value: current.crm.total.toLocaleString(),
+      value: current.crm.total,
+      kind: "count" as const,
       hint: "Every opportunity, one place",
     },
     {
       label: "Qualified & progressing",
-      value: current.crm.qualified.toLocaleString(),
+      value: current.crm.qualified,
+      kind: "count" as const,
       hint: "Qualified through won",
     },
     {
       label: "Open opportunity value",
-      value: money(current.sales.meeting_value_cents),
+      value: current.sales.meeting_value_cents,
+      kind: "money" as const,
       hint: `Agreed calls / meetings · estimates, not revenue${current.sales.meetings_without_estimate ? ` · ${current.sales.meetings_without_estimate} without an estimate` : ""}`,
     },
     {
       label: "Follow-ups due",
-      value: current.crm.follow_ups_due.toLocaleString(),
+      value: current.crm.follow_ups_due,
+      kind: "count" as const,
       hint: "Today and overdue · open leads",
     },
   ];
@@ -84,9 +89,11 @@ export function LiveMetrics({ initial }: { initial: Live }) {
         className="mb-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
         {metrics.map((m, i) => (
-          <Card key={m.label} className="p-5">
+          <Card key={`${initial.organization_id}:${m.label}`} className="p-5">
             <h2 className="mb-6 text-xs text-muted-foreground">{m.label}</h2>
-            <p className="text-4xl tracking-[-.06em] tabular-nums">{m.value}</p>
+            <p className="text-4xl tracking-[-.06em] tabular-nums">
+              <AnimatedNumber value={m.value} kind={m.kind} />
+            </p>
             <p className="mt-3 text-[10px] text-muted-foreground">{m.hint}</p>
             <span className="sr-only">Metric {i + 1}</span>
           </Card>

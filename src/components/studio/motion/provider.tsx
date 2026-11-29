@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { MotionConfig, AnimatePresence } from "motion/react";
+import { useReducedMotion } from "@/components/interaction/preferences";
 import { StudioToast, type ToastNotice } from "./toast";
 const BootContext = createContext<{
   ready: boolean;
@@ -18,9 +19,10 @@ const BootContext = createContext<{
   finish: () => {},
 });
 const NoticeContext = createContext<
-  (text: string, tone?: "success" | "error") => void
+  (text: string, tone?: "success" | "error", announce?: boolean) => void
 >(() => {});
 export function StudioMotionProvider({ children }: { children: ReactNode }) {
+  const reduce = useReducedMotion();
   const [ready, setReady] = useState(false);
   const [animateShell, setAnimateShell] = useState(true);
   const [notices, setNotices] = useState<ToastNotice[]>([]);
@@ -33,15 +35,15 @@ export function StudioMotionProvider({ children }: { children: ReactNode }) {
     [],
   );
   const notify = useCallback(
-    (text: string, tone: "success" | "error" = "success") =>
+    (text: string, tone: "success" | "error" = "success", announce = true) =>
       setNotices((n) => [
-        ...n.slice(-2),
-        { id: crypto.randomUUID(), text, tone },
+        { id: crypto.randomUUID(), text, tone, announce },
+        ...n.slice(0, 2),
       ]),
     [],
   );
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={reduce ? "always" : "never"}>
       <BootContext.Provider value={{ ready, animateShell, finish }}>
         <NoticeContext.Provider value={notify}>
           {children}

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { X, Upload, FolderPlus } from "lucide-react";
+import { useDialogMotion } from "@/components/interaction/controls";
 import { StudioButton } from "./motion/button";
 import {
   projectPath,
@@ -18,19 +19,31 @@ export function ProjectDialog({
   onClose: () => void;
   onCreated: (id: string) => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useDialogMotion(open);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => {
-    if (open && !dialog.current?.open) dialog.current?.showModal();
-    else if (!open) dialog.current?.close();
-  }, [open]);
   return (
     <dialog
       ref={dialog}
       className="studio-dialog"
       aria-labelledby="new-project-heading"
       onClose={onClose}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          const r = e.currentTarget.getBoundingClientRect();
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          )
+            onClose();
+        }
+      }}
     >
       <div className="studio-section-head">
         <div>

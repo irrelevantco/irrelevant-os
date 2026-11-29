@@ -30,10 +30,12 @@ test("guided company mode preserves tools and supports people, shifts and export
 }) => {
   await workspace(page, "company");
   await expect(
-    page.getByRole("region", { name: "Your next move" }),
+    page.getByRole("heading", { name: "Command center", exact: true }),
   ).toBeVisible();
   await navigateWorkspace(page, "Workspace");
-  await page.getByLabel("My workflow").selectOption("company");
+  await page
+    .getByRole("button", { name: "Company workflow", exact: true })
+    .click();
   await page
     .getByLabel("Payroll preparation", { exact: true })
     .selectOption("existing");
@@ -41,7 +43,9 @@ test("guided company mode preserves tools and supports people, shifts and export
   await expect(
     page.getByText("Workspace setup saved.", { exact: true }),
   ).toHaveText("Workspace setup saved.");
-  await expect(page.getByLabel("My workflow")).toHaveValue("company");
+  await expect(
+    page.getByRole("button", { name: "Company workflow", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await navigateWorkspace(page, "People");
   await page.getByLabel("Employee name").fill("Synthetic Ada");
   await page.getByLabel("Employee code (optional)").fill("TEST-01");

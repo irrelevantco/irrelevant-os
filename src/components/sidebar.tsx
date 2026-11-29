@@ -3,7 +3,9 @@ import Link from "next/link";
 import Form from "next/form";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { LayoutGroup, motion } from "motion/react";
+import { useReducedMotion } from "@/components/interaction/preferences";
+import { useDialogMotion } from "./interaction/controls";
 import { ShellEntrance } from "./studio/motion/primitives";
 import { Menu, Search, X } from "lucide-react";
 import { APP_VERSION } from "@/lib/version";
@@ -115,7 +117,7 @@ function SidebarContents({
                           : undefined
                       }
                       onNavigate={() => {
-                        if (path === href.split("#")[0]) close?.();
+                        close?.();
                       }}
                       className={cn(
                         "workspace-nav-link flex min-h-10 items-center gap-3 rounded-lg border px-3 py-2.5 text-[13px] transition-colors duration-150 md:min-h-9 md:py-2",
@@ -131,8 +133,8 @@ function SidebarContents({
                           layoutId="active-nav-pill"
                           transition={
                             reduce
-                              ? { duration: 0.15 }
-                              : { type: "spring", stiffness: 380, damping: 32 }
+                              ? { duration: 0 }
+                              : { type: "spring", stiffness: 500, damping: 40 }
                           }
                         />
                       )}
@@ -166,7 +168,7 @@ function SidebarContents({
                       key={href}
                       href={href}
                       onNavigate={() => {
-                        if (path === href.split("#")[0]) close?.();
+                        close?.();
                       }}
                       aria-label={label}
                       aria-current={
@@ -224,18 +226,30 @@ export function Sidebar({
   workflow?: StudioWorkflow;
 }) {
   const path = usePathname();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const dialog = useDialogMotion(open, "left");
   const openedPath = useRef<string | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
   const id = useId();
-  const close = () => dialog.current?.close();
+  const close = () => setOpen(false);
+  useEffect(() => {
+    if (open && dialog.current?.open)
+      dialog.current
+        .querySelector<HTMLButtonElement>(
+          '[aria-label="Close workspace navigation"]',
+        )
+        ?.focus({ preventScroll: true });
+  }, [open, dialog]);
   useEffect(() => {
     // A freshly hydrated page may receive a replayed menu click before effects.
     // Only close a drawer opened for a different route, never that first click.
-    if (dialog.current?.open && openedPath.current !== window.location.pathname)
+    if (
+      open &&
+      dialog.current?.open &&
+      openedPath.current !== window.location.pathname
+    )
       dialog.current.close();
-  }, [path]);
+  }, [path, open, dialog]);
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 768px)");
     const resize = () => {
@@ -243,7 +257,7 @@ export function Sidebar({
     };
     desktop.addEventListener("change", resize);
     return () => desktop.removeEventListener("change", resize);
-  }, []);
+  }, [dialog]);
   useEffect(() => {
     if (!open) return;
     const overflow = document.body.style.overflow;
@@ -277,13 +291,7 @@ export function Sidebar({
         className="shrink-0 rounded-lg border border-border p-2.5 hover:bg-secondary md:hidden"
         onClick={() => {
           openedPath.current = window.location.pathname;
-          dialog.current?.showModal();
           setOpen(true);
-          dialog.current
-            ?.querySelector<HTMLButtonElement>(
-              '[aria-label="Close workspace navigation"]',
-            )
-            ?.focus();
         }}
       >
         <Menu className="size-4" />
@@ -293,6 +301,10 @@ export function Sidebar({
         ref={dialog}
         aria-label="Workspace menu"
         className="workspace-drawer"
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
         onClose={() => {
           setOpen(false);
           trigger.current?.focus({ preventScroll: true });

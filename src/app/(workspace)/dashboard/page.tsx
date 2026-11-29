@@ -1,4 +1,4 @@
-import { GuidedStart } from "@/components/studio/guided-start";
+import { StudioGallery } from "@/components/studio/gallery";
 import { studioPreferences } from "@/lib/studio/data";
 import { requireContext } from "@/lib/context";
 import { LiveMetrics } from "@/components/acquisition/live-metrics";
@@ -44,11 +44,6 @@ export default async function Dashboard() {
     .parse(sales.data);
   return (
     <>
-      <GuidedStart
-        workflow={setup.workflow}
-        hasLeads={summary.total > 0}
-        hasFollowups={due.leads.length > 0}
-      />
       <PageHeading
         eyebrow={`Your workspace / ${day}`}
         title="Command center"
@@ -71,6 +66,7 @@ export default async function Dashboard() {
       />
       <BusinessInsightSummary />
       <InventoryCard />
+      <StudioGallery workflow={setup.workflow} />
       <div className="mb-7 grid gap-5 xl:grid-cols-[1.7fr_1fr]">
         <Card>
           <div className="flex items-center justify-between border-b border-border px-5 py-5">

@@ -9,6 +9,213 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      agent_chat_actions: {
+        Row: {
+          id: string
+          organization_id: string
+          user_id: string
+          message_id: string
+          kind: string
+          lead_id: string | null
+          status: string
+          result: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          user_id: string
+          message_id: string
+          kind: string
+          lead_id?: string | null
+          status?: string
+          result?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          user_id?: string
+          message_id?: string
+          kind?: string
+          lead_id?: string | null
+          status?: string
+          result?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      agent_chat_memories: {
+        Row: {
+          id: string
+          organization_id: string
+          user_id: string
+          body: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          user_id: string
+          body: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          user_id?: string
+          body?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      agent_chat_messages: {
+        Row: {
+          id: string
+          organization_id: string
+          user_id: string
+          thread_id: string
+          role: string
+          body: string
+          status: string
+          provider: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          user_id: string
+          thread_id: string
+          role: string
+          body?: string
+          status?: string
+          provider?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          user_id?: string
+          thread_id?: string
+          role?: string
+          body?: string
+          status?: string
+          provider?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      agent_chat_requests: {
+        Row: {
+          id: string
+          organization_id: string
+          user_id: string
+          thread_id: string | null
+          assistant_id: string | null
+          fingerprint: string
+          lease_token: string
+          provider: string
+          model: string
+          reserved_usd: number
+          estimated_usd: number | null
+          input_tokens: number | null
+          output_tokens: number | null
+          status: string
+          created_at: string
+        }
+        Insert: {
+          id: string
+          organization_id: string
+          user_id: string
+          thread_id?: string | null
+          assistant_id?: string | null
+          fingerprint: string
+          lease_token?: string
+          provider: string
+          model: string
+          reserved_usd: number
+          estimated_usd?: number | null
+          input_tokens?: number | null
+          output_tokens?: number | null
+          status?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          user_id?: string
+          thread_id?: string | null
+          assistant_id?: string | null
+          fingerprint?: string
+          lease_token?: string
+          provider?: string
+          model?: string
+          reserved_usd?: number
+          estimated_usd?: number | null
+          input_tokens?: number | null
+          output_tokens?: number | null
+          status?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      agent_chat_settings: {
+        Row: {
+          organization_id: string
+          user_id: string
+          provider: string
+          model: string
+          daily_paid_usd: number
+          use_activity: boolean
+          updated_at: string
+        }
+        Insert: {
+          organization_id: string
+          user_id: string
+          provider?: string
+          model?: string
+          daily_paid_usd?: number
+          use_activity?: boolean
+          updated_at?: string
+        }
+        Update: {
+          organization_id?: string
+          user_id?: string
+          provider?: string
+          model?: string
+          daily_paid_usd?: number
+          use_activity?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      agent_chat_threads: {
+        Row: {
+          id: string
+          organization_id: string
+          user_id: string
+          title: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          user_id: string
+          title: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          user_id?: string
+          title?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       studio_projects: { Row: {id: string; organization_id: string; name: string; client: string; updated_at: string}; Insert: {id: string; organization_id: string; name: string; client?: string; updated_at?: string}; Update: Partial<{id: string; organization_id: string; name: string; client?: string; updated_at?: string}>; Relationships: [] };
       company_shifts: { Row: {id: string; organization_id: string; employee_id: string; starts_at: string; ends_at: string; status: string; created_at: string}; Insert: {id?: string; organization_id: string; employee_id: string; starts_at: string; ends_at: string; status?: string; created_at?: string}; Update: Partial<{id?: string; organization_id: string; employee_id: string; starts_at: string; ends_at: string; status?: string; created_at?: string}>; Relationships: [] };
       company_employees: { Row: {id: string; organization_id: string; name: string; work_email: string; employee_code: string; department: string; status: string; created_at: string}; Insert: {id?: string; organization_id: string; name: string; work_email?: string; employee_code?: string; department?: string; status?: string; created_at?: string}; Update: Partial<{id?: string; organization_id: string; name: string; work_email?: string; employee_code?: string; department?: string; status?: string; created_at?: string}>; Relationships: [] };
@@ -817,6 +1024,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      agent_chat_control: { Args: { org: string; payload?: Json }; Returns: Json }
       configure_workspace_experience: {Args: {org: string;kind: string;expected_revision:number};Returns:Json};
       create_typed_workspace: {Args: {workspace_name: string;kind:string};Returns:string};
       save_creator_profile: {Args: {org:string;document:Json;expected_revision:number};Returns:Json};

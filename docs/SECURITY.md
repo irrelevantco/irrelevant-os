@@ -1,5 +1,13 @@
 # Security
 
+## Conversational Agent boundary
+
+Chat requires authenticated current organization ownership and author-matching RLS. Six additive tables have SELECT-only application grants; all writes use an owner-checked private capability with explicit grants, empty search path, serialized reservations, request leases and one-time action claims. No service-role or anonymous worker access is introduced. POSTs validate Origin, Zod contracts and a 32 KB streamed body limit; private responses use no-store. Provider credentials remain server-only.
+
+The model receives bounded public CRM fields, recorded review sources/verification, product knowledge, completed conversation history and explicit notes. Employee/payroll records, private interviews, credentials and arbitrary keystrokes are excluded. Untrusted imported/model text is rendered as plain text, and tool cards use allowlisted server routes. Model tools can read or propose, never send/approve/publish/change billing. Existing human review and campaign controls remain separate.
+
+Local inference is fixed to loopback Ollama in enabled loopback/desktop runtime, with redirects rejected. Optional paid chat requires server credentials/pricing/caps and fresh in-app owner approval; it has no automatic fallback/retry, bounded steps/tools/tokens and retained usage reservations. Unknown/over-reservation usage holds paid starts for the UTC day. Explicit notes can be edited/deleted/exported and conversations erased; deletion retains only minimal non-content allowance records. Read [IR_AGENT_CHAT.md](IR_AGENT_CHAT.md) before enabling a provider.
+
 Current business-insight access boundaries and remaining launch work: [../SECURITY.md](../SECURITY.md).
 
 ## Phase 1 controls implemented

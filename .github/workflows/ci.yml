@@ -10,6 +10,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
+    env:
+      IR_AGENT_LOCAL: "true"
+      IR_CHAT_LOCAL_TEST: "true"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -36,6 +39,7 @@ jobs:
       - run: npm run test:rls
       - run: npm run test:imports
       - run: npm run test:import-performance
+      - run: npm run test:chat
       - run: npm run test:studio
       - run: npm run test:creator
       - run: npm run test:business-audits

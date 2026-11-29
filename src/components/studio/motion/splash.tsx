@@ -1,7 +1,8 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { useAnimate, useReducedMotion } from "motion/react";
+import { useAnimate } from "motion/react";
+import { useReducedMotion } from "@/components/interaction/preferences";
 import { useStudioBoot } from "./provider";
 /** Decorative cold-load identity, never a measurement of work or a readiness delay. */
 export function SplashScreen() {
@@ -30,19 +31,14 @@ export function SplashScreen() {
       control = animate([
         [
           ".splash-mark",
-          { opacity: [0, 1], scale: [0.85, 1] },
-          { duration: 0.32, ease: [0.16, 1, 0.3, 1] },
+          { opacity: [0, 1] },
+          { duration: 0.12, ease: "easeOut" },
         ],
-        [
-          ".splash-fill",
-          { scaleX: [0, 1] },
-          { at: 0.08, duration: 0.65, ease: "easeInOut" },
-        ],
-        [".splash-kicker", { opacity: [0, 1] }, { at: 0.18, duration: 0.22 }],
+        [".splash-title", { opacity: [0, 1] }, { at: 0, duration: 0.12 }],
         [
           element,
-          { opacity: [1, 0], scale: [1, 1.02] },
-          { at: 0.86, duration: 0.24, ease: "easeOut" },
+          { opacity: [1, 0] },
+          { at: 0.22, duration: 0.18, ease: "easeOut" },
         ],
       ]);
       void control.then(() => done()).catch(() => {});

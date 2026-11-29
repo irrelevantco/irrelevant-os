@@ -92,7 +92,7 @@ The owner-session heartbeat runs bounded discovery/research plus at most one ema
 
 ## Guided operations
 
-The iR Agent route presents a closed set of task choices over the existing server actions and permission gates; it is a deterministic workflow interface. The prior controls remain under `/dashboard/agents/advanced`. Shared campaign presentation avoids separate approval implementations. Additive schedule fields enforce bounded weekday windows and cadence at the database claim/tick boundaries. See GUIDED_ASSISTANT.md.
+The default iR Agent route presents persistent conversational history and actual streaming through the existing AI SDK adapters. The default no-model workspace guide remains explicitly labelled; local Ollama and separately approved bounded OpenAI are optional. Tools read limited tenant-scoped CRM/review data and save workflow proposals; execution requires a user click through existing permission gates. The guided task controls remain at `/dashboard/agents/workflows`, with prior advanced controls retained. Shared campaign presentation avoids separate approval implementations. Additive schedule fields enforce bounded weekday windows and cadence at database claim/tick boundaries. See [IR_AGENT_CHAT.md](IR_AGENT_CHAT.md) and [MOTION_LANGUAGE.md](MOTION_LANGUAGE.md).
 
 ## Unified Studio boundary
 

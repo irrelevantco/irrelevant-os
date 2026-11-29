@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { LayoutGroup, motion } from "motion/react";
+import { useReducedMotion } from "@/components/interaction/preferences";
 import {
   FolderOpen,
   Scissors,
@@ -16,7 +17,6 @@ import {
 import { z } from "zod";
 import { StudioButton } from "./motion/button";
 import { StudioSkeleton } from "./motion/skeleton";
-import { StaggerContainer, StaggerItem } from "./motion/primitives";
 import { useStudioNotice } from "./motion/provider";
 import { ProjectDialog, SourceUpload, ClipForm } from "./project-forms";
 import { StudioTools } from "./tools";
@@ -184,7 +184,7 @@ export function StudioEditor() {
                     transition={
                       reduce
                         ? { duration: 0.15 }
-                        : { type: "spring", stiffness: 380, damping: 32 }
+                        : { type: "spring", stiffness: 500, damping: 40 }
                     }
                   />
                 )}
@@ -300,9 +300,9 @@ export function StudioEditor() {
               </StudioButton>
             </div>
           ) : (
-            <StaggerContainer className="studio-projects">
+            <div className="studio-projects">
               {projects.map((p) => (
-                <StaggerItem key={p.id}>
+                <div key={p.id}>
                   <button
                     type="button"
                     disabled={busy}
@@ -328,9 +328,9 @@ export function StudioEditor() {
                       />
                     </div>
                   </button>
-                </StaggerItem>
+                </div>
               ))}
-            </StaggerContainer>
+            </div>
           )}
         </>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import { WorkflowToggle } from "./workflow-toggle";
 import { useActionState } from "react";
 import {
   saveStudioSetup,
@@ -19,15 +20,7 @@ export function StudioSetup({
   const [state, action] = useActionState(saveStudioSetup, {});
   return (
     <form key={JSON.stringify(settings)} action={action} className="space-y-4">
-      <Field label="My workflow">
-        <Select name="workflow" defaultValue={settings.workflow}>
-          <option value="agency">
-            Agency — win clients and create content
-          </option>
-          <option value="company">Company — people and scheduling</option>
-          <option value="creator">Creator — production and growth</option>
-        </Select>
-      </Field>
+      <WorkflowToggle key={settings.workflow} initial={settings.workflow} />
       <Field label="Payroll preparation">
         <Select
           name="payroll_provider"

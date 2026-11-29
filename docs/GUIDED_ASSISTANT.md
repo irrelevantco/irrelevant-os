@@ -1,6 +1,6 @@
 # iR Agent
 
-The Agent control entry is now **iR Agent**. Choose a task in the neon-tinted choice bar; the black response panel shows the relevant existing controls. There is no free-text chat prompt, trained custom model or chat API call. Workflow guidance uses application rules. Optional research models/providers retain their separate settings, limits and approvals.
+The default **iR Agent** entry now opens conversational chat with an app-wide bottom composer. See [IR_AGENT_CHAT.md](IR_AGENT_CHAT.md) for providers, streaming, private history and explicit memory. A trained custom model is not bundled. The guided interface described below remains available at `/dashboard/agents/workflows`; optional research models/providers retain their separate settings, limits and approvals.
 
 Choices cover discovery, research, drafts and exact-message review, recurring work, bounded campaign approval, replies/meetings, imports/conversion, sender identity, job output and pause. Source review forms can be edited inside the assistant. Full-message sending review and richer file/Calendar workflows open their existing dedicated screens. **Advanced preparation controls** retain the prior queue/history interface.
 

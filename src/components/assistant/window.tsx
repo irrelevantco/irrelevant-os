@@ -28,14 +28,14 @@ export function AssistantWindow({
             iR
           </span>
           <div>
-            <h2 className="text-sm font-medium">iR Agent</h2>
+            <h2 className="text-sm font-medium">Workflow controls</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Guided workflow · Built-in rules
+              Existing workflow controls
             </p>
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          Choose a task · No chat model calls
+          Manual controls · Existing approval rules
         </p>
       </div>
       <div aria-busy={pending} className="min-h-80 p-5 sm:p-7">
@@ -83,7 +83,7 @@ export function AssistantWindow({
               onClick={() =>
                 startTransition(() =>
                   router.push(
-                    `/dashboard/agents?task=${choice.id}${lead ? `&lead=${encodeURIComponent(lead)}` : ""}`,
+                    `/dashboard/agents/workflows?task=${choice.id}${lead ? `&lead=${encodeURIComponent(lead)}` : ""}`,
                     { scroll: false },
                   ),
                 )
