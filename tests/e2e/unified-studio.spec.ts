@@ -70,7 +70,9 @@ test("guided company mode preserves tools and supports people, shifts and export
   await page
     .getByRole("button", { name: "Schedule shift", exact: true })
     .click();
-  await expect(page.getByRole("alert")).toContainText("overlapping shift");
+  await expect(
+    page.getByRole("alert").filter({ hasText: "overlapping shift" }),
+  ).toBeVisible();
   const csv = await page.request.get("/api/company/schedule-export");
   expect(csv.status()).toBe(200);
   expect(await csv.text()).toContain("TEST-01");

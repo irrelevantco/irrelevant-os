@@ -66,6 +66,20 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify pinned Windows CUT runtime
+        run: python -m pip install --require-hashes --no-deps -r modules/cut/windows-amd64.lock
+      - name: Test private Windows media worker boundary
+        run: python tests/integration/cut-worker.py
+      - name: Parse local Studio setup script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'scripts/setup-studio.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { throw ($errors | Out-String) }
       - run: npm.cmd ci
         shell: pwsh
       - name: Verify native Windows listener on port 3030
