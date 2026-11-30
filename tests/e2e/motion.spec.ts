@@ -27,17 +27,12 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
         "src",
         "/brand-ir.svg",
       );
-      expect(
-        await splash.evaluate(
-          (element) => getComputedStyle(element).pointerEvents,
-        ),
-      ).toBe("none");
+      await expect(splash).toHaveCSS("pointer-events", "none");
       if (reducedMotion === "reduce") {
-        expect(
-          await splash
-            .locator(".loading-rail > span")
-            .evaluate((element) => getComputedStyle(element).animationName),
-        ).toBe("none");
+        await expect(splash.locator(".loading-rail > span")).toHaveCSS(
+          "animation-name",
+          "none",
+        );
       }
       await page.screenshot({
         path: info.outputPath(`startup-${reducedMotion}.png`),
