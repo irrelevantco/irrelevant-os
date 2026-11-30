@@ -58,7 +58,7 @@ export function StudioWalkthrough({ local }: { local: boolean }) {
               </StudioButton>
             </>
           ) : (
-            <PCSetupGuide />
+            <PCSetupGuide showStudioLink={false} />
           ))}
         {step === 1 && (
           <>

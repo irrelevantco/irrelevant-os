@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-export function PCSetupGuide() {
+export function PCSetupGuide({
+  showStudioLink = true,
+}: {
+  showStudioLink?: boolean;
+}) {
   return (
     <div className="space-y-3 text-sm leading-6">
       <h3 className="font-semibold">Use PC features with this workspace</h3>
@@ -32,12 +36,14 @@ export function PCSetupGuide() {
         Supabase connection needs internet, not Docker. This reuses the same
         database; it does not copy local records.
       </p>
-      <Link
-        href="/dashboard/studio#studio-setup"
-        className="inline-flex min-h-11 items-center text-primary underline"
-      >
-        Open Studio walkthrough →
-      </Link>
+      {showStudioLink && (
+        <Link
+          href="/dashboard/studio#studio-setup"
+          className="inline-flex min-h-11 items-center text-primary underline"
+        >
+          Open Studio walkthrough →
+        </Link>
+      )}
     </div>
   );
 }

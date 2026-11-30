@@ -1,6 +1,5 @@
 import { NativeStudio } from "@/components/studio/native-entry";
 import { headers } from "next/headers";
-import Link from "next/link";
 import { requireContext } from "@/lib/context";
 import { localStudioEnabled } from "@/lib/studio/policy";
 import { PageHeading } from "@/components/page-heading";
@@ -34,7 +33,7 @@ export default async function StudioPage() {
         />
       )}
       <StudioWalkthrough local={local} />
-      {local ? (
+      {local && (
         <>
           <h1 className="sr-only">Make work that moves people.</h1>
           <div id="studio-editor">
@@ -53,27 +52,6 @@ export default async function StudioPage() {
             </p>
           </details>
         </>
-      ) : (
-        <Card className="mb-6 p-6">
-          <h2 className="text-xl font-semibold">
-            Your production desk travels with you.
-          </h2>
-          <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            Review synced project names here. Open the Windows app in
-            bundled-app mode to import footage, transcribe and render. The free
-            hosted app cannot access files or run the engine on your PC.
-          </p>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Rendering requires the PC app to remain open. Phone-triggered
-            rendering and cloud media delivery are not enabled.
-          </p>
-          <Link
-            href="/dashboard/workspace"
-            className="mt-4 inline-block text-primary underline"
-          >
-            Set up your workspace →
-          </Link>
-        </Card>
       )}
       <section className="mt-6">
         <h2 className="text-lg font-semibold">Synced projects · latest 50</h2>
