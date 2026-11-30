@@ -1,3 +1,19 @@
+# iR Agent and ChatGPT plan / 0.7.0
+
+One persistent composer now opens private conversational iR Agent with saved threads, actual CRM context, streamed responses, explicit memory and reviewable workflow proposals. Command center and live KPIs lead Overview. Existing discovery, research, imports, outreach, campaigns and meeting controls remain under **Existing workflows and approvals**. Tool proposals do not execute automatically; sending approvals and suppression rules stay intact.
+
+**Windows ChatGPT plan:** use **bundled app with Supabase**, then **iR Agent → settings → Model → ChatGPT plan → Continue with ChatGPT**. Complete OpenAI's browser authorization, dismiss the first-use notice, load your available models and save. Eligibility and your existing ChatGPT plan limits apply; successful sign-in alone does not confirm model access. Separate OpenAI API-key billing is disabled in the Windows launcher. Credentials are OS-encrypted and scoped to this backend, organization, operator and Windows installation. No ChatGPT/Codex credential files or conversations are imported. [Connection and usage instructions](https://github.com/irrelevantco/irrelevant-os/blob/main/docs/CHATGPT_PLAN.md).
+
+**Database update required:** an existing local Docker connection needs **Workspace → Update local database…** after installing. It applies the two additive chat migrations, preserving accounts, leads, reviews, notes and media. Hosted Supabase is updated separately as part of this release; do not use local repair against it. An app update does not transfer data or credentials between local and hosted workspaces.
+
+**Phone:** the hosted HTTPS app gets the new UI and workspace guide. This personal Windows ChatGPT connection does not transfer to Render/iPhone or run with your PC off. Local Studio rendering still uses the existing PC Python/FFmpeg runtime; no cloud render worker or hosting-plan change is included.
+
+Focus borders are immediate with a restrained glow. Optional letter pop, switches, checkboxes, tooltips, menus, dialogs, drawers, real-number updates and pausable notifications respect reduced motion. Routine card/button scaling and cold-shell choreography are removed. The motion audit/specification is in **docs/MOTION_LANGUAGE.md**.
+
+This remains an unsigned personal preview. No campaign, email, invitation, paid API or live charge is activated by this release. Finish ChatGPT consent on your own Windows PC after updating.
+
+---
+
 # Native Studio / 0.6.0
 
 CUT now uses native OS controls instead of an embedded legacy interface. Create projects, upload footage, edit captions and clips, approve render selections, run the six media tools and download real exports from Projects, Editor, Tools and Render queue.

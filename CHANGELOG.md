@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — Conversational Agent and motion craft
+## 0.7.0 — Conversational Agent, personal ChatGPT plan and motion craft (2026-11-29)
 
 - Added an eligible personal Windows ChatGPT-plan connection with browser OAuth, signed identity/PKCE checks, OS-encrypted scoped credentials, account/model selection, renewable-session sign-out, live plan status and usage links. The launcher disables separate API-key billing. No credentials are copied from ChatGPT/Codex or synced to the hosted app. See [CHATGPT_PLAN.md](docs/CHATGPT_PLAN.md).
 
@@ -10,7 +10,7 @@
 - Put Command center and real KPIs first. Added reduced-motion-aware focus glow, opt-in letter pop, binary controls, tooltip/menu/dialog/drawer presence, real-number updates, toasts, shared pills and module/starters galleries. Removed routine card/button scaling and cold-shell choreography.
 - Added transport, privacy, RLS, allowance, additive-upgrade and responsive browser coverage. See [the A–E motion specification](docs/MOTION_LANGUAGE.md) and [Agent setup](docs/IR_AGENT_CHAT.md).
 
-Migrations: `20261129153910_agent_chat_workspace_memory.sql` and `20261129165914_chatgpt_personal_plan.sql`. This development entry does not mean the hosted migration, deployment or Windows installer has been published.
+Migrations: `20261129153910_agent_chat_workspace_memory.sql` and `20261129165914_chatgpt_personal_plan.sql`. Publication status and installation instructions are recorded in docs/PERSONAL_RELEASE_NOTES.md.
 
 ## 0.4.1 — Creator shared foundation (development, 2026-11-28)
 
