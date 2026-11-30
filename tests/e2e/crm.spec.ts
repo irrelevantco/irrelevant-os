@@ -122,7 +122,7 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
   await expect(page.getByText("created a lead note")).toBeVisible();
   await navigateWorkspace(page, "Settings");
   const second = page
-    .getByRole("heading", { name: "Create another organization" })
+    .getByRole("heading", { name: "Add a Business or Creator workspace" })
     .locator("..");
   await second.getByLabel("Organization name").fill(`E2E separate ${run}`);
   await second.getByRole("button", { name: "Create organization" }).click();

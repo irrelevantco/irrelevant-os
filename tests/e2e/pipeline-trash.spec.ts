@@ -70,10 +70,10 @@ test("1205-lead vertical pipeline, context menu, removal and restoration", async
   await page.getByRole("button", { name: "Enter your workspace" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/dashboard/pipeline");
-  await expect(
-    page.getByText("1205 active leads · 12 cards per stage page"),
-  ).toBeVisible();
   const board = page.getByRole("region", { name: "Pipeline board" });
+  await expect(
+    board.getByText("1205 active leads · 12 cards per stage page"),
+  ).toBeVisible();
   const discovered = board.locator('details[data-stage="0"]');
   await expect(discovered.locator("article")).toHaveCount(12);
   await page
@@ -144,7 +144,7 @@ test("1205-lead vertical pipeline, context menu, removal and restoration", async
   await expect(page).toHaveURL(/\/dashboard\/pipeline\?removed=1$/);
   await page.getByLabel("Search pipeline").fill("");
   await expect(
-    page.getByText("1204 active leads · 12 cards per stage page"),
+    board.getByText("1204 active leads · 12 cards per stage page"),
   ).toBeVisible();
   expect(
     (await db.from("leads").select("id").eq("id", ids[0])).data,
