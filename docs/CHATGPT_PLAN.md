@@ -12,6 +12,16 @@ This increment adds a separate **ChatGPT plan** provider to iR Agent using OpenA
 
 Requests share your plan limits; they do not create an extra free allowance or reset limits. Any credits you permit in ChatGPT are distinct from API-key billing. The Windows launcher clears `OPENAI_API_KEY` and sets the chat API allowance to zero. There is no API-key fallback, automatic top-up or inference retry.
 
+## If the model menu would not let you choose
+
+The Windows window can open either the hosted web app or its bundled PC server. Only the bundled server can use Windows-encrypted ChatGPT credentials. The provider selector now allows opening setup for every option; unavailable providers show the reason and block saving instead of silently disabling the option. No billing or runtime gate is bypassed.
+
+In the hosted app, open Settings or Studio setup and **Download my desktop connection**. In the updated Windows app choose **Workspace → Change connection… → Use bundled app with Supabase**, import the JSON and open the workspace. Sign in with the same hosted account. This reuses its database and leads; Docker is unnecessary for a hosted Supabase URL. The file contains only the public database URL/key and operator email, never passwords or model credentials. Older versions that import only `.env.local` need the updated installer first.
+
+After ChatGPT consent and the usage notice, the available model catalog loads automatically. It can be refreshed with **Load my ChatGPT models**. An empty catalog or provider denial is shown explicitly; the app cannot grant models your account is not eligible to use. Saving requires a real selected model, and model access still needs a completed request on your PC.
+
+Company direction and explicit notes: [AGENT_MEMORY.md](AGENT_MEMORY.md).
+
 ## Eligibility and devices
 
 OpenAI documents this flow for eligible local/open-source clients and selected private clients; commercial/remote hosting has a separate partner process. This wiring does not claim partner approval, change repository licensing, or grant eligibility. OpenAI may decline registration, permission or inference. Separate API billing remains off. See the [overview](https://developers.openai.com/siwc/token-sharing-open-source), [quickstart](https://developers.openai.com/siwc/quickstart) and [commercial client request](https://developers.openai.com/siwc/request-client-id).

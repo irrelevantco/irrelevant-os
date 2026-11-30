@@ -486,7 +486,7 @@ if (!app.requestSingleInstanceLock()) {
         )
           return { error: "Setup window required." };
         const result = await dialog.showOpenDialog(windowRef, {
-          title: "Choose your existing .env.local",
+          title: "Choose your desktop connection JSON or .env.local",
           properties: ["openFile", "showHiddenFiles"],
         });
         if (result.canceled) return { cancelled: true };
@@ -499,7 +499,7 @@ if (!app.requestSingleInstanceLock()) {
         } catch {
           return {
             error:
-              "Could not read the configuration file. Choose .env.local from your app folder.",
+              "Could not import a safe connection. Choose the desktop connection JSON downloaded from your signed-in workspace, or your existing .env.local. Privileged keys are not accepted.",
           };
         }
       });

@@ -86,6 +86,7 @@ export const stateSchema = z.object({
     server_daily_cap: z.number(),
     chatgpt: z.boolean().default(false),
     chatgpt_connected: z.boolean().default(false),
+    desktop: z.boolean().default(false),
   }),
 });
 export type ChatAction = z.infer<typeof actionSchema>;

@@ -1,3 +1,4 @@
+import { isCompanyDirection } from "./memory-presets";
 /** Versioned product knowledge; neither client claims nor private account exports. */
 export const PRODUCT_KNOWLEDGE = [
   "iRRELEVANT CO: Build your position. The acquisition goal is roughly one $3,000–$10,000 service engagement monthly. Goals and price examples are not verified revenue or client budgets.",
@@ -19,7 +20,9 @@ export function relevantMemories<T extends { body: string }>(
   query: string,
 ): T[] {
   const words = new Set(query.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []);
-  return memories
+  const direction = memories.find((m) => isCompanyDirection(m.body));
+  const selected = memories
+    .filter((m) => m !== direction)
     .map((memory, index) => ({
       memory,
       index,
@@ -28,6 +31,7 @@ export function relevantMemories<T extends { body: string }>(
       ).length,
     }))
     .sort((a, b) => b.score - a.score || a.index - b.index)
-    .slice(0, 4)
+    .slice(0, direction ? 3 : 4)
     .map((x) => x.memory);
+  return direction ? [direction, ...selected] : selected;
 }

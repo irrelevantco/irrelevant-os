@@ -1,3 +1,17 @@
+# Guided setup and company memory / 0.7.1
+
+**Model selection:** choosing a provider now opens its setup instead of leaving an unexplained disabled option. The hosted Windows window cannot use PC credentials. From its Settings or Studio walkthrough, **Download my desktop connection**. In the updated Windows app choose **Workspace → Change connection… → Use bundled app with Supabase**, import the JSON, then sign in with the same account. It reuses that backend and its leads. Hosted Supabase needs no Docker; local databases still need their existing containers. No passwords, sessions or model tokens are exported.
+
+In **iR Agent → Settings → Model → ChatGPT plan**, complete browser consent and the usage notice. The account's model catalog now loads automatically, including when settings are reopened. Pick an available model and save. OpenAI eligibility and plan limits still apply. Separate API billing stays off; this is a personal PC connection, not a hosted/iPhone model grant.
+
+**Studio:** use the three-step walkthrough in the Studio tab, then its integrated Projects / Editor / Tools / Render queue. An explicit connection check starts/reuses the local worker. Fresh Python/FFmpeg/Whisper setup remains separate; a connected worker does not prove a speech model or successful render. Source media and exports stay on the PC. Hosted viewing syncs project labels only.
+
+**Memory:** choose Company direction, Operating principles or Future ecosystem, click **Use selected starter**, review/edit and save each note separately. The latest “Company direction:” note is included on model turns alongside up to three relevant notes. Notes remain private, unverified and editable; no model weights are trained and no permission to send or spend is granted. Existing notes are preserved. See docs/AGENT_MEMORY.md.
+
+One login supports Business and Creator workspaces simultaneously. Add another workspace in Settings and use the existing switcher. ECOSYSTEM.md documents future CUT/+ integration contracts while keeping unfinished products staged. No new database migration, hosting-plan change, campaign, communication or payment is part of this patch. This remains an unsigned personal preview.
+
+---
+
 # iR Agent and ChatGPT plan / 0.7.0
 
 One persistent composer now opens private conversational iR Agent with saved threads, actual CRM context, streamed responses, explicit memory and reviewable workflow proposals. Command center and live KPIs lead Overview. Existing discovery, research, imports, outreach, campaigns and meeting controls remain under **Existing workflows and approvals**. Tool proposals do not execute automatically; sending approvals and suppression rules stay intact.

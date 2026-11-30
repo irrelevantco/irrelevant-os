@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import { _electron, expect } from "playwright/test";
 import { createServer } from "node:http";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -91,13 +91,46 @@ try {
   await expect(
     setup.getByRole("heading", { name: "Build your position." }),
   ).toBeVisible();
-  await setup.getByLabel("Supabase URL", { exact: true }).fill(url);
+  const connectionFile = path.join(
+    profile,
+    "synthetic-desktop-connection.json",
+  );
+  await writeFile(
+    connectionFile,
+    JSON.stringify({
+      format: "irrelevant-desktop-connection",
+      version: 1,
+      connection: {
+        mode: "bundled",
+        supabaseUrl: url,
+        publishableKey: key,
+        operatorEmail: email,
+      },
+    }),
+  );
+  // Replace only the native picker in this disposable fixture; the real IPC,
+  // file read, validation and setup renderer must perform the import.
+  await electronApp.evaluate(({ dialog }, file) => {
+    dialog.showOpenDialog = async () => ({
+      canceled: false,
+      filePaths: [file],
+    });
+  }, connectionFile);
   await setup
-    .getByLabel("Supabase publishable / anon key", { exact: true })
-    .fill(key);
-  await setup
-    .getByLabel("Your operator account email", { exact: true })
-    .fill(email);
+    .getByRole("button", {
+      name: "Import connection (.json or .env.local)",
+      exact: true,
+    })
+    .click();
+  await expect(setup.getByLabel("Supabase URL", { exact: true })).toHaveValue(
+    url,
+  );
+  await expect(
+    setup.getByLabel("Supabase publishable / anon key", { exact: true }),
+  ).toHaveValue(key);
+  await expect(
+    setup.getByLabel("Your operator account email", { exact: true }),
+  ).toHaveValue(email);
   const next = electronApp.waitForEvent("window");
   await setup
     .getByRole("button", { name: "Open my workspace", exact: true })

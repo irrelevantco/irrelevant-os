@@ -38,6 +38,9 @@ export async function chatCapabilities() {
   } catch {}
   const cap = Number(process.env.AI_CHAT_DAILY_USD_CAP);
   return {
+    desktop:
+      process.env.IRRELEVANT_DESKTOP === "true" &&
+      ["127.0.0.1", "localhost", "[::1]"].includes(hostname),
     chatgpt: await chatGPTAvailable(),
     local:
       localStudioEnabled(hostname) ||

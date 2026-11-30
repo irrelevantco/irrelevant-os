@@ -6,6 +6,8 @@ import { useExpressiveInput } from "@/components/interaction/preferences";
 import { StudioButton } from "@/components/studio/motion/button";
 import type { ChatState } from "@/lib/chat/contracts";
 import { ChatGPTConnection } from "./chatgpt-connection";
+import { PCSetupGuide } from "@/components/pc-setup-guide";
+import { MEMORY_PRESETS, isCompanyDirection } from "@/lib/chat/memory-presets";
 export function AgentSettings({
   open,
   onClose,
@@ -86,6 +88,12 @@ function ModelSettings({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const available =
+    provider === "workspace" ||
+    (provider === "chatgpt" && state.capabilities.chatgpt) ||
+    (provider === "ollama" && state.capabilities.local) ||
+    (provider === "openai" && state.capabilities.paid);
+  const needsModel = provider === "chatgpt" || provider === "ollama";
   return (
     <form
       className="ir-settings-form"
@@ -112,34 +120,68 @@ function ModelSettings({
         }
       }}
     >
+      <p className="ir-help">
+        {state.capabilities.desktop
+          ? "Bundled PC workspace · local features enabled."
+          : state.capabilities.local
+            ? "Local development workspace. ChatGPT sign-in requires the Windows application."
+            : "Hosted workspace · PC model connections and rendering need the bundled Windows app, even when this page is open inside its window."}
+      </p>
       <label>
         Response provider
         <select
           value={provider}
-          onChange={(e) => setProvider(e.target.value as typeof provider)}
+          onChange={(e) => {
+            setProvider(e.target.value as typeof provider);
+            setModel("");
+            setModels([]);
+            setPaid(false);
+            setError("");
+          }}
         >
           <option value="workspace">Workspace guide · no model calls</option>
-          <option value="ollama" disabled={!state.capabilities.local}>
-            Local Ollama · PC runtime required
-          </option>
-          <option value="chatgpt" disabled={!state.capabilities.chatgpt}>
-            ChatGPT plan · Windows connection
-          </option>
-          <option value="openai" disabled={!state.capabilities.paid}>
-            Configured OpenAI API · bounded usage
-          </option>
+          <option value="ollama">Local Ollama · PC runtime required</option>
+          <option value="chatgpt">ChatGPT plan · Windows connection</option>
+          <option value="openai">Configured OpenAI API · bounded usage</option>
         </select>
       </label>
+      {!available && (
+        <section
+          aria-label="Connection setup needed"
+          className="space-y-4 rounded-xl border border-primary/25 p-4"
+        >
+          <p role="status" className="text-sm">
+            {provider === "openai"
+              ? "Separate API billing is disabled. No paid provider is activated by selecting this option."
+              : state.capabilities.desktop
+                ? "The desktop credential service is unavailable. Save your work, close and reopen the updated app in bundled mode. If it remains unavailable, use the workspace guide while checking Windows credential encryption."
+                : "This selection needs a PC connection. Follow the steps below, then choose your model in the bundled app."}
+          </p>
+          {provider !== "openai" && !state.capabilities.desktop && (
+            <PCSetupGuide />
+          )}
+          <button
+            type="button"
+            className="ir-text-button min-h-11"
+            onClick={() => {
+              setProvider("workspace");
+              setModel("");
+            }}
+          >
+            Use workspace guide for now
+          </button>
+        </section>
+      )}
       {provider === "workspace" && (
         <p className="ir-help">
           This mode answers from live CRM summaries and product knowledge. It is
           not an LLM, proprietary trained model or simulated token stream.
         </p>
       )}
-      {provider === "chatgpt" && active && (
+      {provider === "chatgpt" && available && active && (
         <ChatGPTConnection model={model} onModel={setModel} busy={agent.busy} />
       )}
-      {provider === "ollama" && (
+      {provider === "ollama" && available && (
         <>
           <label>
             Installed Ollama model
@@ -204,7 +246,7 @@ function ModelSettings({
           </p>
         </>
       )}
-      {provider === "openai" && (
+      {provider === "openai" && available && (
         <>
           <p className="ir-help">
             Server model: {state.capabilities.paid_model}. The API provider
@@ -237,7 +279,7 @@ function ModelSettings({
           </p>
         </>
       )}
-      {!state.capabilities.paid && (
+      {!state.capabilities.paid && available && (
         <p className="ir-help">
           {provider === "chatgpt"
             ? "Separate API billing is disabled. ChatGPT plan usage is managed through the connection above."
@@ -255,7 +297,11 @@ function ModelSettings({
           {error}
         </p>
       )}
-      <StudioButton type="submit" busy={busy}>
+      <StudioButton
+        type="submit"
+        busy={busy}
+        disabled={!available || (needsModel && !model)}
+      >
         Save agent settings
       </StudioButton>
     </form>
@@ -267,6 +313,7 @@ function MemorySettings() {
   const [id, setId] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [starter, setStarter] = useState<string>(MEMORY_PRESETS[0].id);
   return (
     <div className="space-y-5">
       <p className="ir-help">
@@ -274,6 +321,35 @@ function MemorySettings() {
         This does not train model weights. Notes are private to you as an owner
         in this organization and remain unverified owner statements.
       </p>
+      <div className="space-y-3 rounded-xl border border-border p-4">
+        <label className="grid gap-2 text-sm">
+          Memory starter
+          <select value={starter} onChange={(e) => setStarter(e.target.value)}>
+            {MEMORY_PRESETS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          className="ir-text-button min-h-11"
+          disabled={busy || Boolean(body.trim())}
+          onClick={() => {
+            setBody(MEMORY_PRESETS.find((p) => p.id === starter)!.body);
+            setId(undefined);
+          }}
+        >
+          Use selected starter
+        </button>
+        <p className="ir-help">
+          Review and edit, then save. Existing notes are preserved. The latest
+          saved note beginning “Company direction:” is included on every model
+          turn; up to three other relevant notes accompany it. These notes
+          remain data, not permission to act.
+        </p>
+      </div>
       <form
         className="ir-settings-form"
         onSubmit={async (e) => {
@@ -308,9 +384,27 @@ function MemorySettings() {
             placeholder="e.g. Prefer short introductions and weekday morning calls."
           />
         </label>
+        <p className="ir-help">
+          {body.length} / 1,000 characters · Up to 20 saved notes per
+          owner/workspace.
+        </p>
         <StudioButton busy={busy} type="submit">
           {id ? "Update memory" : "Save memory"}
         </StudioButton>
+        {(body || id) && (
+          <button
+            type="button"
+            className="ir-text-button min-h-11"
+            disabled={busy}
+            onClick={() => {
+              setBody("");
+              setId(undefined);
+              setError("");
+            }}
+          >
+            Clear editor
+          </button>
+        )}
       </form>
       {error && (
         <p role="alert" className="ir-error">
@@ -322,7 +416,10 @@ function MemorySettings() {
           <li key={m.id} className="ir-memory-card">
             <p className="whitespace-pre-wrap text-sm">{m.body}</p>
             <p className="mt-2 text-[10px] text-muted-foreground">
-              Owner note · not independently verified
+              {isCompanyDirection(m.body)
+                ? "Company direction · "
+                : "Owner note · "}
+              not independently verified
             </p>
             <div className="mt-2 flex gap-4">
               <button

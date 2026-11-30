@@ -1,5 +1,13 @@
 # Unified Studio: local production, shared workspace
 
+## Start in the Studio tab
+
+Open **Studio → Studio setup walkthrough** for three choices: connect your PC, check Studio, and make your first clip. The editor remains inside the same tab. Its Projects, Editor, Tools and Render queue controls are functional local tools; hosted project-label viewing does not pretend to render video.
+
+If this page is hosted, download the desktop connection there. In the updated Windows app use **Workspace → Change connection… → Use bundled app with Supabase**, import the JSON and sign in with the same account. No old `.env.local` is required and a hosted database needs no Docker. The connection file contains only a public URL/key and operator email. It does not migrate local data, import model tokens or create another account.
+
+The explicit connection check starts/reuses the authenticated local worker. A response proves connectivity, not that a speech model is installed or a render will succeed. Use a small authorized test project and review real job outcomes. Fresh runtime installation remains separate under Windows runtime below; there is no automatic installer/model download in the walkthrough.
+
 The CUT 0.3.0 editing source is part of this repository under `modules/cut`. It is a module inside the authenticated OS shell, not a redirect to an unrelated app. Agency, Company and Creator workflow presets each have five primary choices. **All tools** retains the previous CRM, automation, import, audit and creator screens. Presets do not grant permissions or convert leads into employees.
 
 ## Native Studio interface (0.6)

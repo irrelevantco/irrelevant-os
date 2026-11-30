@@ -64,9 +64,9 @@ test("Windows plan consent, model selection, streamed tools, usage failure and d
   await expect(notice).toBeVisible();
   await notice.getByRole("button", { name: "Got it", exact: true }).click();
   await expect(notice).toBeHidden();
-  await dialog
-    .getByRole("button", { name: "Load my ChatGPT models", exact: true })
-    .click();
+  await expect(
+    dialog.getByRole("combobox", { name: "ChatGPT model", exact: true }),
+  ).toBeEnabled();
   await dialog
     .getByRole("combobox", { name: "ChatGPT model", exact: true })
     .selectOption("synthetic-chatgpt-model");

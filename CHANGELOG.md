@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.1 — Guided connection, Studio setup and company memory
+
+- Unavailable providers now open setup with runtime/billing explanations and save guards. ChatGPT model catalogs load after consent and when reopening settings; empty/error states remain explicit.
+- Added an owner-only public connection download and validated JSON import in Windows setup. Reuse the same hosted backend/account for PC features without an old environment file; no session, password or model token is exported.
+- Added a three-step walkthrough inside Studio, an explicit local-worker check and direct Overview Studio links. Existing native editing/rendering stays in the Studio tab; fresh runtime installation and phone limits are explicit.
+- Added editable company-direction, operating-principle and future-ecosystem memory starters. The latest company-direction note accompanies model turns within the four-note bound. Saving stays explicit and never grants action permissions.
+- Clarified Business/Creator use through one login and isolated workspaces; documented staged CUT/+ architecture in ECOSYSTEM.md. No new schema, paid provider, campaign or unfinished marketplace is activated.
+
 ## 0.7.0 — Conversational Agent, personal ChatGPT plan and motion craft (2026-11-29)
 
 - Added an eligible personal Windows ChatGPT-plan connection with browser OAuth, signed identity/PKCE checks, OS-encrypted scoped credentials, account/model selection, renewable-session sign-out, live plan status and usage links. The launcher disables separate API-key billing. No credentials are copied from ChatGPT/Codex or synced to the hosted app. See [CHATGPT_PLAN.md](docs/CHATGPT_PLAN.md).

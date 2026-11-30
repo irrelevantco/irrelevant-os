@@ -55,6 +55,19 @@ function validateConfig(raw) {
   };
 }
 function importEnvironment(text) {
+  if (text.trimStart().startsWith("{")) {
+    const file = JSON.parse(text);
+    if (
+      file.format !== "irrelevant-desktop-connection" ||
+      file.version !== 1 ||
+      file.connection?.mode !== "bundled"
+    )
+      throw new Error("Choose an iRRELEVANT desktop connection file.");
+    const { supabaseUrl, publishableKey, operatorEmail } = validateConfig(
+      file.connection,
+    );
+    return { supabaseUrl, publishableKey, operatorEmail };
+  }
   const env = parseEnv(text);
   return {
     supabaseUrl: env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL || "",

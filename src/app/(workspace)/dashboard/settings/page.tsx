@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { InstallApp } from "@/components/install-app";
 import Link from "next/link";
+import { PCSetupGuide } from "@/components/pc-setup-guide";
 export const metadata = { title: "Settings" };
 export default async function Settings() {
   const { organization, user, role } = await requireContext();
@@ -28,6 +29,16 @@ export default async function Settings() {
         description="Manage your organization and keep your workspace in order."
       />
       <div className="grid max-w-5xl gap-6 lg:grid-cols-2">
+        <Card className="p-6">
+          {role === "owner" ? (
+            <PCSetupGuide />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Ask the workspace owner to configure the PC connection and
+              production runtime.
+            </p>
+          )}
+        </Card>
         <Card className="p-6">
           <h2 className="mb-4 font-medium">Workspace experience</h2>
           <p className="mb-4 text-sm text-muted-foreground">
@@ -104,12 +115,14 @@ export default async function Settings() {
           </Link>
         </Card>
         <Card className="p-6">
-          <h2 className="mb-2 text-base font-medium">
-            Create another organization
+          <h2 id="another-workspace" className="mb-2 text-base font-medium">
+            Add a Business or Creator workspace
           </h2>
           <p className="mb-5 text-xs leading-6 text-muted-foreground">
-            A separate workspace with its own businesses, leads, notes, and
-            history. You’ll switch into it after creation.
+            Use this same login for both capacities. Choose Business, Creator or
+            Agency below; each workspace has its own data and memberships.
+            You’ll switch into the new workspace after creation. Use the
+            workspace switcher to return without another login.
           </p>
           <OrganizationForm />
         </Card>

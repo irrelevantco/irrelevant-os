@@ -7,6 +7,7 @@ import { PageHeading } from "@/components/page-heading";
 import { Card } from "@/components/ui/card";
 import { DatabaseUpdate } from "@/components/database-update";
 import { missingDatabaseMigration } from "@/lib/database-failure";
+import { StudioWalkthrough } from "@/components/studio/setup-walkthrough";
 export const metadata = { title: "Studio" };
 export default async function StudioPage() {
   const { db, organization, role } = await requireContext();
@@ -32,10 +33,13 @@ export default async function StudioPage() {
           description="Edit clips, captions and audio with your PC. Project names sync to this workspace; media stays on the device."
         />
       )}
+      <StudioWalkthrough local={local} />
       {local ? (
         <>
           <h1 className="sr-only">Make work that moves people.</h1>
-          <NativeStudio key={organization.id} />
+          <div id="studio-editor">
+            <NativeStudio key={organization.id} />
+          </div>
           <details className="mt-6 rounded-lg border border-border p-4 text-sm">
             <summary className="cursor-pointer">
               Local runtime and media setup

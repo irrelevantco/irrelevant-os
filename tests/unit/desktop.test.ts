@@ -57,4 +57,47 @@ describe("desktop connection boundary", () => {
     expect(() =>
       validateConfig({ ...config, operatorEmail: "invalid" }),
     ).toThrow("operator account"));
+  it("imports the hosted connection without copying sessions or extra settings", () => {
+    expect(
+      importEnvironment(
+        JSON.stringify({
+          format: "irrelevant-desktop-connection",
+          version: 1,
+          connection: {
+            ...config,
+            supabaseUrl: "https://workspace.supabase.co",
+            operatorEmail: "OWNER@example.test",
+            password: "never-copy",
+            session: "never-copy",
+            NODE_OPTIONS: "never-run",
+          },
+        }),
+      ),
+    ).toEqual({
+      supabaseUrl: "https://workspace.supabase.co",
+      publishableKey: anon,
+      operatorEmail: "owner@example.test",
+    });
+  });
+  it("rejects unsafe or unrelated JSON connections", () => {
+    for (const connection of [
+      { ...config, mode: "hosted", appUrl: "https://example.test" },
+      { ...config, publishableKey: "sb_secret_never_import_this" },
+      { ...config, supabaseUrl: "http://remote.example.test" },
+      {
+        ...config,
+        publishableKey: `e30.${Buffer.from('{"role":"service_role"}').toString("base64url")}.test`,
+      },
+    ])
+      expect(() =>
+        importEnvironment(
+          JSON.stringify({
+            format: "irrelevant-desktop-connection",
+            version: 1,
+            connection,
+          }),
+        ),
+      ).toThrow();
+    expect(() => importEnvironment('{"version":999}')).toThrow();
+  });
 });

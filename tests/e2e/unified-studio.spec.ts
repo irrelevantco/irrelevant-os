@@ -289,6 +289,7 @@ test("local Studio creates, analyzes, captions and renders real footage through 
       exact: true,
     }),
   ).toBeVisible();
+  await page.locator("[data-startup-splash]").waitFor({ state: "hidden" });
   await page.screenshot({
     path: info.outputPath("unified-studio.png"),
     fullPage: false,

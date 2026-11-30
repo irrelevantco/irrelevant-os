@@ -12,8 +12,10 @@ byId("import").addEventListener("click", async () => {
   if (result.cancelled) return;
   byId("supabaseUrl").value = result.supabaseUrl;
   byId("publishableKey").value = result.publishableKey;
-  byId("status").textContent =
-    "Connection imported. Enter your existing operator account email.";
+  if (result.operatorEmail) byId("operatorEmail").value = result.operatorEmail;
+  byId("status").textContent = result.operatorEmail
+    ? "Connection imported. Open the workspace, then sign in with this account."
+    : "Connection imported. Enter your existing operator account email.";
 });
 byId("connection").addEventListener("submit", async (event) => {
   event.preventDefault();

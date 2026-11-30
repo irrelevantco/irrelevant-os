@@ -12,6 +12,10 @@ For regional discovery, >1,000-lead pipelines, research verification, reply perm
 
 ## Requirements
 
+For model setup, open **iR Agent → Settings → Model**. Unavailable choices show a connection walkthrough. Hosted users can download a safe desktop connection from Settings or **Studio → Studio setup walkthrough**, then import it in the updated Windows app; an old `.env.local` is unnecessary. ChatGPT uses the bundled PC connection. See [ChatGPT setup](docs/CHATGPT_PLAN.md) and [editable company memory starters](docs/AGENT_MEMORY.md).
+
+One login can operate both Business and Creator workspaces. Add another workspace in Settings and use the existing switcher; permissions and data remain isolated. [ECOSYSTEM.md](ECOSYSTEM.md) distinguishes current local Studio functionality from future CUT/+ and creator-network integrations.
+
 - Node.js 22.12+ (tested on 24), npm, Docker with Compose v2 for local services.
 - Roughly 2 GB free for the lightweight Phase 1 stack and application; the full Supabase CLI stack needs considerably more.
 - No paid account or external credentials needed for the lightweight local setup. GitHub access is needed only to synchronize source.

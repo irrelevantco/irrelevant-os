@@ -117,11 +117,14 @@ export function StudioGallery({ workflow }: { workflow: StudioWorkflow }) {
                   transition={{ duration: reduce ? 0.08 : 0.2 }}
                 >
                   <p>{panel.description}</p>
-                  <Link tabIndex={expanded ? 0 : -1} href={panel.href}>
-                    Open {panel.title}
-                    <span aria-hidden="true"> →</span>
-                  </Link>
                 </motion.div>
+                <Link
+                  className="mt-3 inline-flex min-h-11 items-center text-sm text-primary"
+                  href={panel.href}
+                >
+                  Open {panel.title === "Create" ? "Studio" : panel.title}
+                  <span aria-hidden="true"> →</span>
+                </Link>
               </motion.div>
             </motion.article>
           );

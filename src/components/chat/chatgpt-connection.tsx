@@ -20,6 +20,7 @@ export function ChatGPTConnection({
   const [state, setState] = useState<ChatGPTConnectionState | null>(null);
   const [models, setModels] = useState<{ id: string; name: string }[]>([]);
   const [working, setWorking] = useState(false),
+    [loadingModels, setLoadingModels] = useState(false),
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
   const account = state?.accounts.find((a) => a.id === state.active_id);
@@ -54,6 +55,46 @@ export function ChatGPTConnection({
       clearInterval(timer);
     };
   }, []);
+  useEffect(() => {
+    if (!account?.connected || account.notice_pending) return;
+    const controller = new AbortController();
+    let active = true;
+    queueMicrotask(async () => {
+      if (!active) return;
+      setLoadingModels(true);
+      try {
+        const response = await fetch("/api/assistant/chatgpt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ op: "models", account_id: account.id }),
+          signal: controller.signal,
+        });
+        const data = await response.json();
+        if (!response.ok)
+          throw Error(data.error || "Models could not be loaded.");
+        const catalog = z
+          .object({
+            models: z.array(z.object({ id: z.string(), name: z.string() })),
+          })
+          .parse(data);
+        if (active) {
+          setModels(catalog.models);
+          setError("");
+        }
+      } catch (e) {
+        if (active && !controller.signal.aborted)
+          setError(
+            e instanceof Error ? e.message : "Models could not be loaded.",
+          );
+      } finally {
+        if (active) setLoadingModels(false);
+      }
+    });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [account?.id, account?.connected, account?.notice_pending]);
   async function action(op: string, account_id?: string) {
     setWorking(true);
     setError("");
@@ -184,20 +225,29 @@ export function ChatGPTConnection({
           <button
             type="button"
             className="ir-text-button min-h-11"
-            disabled={working || busy || account.notice_pending}
+            disabled={
+              working || loadingModels || busy || account.notice_pending
+            }
             onClick={() => void action("models", account.id)}
           >
-            Load my ChatGPT models
+            {loadingModels
+              ? "Loading ChatGPT models…"
+              : "Load my ChatGPT models"}
           </button>
           <label>
             ChatGPT model
             <select
               value={model}
               required
-              disabled={working || busy || !models.length}
+              disabled={working || loadingModels || busy || !models.length}
               onChange={(e) => onModel(e.target.value)}
             >
               <option value="">Choose an available model</option>
+              {model && !models.some((m) => m.id === model) && (
+                <option value={model} disabled>
+                  {model} · saved selection
+                </option>
+              )}
               {models.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -205,6 +255,13 @@ export function ChatGPTConnection({
               ))}
             </select>
           </label>
+          {!loadingModels && !models.length && !account.notice_pending && (
+            <p className="ir-help">
+              No selectable models have been returned yet. Load the catalog
+              again or check the connection message below. Sign-in alone does
+              not confirm model access.
+            </p>
+          )}
           {!models.length && model && (
             <p className="ir-help">
               Saved selection: {model}. Load the current catalog to change it.
