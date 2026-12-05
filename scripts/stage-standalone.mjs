@@ -10,6 +10,9 @@ await cp("modules/cut", path.join(target, "modules/cut"), {
   filter: (source) => !source.includes("__pycache__"),
 });
 await cp("public", path.join(target, "public"), { recursive: true });
+await cp("models/local-agent", path.join(target, "models/local-agent"), {
+  recursive: true,
+});
 await mkdir(path.join(target, "data", "imports"), { recursive: true });
 await cp(
   "data/imports/irrelevant_os_30_prospects.csv",

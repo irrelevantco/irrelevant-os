@@ -6,6 +6,11 @@ import type { ChatSettings } from "./contracts";
 import type { chatCapabilities } from "./server";
 import { chatGPTCall, chatGPTState } from "./chatgpt";
 import type { WorkspaceContext } from "./context";
+import {
+  assertLocalPrompt,
+  checkLocalModel,
+  localInferenceTransport,
+} from "./local-policy";
 export async function chatModel(
   settings: ChatSettings,
   capabilities: Awaited<ReturnType<typeof chatCapabilities>>,
@@ -56,12 +61,13 @@ export async function chatModel(
       );
     if (!settings.model)
       throw Error("Choose an installed Ollama model in Agent settings first.");
+    assertLocalPrompt(prompt);
+    await checkLocalModel(settings.model, transport);
     return {
       model: createOpenAICompatible({
         name: "ollama",
         baseURL: "http://127.0.0.1:11434/v1",
-        fetch: (input, init) =>
-          transport(input, { ...init, redirect: "error" }),
+        fetch: localInferenceTransport(transport),
       }).chatModel(settings.model),
       modelName: settings.model,
       budget: null,

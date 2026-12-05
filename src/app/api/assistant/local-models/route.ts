@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { localModelName } from "@/lib/chat/local-policy";
 import {
   chatOwner,
   chatCapabilities,
@@ -38,7 +39,19 @@ export async function GET() {
           }),
         ),
       );
-    return Response.json({ models: data.models }, { headers: privateHeaders });
+    return Response.json(
+      {
+        models: data.models.filter((m) => {
+          try {
+            localModelName(m.name);
+            return true;
+          } catch {
+            return false;
+          }
+        }),
+      },
+      { headers: privateHeaders },
+    );
   } catch {
     return chatFailure(
       Error(

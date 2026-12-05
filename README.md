@@ -12,7 +12,7 @@ For regional discovery, >1,000-lead pipelines, research verification, reply perm
 
 ## Requirements
 
-For model setup, open **iR Agent → Settings → Model**. Unavailable choices show a connection walkthrough. Hosted users can download a safe desktop connection from Settings or **Studio → Studio setup walkthrough**, then import it in the updated Windows app; an old `.env.local` is unnecessary. ChatGPT uses the bundled PC connection. See [ChatGPT setup](docs/CHATGPT_PLAN.md) and [editable company memory starters](docs/AGENT_MEMORY.md).
+For model setup, open **iR Agent → Settings → Model**. Unavailable choices show a connection walkthrough. Hosted users can download a safe desktop connection from Settings or **Studio → Studio setup walkthrough**, then import it in the updated Windows app; an old `.env.local` is unnecessary. ChatGPT uses the bundled PC connection. See [ChatGPT setup](docs/CHATGPT_PLAN.md) and [editable company memory starters](docs/AGENT_MEMORY.md). For an RTX 3070, use the [local model setup kit and reviewed-learning workflow](docs/LOCAL_AGENT.md).
 
 One login can operate both Business and Creator workspaces. Add another workspace in Settings and use the existing switcher; permissions and data remain isolated. [ECOSYSTEM.md](ECOSYSTEM.md) distinguishes current local Studio functionality from future CUT/+ and creator-network integrations.
 

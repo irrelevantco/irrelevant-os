@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "weights_trained": false,
+  "profiles": {
+    "balanced": {
+      "model": "irrelevant-agent:8b",
+      "base": "qwen3:8b",
+      "manifest_digest": "sha256:500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "manifest_file": "base-8b.manifest.json",
+      "modelfile": "Profile8b.Modelfile",
+      "context": 8192,
+      "output_limit": 512,
+      "target": "RTX 3070 8 GB / 32 GB system RAM; verify actual GPU placement"
+    },
+    "fast": {
+      "model": "irrelevant-agent:fast",
+      "base": "qwen3:4b-instruct",
+      "manifest_digest": "sha256:0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "manifest_file": "base-fast.manifest.json",
+      "modelfile": "ProfileFast.Modelfile",
+      "context": 8192,
+      "output_limit": 512,
+      "target": "Lower VRAM pressure and shorter routine tasks; benchmark before choosing"
+    }
+  },
+  "sources": [
+    "https://ollama.com/library/qwen3:8b",
+    "https://ollama.com/library/qwen3:4b-instruct",
+    "https://docs.ollama.com/modelfile",
+    "https://docs.ollama.com/api/openai-compatibility"
+  ]
+}

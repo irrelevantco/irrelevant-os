@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/*": [
       "./data/imports/*.csv",
+      "./models/local-agent/*",
       "./modules/cut/*.py",
       "./modules/cut/*.txt",
       "./modules/cut/studio/*.py",

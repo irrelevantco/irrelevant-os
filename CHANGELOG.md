@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.2 — Local business-assistant profiles
+
+- Added a downloadable, manifest-pinned Qwen3 8B profile and smaller 4B Instruct alternative, company/audit guidance, Apache license, explicit Windows setup and a connectivity/GPU-placement check. No model weights are included in the installer.
+- Added authenticated local warm-up and model capability checks. Remote aliases/cloud tags are rejected; local inference disables thinking, bounds output and uses a 75-second deadline below the existing 90-second concurrency lease. Paid-provider limits and approvals remain unchanged.
+- Added private reviewed-example preparation with validation, deterministic train/holdout splitting and synthetic evaluation cases. This prepares data; it does not fine-tune weights or learn automatically from interactions.
+- No migration, hosting-plan change, campaign, external message or paid model use is included. Actual RTX 3070 speed and model quality must be evaluated on the operator PC.
+
 ## 0.7.1 — Guided connection, Studio setup and company memory
 
 - Unavailable providers now open setup with runtime/billing explanations and save guards. ChatGPT model catalogs load after consent and when reopening settings; empty/error states remain explicit.

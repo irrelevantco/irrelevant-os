@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { createClient } from "@supabase/supabase-js";
+import { unzipSync, strFromU8 } from "fflate";
 import { assertLocalTestEnvironment } from "../integration/local-guard";
 const { url, key } = assertLocalTestEnvironment();
 async function workspace(page: Page) {
@@ -303,10 +304,28 @@ test("configured local adapter streams actual chunks and proposes tools without 
       );
       return;
     }
+    if (req.url === "/api/show") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ capabilities: ["completion", "tools"] }));
+      return;
+    }
+    if (req.url === "/api/generate") {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      const warm = JSON.parse(body);
+      expect(warm.prompt).toBeUndefined();
+      expect(warm.messages).toBeUndefined();
+      expect(warm.keep_alive).toBe("10m");
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ done: true }));
+      return;
+    }
     let body = "";
     for await (const chunk of req) body += chunk;
     seen.push(body);
     const parsed = JSON.parse(body);
+    expect(parsed.reasoning_effort).toBe("none");
+    expect(parsed.max_tokens).toBeLessThanOrEqual(512);
     const last = parsed.messages.at(-1);
     res.writeHead(200, { "Content-Type": "text/event-stream" });
     const write = (delta: unknown, reason: string | null = null) =>
@@ -368,6 +387,34 @@ test("configured local adapter streams actual chunks and proposes tools without 
     await dialog
       .getByLabel("Choose an installed model")
       .selectOption("synthetic-chat-model");
+    const kit = await page.request.get("/api/assistant/local-setup");
+    expect(kit.status()).toBe(200);
+    expect(kit.headers()["cache-control"]).toContain("no-store");
+    const files = unzipSync(new Uint8Array(await kit.body()));
+    expect(strFromU8(files["README.txt"])).toContain(
+      "does not automatically update weights",
+    );
+    expect(
+      Object.keys(files).some(
+        (name) => name.includes(".env") || name.includes("token"),
+      ),
+    ).toBe(false);
+    const rejected = await page.request.post("/api/assistant/local-warm", {
+      headers: { Origin: new URL(page.url()).origin },
+      data: { model: "gemma4:cloud" },
+    });
+    expect(rejected.status()).toBe(400);
+    const foreign = await page.request.post("/api/assistant/local-warm", {
+      headers: { Origin: "https://untrusted.example.test" },
+      data: { model: "synthetic-chat-model" },
+    });
+    expect(foreign.status()).toBe(403);
+    await dialog
+      .getByRole("button", { name: "Warm selected model", exact: true })
+      .click();
+    await expect(dialog.getByRole("status")).toContainText(
+      "Local model loaded",
+    );
     await dialog
       .getByRole("button", { name: "Save agent settings", exact: true })
       .click();

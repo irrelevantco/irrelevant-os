@@ -10,6 +10,7 @@ import {
   chatRpc,
 } from "@/lib/chat/server";
 import { chatGPTCall, chatGPTState } from "@/lib/chat/chatgpt";
+import { checkLocalModel } from "@/lib/chat/local-policy";
 const bodySchema = z.discriminatedUnion("op", [
   settingsSchema.extend({
     op: z.literal("settings"),
@@ -58,6 +59,7 @@ export async function POST(request: Request) {
         throw Error("Local models require the bundled PC application.");
       if (body.provider === "ollama" && !body.model)
         throw Error("Enter an installed Ollama model name.");
+      if (body.provider === "ollama") await checkLocalModel(body.model);
       if (
         body.provider === "openai" &&
         (!cap.paid ||

@@ -45,6 +45,9 @@ jobs:
       - name: Package pinned Electron and standalone application
         if: steps.prepare.outputs.skip != 'true'
         run: python scripts/package-desktop.py --platform win32
+      - name: Package and verify local Agent setup kit
+        if: steps.prepare.outputs.skip != 'true'
+        run: node --import tsx scripts/package-local-agent.ts
       - name: Build native NSIS installer and update metadata
         if: steps.prepare.outputs.skip != 'true'
         run: node scripts/build-windows-installer.mjs

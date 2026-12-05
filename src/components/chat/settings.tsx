@@ -80,6 +80,8 @@ function ModelSettings({
   const [model, setModel] = useState(state.settings.model);
   const [models, setModels] = useState<string[]>([]);
   const [checking, setChecking] = useState(false);
+  const [warming, setWarming] = useState(false);
+  const [warmResult, setWarmResult] = useState("");
   const [activity, setActivity] = useState(state.settings.use_activity);
   const [paid, setPaid] = useState(false);
   const [budget, setBudget] = useState(
@@ -131,6 +133,7 @@ function ModelSettings({
         Response provider
         <select
           value={provider}
+          disabled={warming || busy || agent.busy}
           onChange={(e) => {
             setProvider(e.target.value as typeof provider);
             setModel("");
@@ -181,13 +184,58 @@ function ModelSettings({
       {provider === "chatgpt" && available && active && (
         <ChatGPTConnection model={model} onModel={setModel} busy={agent.busy} />
       )}
+      {provider === "ollama" && (
+        <section
+          aria-label="Local iR Agent setup"
+          className="space-y-3 rounded-xl border border-primary/25 p-4"
+        >
+          <h3 className="font-semibold">Your local business assistant</h3>
+          <p className="ir-help">
+            Balanced: <strong>irrelevant-agent:8b</strong> uses Qwen3 8B Q4_K_M,
+            about 5.2 GB. It targets an RTX 3070 and 32 GB RAM.{" "}
+            <strong>irrelevant-agent:fast</strong> uses the smaller 4B Instruct
+            base. GPU placement and response quality need testing on your PC.
+          </p>
+          <a
+            href="/api/assistant/local-setup"
+            download
+            className="ir-text-button inline-flex min-h-11 items-center"
+          >
+            Download local iR Agent setup
+          </a>
+          <ol className="list-decimal space-y-2 pl-5 text-sm leading-6">
+            <li>
+              Extract the kit and run Setup-iR-Agent.ps1 in PowerShell. It
+              downloads only your selected local base and checks its manifest.
+            </li>
+            <li>
+              Check installed models below, choose the profile and warm it
+              before starting a new conversation.
+            </li>
+            <li>
+              Save company direction in Memory. Use the kit&apos;s
+              reviewed-example template to prepare a private future training
+              dataset.
+            </li>
+          </ol>
+          <p className="ir-help">
+            Guidance and saved memory are active context; they do not train
+            weights. The included dataset tool never uploads data or runs
+            fine-tuning. No cloud sign-in or API key is needed.
+          </p>
+        </section>
+      )}
       {provider === "ollama" && available && (
         <>
           <label>
             Installed Ollama model
             <input
               value={model}
-              onChange={(e) => setModel(e.target.value)}
+              onChange={(e) => {
+                setModel(e.target.value);
+                setWarmResult("");
+              }}
+              disabled={warming || busy}
               required
               maxLength={100}
               pattern="[a-zA-Z0-9_./:\-]+"
@@ -197,7 +245,7 @@ function ModelSettings({
           <button
             type="button"
             className="ir-text-button"
-            disabled={checking}
+            disabled={checking || warming || busy}
             onClick={async () => {
               setChecking(true);
               setError("");
@@ -227,7 +275,11 @@ function ModelSettings({
               <select
                 aria-label="Choose an installed model"
                 value={model}
-                onChange={(e) => setModel(e.target.value)}
+                onChange={(e) => {
+                  setModel(e.target.value);
+                  setWarmResult("");
+                }}
+                disabled={warming || busy}
               >
                 <option value="">Choose model</option>
                 {models.map((name) => (
@@ -237,6 +289,44 @@ function ModelSettings({
                 ))}
               </select>
             </label>
+          )}
+          <StudioButton
+            type="button"
+            variant="outline"
+            busy={warming}
+            disabled={!model || busy || agent.busy}
+            onClick={async () => {
+              setWarming(true);
+              setWarmResult("");
+              setError("");
+              try {
+                const response = await fetch("/api/assistant/local-warm", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ model }),
+                  signal: AbortSignal.timeout(35000),
+                });
+                const data = await response.json();
+                if (!response.ok)
+                  throw Error(data.error || "Local warm-up did not finish.");
+                setWarmResult(data.message);
+              } catch (e) {
+                setError(
+                  e instanceof Error
+                    ? e.message
+                    : "Local warm-up did not finish.",
+                );
+              } finally {
+                setWarming(false);
+              }
+            }}
+          >
+            Warm selected model
+          </StudioButton>
+          {warmResult && (
+            <p role="status" className="ir-help">
+              {warmResult}
+            </p>
           )}
           <p className="ir-help">
             Start Ollama on this PC and choose an installed chat/tool-capable
@@ -300,7 +390,7 @@ function ModelSettings({
       <StudioButton
         type="submit"
         busy={busy}
-        disabled={!available || (needsModel && !model)}
+        disabled={warming || !available || (needsModel && !model)}
       >
         Save agent settings
       </StudioButton>

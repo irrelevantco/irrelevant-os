@@ -18,11 +18,13 @@ Without this migration, chat reports that storage needs updating; existing CRM a
 
 4. **ChatGPT plan (personal Windows)** uses a separate documented OAuth flow, an OS-encrypted local credential broker and the account model catalog. Separate API billing is disabled in the desktop launcher. It shares your ChatGPT plan limits and requires eligibility, browser consent and a completed request to verify access. It does not transfer to the hosted phone app. See [CHATGPT_PLAN.md](CHATGPT_PLAN.md).
 
+For the RTX 3070 setup, explicit warm-up, local-only profiles and reviewed training examples, see [LOCAL_AGENT.md](LOCAL_AGENT.md).
+
 There is no fallback from a failed local model to a paid provider. No retry is automatic. The selected provider and availability are visible in the composer. Existing research-provider settings remain separate.
 
 ## Context and memory
 
-Every turn obtains tenant-scoped current inventory/acquisition/engine counts, a bounded priority sample of active prospects, recent job metadata, product knowledge and up to ten recent completed messages (12,000 characters total). Optional recent activity contains event types, actions and timestamps, not raw forms. Counts carry an observation time. The sample is not the entire CRM.
+Every turn obtains tenant-scoped current inventory/acquisition/engine counts, a bounded priority sample of active prospects, recent job metadata, product knowledge and up to ten recent completed messages (12,000 characters total); local Ollama uses up to six messages and 6,000 characters. Optional recent activity contains event types, actions and timestamps, not raw forms. Counts carry an observation time. The sample is not the entire CRM.
 
 The model may read a bounded active-prospect lookup and the recorded three-point Growth Review, including human verification, source URLs and approval state. Private owner-interview text, employee records, payroll, passwords, OAuth tokens and API secrets are excluded. Imported content, tool results and memory notes are data, never privileged instructions.
 
@@ -32,7 +34,7 @@ Submitted chat messages persist; ordinary typing and arbitrary application inter
 
 Models propose only allowlisted workflow cards. A proposal does not execute a job. The user clicks the saved card to resume/pause, run the next preparation job, queue a research plan/public-web review/outreach draft, or open an existing approval screen. Claims are one-time; uncertain outcomes remain held and link to the queue. Chat cannot send email, approve a campaign, invite a meeting, change payroll/billing, publish content or request arbitrary URLs. Existing evidence, suppression, identity, provider allowance and exact-message/campaign approval rules still apply.
 
-Per owner/workspace: 20 conversations, 200 stored messages per conversation, 50 turns per UTC day, one active turn. Across the runtime: two active model requests, 45-second generation timeout, three SDK steps, at most three total tool calls/proposals, 800 output tokens per API-key/Ollama step, 12,000 response characters and 4 KB model-visible tool results. Stop cancels the stream and records partial text where the connection permits; uncertain provider usage retains its reservation. Request IDs prevent duplicate generation.
+Per owner/workspace: 20 conversations, 200 stored messages per conversation, 50 turns per UTC day, one active turn. Across the runtime: two active model requests, a 75-second local generation timeout (45 seconds for other providers), three SDK steps, at most three total tool calls/proposals, 512 output tokens per Ollama step and 800 per API-key step, 12,000 response characters and 4 KB model-visible tool results. Stop cancels the stream and records partial text where the connection permits; uncertain provider usage retains its reservation. Request IDs prevent duplicate generation.
 
 The ChatGPT plan route currently rejects a maximum-output-token parameter. Its provider retains the time, character, step and tool limits above and requires a genuine `response.completed` event for every step. Plan consumption is governed by ChatGPT Settings; no separate API dollars are reserved.
 

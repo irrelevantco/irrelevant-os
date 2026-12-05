@@ -1,3 +1,21 @@
+# Local business assistant / 0.7.2
+
+**Windows:** iR Agent → Settings → Model → Local Ollama → **Download local iR Agent setup**. Extract the ZIP, open PowerShell in its folder and run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Setup-iR-Agent.ps1
+```
+
+Install/update Ollama first. Setup explicitly downloads the pinned Qwen3 8B base (about 5.2 GB), creates **irrelevant-agent:8b**, warms it and runs a short non-private connectivity test. The smaller **irrelevant-agent:fast** uses a 4B Instruct base (about 2.5 GB); select it with `-Profile fast`. The installer contains configuration, not model weights. No cloud sign-in, API key or model subscription is needed.
+
+Check installed models in Agent settings, select the profile, **Warm selected model**, save, and start a new conversation. The local route disables thinking, limits output to 512 tokens per step and allows 75 seconds within the existing concurrency lease. Run `ollama ps` during a response to verify GPU placement. RTX 3070 / i7 / 32 GB is the target, not a measured speed guarantee. Use Fast or close GPU-heavy programs if Balanced spills onto CPU.
+
+**Learning:** save the reviewed Company direction and Operating principles starters in Memory. Local turns receive company guidance, selected owner notes and scoped live CRM context. This is retrieval, not weight training. The kit includes an example template, five synthetic evaluation cases and a Python tool that validates corrected, explicitly authorized examples into separate train/holdout files. It never uploads data or fine-tunes weights. Review outputs and permissions before building a dataset. [Full setup and training boundaries](https://github.com/irrelevantco/irrelevant-os/blob/main/docs/LOCAL_AGENT.md).
+
+**Phone:** the hosted app can download the kit and use the workspace guide. It cannot run your PC's Ollama model with the PC off. No new migration, hosting-plan change, email, campaign, paid API call or billing change is activated. Existing evidence, approval and suppression checks remain. This remains an unsigned personal preview.
+
+---
+
 # Guided setup and company memory / 0.7.1
 
 **Model selection:** choosing a provider now opens its setup instead of leaving an unexplained disabled option. The hosted Windows window cannot use PC credentials. From its Settings or Studio walkthrough, **Download my desktop connection**. In the updated Windows app choose **Workspace → Change connection… → Use bundled app with Supabase**, import the JSON, then sign in with the same account. It reuses that backend and its leads. Hosted Supabase needs no Docker; local databases still need their existing containers. No passwords, sessions or model tokens are exported.
