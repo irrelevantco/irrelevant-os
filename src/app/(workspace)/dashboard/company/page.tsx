@@ -57,15 +57,6 @@ export default async function CompanyPage({
         title="Keep the team moving."
         description="Private employee records and planned shifts. All times are Eastern."
       />
-      <nav
-        aria-label="Company tasks"
-        className="mb-6 flex flex-wrap gap-3 text-sm text-primary"
-      >
-        <a href="#people">Manage people</a>
-        <a href="#schedule">Plan shifts</a>
-        <Link href="/dashboard/workspace#payroll">Payroll setup</Link>
-        <a href="/api/company/schedule-export">Export schedule</a>
-      </nav>
       <div className="grid gap-6 xl:grid-cols-2">
         <Card id="people" className="p-6">
           <h2 className="mb-4 text-xl font-semibold">Add an employee</h2>
@@ -74,10 +65,22 @@ export default async function CompanyPage({
             Use work contact details. Tax IDs, bank details and medical
             information do not belong here.
           </p>
+          <Link
+            className="mt-4 inline-flex min-h-11 items-center text-sm text-primary underline"
+            href="/dashboard/workspace#payroll"
+          >
+            Payroll setup reference
+          </Link>
         </Card>
         <Card id="schedule" className="p-6">
           <h2 className="mb-4 text-xl font-semibold">Schedule a shift</h2>
           <ShiftForm employees={employees} />
+          <a
+            className="mt-4 inline-flex min-h-11 items-center text-sm text-primary underline"
+            href="/api/company/schedule-export"
+          >
+            Export schedule
+          </a>
         </Card>
       </div>
       <Card className="mt-6 p-6">

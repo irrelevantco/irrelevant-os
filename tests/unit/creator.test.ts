@@ -85,7 +85,21 @@ describe("creator shared foundation", () => {
       navigationForWorkspace(kind, owner).flatMap((g) =>
         g.items.map((i) => i.label),
       );
-    expect(labels("business", true)).toHaveLength(15);
+    const business = labels("business", true);
+    expect(business).toEqual(
+      expect.arrayContaining([
+        "Overview",
+        "Leads",
+        "Pipeline",
+        "Grow",
+        "Studio",
+        "Company",
+        "Workspace",
+        "Settings",
+      ]),
+    );
+    expect(labels("creator", true)).toHaveLength(business.length + 1);
+    expect(labels("creator", false)).toEqual(business);
     expect(labels("creator", true)).toContain("Creator profile");
     expect(labels("creator", false)).not.toContain("Creator profile");
     expect(labels("agency", true)).not.toContain("Creator profile");

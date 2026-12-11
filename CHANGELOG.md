@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.3 — Spotlight first / Slice 4
+
+- Grow now links the existing research, drafts, meetings, Studio and audit workflow in order, with real CRM/project counts and inline pitch/offer references. No new Spotlight persistence is implied.
+- Unified sidebar navigation retains the four existing groups and Company/Creator destinations; removed duplicate sidebar and Company task navigation.
+- Replaced Pipeline at a glance with one Spotlight queue, actual CRM status counts, earliest pending follow-up and Qualified-first research links. Command center KPIs stay unchanged.
+- Added all seven supplied Spotlight templates verbatim, Zod validation, explicit verified-observation selection and editable draft-only copying. Identity, review, exact-message approval, suppression and sending gates remain unchanged.
+- Founding Member conversion wording is reference copy only. No migration, billing, membership, communication or automation activation is included. See docs/SPOTLIGHT_SLICE_4.md and verify.json.
+
 ## 0.7.2 — Local business-assistant profiles
 
 - Added a downloadable, manifest-pinned Qwen3 8B profile and smaller 4B Instruct alternative, company/audit guidance, Apache license, explicit Windows setup and a connectivity/GPU-placement check. No model weights are included in the installer.

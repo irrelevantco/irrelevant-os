@@ -41,7 +41,11 @@ export const reviewSchema = z.object({
 export const draftSchema = z.object({
   lead_id: z.uuid(),
   email_draft: z.string().trim().max(12000),
-  call_script: z.string().trim().max(6000),
+  call_script: z
+    .string()
+    .trim()
+    .min(60, "Use at least 60 characters for the call opening script.")
+    .max(6000),
   next_follow_up: followUpSchema,
 });
 export function initialOutreach(

@@ -1,3 +1,17 @@
+# Spotlight first / 0.7.3 — Slice 4
+
+Open **Grow** from the sidebar for Research → Outreach drafts → Calls & meetings → Studio → Audits/Offer. Step counts use existing CRM statuses; Studio shows synced project labels rather than claiming filming or delivery progress. Existing stages and data are preserved. The Overview Spotlight queue shows actual CRM counts, Qualified leads first and the next follow-up. Command center metrics remain unchanged.
+
+The sidebar now has one grouped list. Company mode retains People and Schedule. The Company page keeps payroll reference/export actions beside their forms. No second top-level tab bar is added; Studio’s production controls remain unchanged.
+
+In a lead’s **Outreach draft**, choose **Use a template**. Invitations require explicitly selecting an existing verified, sourced observation. Complete the other placeholders, copy into the email or call textbox, edit and save separately. Copying does not save, approve or send. Missing identity remains visible placeholders and the saved sender configuration is still required. The template subject is a reference; this patch does not change the existing delivery subject. The call script supports 60–6,000 characters; the email maximum remains 12,000.
+
+All seven supplied templates are preserved, including the $500 setup / $250 filming add-on scope correction and full Founding Member conversion paragraph. Pitch/offer references live in Grow. Member access is not OS access. This is copy only: no membership, trial-expiry, subscription or billing system is implemented.
+
+No migration or database reset is needed. This update does not send communications, connect Google, activate a campaign, change model providers, train weights or change hosting plans. Later slices remain separate. See [Slice 4 implementation and count definitions](https://github.com/irrelevantco/irrelevant-os/blob/main/docs/SPOTLIGHT_SLICE_4.md).
+
+---
+
 # Local business assistant / 0.7.2
 
 **Windows:** iR Agent → Settings → Model → Local Ollama → **Download local iR Agent setup**. Extract the ZIP, open PowerShell in its folder and run:

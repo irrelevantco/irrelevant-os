@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "slice": 4,
+  "version": "0.7.3",
+  "date": "2026-12-11",
+  "timezone": "America/New_York",
+  "branch": "slice-4-spotlight-first",
+  "baseline_source_sha": "6dbf8c6207bd64de732daa189bf19962b27b5d0b",
+  "status": "Implementation and local verification complete",
+  "instruction_chain": [
+    "codex-prompt-slice-04-spotlight-first.pdf",
+    "MODIFY_EXISTING_PLAN.pdf (Phase 1 only)",
+    "SPOTLIGHT_TEMPLATES.pdf",
+    "spotlight-templates.json v1.0.0"
+  ],
+  "scope_resolution": {
+    "operator_followup": "Run it and update; build on later slices as supplied",
+    "environment": "Cloud checkout; Windows-only FCC/Ollama diagnostics not claimed",
+    "separate_verify_json_received": false,
+    "this_file": "Implementation verification report, not a received input"
+  },
+  "baseline": {
+    "typecheck": "exit 0",
+    "lint": "exit 0",
+    "unit": "25 test files passed; 232 tests passed",
+    "docker": "Existing phase1 containers running; no new database or reset",
+    "local_login_http_status": 200
+  },
+  "implemented": [
+    "One sidebar navigation list using the four original groups; all destinations retained",
+    "Grow workflow links to existing routes with explicitly labeled live counts",
+    "One Spotlight queue replacing Pipeline at a glance; Command center KPIs unchanged",
+    "Seven supplied templates; explicit source-backed observation selection; editable draft-only insertion",
+    "Company top task row removed; export/payroll references retained beside forms"
+  ],
+  "actual_crm_stages": [
+    "Discovered",
+    "Researching",
+    "Qualified",
+    "Ready for Outreach",
+    "Contacted",
+    "Replied",
+    "Meeting Scheduled",
+    "Audit Delivered",
+    "Proposal Sent",
+    "Won",
+    "Lost",
+    "Suppressed"
+  ],
+  "spotlight_stage_enum_present": false,
+  "counts": {
+    "research": "Discovered + Researching leads",
+    "outreach": "Ready for Outreach leads",
+    "meetings": "Meeting Scheduled leads",
+    "studio": "Owner-visible synced project labels; not filming/delivery/lead counts",
+    "audits_offer": "Audit Delivered + Proposal Sent leads",
+    "qualified_sample": "up to 5 current Qualified leads; total from CRM summary",
+    "follow_up": "earliest recorded date on an open, non-deleted lead",
+    "freshness": "Server-rendered current snapshot; existing KPI refresh unchanged"
+  },
+  "template_source": {
+    "version": "1.0.0",
+    "date_as_stated_in_prompt": "2026-12-05",
+    "sha256": "4cf6fa0d9a7643003445da1979d108c21e7ca410aaca2d4fae3f53cec73140a2",
+    "count": 7,
+    "all_body_and_subject_copy_verbatim": true,
+    "founding_member_conversion_paragraph_verbatim_in_typescript": true,
+    "membership_or_billing_implemented": false,
+    "additional_enquiry_tokens": "Preserved exactly from JSON"
+  },
+  "commands": [
+    {
+      "command": "npm --cache /workspace/work/npm-cache run typecheck",
+      "exit_code": 0,
+      "result": "Generating route types...\n✓ Types generated successfully"
+    },
+    {
+      "command": "npm --cache /workspace/work/npm-cache run lint",
+      "exit_code": 0,
+      "result": "eslint . --max-warnings=0; no lint errors"
+    },
+    {
+      "command": "npm --cache /workspace/work/npm-cache test",
+      "exit_code": 0,
+      "result": "Test Files 26 passed (26)\nTests 240 passed (240)"
+    },
+    {
+      "command": "npm --cache /workspace/work/npm-cache run test:rls",
+      "exit_code": 0,
+      "result": "24 RLS/integrity assertions passed against local PostgreSQL + Supabase Auth + PostgREST."
+    },
+    {
+      "command": "npm --cache /workspace/work/npm-cache run test:imports",
+      "exit_code": 0,
+      "result": "53 import, idempotency, review-approval and RLS assertions passed. Synthetic fixtures are isolated in Import Test organizations."
+    },
+    {
+      "command": "npm --cache /workspace/work/npm-cache run test:agents",
+      "exit_code": 0,
+      "result": "58 agent integration assertions passed. No external provider was contacted."
+    },
+    {
+      "command": "npm --cache /workspace/work/npm-cache run test:acquisition",
+      "exit_code": 0,
+      "result": "78 acquisition assertions passed against isolated local test organizations. Google was not contacted; no email or invitation was sent.\n12 isolated-clock assertions passed. No provider was contacted; no application database function or clock was changed."
+    },
+    {
+      "command": "npm --cache /workspace/work/npm-cache exec playwright -- test tests/e2e/spotlight.spec.ts tests/e2e/unified-studio.spec.ts tests/e2e/workspace-layout.spec.ts",
+      "exit_code": 0,
+      "result": "6 passed; 2 existing optional native media cases require IR_STUDIO_TEST=true and are outside Slice 4; production Windows packaging retains its separate media checks"
+    },
+    {
+      "command": "npm --cache /workspace/work/npm-cache exec playwright -- test tests/e2e/imports.spec.ts --project mobile",
+      "exit_code": 0,
+      "result": "2 passed (1.2m)"
+    },
+    {
+      "command": "npm --cache /workspace/work/npm-cache exec playwright -- test tests/e2e/spotlight.spec.ts tests/e2e/imports.spec.ts tests/e2e/workspace-layout.spec.ts tests/e2e/unified-studio.spec.ts --project desktop",
+      "exit_code": 1,
+      "result": "Both import cases and the Spotlight case passed. The run then failed from ENOSPC in a generated Workspace manifest. Generated caches were cleared and the relevant Company/Spotlight/sidebar tests subsequently passed on desktop and mobile."
+    },
+    {
+      "command": "npm --cache /workspace/work/npm-cache run build",
+      "exit_code": 0,
+      "result": "Optimized production build passed; all routes generated. Existing Studio dynamic-filesystem tracing warning remains unchanged."
+    }
+  ],
+  "gate_regressions": {
+    "missing_verified_detail": "Browser insertion rejected; original draft unchanged",
+    "template_copy_does_not_save": "Caller-JWT database read before/after insertion matches",
+    "editable_saved_draft": "Operator edit survives explicit save and reload; status stays draft",
+    "review_approval": "Unapproved review remains unapproved after insertion/save; send blocker persists",
+    "sender_identity": "Missing saved name/email/postal details remain blockers; none configured by this slice",
+    "exact_content": "Existing acquisition regression rejects stale content/recipient and retains separate approval",
+    "suppression": "Suppressed lead remains blocked after template insertion; suppression tests pass"
+  },
+  "click_through": [
+    "Grow ordered links and real count labels",
+    "Research queue to Outreach draft",
+    "Missing-evidence insertion error",
+    "Verified-source selection, copy, edit, save, reload",
+    "Suppression and missing-identity/review blockers",
+    "Calls & meetings renders",
+    "Company preset People/Schedule forms and export",
+    "Desktop split-window and mobile menu/form preservation"
+  ],
+  "fixed_during_verification": [
+    "Updated obsolete fixed navigation-count assertions for unified sidebar",
+    "Browser fixture now compares with actual existing saved draft rather than assuming it is empty",
+    "Cleared only generated build caches and downloaded installer copies after ENOSPC; restarted development server; affected checks rerun"
+  ],
+  "flagged_surfaces": {
+    "website_inside_500_promises_in_active_source": [],
+    "foundable_contacts_in_active_source": [],
+    "historical_reference_links_only": ["docs/OPERATOR_BUSINESS_MODEL.md"]
+  },
+  "safety": {
+    "migrations_added_or_run": false,
+    "database_reset": false,
+    "hosted_fixture_or_data_write": false,
+    "real_email_or_invitation_sent": false,
+    "real_outreach_approval_granted": false,
+    "campaign_activated": false,
+    "billing_or_payroll_changed": false,
+    "credential_pattern_scan": "Passed; no environment file in changes"
+  },
+  "left_for_later": [
+    "Persisted Spotlight filming/delivery/listening stages and lead-project linkage",
+    "Sender identity and Google connection setup (Slice 5)",
+    "Full pitch/offer page rebuild (Slice 6)",
+    "CUT workbench changes (Slice 7)",
+    "Agent/model wiring and Windows-only diagnostics (Slice 8)",
+    "Membership/subscription/preview-expiry/Exchange/payroll/licensing builds"
+  ],
+  "release": {
+    "target_version": "0.7.3",
+    "publication_status": "Not asserted by this source report; published release must match checked source SHA"
+  },
+  "files_changed": [
+    "CHANGELOG.md",
+    "README.md",
+    "data/spotlight/spotlight-templates.json",
+    "desktop/package-lock.json",
+    "desktop/package.json",
+    "docs/PERSONAL_RELEASE_NOTES.md",
+    "docs/SPOTLIGHT_SLICE_4.md",
+    "package-lock.json",
+    "package.json",
+    "src/app/(workspace)/dashboard/company/page.tsx",
+    "src/app/(workspace)/dashboard/grow/page.tsx",
+    "src/app/(workspace)/dashboard/outreach/[id]/page.tsx",
+    "src/app/(workspace)/dashboard/page.tsx",
+    "src/components/research/review-form.tsx",
+    "src/components/research/spotlight-selector.tsx",
+    "src/components/sidebar.tsx",
+    "src/components/spotlight-queue.tsx",
+    "src/lib/outreach/spotlight-templates.ts",
+    "src/lib/reviews.ts",
+    "src/lib/spotlight-data.ts",
+    "src/lib/spotlight.ts",
+    "src/lib/version.ts",
+    "src/lib/workspace-navigation.ts",
+    "tests/e2e/imports.spec.ts",
+    "tests/e2e/spotlight.spec.ts",
+    "tests/e2e/workspace-layout.spec.ts",
+    "tests/unit/creator.test.ts",
+    "tests/unit/spotlight.test.ts",
+    "verify.json"
+  ],
+  "build_warning": "Existing src/lib/studio/engine.ts dynamic filesystem tracing warning; no new build error"
+}

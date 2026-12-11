@@ -132,7 +132,9 @@ test("CSV preview, mapping, import, research approval and draft preparation", as
     .fill(`Synthetic draft for ${name}. Never sent.`);
   await page
     .getByLabel("Call opening script", { exact: true })
-    .fill("Synthetic call preparation. No call placed.");
+    .fill(
+      "Synthetic call preparation for this test business. No call was placed or scheduled.",
+    );
   await page.getByLabel("Follow-up date", { exact: true }).fill("2026-12-01");
   await page.getByRole("button", { name: "Save draft preparation" }).click();
   await expect(

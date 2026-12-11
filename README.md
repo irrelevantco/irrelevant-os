@@ -10,6 +10,8 @@ The installed Windows edition now supports approved in-app updates; trusted main
 
 For regional discovery, >1,000-lead pipelines, research verification, reply permissions and the bounded automatic campaign, see [docs/ACQUISITION_ENGINE.md](docs/ACQUISITION_ENGINE.md).
 
+Spotlight-first workflow and the seven draft templates are documented in [docs/SPOTLIGHT_SLICE_4.md](docs/SPOTLIGHT_SLICE_4.md); [verify.json](verify.json) records the slice verification.
+
 ## Requirements
 
 For model setup, open **iR Agent → Settings → Model**. Unavailable choices show a connection walkthrough. Hosted users can download a safe desktop connection from Settings or **Studio → Studio setup walkthrough**, then import it in the updated Windows app; an old `.env.local` is unnecessary. ChatGPT uses the bundled PC connection. See [ChatGPT setup](docs/CHATGPT_PLAN.md) and [editable company memory starters](docs/AGENT_MEMORY.md). For an RTX 3070, use the [local model setup kit and reviewed-learning workflow](docs/LOCAL_AGENT.md).

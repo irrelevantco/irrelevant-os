@@ -11,10 +11,7 @@ import { Menu, Search, X } from "lucide-react";
 import { APP_VERSION } from "@/lib/version";
 import type { StudioWorkflow } from "@/lib/studio/contracts";
 import type { WorkspaceKind } from "@/lib/creator/fields";
-import {
-  navigationForWorkspace,
-  studioNavigation,
-} from "@/lib/workspace-navigation";
+import { navigationForWorkspace } from "@/lib/workspace-navigation";
 import { Brand } from "./brand";
 import { cn } from "@/lib/utils";
 import { NavigationPending } from "./navigation-pending";
@@ -91,7 +88,7 @@ function SidebarContents({
           aria-label="Workspace navigation"
           className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5"
         >
-          {studioNavigation(workflow).map((group) => (
+          {navigationForWorkspace(kind, creatorOwner, workflow).map((group) => (
             <div key={group.title}>
               <p className="eyebrow mb-2 px-3 text-muted-foreground">
                 {group.title}
@@ -147,45 +144,6 @@ function SidebarContents({
               </div>
             </div>
           ))}
-          <details className="mt-5">
-            <summary className="cursor-pointer rounded-lg px-3 py-3 text-xs text-muted-foreground">
-              All tools
-            </summary>
-            {navigationForWorkspace(kind, creatorOwner).map((group) => (
-              <div key={group.title} className="mt-4">
-                <p className="eyebrow px-3 text-muted-foreground">
-                  {group.title}
-                </p>
-                {group.items
-                  .filter(
-                    (item) =>
-                      !studioNavigation(workflow)[0].items.some(
-                        (primary) => primary.href === item.href,
-                      ),
-                  )
-                  .map(({ href, label, icon: Icon }) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      onNavigate={() => {
-                        close?.();
-                      }}
-                      aria-label={label}
-                      aria-current={
-                        path === href || path.startsWith(`${href}/`)
-                          ? "page"
-                          : undefined
-                      }
-                      className="workspace-nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] text-foreground/85 hover:bg-secondary"
-                    >
-                      <Icon className="size-4" />
-                      <span>{label}</span>
-                      <NavigationPending label={label} />
-                    </Link>
-                  ))}
-              </div>
-            ))}
-          </details>
         </nav>
       </LayoutGroup>
       <div className="shrink-0 border-t border-border p-4">

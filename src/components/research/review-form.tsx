@@ -1,5 +1,9 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import {
+  SpotlightSelector,
+  type VerifiedSpotlightDetail,
+} from "./spotlight-selector";
 import { approveReview, saveReview, saveDraft } from "@/app/prospect-actions";
 import { PILLARS } from "@/lib/reviews";
 import type { Database } from "@/lib/supabase/database.types";
@@ -159,29 +163,46 @@ export function ApprovalForm({
 export function OutreachDraftForm({
   draft,
   followUp,
+  verifiedDetails = [],
 }: {
   draft: Draft;
   followUp: string | null;
+  verifiedDetails?: VerifiedSpotlightDetail[];
 }) {
   const [state, action] = useActionState(saveDraft, {});
+  const [email, setEmail] = useState(draft.email_draft);
+  const [call, setCall] = useState(draft.call_script);
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="lead_id" value={draft.lead_id} />
+      <SpotlightSelector
+        details={verifiedDetails}
+        onInsert={(target, body) =>
+          target === "email" ? setEmail(body) : setCall(body)
+        }
+      />
       <Field
         label="Personalized email draft"
         hint="Template-based introduction. Review facts and fill sender details before any future sending workflow."
       >
         <Textarea
           name="email_draft"
-          defaultValue={draft.email_draft}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           maxLength={12000}
           className="min-h-72"
         />
       </Field>
-      <Field label="Call opening script">
+      <Field
+        label="Call opening script"
+        hint="60–6,000 characters. Preparation only; this does not place a call."
+      >
         <Textarea
           name="call_script"
-          defaultValue={draft.call_script}
+          value={call}
+          onChange={(e) => setCall(e.target.value)}
+          minLength={60}
+          required
           maxLength={6000}
           className="min-h-40"
         />

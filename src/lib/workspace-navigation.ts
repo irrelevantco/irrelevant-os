@@ -32,6 +32,7 @@ export const workspaceNavigation = [
   {
     title: "Growth",
     items: [
+      { href: "/dashboard/grow", label: "Grow", icon: Sparkles },
       {
         href: "/dashboard/audits",
         label: "Business audits",
@@ -49,6 +50,7 @@ export const workspaceNavigation = [
         label: "Calls & meetings",
         icon: CalendarDays,
       },
+      { href: "/dashboard/studio", label: "Studio", icon: Clapperboard },
     ],
   },
   {
@@ -65,6 +67,12 @@ export const workspaceNavigation = [
   {
     title: "Workspace tools",
     items: [
+      { href: "/dashboard/company", label: "Company", icon: Building2 },
+      {
+        href: "/dashboard/workspace",
+        label: "Workspace",
+        icon: Settings2,
+      },
       { href: "/dashboard/imports", label: "Imports", icon: FileInput },
       {
         href: "/dashboard/converter",
@@ -78,22 +86,50 @@ export const workspaceNavigation = [
   },
 ];
 
-export function navigationForWorkspace(kind: WorkspaceKind, owner: boolean) {
-  if (kind !== "creator" || !owner) return workspaceNavigation;
+export function navigationForWorkspace(
+  kind: WorkspaceKind,
+  owner: boolean,
+  workflow: "agency" | "company" | "creator" = "agency",
+) {
+  const navigation =
+    workflow === "company"
+      ? workspaceNavigation.map((group) => ({
+          ...group,
+          items:
+            group.title === "Workspace"
+              ? [
+                  ...group.items,
+                  {
+                    href: "/dashboard/company#people",
+                    label: "People",
+                    icon: UsersRound,
+                  },
+                  {
+                    href: "/dashboard/company#schedule",
+                    label: "Schedule",
+                    icon: CalendarDays,
+                  },
+                ]
+              : group.items.filter(
+                  (item) => item.href !== "/dashboard/company",
+                ),
+        }))
+      : workspaceNavigation;
+  if (kind !== "creator" || !owner) return navigation;
   return [
     {
-      ...workspaceNavigation[0],
+      ...navigation[0],
       items: [
-        workspaceNavigation[0].items[0],
+        navigation[0].items[0],
         {
           href: "/dashboard/creator",
           label: "Creator profile",
           icon: UserRound,
         },
-        ...workspaceNavigation[0].items.slice(1),
+        ...navigation[0].items.slice(1),
       ],
     },
-    ...workspaceNavigation.slice(1),
+    ...navigation.slice(1),
   ];
 }
 export function workspaceLocation(path: string) {
@@ -101,7 +137,6 @@ export function workspaceLocation(path: string) {
     ["studio", "Studio"],
     ["company", "Company operations"],
     ["workspace", "Workspace setup"],
-    ["grow", "Grow"],
   ]) {
     if (path === `/dashboard/${slug}` || path.startsWith(`/dashboard/${slug}/`))
       return { group: "Studio", label };

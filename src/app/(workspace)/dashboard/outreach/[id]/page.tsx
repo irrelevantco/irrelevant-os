@@ -11,7 +11,7 @@ import { PageHeading } from "@/components/page-heading";
 import { Card } from "@/components/ui/card";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { OutreachDraftForm } from "@/components/research/review-form";
-import { initialOutreach, PILLARS } from "@/lib/reviews";
+import { initialOutreach, PILLARS, pointSchema } from "@/lib/reviews";
 import { ContactEventForm } from "@/components/agents/forms";
 import { missingDatabaseMigration } from "@/lib/database-failure";
 import { DatabaseUpdate } from "@/components/database-update";
@@ -118,7 +118,22 @@ export default async function Preparation({
           <div className="mb-6">
             <Badge>Draft status enforced</Badge>
           </div>
-          <OutreachDraftForm draft={draft} followUp={lead.next_follow_up} />
+          <OutreachDraftForm
+            key={id}
+            draft={draft}
+            followUp={lead.next_follow_up}
+            verifiedDetails={points
+              .filter(
+                (p) =>
+                  p.verification_status === "verified" &&
+                  pointSchema.safeParse(p).success,
+              )
+              .map((p) => ({
+                id: p.id,
+                observation: p.observation,
+                source_url: p.source_url!,
+              }))}
+          />
           {role === "owner" && (
             <section className="mt-8 space-y-4 border-t border-border pt-6">
               <h2 className="text-lg">Send a separately approved email</h2>

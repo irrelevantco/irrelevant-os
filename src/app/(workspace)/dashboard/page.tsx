@@ -8,7 +8,8 @@ import { z } from "zod";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CalendarDays, Plus } from "lucide-react";
 import { getLeads, getSummary } from "@/lib/data";
-import { STATUSES } from "@/lib/domain";
+import { spotlightSnapshot } from "@/lib/spotlight-data";
+import { SpotlightQueue } from "@/components/spotlight-queue";
 import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,6 +24,7 @@ export default async function Dashboard() {
     getLeads({ limit: 5 }),
     getLeads({ limit: 4, due: true }),
   ]);
+  const spotlight = await spotlightSnapshot(summary);
   const day = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
     month: "long",
@@ -68,52 +70,7 @@ export default async function Dashboard() {
       <InventoryCard />
       <StudioGallery workflow={setup.workflow} />
       <div className="mb-7 grid gap-5 xl:grid-cols-[1.7fr_1fr]">
-        <Card>
-          <div className="flex items-center justify-between border-b border-border px-5 py-5">
-            <div>
-              <p className="eyebrow text-muted-foreground">
-                The bigger picture
-              </p>
-              <h2 className="mt-1.5 text-base font-medium">
-                Pipeline at a glance
-              </h2>
-            </div>
-            <Button asChild size="icon" variant="ghost">
-              <Link href="/dashboard/pipeline" aria-label="Open pipeline">
-                <ArrowUpRight />
-              </Link>
-            </Button>
-          </div>
-          <div className="space-y-4 p-5">
-            {STATUSES.filter((s) => !["Lost", "Suppressed"].includes(s)).map(
-              (s) => {
-                const count = summary.by_status[s] ?? 0;
-                return (
-                  <div
-                    key={s}
-                    className="grid grid-cols-[130px_1fr_24px] items-center gap-3 text-xs"
-                  >
-                    <Link
-                      href={`/dashboard/leads?status=${encodeURIComponent(s)}`}
-                      className="text-muted-foreground hover:text-primary"
-                    >
-                      {s}
-                    </Link>
-                    <div className="h-1.5 rounded-full bg-secondary">
-                      <div
-                        className="h-1.5 rounded-full bg-primary/80"
-                        style={{
-                          width: `${summary.total ? (count / summary.total) * 100 : 0}%`,
-                        }}
-                      />
-                    </div>
-                    <span className="text-right tabular-nums">{count}</span>
-                  </div>
-                );
-              },
-            )}
-          </div>
-        </Card>
+        <SpotlightQueue snapshot={spotlight} />
         <Card className="flex flex-col">
           <div className="flex items-center justify-between border-b border-border px-5 py-5">
             <div>
