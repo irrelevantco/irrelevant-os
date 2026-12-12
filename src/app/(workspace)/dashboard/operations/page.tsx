@@ -107,7 +107,7 @@ export default async function Operations({
                 ? "a client"
                 : "a service job"}
         </h2>
-        <OperationsForm kind={kind} />
+        <OperationsForm key={`new-${kind}`} kind={kind} />
       </Card>
       <Card className="mt-6 p-6">
         <h2 className="mb-4 text-lg font-semibold">

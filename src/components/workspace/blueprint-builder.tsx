@@ -117,6 +117,7 @@ export function BlueprintBuilder({
   };
   const moveTarget = (index: number, delta: number) => {
     const item = draft.navigation.items[index];
+    if (!item.visible) return undefined;
     const peers = draft.navigation.items
       .map((v, i) => ({ v, i }))
       .filter(

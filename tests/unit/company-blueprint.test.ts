@@ -10,7 +10,7 @@ import {
 import { configuredNavigation } from "../../src/lib/workspace-navigation";
 import { parseCreativeReference } from "../../src/lib/studio/references";
 import { normalizeCompanyDomain } from "../../src/lib/admission/contracts";
-import { signSiteProof } from "../../src/lib/admission/proof";
+import { hasSiteMetaProof, signSiteProof } from "../../src/lib/admission/proof";
 import { extractBrandProfile } from "../../src/lib/workspace/brand-extract";
 import { accentInk } from "../../src/lib/workspace/brand";
 describe("company-specific setup", () => {
@@ -125,6 +125,27 @@ describe("brand profile and verified admission", () => {
       "https://example.com?token=1",
     ])
       expect(() => normalizeCompanyDomain(s)).toThrow();
+  });
+  it("requires the verification tag in the website head, not page content", () => {
+    const tag = '<meta name="irrelevant-os-verification" content="proof">';
+    expect(
+      hasSiteMetaProof(
+        `<html><head>${tag}</head><body></body></html>`,
+        "proof",
+      ),
+    ).toBe(true);
+    expect(
+      hasSiteMetaProof(
+        `<html><head></head><body><article>${tag}</article></body></html>`,
+        "proof",
+      ),
+    ).toBe(false);
+    expect(
+      hasSiteMetaProof(
+        `<html><head>${tag}</head><body></body></html>`,
+        "other",
+      ),
+    ).toBe(false);
   });
   it("binds signatures to account, site, challenge and expiry", () => {
     const key = "ab".repeat(32);

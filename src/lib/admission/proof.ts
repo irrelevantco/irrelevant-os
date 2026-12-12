@@ -3,6 +3,12 @@ import { Resolver } from "node:dns/promises";
 import { createHmac } from "node:crypto";
 import { load } from "cheerio";
 import { websiteReader } from "../engine/public-web";
+export function hasSiteMetaProof(html: string, challenge: string) {
+  const $ = load(html);
+  return $("head meta[name='irrelevant-os-verification']")
+    .toArray()
+    .some((el) => $(el).attr("content") === challenge);
+}
 export async function checkSiteProof(
   domain: string,
   challenge: string,
@@ -18,12 +24,7 @@ export async function checkSiteProof(
   } else {
     const read = await websiteReader(`https://${domain}/`);
     const page = await read(`https://${domain}/`);
-    const $ = load(page.body);
-    if (
-      !$("meta[name='irrelevant-os-verification']")
-        .toArray()
-        .some((el) => $(el).attr("content") === challenge)
-    )
+    if (!hasSiteMetaProof(page.body, challenge))
       throw Error(
         "The verification meta tag was not found in the public homepage HTML. Publish the head tag, then try again.",
       );
