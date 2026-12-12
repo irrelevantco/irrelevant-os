@@ -121,6 +121,10 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
   await navigateWorkspace(page, "Activity");
   await expect(page.getByText("created a lead note")).toBeVisible();
   await navigateWorkspace(page, "Settings");
+  await page
+    .getByRole("navigation", { name: "Settings categories" })
+    .getByRole("link", { name: "Add a workspace", exact: true })
+    .click();
   const second = page
     .getByRole("heading", { name: "Add a Business or Creator workspace" })
     .locator("..");

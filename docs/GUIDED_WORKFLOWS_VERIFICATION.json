@@ -24,7 +24,11 @@
     "chat_isolation_assertions": 33,
     "acquisition_assertions": 78,
     "isolated_clock_assertions": 12,
-    "production_build": "passed"
+    "production_build": "passed",
+    "crm_tenant_switching_and_signout": {
+      "passed": 2,
+      "scope": "Desktop and phone; settings category explicitly opened before editing."
+    }
   },
   "visual_checks": {
     "desktop": [
