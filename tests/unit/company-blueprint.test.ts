@@ -149,6 +149,8 @@ describe("brand profile and verified admission", () => {
     expect(p.socials).toEqual(["https://instagram.com/example"]);
     expect(accentInk("#FFFFFF")).toBe("#0D0F0E");
     expect(accentInk("#000000")).toBe("#FFFFFF");
+    expect(accentInk("#767676")).toBe("#FFFFFF");
+    expect(accentInk("#777777")).toBe("#000000");
   });
 });
 describe("private creative references", () => {

@@ -7,14 +7,18 @@ export const brandProfileSchema = z.object({
   source: z.enum(["manual", "website"]).default("website"),
   observed_at: z.iso.datetime(),
 });
-export function accentInk(hex: string) {
-  const c = hex
+function luminance(hex: string) {
+  const values = hex
     .slice(1)
-    .match(/../g)
-    ?.map((v) => parseInt(v, 16) / 255) ?? [0, 0, 0];
-  const l = c.map((v) =>
-    v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
-  );
-  const light = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
-  return (light + 0.05) / 0.05 >= 1.05 / (light + 0.05) ? "#0D0F0E" : "#FFFFFF";
+    .match(/../g)!
+    .map((v) => parseInt(v, 16) / 255)
+    .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+}
+export function accentInk(hex: string) {
+  const light = luminance(hex),
+    darkContrast = (light + 0.05) / (luminance("#0D0F0E") + 0.05),
+    whiteContrast = 1.05 / (light + 0.05);
+  if (darkContrast >= 4.5 && darkContrast >= whiteContrast) return "#0D0F0E";
+  return whiteContrast >= 4.5 ? "#FFFFFF" : "#000000";
 }
