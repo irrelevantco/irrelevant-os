@@ -1,3 +1,4 @@
+import { ReferenceLibrary } from "@/components/studio/reference-library";
 import { NativeStudio } from "@/components/studio/native-entry";
 import { headers } from "next/headers";
 import { requireContext } from "@/lib/context";
@@ -23,6 +24,28 @@ export default async function StudioPage() {
     .limit(50);
   if (missingDatabaseMigration(projects.error)) return <DatabaseUpdate />;
   if (projects.error) throw Error("Could not load Studio projects.");
+  const refs = await db
+    .from("studio_references")
+    .select("id,name,kind,source_filename,sha256,ratio")
+    .eq("organization_id", organization.id)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  const pref = await db
+    .from("studio_preferences")
+    .select("creative_reference_id")
+    .eq("organization_id", organization.id)
+    .maybeSingle();
+  if (
+    missingDatabaseMigration(refs.error) ||
+    missingDatabaseMigration(pref.error)
+  )
+    return <DatabaseUpdate />;
+  if (refs.error || pref.error)
+    throw Error("Could not load creative references.");
+  const selected = refs.data.find(
+    (r) => r.id === pref.data?.creative_reference_id,
+  )?.ratio;
+  const ratio = selected === "16:9" || selected === "1:1" ? selected : "9:16";
   return (
     <>
       {!local && (
@@ -37,7 +60,7 @@ export default async function StudioPage() {
         <>
           <h1 className="sr-only">Make work that moves people.</h1>
           <div id="studio-editor">
-            <NativeStudio key={organization.id} />
+            <NativeStudio key={organization.id} defaultRatio={ratio} />
           </div>
           <details className="mt-6 rounded-lg border border-border p-4 text-sm">
             <summary className="cursor-pointer">
@@ -53,6 +76,10 @@ export default async function StudioPage() {
           </details>
         </>
       )}
+      <ReferenceLibrary
+        references={refs.data}
+        selected={pref.data?.creative_reference_id ?? null}
+      />
       <section className="mt-6">
         <h2 className="text-lg font-semibold">Synced projects · latest 50</h2>
         {!projects.data.length ? (

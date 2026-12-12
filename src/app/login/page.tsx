@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function Login({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; entry?: string }>;
 }) {
   if (!isConfigured()) redirect("/setup");
   const db = await createClient();
@@ -20,12 +20,22 @@ export default async function Login({
     process.env.OPERATOR_EMAIL_ALLOWLIST,
     process.env.NODE_ENV === "production",
   );
-  if (current && allowed) redirect("/dashboard");
-  const { error } = await searchParams;
+  const { error, entry } = await searchParams;
+  const admission = current
+    ? await db.rpc("company_admission", { payload: { op: "state" } })
+    : null;
+  const companyEnabled = Boolean(
+    admission?.data &&
+    typeof admission.data === "object" &&
+    !Array.isArray(admission.data) &&
+    admission.data.enabled === true,
+  );
+  if (current && (allowed || companyEnabled))
+    redirect(entry === "operator" ? "/operator" : "/dashboard");
   return (
     <AuthShell
       eyebrow="Your next move"
-      title="Welcome back."
+      title={entry === "operator" ? "Operator access." : "Welcome back."}
       description="Sign in to your organization’s acquisition workspace."
     >
       {error && (
@@ -47,7 +57,18 @@ export default async function Login({
           </form>
         </div>
       )}
-      <AuthForm mode="login" />
+      <AuthForm
+        mode="login"
+        entry={entry === "operator" ? "operator" : undefined}
+      />
+      <Link
+        className="mt-5 inline-flex min-h-11 items-center text-sm text-primary underline"
+        href={entry === "operator" ? "/login" : "/login?entry=operator"}
+      >
+        {entry === "operator"
+          ? "Company sign in"
+          : "Operator portal / admin sign in"}
+      </Link>
       <p className="mt-6 text-sm text-muted-foreground">
         First time here?{" "}
         <Link href="/signup" className="text-foreground underline">

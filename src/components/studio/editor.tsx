@@ -40,7 +40,11 @@ const sections = [
   { id: "tools", label: "Tools", icon: SlidersHorizontal },
   { id: "queue", label: "Render queue", icon: ListVideo },
 ] as const;
-export function StudioEditor() {
+export function StudioEditor({
+  defaultRatio = "9:16",
+}: {
+  defaultRatio?: "9:16" | "16:9" | "1:1";
+}) {
   const query = useSearchParams();
   const section: Section =
     sections.find((s) => s.id === query.get("view"))?.id ?? "projects";
@@ -591,6 +595,7 @@ export function StudioEditor() {
                         {currentClip ? "Shape this clip." : "Set your own cut."}
                       </h2>
                       <ClipForm
+                        defaultRatio={defaultRatio}
                         key={currentClip?.id ?? `new-${project.id}`}
                         clip={currentClip}
                         project={project}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0 — Company-shaped workspaces
+
+- Guided company setup with business and local-service types, priorities, team size, website profile and configurable navigation (visibility, pins, labels, groups and ordering).
+- Separate service jobs, production orders, staffing applicants and staffing clients, with private owner-scoped records and contextual guidance.
+- Optional operator-approved website admission: confirmed email plus DNS/meta-tag control proof, account-bound signed attestations, assigned operator portal, and database-enforced license suspension. Requires intentional server/database configuration; no customer domains or operator roles are seeded by migrations.
+- Private CUT/Ronin creative reference imports, multi-document bundles, duplicate protection and new-clip aspect-ratio profiles. No missing Ronin engine or model training is claimed.
+- Editable public-site branding suggestions, company accent badge, licensed Engineer Hand setup accent, logo/grid processing states, directional route/setup transitions and reduced-motion alternatives.
+- Muse account/API limitations explained in model settings; existing Ollama/ChatGPT/API contracts remain unchanged.
+
+
 ## 0.7.5 — Guided paths and readable glass
 
 - Added five click-by-click workflow branches with contextual Previous/Next/return links. Research, drafts and meeting preparation retain the selected prospect under the current organization.

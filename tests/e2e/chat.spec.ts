@@ -21,6 +21,7 @@ async function workspace(page: Page) {
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/dashboard$/);
   const launcher = page.getByRole("button", {
     name: "Open iR Agent composer",

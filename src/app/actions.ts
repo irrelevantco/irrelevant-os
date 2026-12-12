@@ -41,16 +41,6 @@ export async function signIn(
     .object({ email: z.email().max(254), password: z.string().min(1).max(128) })
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: validationMessage(parsed.error) };
-  if (
-    !operatorAllowed(
-      parsed.data.email,
-      process.env.OPERATOR_EMAIL_ALLOWLIST,
-      process.env.NODE_ENV === "production",
-    )
-  )
-    return {
-      error: "This private workspace is limited to approved operator accounts.",
-    };
   const db = await createClient();
   const { error } = await db.auth.signInWithPassword(parsed.data);
   if (error)
@@ -58,7 +48,29 @@ export async function signIn(
       error:
         "Unable to sign in. Check your email and password, confirm your email if required, or try again later.",
     };
-  redirect("/dashboard");
+  if (
+    !operatorAllowed(
+      parsed.data.email,
+      process.env.OPERATOR_EMAIL_ALLOWLIST,
+      process.env.NODE_ENV === "production",
+    )
+  ) {
+    const admission = await db.rpc("company_admission", {
+      payload: { op: "state" },
+    });
+    if (
+      !admission.data ||
+      typeof admission.data !== "object" ||
+      Array.isArray(admission.data) ||
+      admission.data.enabled !== true
+    ) {
+      await db.auth.signOut();
+      return {
+        error: "This private workspace is limited to approved accounts.",
+      };
+    }
+  }
+  redirect(form.get("entry") === "operator" ? "/operator" : "/dashboard");
 }
 export async function signUp(
   _: ActionState,
@@ -67,6 +79,7 @@ export async function signUp(
   const parsed = authSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: validationMessage(parsed.error) };
   if (
+    process.env.IR_COMPANY_ADMISSIONS !== "true" &&
     !operatorAllowed(
       parsed.data.email,
       process.env.OPERATOR_EMAIL_ALLOWLIST,
@@ -124,10 +137,15 @@ export async function createOrganization(
       error:
         "Apply the Creator foundation database update before creating Creator or Agency workspaces. Existing Business workspace creation remains available.",
     };
+  if (error?.message.includes("Verify an approved company website"))
+    return {
+      error:
+        "Use Activate an approved company to verify its website before creating this workspace.",
+    };
   if (error || !data) return { error: databaseMessage(error?.code) };
   (await cookies()).set("ir_org", data, orgCookie);
   revalidatePath("/dashboard", "layout");
-  redirect(kind.data === "creator" ? "/dashboard/creator" : "/dashboard");
+  redirect("/dashboard/workspace?setup=welcome");
 }
 export async function switchOrganization(form: FormData) {
   const { db, user } = await requireUser();

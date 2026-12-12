@@ -37,6 +37,7 @@ test("Windows plan consent, model selection, streamed tools, usage failure and d
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/dashboard$/);
   const inspectBefore = await fixture({ op: "inspect" }),
     baseline = inspectBefore.payloads.length;

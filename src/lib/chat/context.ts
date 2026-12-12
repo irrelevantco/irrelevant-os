@@ -73,7 +73,17 @@ export async function liveChatContext(c: WorkspaceContext, activity: boolean) {
     .parse(sales.data);
   const inv = inventorySchema.parse(inventory.data);
   const state = engineStateSchema.parse(engine.data);
+  const company = await db
+    .from("workspace_blueprints")
+    .select("preset,industry,goals,team_size")
+    .eq("organization_id", organization.id)
+    .maybeSingle();
+  if (company.error)
+    throw Error(
+      "Company setup context is unavailable. No model call was made.",
+    );
   return {
+    company_setup: company.data,
     organization: organization.name,
     observed_at: new Date().toISOString(),
     metrics: {

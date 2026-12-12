@@ -20,6 +20,7 @@ test("CRM business audit, private notes, approved PDF and authorized market feed
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Command center", exact: true }),
   ).toBeVisible();

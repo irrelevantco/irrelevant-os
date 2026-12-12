@@ -20,6 +20,7 @@ async function setup(page: import("@playwright/test").Page) {
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/dashboard$/);
   return run;
 }
@@ -140,6 +141,7 @@ test("guided branches preserve the selected prospect, approvals and return paths
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/dashboard$/);
   await page.goto(`/dashboard/schedule?flow=growth&prospect=${lead}`);
   await expect(

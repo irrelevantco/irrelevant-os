@@ -21,6 +21,7 @@ test("CUT-style sidebar fits split windows and the phone menu preserves the curr
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   for (const size of [
     { width: 960, height: 960 },

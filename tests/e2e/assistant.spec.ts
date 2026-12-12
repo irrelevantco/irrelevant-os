@@ -19,6 +19,7 @@ test("guided choices expose real controls and retain selected timing", async ({
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await page.goto("/dashboard/agents/workflows");
   const agent = page.getByRole("region", { name: "iR guided assistant" });
   await expect(agent).toBeVisible();

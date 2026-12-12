@@ -23,6 +23,7 @@ async function workspace(
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/dashboard$/);
 }
 test("guided company mode preserves tools and supports people, shifts and export", async ({
@@ -33,6 +34,7 @@ test("guided company mode preserves tools and supports people, shifts and export
     page.getByRole("heading", { name: "Command center", exact: true }),
   ).toBeVisible();
   await navigateWorkspace(page, "Workspace");
+  await page.getByText("Provider and pay cadence", { exact: true }).click();
   await page
     .getByRole("button", { name: "Company workflow", exact: true })
     .click();

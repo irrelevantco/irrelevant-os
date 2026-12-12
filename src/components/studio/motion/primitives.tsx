@@ -6,6 +6,19 @@ import { useReducedMotion } from "@/components/interaction/preferences";
 export function PageTransition({ children }: { children: ReactNode }) {
   const path = usePathname();
   const previousPath = useRef(path);
+  const entryIndex = () =>
+    (window as Window & { navigation?: { currentEntry?: { index: number } } })
+      .navigation?.currentEntry?.index;
+  const previousIndex = useRef<number | undefined>(undefined);
+  const backward = useRef(false);
+  useEffect(() => {
+    previousIndex.current = entryIndex();
+    const pop = () => {
+      backward.current = true;
+    };
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
   const [scope, animate] = useAnimate();
   const reduce = useReducedMotion();
   useEffect(() => {
@@ -14,10 +27,17 @@ export function PageTransition({ children }: { children: ReactNode }) {
     if (previousPath.current === path) return;
     previousPath.current = path;
     const element = scope.current;
+    const index = entryIndex();
+    const reverse =
+      index !== undefined && previousIndex.current !== undefined
+        ? index < previousIndex.current
+        : backward.current;
+    previousIndex.current = index;
+    backward.current = false;
     const control = animate(
       scope.current,
-      { opacity: [0.94, 1] },
-      { duration: reduce ? 0 : 0.12, ease: [0.16, 1, 0.3, 1] },
+      { opacity: [0.96, 1], x: reduce ? [0, 0] : [reverse ? -18 : 18, 0] },
+      { duration: reduce ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] },
     );
     let active = true;
     const settle = () => {

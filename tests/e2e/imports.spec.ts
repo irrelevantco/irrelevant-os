@@ -25,6 +25,7 @@ test("CSV preview, mapping, import, research approval and draft preparation", as
     .getByLabel("Organization name")
     .fill(`Import UI ${testInfo.project.name} ${run}`);
   await page.getByRole("button", { name: "Create organization" }).click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Command center" }),
   ).toBeVisible();

@@ -1,5 +1,7 @@
 # iRRELEVANT OS
 
+Company-specific guided onboarding, private creative references and optional operator-approved website admission: [setup and deployment](docs/COMPANY_ONBOARDING.md). This development increment requires its additive migrations; customer registration remains closed until explicitly configured.
+
 Latest interface refinement: [0.7.5 guided paths and glass interface](docs/GUIDED_WORKFLOWS.md). Start in **Workflows** for a short route through existing tools. [Client-portal boundary](docs/CLIENT_PORTAL_ARCHITECTURE.md) and [Framer handoff prompt](docs/FRAMER_CLIENT_PORTAL_PROMPT.md).
 
 **Build your position.** Enterprise capability. Small-town accessibility. Independent ownership.

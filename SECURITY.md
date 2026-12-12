@@ -11,7 +11,7 @@ Detailed existing controls and known notices are in [docs/SECURITY.md](docs/SECU
 - Successful creates/edits/approvals append actor-attributed revision history. Clients cannot rewrite history. Existing general activity logs record changed field names, not interview or financial document bodies.
 - Approval requires an explicit saved-revision review and at least one verified sourced finding. Report snapshots omit private interview notes; the printable client report excludes unverified hypotheses. Editing removes approval, and an outdated report URL cannot render the previous report.
 - Report approval does not authorize external delivery, email, payment or pipeline readiness. Existing three-point/outreach/suppression/sender/quota/policy controls remain separate.
-- Internal demand groups include only business-authorized records in the current organization. They are not cross-tenant or public data. No employee records, protected-characteristic assessments or native payroll decisions are added.
+- Internal demand groups include only business-authorized records in the current organization. They are not cross-tenant or public data. Company employee/applicant work records are separate owner-private modules; protected-characteristic assessments and automated employment/payroll decisions are not implemented.
 
 ## Remaining launch work
 
@@ -27,3 +27,8 @@ Never buy paid infrastructure, activate a live campaign, execute a live payment 
 Business/Creator/Agency workspace kind never grants platform administration or changes owner/member permissions. Typed creation reuses the authenticated organization transaction; invalid kinds cannot leave orphan memberships. Creator profiles/history are owner-only, with no public projection. Private goals/rates/credits do not enter member activity bodies, which contain only changed field names. Owner-only JSON export uses the validated current workspace, no arbitrary query ID, private/no-store headers and no subscription gate. Type changes preserve data/export while disabling editing outside Creator.
 
 New write capabilities recheck ownership, serialize with organization locks, validate bounded documents and reject stale revisions. Direct client DML/history deletion is denied. Public profile publication, contributor rights/moderation, blocking/reporting, finer roles and participant sharing remain required before network launch. See [NETWORK_ARCHITECTURE.md](NETWORK_ARCHITECTURE.md) and [docs/CREATOR_FOUNDATION.md](docs/CREATOR_FOUNDATION.md).
+
+
+## Verified company admission
+
+Optional company admission adds a database-assigned operator registry and domain/account approvals, confirmed-email DNS/meta proof and short-lived server-signed attestations. The membership helpers, including optimized CRM reads, check active site admission when enabled. Operators still require explicit organization support memberships. No website or onboarding setting can grant operator status. Admission secrets and events are in unexposed private tables with RLS and no client table grants. Defaults preserve the private preview; enabling customer registration requires the matching server/database configuration. See [company onboarding](docs/COMPANY_ONBOARDING.md).

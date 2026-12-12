@@ -129,6 +129,25 @@ function ModelSettings({
             ? "Local development workspace. ChatGPT sign-in requires the Windows application."
             : "Hosted workspace · PC model connections and rendering need the bundled Windows app, even when this page is open inside its window."}
       </p>
+      <details className="rounded-xl border border-border p-4">
+        <summary className="min-h-11 cursor-pointer text-sm">
+          Muse / Meta account connection
+        </summary>
+        <p className="mt-3 text-xs leading-6 text-muted-foreground">
+          Muse has no published third-party chat or account-connection API that
+          this app can currently use. It cannot be selected as an embedded
+          provider. Its separate website can build custom connectors, but that
+          does not connect it to this workspace or authorize app actions.
+        </p>
+        <a
+          className="mt-3 inline-flex min-h-11 items-center text-sm text-primary underline"
+          href="https://muse.ai"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open Muse as a separate service ↗
+        </a>
+      </details>
       <label>
         Response provider
         <select

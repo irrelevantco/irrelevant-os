@@ -283,12 +283,14 @@ export function SourceUpload({
   );
 }
 export function ClipForm({
+  defaultRatio = "9:16",
   clip,
   project,
   disabled,
   onSaved,
   getPlayhead,
 }: {
+  defaultRatio?: "9:16" | "16:9" | "1:1";
   clip?: StudioClip;
   project: StudioProject;
   disabled: boolean;
@@ -408,7 +410,7 @@ export function ClipForm({
             <select
               aria-label="Aspect ratio"
               name="ratio"
-              defaultValue={clip?.ratio ?? "9:16"}
+              defaultValue={clip?.ratio ?? defaultRatio}
             >
               <option value="9:16">9:16 · Vertical</option>
               <option value="16:9">16:9 · Landscape</option>

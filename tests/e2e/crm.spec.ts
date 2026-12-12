@@ -26,6 +26,7 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
   await expect(page).toHaveURL(/\/onboarding$/);
   await page.getByLabel("Organization name").fill(organization);
   await page.getByRole("button", { name: "Create organization" }).click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Command center" }),
   ).toBeVisible();
@@ -130,6 +131,7 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
     .locator("..");
   await second.getByLabel("Organization name").fill(`E2E separate ${run}`);
   await second.getByRole("button", { name: "Create organization" }).click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(
     page.getByText("Your next opportunity starts here."),
   ).toBeVisible();

@@ -18,8 +18,18 @@ export const requireUser = cache(async () => {
       process.env.OPERATOR_EMAIL_ALLOWLIST,
       process.env.NODE_ENV === "production",
     )
-  )
-    redirect("/login?access=restricted");
+  ) {
+    const admission = await db.rpc("company_admission", {
+      payload: { op: "state" },
+    });
+    if (
+      !admission.data ||
+      typeof admission.data !== "object" ||
+      Array.isArray(admission.data) ||
+      admission.data.enabled !== true
+    )
+      redirect("/login?access=restricted");
+  }
   return { db, user };
 });
 export const requireContext = cache(async () => {

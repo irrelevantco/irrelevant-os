@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import Form from "next/form";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import { useReducedMotion } from "@/components/interaction/preferences";
@@ -9,6 +9,7 @@ import { useDialogMotion } from "./interaction/controls";
 import { ShellEntrance } from "./studio/motion/primitives";
 import { Menu, Search, X } from "lucide-react";
 import { APP_VERSION } from "@/lib/version";
+import type { NavigationConfig } from "@/lib/workspace/blueprint";
 import type { StudioWorkflow } from "@/lib/studio/contracts";
 import type { WorkspaceKind } from "@/lib/creator/fields";
 import { navigationForWorkspace } from "@/lib/workspace-navigation";
@@ -22,14 +23,17 @@ function SidebarContents({
   kind,
   creatorOwner,
   workflow,
+  navigation,
 }: {
   organization: string;
   close?: () => void;
   kind: WorkspaceKind;
   creatorOwner: boolean;
   workflow: StudioWorkflow;
+  navigation?: NavigationConfig;
 }) {
   const path = usePathname();
+  const query = useSearchParams();
   const searchId = useId();
   const groupId = useId();
   const reduce = useReducedMotion();
@@ -88,86 +92,104 @@ function SidebarContents({
           aria-label="Workspace navigation"
           className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5"
         >
-          {navigationForWorkspace(kind, creatorOwner, workflow).map((group) => {
-            const links = (
-              <div className="space-y-1">
-                {group.items.map(({ href, label, icon: Icon }) => {
-                  const active = href.endsWith("#schedule")
-                    ? false
-                    : href === "/dashboard"
-                      ? path === href
-                      : path === href.split("#")[0] ||
-                        path.startsWith(`${href}/`);
-                  return (
-                    <Link
-                      key={href}
-                      href={href}
-                      aria-label={label}
-                      aria-current={
-                        active
-                          ? href.includes("#")
-                            ? "location"
-                            : "page"
-                          : undefined
-                      }
-                      onNavigate={() => {
-                        close?.();
-                      }}
-                      className={cn(
-                        "workspace-nav-link flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2.5 text-[13px] transition-colors duration-150 md:min-h-9 md:py-2",
-                        active
-                          ? "border-transparent text-primary"
-                          : "border-transparent text-foreground/85 hover:border-border hover:bg-secondary",
-                      )}
-                    >
-                      {active && (
-                        <motion.span
-                          aria-hidden="true"
-                          className="studio-active-pill"
-                          layoutId="active-nav-pill"
-                          transition={
-                            reduce
-                              ? { duration: 0 }
-                              : { type: "spring", stiffness: 500, damping: 40 }
-                          }
-                        />
-                      )}
-                      <Icon className="size-4 shrink-0" strokeWidth={1.6} />
-                      <span>{label}</span>
-                      <NavigationPending label={label} />
-                    </Link>
-                  );
-                })}
-              </div>
-            );
-            const activeGroup = group.items.some(
-              (item) =>
-                path === item.href.split("#")[0] ||
-                path.startsWith(item.href.split("#")[0] + "/"),
-            );
-            return ["Automation", "Workspace tools"].includes(group.title) ? (
-              <details
-                key={`${path}:${group.title}`}
-                data-nav-group={group.title}
-                open={activeGroup}
-                className="workspace-sidebar-group"
-              >
-                <summary className="eyebrow mb-2 flex min-h-11 items-center justify-between px-3 text-muted-foreground">
-                  {group.title}
-                </summary>
-                {links}
-              </details>
-            ) : (
-              <div key={group.title}>
-                <p className="eyebrow mb-2 px-3 text-muted-foreground">
-                  {group.title}
-                </p>
-                {links}
-              </div>
-            );
-          })}
+          {navigationForWorkspace(kind, creatorOwner, workflow, navigation).map(
+            (group) => {
+              const links = (
+                <div className="space-y-1">
+                  {group.items.map(({ href, label, icon: Icon }) => {
+                    const active = href.includes("?kind=")
+                      ? path === "/dashboard/operations" &&
+                        query.get("kind") === href.split("?kind=")[1]
+                      : href.endsWith("#schedule")
+                        ? false
+                        : href === "/dashboard"
+                          ? path === href
+                          : path === href.split("#")[0] ||
+                            path.startsWith(`${href}/`);
+                    return (
+                      <Link
+                        key={href}
+                        href={href}
+                        aria-label={label}
+                        aria-current={
+                          active
+                            ? href.includes("#")
+                              ? "location"
+                              : "page"
+                            : undefined
+                        }
+                        onNavigate={() => {
+                          close?.();
+                        }}
+                        className={cn(
+                          "workspace-nav-link flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2.5 text-[13px] transition-colors duration-150 md:min-h-9 md:py-2",
+                          active
+                            ? "border-transparent text-primary"
+                            : "border-transparent text-foreground/85 hover:border-border hover:bg-secondary",
+                        )}
+                      >
+                        {active && (
+                          <motion.span
+                            aria-hidden="true"
+                            className="studio-active-pill"
+                            layoutId="active-nav-pill"
+                            transition={
+                              reduce
+                                ? { duration: 0 }
+                                : {
+                                    type: "spring",
+                                    stiffness: 500,
+                                    damping: 40,
+                                  }
+                            }
+                          />
+                        )}
+                        <Icon className="size-4 shrink-0" strokeWidth={1.6} />
+                        <span>{label}</span>
+                        <NavigationPending label={label} />
+                      </Link>
+                    );
+                  })}
+                </div>
+              );
+              const activeGroup = group.items.some(
+                (item) =>
+                  path === item.href.split("#")[0] ||
+                  path.startsWith(item.href.split("#")[0] + "/"),
+              );
+              return ["Automation", "Workspace tools"].includes(group.title) ? (
+                <details
+                  key={`${path}:${group.title}`}
+                  data-nav-group={group.title}
+                  open={activeGroup}
+                  className="workspace-sidebar-group"
+                >
+                  <summary className="eyebrow mb-2 flex min-h-11 items-center justify-between px-3 text-muted-foreground">
+                    {group.title}
+                  </summary>
+                  {links}
+                </details>
+              ) : (
+                <div key={group.title}>
+                  <p className="eyebrow mb-2 px-3 text-muted-foreground">
+                    {group.title}
+                  </p>
+                  {links}
+                </div>
+              );
+            },
+          )}
         </nav>
       </LayoutGroup>
+      {creatorOwner && (
+        <Link
+          href="/dashboard/workspace#customize"
+          onNavigate={() => close?.()}
+          className="mx-4 mb-3 inline-flex min-h-11 items-center text-xs text-primary underline"
+        >
+          Customize this workspace
+        </Link>
+      )}
       <div className="shrink-0 border-t border-border p-4">
         <div className="rounded-lg border border-border bg-card/50 px-3 py-3">
           <p className="flex items-center gap-2 text-xs font-semibold">
@@ -199,11 +221,13 @@ export function Sidebar({
   kind = "business",
   creatorOwner = false,
   workflow = "agency",
+  navigation,
 }: {
   organization: string;
   kind?: WorkspaceKind;
   creatorOwner?: boolean;
   workflow?: StudioWorkflow;
+  navigation?: NavigationConfig;
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -258,6 +282,7 @@ export function Sidebar({
             kind={kind}
             creatorOwner={creatorOwner}
             workflow={workflow}
+            navigation={navigation}
           />
         </ShellEntrance>
       </aside>
@@ -300,6 +325,7 @@ export function Sidebar({
             kind={kind}
             creatorOwner={creatorOwner}
             workflow={workflow}
+            navigation={navigation}
           />
         </div>
       </dialog>

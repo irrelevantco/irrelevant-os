@@ -1,0 +1,13 @@
+# Supplied CUT and Ronin assets
+
+The latest supplied CUT installer SHA-256 is `6e57b0fb10cc30fe29a0376d00dd7267b2b693ab9c18a06a36a87d0571e92505`. Its embedded source was inspected without executing the installer. The media and tool engines match the already integrated CUT engine. Its standalone app wrapper must not replace OS's authenticated loopback/tenant protections.
+
+The supplied Ronin shortcut points to a PC-installed `ronin-desktop.exe`; it is not the executable or source. No missing engine or source video is represented as merged. Original CUT libraries remain separate and preserved.
+
+Studio's private Creative reference library accepts supplied long/short profiles, taste bundles, clip DNA/telemetry, decisions and future notes. An optional `irrelevant-creative-library-v1` bundle imports up to 20 JSON references in one reviewed action, skipping duplicates. Import previews explain provenance and limits; JSON is bounded and classified on the server. Imported documents are append-only and deduplicated by normalized-document SHA-256 within each company. Relative video/image paths in the JSON are metadata, never commands to open files or download assets.
+
+A selected supported profile sets only the aspect-ratio default for **new clips**. Existing clips retain their settings. Imported rhythm, frame rate, palette, measurements and creative assessments remain guidance; this import does not automatically match edits, verify source claims or fine-tune weights. The library syncs private reference documents and labels, while rendering and source media remain on the PC.
+
+Only Engineer Hand is redistributed from the supplied font collection: its embedded SIL Open Font License is preserved at `/licenses/EngineerHand-OFL.txt`, with the original unmodified font at `/fonts/EngineerHand.ttf`. It provides a small handwritten setup accent, alongside the existing OS typography. Other supplied fonts have copyright-only, demo or personal-use metadata without demonstrated commercial redistribution rights; their binaries are not committed or bundled. No claim is made that a missing Ronin brand font is licensed or installed.
+
+Muse (`muse.ai`, Meta's personal agent as of the December 2026 review) has no published supported chat-provider/OAuth contract identified for embedding in iR Agent. The model settings explain that and offer a separate external website link. The official overview describes Muse building custom connectors to services with APIs/CLIs; that is not an existing OS connection. No Muse passwords, browser cookies, undocumented endpoint, paid account or API keys are used.

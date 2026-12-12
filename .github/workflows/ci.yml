@@ -40,6 +40,7 @@ jobs:
       - run: npm run test:imports
       - run: npm run test:import-performance
       - run: npm run test:chat
+      - run: npm run test:company
       - run: npm run test:studio
       - run: npm run test:creator
       - run: npm run test:business-audits

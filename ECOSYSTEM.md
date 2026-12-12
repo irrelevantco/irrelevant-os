@@ -54,3 +54,8 @@ Matching must explain evidence, availability, scope and budget assumptions. Foll
 5. Validate membership demand and costs before activating + entitlements or payments. Keep infrastructure bounded and subject to approval.
 
 See [Studio](docs/STUDIO.md), [Creator foundation](docs/CREATOR_FOUNDATION.md), [network architecture](NETWORK_ARCHITECTURE.md), [security](SECURITY.md) and [roadmap](ROADMAP.md).
+
+
+## Company admission and creative references
+
+See [COMPANY_ONBOARDING.md](docs/COMPANY_ONBOARDING.md) for saved company blueprints, separate production/staffing/service records, optional approved-site admission and assigned operator entry. Navigation labels and workspace kinds remain separate from permission roles. The Studio reference library imports private creative documents and applies supported new-clip aspect ratios; missing Ronin source, automatic reference-matched edits and embedded Muse accounts remain unimplemented. CUT rendering continues on the PC, with no additional hosting tier.

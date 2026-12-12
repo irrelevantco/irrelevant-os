@@ -24,6 +24,7 @@ test("agreed appointments update opportunity value without a page reload", async
     .getByLabel("Organization name")
     .fill(`Appointment UI ${testInfo.project.name} ${run}`);
   await page.getByRole("button", { name: "Create organization" }).click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await page.getByRole("link", { name: "Add business", exact: true }).click();
   await page.getByLabel("Business name", { exact: true }).fill(business);
   await page.getByLabel("Industry", { exact: true }).fill("Cleaning");

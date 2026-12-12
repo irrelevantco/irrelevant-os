@@ -14,13 +14,24 @@ import type { z } from "zod";
 import type { preferencesSchema } from "@/lib/studio/contracts";
 export function StudioSetup({
   settings,
+  locked = false,
 }: {
   settings: z.infer<typeof preferencesSchema>;
+  locked?: boolean;
 }) {
   const [state, action] = useActionState(saveStudioSetup, {});
   return (
     <form key={JSON.stringify(settings)} action={action} className="space-y-4">
-      <WorkflowToggle key={settings.workflow} initial={settings.workflow} />
+      {locked ? (
+        <>
+          <input type="hidden" name="workflow" value={settings.workflow} />
+          <p className="text-xs text-muted-foreground">
+            Business type is managed in company setup above.
+          </p>
+        </>
+      ) : (
+        <WorkflowToggle key={settings.workflow} initial={settings.workflow} />
+      )}
       <Field label="Payroll preparation">
         <Select
           name="payroll_provider"

@@ -1,4 +1,6 @@
 import "server-only";
+import { workspaceBlueprint } from "@/lib/workspace/data";
+import { PRESETS } from "@/lib/workspace/blueprint";
 import { workspaceExperience } from "@/lib/creator/data";
 import { cache } from "react";
 import { requireContext } from "@/lib/context";
@@ -14,6 +16,7 @@ export const studioPreferences = cache(async () => {
       missing: false,
     };
   const experience = await workspaceExperience();
+  const { blueprint } = await workspaceBlueprint();
   const r = await db
     .from("studio_preferences")
     .select("*")
@@ -29,6 +32,7 @@ export const studioPreferences = cache(async () => {
         payroll_cadence: "biweekly",
       },
     ),
+    ...(blueprint ? { workflow: PRESETS[blueprint.preset].workflow } : {}),
     missing: missingDatabaseMigration(r.error),
   };
 });

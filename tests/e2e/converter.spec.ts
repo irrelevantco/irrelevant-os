@@ -22,6 +22,7 @@ test("XLSX conversion stays local; reviewed prospects use the real CRM import", 
     .getByLabel("Organization name")
     .fill(`Converter ${testInfo.project.name} ${run}`);
   await page.getByRole("button", { name: "Create organization" }).click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await navigateWorkspace(page, "Data converter");
   const posts: string[] = [];
   page.on("request", (request) => {

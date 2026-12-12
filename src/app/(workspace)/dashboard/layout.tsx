@@ -1,3 +1,6 @@
+import { PRESETS } from "@/lib/workspace/blueprint";
+import { accentInk } from "@/lib/workspace/brand";
+import { workspaceBlueprint } from "@/lib/workspace/data";
 import { WorkflowRail } from "@/components/workflow-rail";
 import { AgentProvider } from "@/components/chat/provider";
 import { AgentDock } from "@/components/chat/composer";
@@ -37,6 +40,7 @@ export default async function WorkspaceLayout({
         })
       : Promise.resolve(null),
   ]);
+  const { blueprint } = await workspaceBlueprint();
   const automaticEnabled =
     (engine?.data as { enabled?: boolean } | null)?.enabled === true ||
     (automatic?.data as { settings?: { enabled?: boolean } } | null)?.settings
@@ -58,6 +62,7 @@ export default async function WorkspaceLayout({
         <header className="flex min-h-[48px] flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-2 md:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <Sidebar
+              navigation={blueprint?.navigation}
               organization={organization.name}
               kind={experience.kind}
               creatorOwner={role === "owner"}
@@ -72,11 +77,23 @@ export default async function WorkspaceLayout({
                 className="text-[10px] capitalize text-muted-foreground"
                 aria-label="Current workspace experience"
               >
-                {experience.kind} workspace
+                {blueprint ? PRESETS[blueprint.preset].label : experience.kind}{" "}
+                workspace
               </span>
             </ShellEntrance>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {blueprint?.identity.brand && (
+              <span
+                className="max-w-40 truncate rounded-full px-3 py-1 text-xs font-semibold"
+                style={{
+                  backgroundColor: blueprint.identity.brand.accent,
+                  color: accentInk(blueprint.identity.brand.accent),
+                }}
+              >
+                {blueprint.identity.brand.name || organization.name}
+              </span>
+            )}
             {memberships.length > 1 && (
               <form action={switchOrganization} className="flex min-w-0 gap-2">
                 <label htmlFor="org-switch" className="sr-only">
@@ -109,19 +126,31 @@ export default async function WorkspaceLayout({
             <Button asChild size="sm">
               <Link
                 href={
-                  setup.workflow === "company"
-                    ? "/dashboard/company#people"
-                    : setup.workflow === "creator"
-                      ? "/dashboard/studio"
-                      : "/dashboard/leads/new"
+                  blueprint?.preset === "manufacturing"
+                    ? "/dashboard/operations?kind=production"
+                    : blueprint?.preset === "staffing"
+                      ? "/dashboard/operations?kind=applicants"
+                      : blueprint?.preset === "service"
+                        ? "/dashboard/operations?kind=jobs"
+                        : setup.workflow === "company"
+                          ? "/dashboard/company#people"
+                          : setup.workflow === "creator"
+                            ? "/dashboard/studio"
+                            : "/dashboard/leads/new"
                 }
               >
                 <Plus />
-                {setup.workflow === "company"
-                  ? "Add employee"
-                  : setup.workflow === "creator"
-                    ? "Create content"
-                    : "New business"}
+                {blueprint?.preset === "manufacturing"
+                  ? "Add order"
+                  : blueprint?.preset === "staffing"
+                    ? "Add applicant"
+                    : blueprint?.preset === "service"
+                      ? "Add service job"
+                      : setup.workflow === "company"
+                        ? "Add employee"
+                        : setup.workflow === "creator"
+                          ? "Create content"
+                          : "New business"}
               </Link>
             </Button>
             <form action={signOut}>

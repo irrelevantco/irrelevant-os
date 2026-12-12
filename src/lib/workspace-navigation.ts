@@ -1,3 +1,4 @@
+import type { NavigationConfig } from "./workspace/blueprint";
 import type { WorkspaceKind } from "./creator/fields";
 import {
   Activity,
@@ -91,7 +92,9 @@ export function navigationForWorkspace(
   kind: WorkspaceKind,
   owner: boolean,
   workflow: "agency" | "company" | "creator" = "agency",
+  config?: NavigationConfig,
 ) {
+  if (config && owner) return configuredNavigation(config);
   const navigation =
     workflow === "company"
       ? workspaceNavigation.map((group) => ({
@@ -134,6 +137,8 @@ export function navigationForWorkspace(
   ];
 }
 export function workspaceLocation(path: string) {
+  if (path === "/dashboard/operations")
+    return { group: "Company", label: "Operations" };
   for (const [slug, label] of [
     ["studio", "Studio"],
     ["company", "Company operations"],
@@ -195,4 +200,95 @@ export function studioNavigation(workflow: "agency" | "company" | "creator") {
       ],
     },
   ];
+}
+
+export const toolCatalog = [
+  ...workspaceNavigation
+    .flatMap((g) => g.items)
+    .map((item) => ({
+      ...item,
+      id: item.href === "/dashboard" ? "overview" : item.href.split("/").pop()!,
+    })),
+  {
+    id: "creator",
+    href: "/dashboard/creator",
+    label: "Creator profile",
+    icon: UserRound,
+  },
+  {
+    id: "people",
+    href: "/dashboard/company#people",
+    label: "Employees",
+    icon: UsersRound,
+  },
+  {
+    id: "shifts",
+    href: "/dashboard/company#schedule",
+    label: "Planned shifts",
+    icon: CalendarDays,
+  },
+  {
+    id: "payroll",
+    href: "/dashboard/workspace#payroll",
+    label: "Payroll preparation",
+    icon: FileSpreadsheet,
+  },
+  {
+    id: "production",
+    href: "/dashboard/operations?kind=production",
+    label: "Production orders",
+    icon: Building2,
+  },
+  {
+    id: "applicants",
+    href: "/dashboard/operations?kind=applicants",
+    label: "Applicants",
+    icon: UsersRound,
+  },
+  {
+    id: "clients",
+    href: "/dashboard/operations?kind=clients",
+    label: "Staffing clients",
+    icon: Building2,
+  },
+  {
+    id: "jobs",
+    href: "/dashboard/operations?kind=jobs",
+    label: "Service jobs",
+    icon: ClipboardCheck,
+  },
+];
+export function configuredNavigation(config: NavigationConfig) {
+  const links = config.items
+    .filter(
+      (i) => i.visible || ["overview", "settings", "workspace"].includes(i.id),
+    )
+    .flatMap((i) => {
+      const tool = toolCatalog.find((t) => t.id === i.id);
+      return tool
+        ? [
+            {
+              ...tool,
+              label: i.label || tool.label,
+              group: i.group,
+              pinned: i.pinned,
+            },
+          ]
+        : [];
+    });
+  // Recovery routes remain available even after an incomplete configuration.
+  for (const id of ["overview", "settings", "workspace"])
+    if (!links.some((i) => i.id === id)) {
+      const tool = toolCatalog.find((i) => i.id === id)!;
+      links.push({ ...tool, group: "Workspace tools", pinned: false });
+    }
+  return [
+    ...(links.some((i) => i.pinned)
+      ? [{ title: "Pinned", items: links.filter((i) => i.pinned) }]
+      : []),
+    ...config.groups.map((g) => ({
+      title: g.label,
+      items: links.filter((i) => !i.pinned && i.group === g.id),
+    })),
+  ].filter((g) => g.items.length);
 }

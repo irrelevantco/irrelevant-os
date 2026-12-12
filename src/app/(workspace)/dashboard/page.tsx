@@ -1,3 +1,5 @@
+import { workspaceBlueprint } from "@/lib/workspace/data";
+import { CompanyHome } from "@/components/workspace/company-home";
 import { StudioGallery } from "@/components/studio/gallery";
 import { studioPreferences } from "@/lib/studio/data";
 import { requireContext } from "@/lib/context";
@@ -19,6 +21,9 @@ import { InventoryCard } from "@/components/engine/inventory";
 export const metadata = { title: "Overview" };
 export default async function Dashboard() {
   const { db, organization } = await requireContext();
+  const { blueprint } = await workspaceBlueprint();
+  if (blueprint && blueprint.preset !== "agency")
+    return <CompanyHome blueprint={blueprint} />;
   const [setup, summary, recent, due, sales] = await Promise.all([
     studioPreferences(),
     getSummary(),
@@ -59,6 +64,19 @@ export default async function Dashboard() {
           </Button>
         }
       />
+      {!blueprint && (
+        <Card className="mb-6 p-5">
+          <Link
+            className="text-primary underline"
+            href="/dashboard/workspace?setup=welcome"
+          >
+            Set up this workspace for your kind of business →
+          </Link>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Answer a few questions to choose your tools, pins and guidance.
+          </p>
+        </Card>
+      )}
       <LiveMetrics
         initial={{
           organization_id: organization.id,

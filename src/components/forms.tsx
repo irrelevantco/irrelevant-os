@@ -8,6 +8,7 @@ import {
   type ReactElement,
 } from "react";
 import { useFormStatus } from "react-dom";
+import { WorkspaceProcessing } from "./workspace/processing";
 import { useStudioNotice } from "./studio/motion/provider";
 import { StudioButton } from "./studio/motion/button";
 import { ArrowUpRight, Plus } from "lucide-react";
@@ -108,13 +109,24 @@ export function Field({
   );
 }
 
-export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+export function AuthForm({
+  mode,
+  entry,
+}: {
+  mode: "login" | "signup";
+  entry?: "operator";
+}) {
   const [state, action] = useActionState(
     mode === "login" ? signIn : signUp,
     {},
   );
   return (
     <form action={action} className="space-y-5">
+      <WorkspaceProcessing
+        label={mode === "login" ? "Signing you in…" : "Creating your account…"}
+        detail="Connecting your secure account to iRRELEVANT OS."
+      />
+      {entry && <input name="entry" type="hidden" value={entry} />}
       <Field label="Email address">
         <Input
           name="email"
@@ -175,6 +187,14 @@ export function OrganizationForm({ name }: { name?: string }) {
             <option value="agency">Agency</option>
           </Select>
         </Field>
+      )}
+      {!name && (
+        <a
+          className="inline-flex min-h-11 items-center text-sm text-primary underline"
+          href="/onboarding?activate=company"
+        >
+          Activate an approved company
+        </a>
       )}
       <Feedback state={state} />
       <Submit>

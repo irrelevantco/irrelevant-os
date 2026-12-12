@@ -22,6 +22,7 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/dashboard$/);
   const queue = page.getByLabel("Spotlight queue", { exact: true });
   await expect(queue).toContainText("Qualified first · 0");

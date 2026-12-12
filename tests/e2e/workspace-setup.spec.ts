@@ -37,6 +37,7 @@ test("hosted setup explains model availability, exports a safe PC connection and
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/dashboard$/);
   await expect(
     page.getByRole("link", { name: "Open Studio", exact: true }),
@@ -129,6 +130,7 @@ test("hosted setup explains model availability, exports a safe PC connection and
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/dashboard\/creator$/);
   await expect(page.getByLabel("Current workspace experience")).toHaveText(
     "creator workspace",

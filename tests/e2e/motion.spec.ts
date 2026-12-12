@@ -88,6 +88,7 @@ test("pending navigation follows real routing and the splash does not replay on 
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.locator("[data-startup-splash]")).toBeHidden();
   expect(
@@ -181,6 +182,7 @@ test("the first link click skips startup choreography without moving its target"
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/dashboard$/);
   // Text links are shorter targets than the large CTA. Repeated cold loads
   // exercise the hydration/first-tap path without a sleep or a forced click.

@@ -25,6 +25,7 @@ test("one identity switches experiences while creator drafts stay private and ex
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard\/creator$/);
   await expect(page.getByLabel("Current workspace experience")).toHaveText(
     "creator workspace",
@@ -143,6 +144,7 @@ test("one identity switches experiences while creator drafts stay private and ex
   await page
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
+  await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByLabel("Current workspace experience")).toHaveText(
     "agency workspace",
