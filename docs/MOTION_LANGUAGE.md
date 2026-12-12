@@ -17,7 +17,7 @@ Applies to the Next.js workspace: Overview, persistent iR Agent, sidebar, Studio
 | Dialog and sidebar | Preserve spatial context / user initiated | Keep | Small modal scale or edge travel; shorter exits and focus restoration. |
 | Dropdown | Show a temporary choice / user initiated | Keep | Pure fade, no scale or travel. |
 | Toast stack | Confirm actual saved/held result / event driven | Keep | Position-only FLIP, bounded stack, pausable expiry; no fabricated success. |
-| Route transition | Preserve continuity / navigation | Tone down | 4 px and 180 ms rather than large 12 px travel; persistent controls stay still. No delayed outgoing copy of stale data. |
+| Route transition | Preserve continuity / navigation | Tone down | 120 ms shallow opacity change with no travel; persistent controls stay still. No delayed outgoing copy of stale data. |
 | Workflow/tab pill | Show current section / selection | Keep | One shared indicator behind fixed controls, no overshoot. |
 | Studio gallery | Reveal one of three module destinations / hover, focus or tap | Tone down | FLIP transforms after a discrete layout choice, rather than continuously animating flex-grow. No autoplay. Overview KPIs stay above it. |
 | Agent starter carousel | Reveal three optional prompts / explicit arrows | Keep | Horizontal transform only, newest selection interrupts; no timed rotation. |
@@ -27,7 +27,7 @@ Applies to the Next.js workspace: Overview, persistent iR Agent, sidebar, Studio
 
 Personality: calm, precise tools with a small physical response when the user changes a state.
 
-- Default ease-out: `cubic-bezier(0.16, 1, 0.3, 1)`; routine feedback 90–200 ms, content 180–220 ms, larger surfaces 250–300 ms, explicit gallery 400 ms.
+- Default ease-out: `cubic-bezier(0.16, 1, 0.3, 1)`; routine feedback 90–200 ms, route content 120 ms, larger surfaces 250–300 ms, explicit gallery 400 ms.
 - CSS transitions for focus, press and glow. Presence/FLIP uses Motion with cancellation on new input.
 - Springs only for toggle thumb (500/28), modal (500/32), toast (500/35), shared tab pill (500/40) and real numeric updates (100/20): stiffness/damping, mass 1. Toggle/modal settling is capped at 300 ms. No button/card bounce.
 - Sidebar labels, tab strips, initial KPI values, form geometry, page identity and the initial shell stay still.
@@ -47,7 +47,7 @@ Personality: calm, precise tools with a small physical response when the user ch
 | Mobile sidebar open/close | Edge X −100%→0 (right-hand variant +100%); opacity 0→1; 300 ms `.32,.72,0,1`. Close 250 ms. Backdrop about 40% black. | Reversal cancels existing animation. Native focus trap, scroll lock and return. Resize/unmount safety closes immediately. Reduced: in-place fade. |
 | Menu open/close | Opacity only: 150 ms in, 100 ms out. No scale/travel; trigger-relative positioning unchanged. | Retain through exit, outgoing menu inert. Arrow/Home/End/Escape and focus return. Reduced: 80/60 ms fade. |
 | New toast/dismiss | Newest first: X 16→0 px, scale .95→1, opacity 0→1, spring 500/35. Existing items position-FLIP. Dismiss X→16, fade 150 ms. At most three. | Four-second timeout pauses on hover/focus. Reduced: fade, no spatial travel/countdown movement. Status copy reflects actual result. |
-| Workspace route change | New content opacity 0→1, Y 4→0 px, 180 ms ease-out. Initial render has no entrance. Sidebar and composer remain fixed. | Cancel on newer route or interaction cleanup; never keep stale outgoing controls focusable. Reduced: 80 ms fade. No artificial fixed page height: long CRM pages scroll naturally. |
+| Workspace route change | New content opacity .94→1 over 120 ms ease-out; no translation. Initial render has no entrance. Sidebar stays fixed; Agent launcher opens only on request. | Cancel on newer route or interaction cleanup; never keep stale outgoing controls focusable. Reduced: instant. No artificial fixed page height: long CRM pages scroll naturally. |
 | Workflow/tab selection | Shared pill spring 500/40; labels and hit areas stay still. Model/Memory/Motion content uses a 150 ms opacity fade with minimum 260 px area. | Retarget to newest selection; reduced: snap pill and instant content. Native selects remain OS-managed. |
 | Gallery focus/hover/tap | Three fixed-container panels choose equal shares or expanded 3:1:1. Discrete layout selection followed by FLIP position/scale over 400 ms ease-out; captions fade 200 ms. No fetched sample/client imagery. | New choice interrupts. Keyboard focus/touch also expands; reduced: layout snaps. Cards are module shortcuts, not fabricated projects. |
 | Agent starter arrows | Both panels move together horizontally, transform only, 320 ms ease-out; previous mirrors next. | No autoplay. Newest index interrupts, inactive slides inert; reduced: instant swap. |
@@ -62,7 +62,7 @@ The implementation intentionally does not add a moving hide-on-scroll banner, ar
 4. Add reversible shared controls; cancel timers/animations on new state and unmount. Keep outgoing overlays mounted and inert until exit; restore focus.
 5. Add anchored tooltip intent and pure-fade menus with Escape and keyboard navigation. Help is never available only on hover.
 6. Animate changed real numbers and event-driven toast positions; preserve final accessible values and pause toast expiry on focus/hover.
-7. Put Command center first, retain persistent composer state across navigation and reserve bottom space/keyboard-safe inset so it never covers the final page action.
+7. Put Command center first, retain persistent composer state across navigation; default to the compact Agent launcher and reserve bottom space/keyboard-safe inset for final actions.
 8. Connect actual streaming, saved history and explicit proposal actions. Keep action execution disabled until a turn finishes; do not autoscroll someone reading older messages.
 9. Test desktop and phone, rapid selection/reversal, reduced-motion changes, cross-organization isolation, failed save, partial stream/Stop and existing manual workflows. Inspect at slow speed for target movement and flicker.
 
@@ -75,3 +75,9 @@ The implementation intentionally does not add a moving hide-on-scroll banner, ar
 | Keep the focus border instantaneous and visible. | Make a delayed glow the only focus indicator. |
 | Label guide, local model and paid API honestly. | Call retrieval trained weights or simulate model token streaming. |
 | Confirm saved outcomes and preserve review gates. | Animate success before persistence or execute model proposals automatically. |
+
+## December 12 usability refinement
+
+The decorative startup handoff now finishes in about 200 ms after hydration (80 ms offset plus 120 ms fade), immediately under reduced motion, and immediately on interaction. CSS also fails open after 1 second plus a 120 ms fade if JavaScript never hydrates; it does not represent readiness or progress.
+
+The on-demand Agent panel enters with opacity and 4 px translation over 120 ms ease-out. Closing is instant, returns focus to its launcher and preserves the unsent draft. Reduced motion removes the entrance. Native section disclosures open instantly with no height animation; content remains in document order. The route fade is interruptible, does not delay navigation, and never retains an outgoing interactive snapshot.

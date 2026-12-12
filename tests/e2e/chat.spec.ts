@@ -1,3 +1,4 @@
+import { openAgentComposer } from "./navigation";
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
@@ -21,6 +22,27 @@ async function workspace(page: Page) {
     .getByRole("button", { name: "Create organization", exact: true })
     .click();
   await expect(page).toHaveURL(/dashboard$/);
+  const launcher = page.getByRole("button", {
+    name: "Open iR Agent composer",
+    exact: true,
+  });
+  await expect(launcher).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    page.getByLabel("Message iR Agent", { exact: true }),
+  ).toHaveCount(0);
+  await openAgentComposer(page);
+  const input = page.getByLabel("Message iR Agent", { exact: true });
+  await expect(input).toBeFocused();
+  await input.fill("Unsent preparation note");
+  await input.press("Escape");
+  await expect(launcher).toBeFocused();
+  await expect(launcher).toHaveAttribute("aria-expanded", "false");
+  await openAgentComposer(page);
+  await expect(input).toHaveValue("Unsent preparation note");
+  expect(
+    (await (await page.request.get("/api/assistant")).json()).messages,
+  ).toHaveLength(0);
+  await input.clear();
   await expect(
     page.getByRole("button", { name: "Send agent message", exact: true }),
   ).toBeDisabled();
@@ -38,6 +60,7 @@ async function addLead(page: Page, name: string) {
   return page.url().split("/").at(-1)!;
 }
 async function ask(page: Page, text: string) {
+  await openAgentComposer(page);
   await page.getByLabel("Message iR Agent", { exact: true }).fill(text);
   await page
     .getByRole("button", { name: "Send agent message", exact: true })
@@ -45,6 +68,7 @@ async function ask(page: Page, text: string) {
   await expect(page).toHaveURL(/dashboard\/agents$/);
 }
 async function settings(page: Page) {
+  await openAgentComposer(page);
   await page
     .getByRole("button", { name: "Agent settings", exact: true })
     .click();

@@ -20,22 +20,22 @@ export default async function WorkspaceLayout({
   children: React.ReactNode;
 }) {
   const { db, organization, memberships, role, user } = await requireContext();
-  const experience = await workspaceExperience();
-  const setup = await studioPreferences();
-  const automatic =
+  const [experience, setup, automatic, engine] = await Promise.all([
+    workspaceExperience(),
+    studioPreferences(),
     role === "owner"
-      ? await db.rpc("acquisition_state", {
+      ? db.rpc("acquisition_state", {
           org: organization.id,
           payload: { metrics_only: true },
         })
-      : null;
-  const engine =
+      : Promise.resolve(null),
     role === "owner"
-      ? await db.rpc("engine_control", {
+      ? db.rpc("engine_control", {
           org: organization.id,
           payload: { op: "policy_status" },
         })
-      : null;
+      : Promise.resolve(null),
+  ]);
   const automaticEnabled =
     (engine?.data as { enabled?: boolean } | null)?.enabled === true ||
     (automatic?.data as { settings?: { enabled?: boolean } } | null)?.settings

@@ -103,6 +103,8 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
   await expect(
     page.getByLabel("Personalized email draft", { exact: true }),
   ).toHaveValue(original);
+  await page.getByRole("link", { name: /03 · Delivery/ }).click();
+  await expect(page.locator("#email-send-blockers")).toBeVisible();
   await expect(page.locator("#email-send-blockers")).toContainText(
     "Your sender name has not been saved.",
   );
@@ -151,7 +153,18 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
       .eq("lead_id", lead)
       .single()
   ).data?.email_draft;
-  await page.getByLabel("Template business name", { exact: true }).fill(name);
+  await page
+    .getByRole("button", { name: "Use saved business name", exact: true })
+    .click();
+  await expect(
+    page.getByLabel("Template business name", { exact: true }),
+  ).toHaveValue(name);
+  await page
+    .getByLabel("Template business name", { exact: true })
+    .press("Enter");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Preparation saved as draft" }),
+  ).toHaveCount(0);
   await page
     .getByLabel("Template specific idea", { exact: true })
     .fill("Decorating a seasonal cake");
@@ -159,6 +172,10 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
     .getByRole("button", { name: "Copy into email draft", exact: true })
     .click();
   const body = page.getByLabel("Personalized email draft", { exact: true });
+  await expect(body).toBeFocused();
+  await expect(
+    page.getByLabel("Template specific idea", { exact: true }),
+  ).toBeHidden();
   await expect(body).toHaveValue(/custom cake enquiries/);
   await expect(body).toHaveValue(/\{\{sender_email\}\}/);
   expect(

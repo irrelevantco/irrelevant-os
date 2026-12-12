@@ -86,12 +86,19 @@ export function LiveMetrics({ initial }: { initial: Live }) {
     <>
       <section
         aria-label="Pipeline metrics"
-        className="mb-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+        className="mb-3 grid grid-cols-2 gap-3 xl:grid-cols-4"
       >
         {metrics.map((m, i) => (
-          <Card key={`${initial.organization_id}:${m.label}`} className="p-5">
-            <h2 className="mb-6 text-xs text-muted-foreground">{m.label}</h2>
-            <p className="text-4xl tracking-[-.06em] tabular-nums">
+          <Card
+            key={`${initial.organization_id}:${m.label}`}
+            className="min-w-0 p-4 sm:p-5"
+          >
+            <h2 className="mb-4 min-h-8 text-xs text-muted-foreground sm:min-h-0">
+              {m.label}
+            </h2>
+            <p
+              className={`${m.kind === "money" ? "text-xl" : "text-3xl"} break-words tracking-[-.04em] tabular-nums sm:text-4xl`}
+            >
               <AnimatedNumber value={m.value} kind={m.kind} />
             </p>
             <p className="mt-3 text-[10px] text-muted-foreground">{m.hint}</p>
@@ -99,7 +106,7 @@ export function LiveMetrics({ initial }: { initial: Live }) {
           </Card>
         ))}
       </section>
-      <p role="status" className="mb-8 text-xs text-muted-foreground">
+      <p role="status" className="mb-6 text-xs leading-5 text-muted-foreground">
         {stale
           ? "Refresh interrupted; displayed figures may be stale."
           : "Refreshes every 10 seconds while visible."}{" "}

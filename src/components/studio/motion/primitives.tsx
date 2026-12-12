@@ -14,11 +14,10 @@ export function PageTransition({ children }: { children: ReactNode }) {
     if (previousPath.current === path) return;
     previousPath.current = path;
     const element = scope.current;
-    if (reduce) void animate(scope.current, { x: 0, y: 0 }, { duration: 0 });
     const control = animate(
       scope.current,
-      { opacity: [0, 1], ...(reduce ? {} : { y: [4, 0] }) },
-      { duration: reduce ? 0.08 : 0.18, ease: [0.16, 1, 0.3, 1] },
+      { opacity: [0.94, 1] },
+      { duration: reduce ? 0 : 0.12, ease: [0.16, 1, 0.3, 1] },
     );
     let active = true;
     const settle = () => {
@@ -33,6 +32,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
       active = false;
       control.cancel();
       element?.style.removeProperty("transform");
+      element?.style.setProperty("opacity", "1");
     };
   }, [path, reduce, animate, scope]);
   return (

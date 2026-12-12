@@ -50,9 +50,15 @@ test("CUT-style sidebar fits split windows and the phone menu preserves the curr
       "Outreach drafts",
       "Calls & meetings",
       "Studio",
-      "Settings",
     ])
       await expect(links.filter({ hasText: label })).toHaveCount(1);
+    const tools = sidebar.locator('details[data-nav-group="Workspace tools"]');
+    await expect(tools).toHaveJSProperty("open", false);
+    await tools.locator(":scope > summary").click();
+    await expect(
+      sidebar.getByRole("link", { name: "Settings", exact: true }),
+    ).toBeVisible();
+    await tools.locator(":scope > summary").click();
     const first = await links.nth(0).boundingBox(),
       second = await links.nth(1).boundingBox();
     expect(second!.x).toBe(first!.x);

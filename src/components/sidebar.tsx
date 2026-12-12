@@ -47,7 +47,7 @@ function SidebarContents({
             type="button"
             onClick={close}
             aria-label="Close workspace navigation"
-            className="-mr-2 rounded-md p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
+            className="-mr-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
             <X className="size-4" />
           </button>
@@ -78,7 +78,7 @@ function SidebarContents({
           aria-label={
             workflow === "company" ? "Run team search" : "Run business search"
           }
-          className="rounded p-1 text-muted-foreground hover:text-primary"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded p-1 text-muted-foreground hover:text-primary"
         >
           <Search className="size-4" />
         </button>
@@ -88,11 +88,8 @@ function SidebarContents({
           aria-label="Workspace navigation"
           className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5"
         >
-          {navigationForWorkspace(kind, creatorOwner, workflow).map((group) => (
-            <div key={group.title}>
-              <p className="eyebrow mb-2 px-3 text-muted-foreground">
-                {group.title}
-              </p>
+          {navigationForWorkspace(kind, creatorOwner, workflow).map((group) => {
+            const links = (
               <div className="space-y-1">
                 {group.items.map(({ href, label, icon: Icon }) => {
                   const active = href.endsWith("#schedule")
@@ -117,7 +114,7 @@ function SidebarContents({
                         close?.();
                       }}
                       className={cn(
-                        "workspace-nav-link flex min-h-10 items-center gap-3 rounded-lg border px-3 py-2.5 text-[13px] transition-colors duration-150 md:min-h-9 md:py-2",
+                        "workspace-nav-link flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2.5 text-[13px] transition-colors duration-150 md:min-h-9 md:py-2",
                         active
                           ? "border-transparent text-primary"
                           : "border-transparent text-foreground/85 hover:border-border hover:bg-secondary",
@@ -142,8 +139,33 @@ function SidebarContents({
                   );
                 })}
               </div>
-            </div>
-          ))}
+            );
+            const activeGroup = group.items.some(
+              (item) =>
+                path === item.href.split("#")[0] ||
+                path.startsWith(item.href.split("#")[0] + "/"),
+            );
+            return ["Automation", "Workspace tools"].includes(group.title) ? (
+              <details
+                key={`${path}:${group.title}`}
+                data-nav-group={group.title}
+                open={activeGroup}
+                className="workspace-sidebar-group"
+              >
+                <summary className="eyebrow mb-2 flex min-h-11 items-center justify-between px-3 text-muted-foreground">
+                  {group.title}
+                </summary>
+                {links}
+              </details>
+            ) : (
+              <div key={group.title}>
+                <p className="eyebrow mb-2 px-3 text-muted-foreground">
+                  {group.title}
+                </p>
+                {links}
+              </div>
+            );
+          })}
         </nav>
       </LayoutGroup>
       <div className="shrink-0 border-t border-border p-4">

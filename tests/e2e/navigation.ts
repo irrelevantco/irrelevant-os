@@ -29,9 +29,34 @@ export async function navigateWorkspace(page: Page, label: string) {
   });
   const link = navigation.getByRole("link", { name: label, exact: true });
   if (!(await link.isVisible()))
-    await navigation.getByText("All tools", { exact: true }).click();
+    await navigation
+      .locator("details[data-nav-group]")
+      .filter({
+        has: page.getByRole("link", {
+          name: label,
+          exact: true,
+          includeHidden: true,
+        }),
+      })
+      .locator(":scope > summary")
+      .click();
   await link.click();
   await expect(
     page.getByRole("dialog", { name: "Workspace menu", exact: true }),
   ).toBeHidden();
+}
+
+export async function openAgentComposer(page: Page) {
+  const launcher = page.getByRole("button", {
+    name: "Open iR Agent composer",
+    exact: true,
+  });
+  if (
+    (await launcher.count()) &&
+    (await launcher.getAttribute("aria-expanded")) === "false"
+  )
+    await launcher.click();
+  await expect(
+    page.getByLabel("Message iR Agent", { exact: true }),
+  ).toBeVisible();
 }

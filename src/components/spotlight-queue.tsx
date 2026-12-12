@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import type { SpotlightSnapshot } from "@/lib/spotlight-data";
+import { WorkspaceNextAction } from "./workspace-next-action";
 export function SpotlightQueue({ snapshot }: { snapshot: SpotlightSnapshot }) {
   return (
     <Card className="min-w-0 p-5" aria-label="Spotlight queue">
@@ -13,10 +14,9 @@ export function SpotlightQueue({ snapshot }: { snapshot: SpotlightSnapshot }) {
           Open Grow →
         </Link>
       </div>
-      <p className="mt-2 text-xs leading-6 text-muted-foreground">
-        Live CRM stages, unchanged. Filming, video delivery and member previews
-        are not tracked as separate stages.
-      </p>
+      <div className="mt-4">
+        <WorkspaceNextAction snapshot={snapshot} />
+      </div>
       <section
         aria-label="Qualified leads first"
         className="my-5 border-y border-border py-4"
@@ -64,24 +64,38 @@ export function SpotlightQueue({ snapshot }: { snapshot: SpotlightSnapshot }) {
           "None recorded on open leads."
         )}
       </p>
-      <dl
-        className="grid grid-cols-2 gap-4 sm:grid-cols-3"
-        aria-label="Existing CRM stage counts"
-      >
-        {snapshot.stages.map(({ status, count }) => (
-          <div key={status}>
-            <dt className="text-xs text-muted-foreground">
-              <Link
-                className="underline hover:text-primary"
-                href={`/dashboard/leads?status=${encodeURIComponent(status)}`}
-              >
-                {status}
-              </Link>
-            </dt>
-            <dd className="mt-1 text-lg tabular-nums">{count}</dd>
-          </div>
-        ))}
-      </dl>
+      <details className="workspace-disclosure">
+        <summary>
+          Pipeline breakdown{" "}
+          <span className="mr-auto text-xs font-normal text-muted-foreground">
+            12 CRM stages
+          </span>
+        </summary>
+        <div className="disclosure-body">
+          <p className="mb-4 text-xs leading-6 text-muted-foreground">
+            Existing CRM stages. Video production and member previews have no
+            separate tracker.
+          </p>
+          <dl
+            className="grid grid-cols-2 gap-4 sm:grid-cols-3"
+            aria-label="Existing CRM stage counts"
+          >
+            {snapshot.stages.map(({ status, count }) => (
+              <div key={status}>
+                <dt className="text-xs text-muted-foreground">
+                  <Link
+                    className="underline hover:text-primary"
+                    href={`/dashboard/leads?status=${encodeURIComponent(status)}`}
+                  >
+                    {status}
+                  </Link>
+                </dt>
+                <dd className="mt-1 text-lg tabular-nums">{count}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </details>
     </Card>
   );
 }

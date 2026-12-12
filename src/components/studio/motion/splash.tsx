@@ -16,7 +16,7 @@ export function SplashScreen() {
     const done = (animateShell = true) => {
       if (finished.current) return;
       finished.current = true;
-      element.hidden = true;
+      element.setAttribute("hidden", "");
       finish(animateShell);
     };
     const skip = () => {
@@ -25,8 +25,7 @@ export function SplashScreen() {
     };
     let control: ReturnType<typeof animate> | undefined;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      control = animate(element, { opacity: [1, 0] }, { duration: 0.15 });
-      void control.then(() => done()).catch(() => {});
+      done(false);
     } else {
       control = animate([
         [
@@ -38,7 +37,7 @@ export function SplashScreen() {
         [
           element,
           { opacity: [1, 0] },
-          { at: 0.22, duration: 0.18, ease: "easeOut" },
+          { at: 0.08, duration: 0.12, ease: "easeOut" },
         ],
       ]);
       void control.then(() => done()).catch(() => {});

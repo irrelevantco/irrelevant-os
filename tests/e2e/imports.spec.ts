@@ -236,6 +236,11 @@ test("CSV preview, mapping, import, research approval and draft preparation", as
   await expect(
     page.getByLabel("Personalized email draft", { exact: true }),
   ).toHaveValue(/123 Synthetic Test Street/);
+  await page
+    .locator("details")
+    .filter({ has: page.locator("#email-send-blockers") })
+    .locator(":scope > summary")
+    .click();
   const blockers = page.locator("#email-send-blockers");
   await expect(
     blockers.getByRole("heading", { name: "Why email approval is locked" }),
@@ -268,6 +273,17 @@ test("CSV preview, mapping, import, research approval and draft preparation", as
       exact: true,
     }),
   ).toBeDisabled();
+  await page
+    .locator("details")
+    .filter({
+      has: page.getByRole("link", {
+        name: "Edit review",
+        exact: true,
+        includeHidden: true,
+      }),
+    })
+    .locator(":scope > summary")
+    .click();
   await page.getByRole("link", { name: "Edit review", exact: true }).click();
   await page
     .getByLabel("Digital Presence recommendation", { exact: true })

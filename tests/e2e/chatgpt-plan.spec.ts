@@ -1,3 +1,4 @@
+import { openAgentComposer } from "./navigation";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { assertLocalTestEnvironment } from "../integration/local-guard";
@@ -39,6 +40,7 @@ test("Windows plan consent, model selection, streamed tools, usage failure and d
   await expect(page).toHaveURL(/dashboard$/);
   const inspectBefore = await fixture({ op: "inspect" }),
     baseline = inspectBefore.payloads.length;
+  await openAgentComposer(page);
   const settingsButton = page.getByRole("button", {
     name: "Agent settings",
     exact: true,

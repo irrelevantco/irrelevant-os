@@ -1,3 +1,17 @@
+# 0.7.4 — A clearer workspace
+
+Overview now puts your live metrics and **Next up** first. Expand **Workspace insights & inventory** for detailed counts. Automation and Workspace tools expand from the sidebar and open automatically when their section is active.
+
+**Ask iR Agent** opens the quick composer when needed; Escape or Close keeps your unsent text. On the Agent page, use the single main input as before.
+
+Outreach is organized into Evidence, Write draft and Delivery. Pick an optional template, use the saved business name, copy into the editor, then save. Expand **Delivery review** to inspect sending requirements; **Log contact & history** and **Three-point review** keep supporting information close. All original evidence and exact-email approval requirements remain.
+
+Phone metrics are more compact. Route changes use a quiet 120 ms fade with no travel, reduced motion swaps immediately, and startup identity hands off sooner. Existing records, connections and workflows are retained. This update needs no database migration and activates no email, campaign, paid API or billing action.
+
+The Windows app can install this version through its existing update check. The hosted phone application receives the same interface. This remains an unsigned personal preview.
+
+---
+
 # Spotlight first / 0.7.3 — Slice 4
 
 Open **Grow** from the sidebar for Research → Outreach drafts → Calls & meetings → Studio → Audits/Offer. Step counts use existing CRM statuses; Studio shows synced project labels rather than claiming filming or delivery progress. Existing stages and data are preserved. The Overview Spotlight queue shows actual CRM counts, Qualified leads first and the next follow-up. Command center metrics remain unchanged.

@@ -1,5 +1,7 @@
 # iRRELEVANT OS
 
+Latest interface refinement: [0.7.4 usability audit](docs/UX_AUDIT_2026-12-12.md) — clearer next actions, on-demand Agent and shorter mobile outreach.
+
 **Build your position.** Enterprise capability. Small-town accessibility. Independent ownership.
 
 Current product direction: [PRODUCT_VISION.md](PRODUCT_VISION.md). Acquisition, business audits, company people/planned shifts and local CUT production share one Next.js workspace. The conversational Agent increment adds private chat and a persistent composer; paid models remain disabled until separately configured and approved. See [Windows ChatGPT plan setup](docs/CHATGPT_PLAN.md), [docs/IR_AGENT_CHAT.md](docs/IR_AGENT_CHAT.md), [docs/STUDIO.md](docs/STUDIO.md), [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md). Payroll execution, payments and the broader workforce platform remain phased work.

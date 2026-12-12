@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
-import { Card } from "@/components/ui/card";
+import { WorkspaceNextAction } from "@/components/workspace-next-action";
 import { getSummary } from "@/lib/data";
 import { spotlightSnapshot } from "@/lib/spotlight-data";
 import { SPOTLIGHT_TEMPLATES } from "@/lib/outreach/spotlight-templates";
@@ -13,31 +13,33 @@ export default async function GrowPage() {
         title="Start with a Spotlight."
         description="Research first. Make a thoughtful invitation, agree on the visit, deliver the work and listen before offering more."
       />
-      <p className="mb-6 max-w-3xl text-sm leading-6 text-muted-foreground">
-        These are links to existing workflows, not new pipeline stages. Counts
-        describe the CRM statuses or project labels shown below; they do not
-        assert that filming, delivery or a sale occurred.
+      <div className="mb-6">
+        <WorkspaceNextAction snapshot={snapshot} />
+      </div>
+      <p className="mb-4 text-xs leading-6 text-muted-foreground">
+        One workflow, five places to work. Counts use the labeled CRM statuses;
+        Studio counts synced project labels.
       </p>
-      <ol aria-label="Spotlight workflow" className="grid gap-4 md:grid-cols-2">
+      <ol aria-label="Spotlight workflow" className="space-y-3">
         {snapshot.tasks.map((task, i) => (
           <li key={task.href}>
-            <Link
-              href={task.href}
-              className="block h-full rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              <Card className="h-full p-6 transition-colors hover:border-primary/50">
-                <p className="eyebrow text-primary">0{i + 1}</p>
-                <h2 className="mt-3 text-xl font-semibold">{task.title} →</h2>
-                <p className="mt-3 text-2xl tabular-nums">
-                  {task.count ?? "Owner only"}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {task.unit}
-                </p>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            <Link href={task.href} className="workflow-step-link">
+              <span className="workflow-step-number">0{i + 1}</span>
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold">{task.title} →</h2>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">
                   {task.description}
                 </p>
-              </Card>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  {task.unit}
+                </p>
+              </div>
+              <span className="workflow-step-count tabular-nums">
+                {task.count ?? "—"}
+                <span className="sr-only">
+                  {task.count === null ? "Owner only" : ""}
+                </span>
+              </span>
             </Link>
           </li>
         ))}

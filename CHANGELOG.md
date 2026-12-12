@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.4 — A clearer workspace
+
+- Put live metrics and one contextual next action first; fold inventory and pipeline details.
+- Open iR Agent on demand, preserve unsent text and restore keyboard focus.
+- Simplify mobile outreach with separate writing, evidence, delivery and contact-history sections; keep all approval checks.
+- Compact Grow and advanced navigation; reduce route motion and startup delay.
+- Batch independent authenticated shell reads. No schema changes, emails or campaign activation.
+
+See [the usability audit](docs/UX_AUDIT_2026-12-12.md) for evidence and scope.
+
 ## 0.7.3 — Spotlight first / Slice 4
 
 - Grow now links the existing research, drafts, meetings, Studio and audit workflow in order, with real CRM/project counts and inline pitch/offer references. No new Spotlight persistence is implied.

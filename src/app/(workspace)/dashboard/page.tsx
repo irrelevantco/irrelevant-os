@@ -18,11 +18,16 @@ import { BusinessInsightSummary } from "@/components/business-audits/summary";
 import { InventoryCard } from "@/components/engine/inventory";
 export const metadata = { title: "Overview" };
 export default async function Dashboard() {
-  const setup = await studioPreferences();
-  const [summary, recent, due] = await Promise.all([
+  const { db, organization } = await requireContext();
+  const [setup, summary, recent, due, sales] = await Promise.all([
+    studioPreferences(),
     getSummary(),
     getLeads({ limit: 5 }),
     getLeads({ limit: 4, due: true }),
+    db.rpc("acquisition_state", {
+      org: organization.id,
+      payload: { metrics_only: true },
+    }),
   ]);
   const spotlight = await spotlightSnapshot(summary);
   const day = new Intl.DateTimeFormat("en-US", {
@@ -31,11 +36,6 @@ export default async function Dashboard() {
     day: "numeric",
     timeZone: "America/New_York",
   }).format(new Date());
-  const { db, organization } = await requireContext();
-  const sales = await db.rpc("acquisition_state", {
-    org: organization.id,
-    payload: { metrics_only: true },
-  });
   if (missingDatabaseMigration(sales.error)) return <DatabaseUpdate />;
   if (sales.error) throw Error("Could not load appointment metrics.");
   const salesMetrics = z
@@ -66,9 +66,6 @@ export default async function Dashboard() {
           sales: salesMetrics,
         }}
       />
-      <BusinessInsightSummary />
-      <InventoryCard />
-      <StudioGallery workflow={setup.workflow} />
       <div className="mb-7 grid gap-5 xl:grid-cols-[1.7fr_1fr]">
         <SpotlightQueue snapshot={spotlight} />
         <Card className="flex flex-col">
@@ -123,6 +120,14 @@ export default async function Dashboard() {
           </Link>
         </Card>
       </div>
+      <StudioGallery workflow={setup.workflow} />
+      <details className="workspace-disclosure mb-7">
+        <summary>Workspace insights &amp; inventory</summary>
+        <div className="disclosure-body space-y-5">
+          <BusinessInsightSummary />
+          <InventoryCard />
+        </div>
+      </details>
       <Card>
         <div className="flex items-center justify-between px-5 py-5">
           <div>

@@ -99,6 +99,17 @@ export default async function Preparation({
           lead.business.location,
         ),
       };
+  const verifiedDetails = points
+    .filter(
+      (p) =>
+        p.verification_status === "verified" &&
+        pointSchema.safeParse(p).success,
+    )
+    .map((p) => ({
+      id: p.id,
+      observation: p.observation,
+      source_url: p.source_url!,
+    }));
   return (
     <>
       <Link
@@ -110,10 +121,59 @@ export default async function Preparation({
       <PageHeading
         eyebrow="Outreach / Exact-message approval"
         title={lead.business.name}
-        description="Prepare an introduction grounded in recorded evidence. Saved drafts and approved delivery attempts are tracked separately."
+        description="Write a sourced introduction, save it, then review delivery separately."
         action={<StatusBadge status={lead.status} />}
       />
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_1fr]">
+      <ol
+        aria-label="Draft workflow"
+        className="mb-6 grid grid-cols-3 gap-2 text-xs"
+      >
+        <li>
+          <Link
+            className="flex min-h-14 flex-col justify-center gap-1 rounded-lg border border-border px-3 py-2"
+            href={`/dashboard/research/${id}`}
+          >
+            <span className="font-semibold">01 · Evidence</span>
+            <span className="text-muted-foreground">
+              {review.approved_at
+                ? "Review approved"
+                : `${verifiedDetails.length} verified · needs approval`}
+            </span>
+          </Link>
+        </li>
+        <li>
+          <a
+            className="flex min-h-14 flex-col justify-center gap-1 rounded-lg border border-primary/30 px-3 py-2"
+            href="#outreach-draft"
+          >
+            <span className="font-semibold text-primary">02 · Write draft</span>
+            <span className="text-muted-foreground">Edit and save below</span>
+          </a>
+        </li>
+        <li>
+          {role === "owner" ? (
+            <a
+              className="flex min-h-14 flex-col justify-center gap-1 rounded-lg border border-border px-3 py-2"
+              href="#delivery-approval"
+            >
+              <span className="font-semibold">03 · Delivery</span>
+              <span className="text-muted-foreground">
+                {canSend
+                  ? "Separate approval"
+                  : `${blockers.length} requirements`}
+              </span>
+            </a>
+          ) : (
+            <div className="flex min-h-14 flex-col justify-center gap-1 rounded-lg border border-border px-3 py-2">
+              <span className="font-semibold">03 · Delivery</span>
+              <span className="text-muted-foreground">
+                Owner review required
+              </span>
+            </div>
+          )}
+        </li>
+      </ol>
+      <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
         <Card id="outreach-draft" className="min-w-0 p-5 sm:p-7">
           <div className="mb-6">
             <Badge>Draft status enforced</Badge>
@@ -122,108 +182,120 @@ export default async function Preparation({
             key={id}
             draft={draft}
             followUp={lead.next_follow_up}
-            verifiedDetails={points
-              .filter(
-                (p) =>
-                  p.verification_status === "verified" &&
-                  pointSchema.safeParse(p).success,
-              )
-              .map((p) => ({
-                id: p.id,
-                observation: p.observation,
-                source_url: p.source_url!,
-              }))}
+            businessName={lead.business.name}
+            verifiedDetails={verifiedDetails}
           />
           {role === "owner" && (
-            <section className="mt-8 space-y-4 border-t border-border pt-6">
-              <h2 className="text-lg">Send a separately approved email</h2>
-              <p className="text-xs leading-6 text-muted-foreground">
-                Save your draft above first. This approval uses the saved
-                version shown below. Google sending permission, enabled
-                controls, sender identity, a public recipient and an approved
-                sourced review are required. Maximum five attempts per day.
-                Replies and opt-outs currently need manual logging.
-              </p>
-              {blockers.length > 0 ? (
-                <div
-                  id="email-send-blockers"
-                  className="space-y-3 rounded border border-primary/30 p-4"
-                >
-                  <h3 className="text-sm font-medium">
-                    Why email approval is locked
-                  </h3>
-                  <ul className="list-disc space-y-3 pl-5 text-xs leading-6">
-                    {blockers.map((blocker) => (
-                      <li key={blocker.code} className="break-words">
-                        {blocker.message}{" "}
-                        <Link
-                          href={blocker.href}
-                          className="text-primary underline"
-                        >
-                          {blocker.action}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+            <details className="workspace-disclosure mt-6" open={canSend}>
+              <summary>
+                Delivery review{" "}
+                <span className="mr-auto text-xs font-normal text-muted-foreground">
+                  {canSend
+                    ? "Ready for exact approval"
+                    : `${blockers.length} requirements left`}
+                </span>
+              </summary>
+              <div id="delivery-approval" className="disclosure-body space-y-4">
+                <h2 className="text-lg">Send a separately approved email</h2>
+                <p className="text-xs leading-6 text-muted-foreground">
+                  Save your draft above first. This approval uses the saved
+                  version shown below. Google sending permission, enabled
+                  controls, sender identity, a public recipient and an approved
+                  sourced review are required. Maximum five attempts per day.
+                  Replies and opt-outs currently need manual logging.
+                </p>
+                {blockers.length > 0 ? (
+                  <div
+                    id="email-send-blockers"
+                    className="space-y-3 rounded border border-primary/30 p-4"
+                  >
+                    <h3 className="text-sm font-medium">
+                      Why email approval is locked
+                    </h3>
+                    <ul className="list-disc space-y-3 pl-5 text-xs leading-6">
+                      {blockers.map((blocker) => (
+                        <li key={blocker.code} className="break-words">
+                          {blocker.message}{" "}
+                          <Link
+                            href={blocker.href}
+                            className="text-primary underline"
+                          >
+                            {blocker.action}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-xs text-muted-foreground">
+                      After saving changes, return here and reload. The approval
+                      checkbox unlocks when every item above is complete.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-xs text-primary">
+                    Ready for your exact-message approval. Sending will recheck
+                    the current review, suppression list and daily limit.
+                  </p>
+                )}
+                {approvedBody && lead.business.email ? (
+                  <SendEmailForm
+                    leadId={id}
+                    draftAt={result.data.updated_at}
+                    requestKey={randomUUID()}
+                    recipient={lead.business.email}
+                    body={approvedBody}
+                    bodySnapshot={encodeApprovalBody(approvedBody)}
+                    enabled={canSend}
+                  />
+                ) : (
                   <p className="text-xs text-muted-foreground">
-                    After saving changes, return here and reload. The approval
-                    checkbox unlocks when every item above is complete.
+                    Save a draft, public contact email and sender/postal details
+                    to prepare an approval.
                   </p>
-                </div>
-              ) : (
-                <p className="text-xs text-primary">
-                  Ready for your exact-message approval. Sending will recheck
-                  the current review, suppression list and daily limit.
-                </p>
-              )}
-              {approvedBody && lead.business.email ? (
-                <SendEmailForm
-                  leadId={id}
-                  draftAt={result.data.updated_at}
-                  requestKey={randomUUID()}
-                  recipient={lead.business.email}
-                  body={approvedBody}
-                  bodySnapshot={encodeApprovalBody(approvedBody)}
-                  enabled={canSend}
-                />
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  Save a draft, public contact email and sender/postal details
-                  to prepare an approval.
-                </p>
-              )}
-              <Link
-                href="/dashboard/connections"
-                className="inline-block text-sm text-primary underline"
-              >
-                Google connection and delivery history
-              </Link>
-            </section>
+                )}
+                <Link
+                  href="/dashboard/connections"
+                  className="inline-block text-sm text-primary underline"
+                >
+                  Google connection and delivery history
+                </Link>
+              </div>
+            </details>
           )}
-          <section className="mt-8 border-t border-border pt-6">
-            <h2 className="mb-4 text-lg">Actual contact history</h2>
-            <p className="mb-4 text-xs leading-6 text-muted-foreground">
-              Manually record conversations that took place outside this
-              application. Drafts do not count as outreach. Replies stop
-              follow-up preparation; opt-outs persist on the suppression list.
-            </p>
-            <ContactEventForm lead={id} />
-            <ul className="mt-5 space-y-4">
-              {events.data.map((e) => (
-                <li key={e.id} className="border-t border-border pt-3 text-xs">
-                  <p>
-                    {e.kind.replaceAll("_", " ")} / {e.occurred_at.slice(0, 10)}{" "}
-                    / manually logged
-                  </p>
-                  <p className="mt-2 whitespace-pre-wrap break-words text-muted-foreground">
-                    {e.note}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <details className="workspace-disclosure mt-4">
+            <summary>
+              Log contact &amp; history{" "}
+              <span className="mr-auto text-xs font-normal text-muted-foreground">
+                {events.data.length} recent events
+              </span>
+            </summary>
+            <div className="disclosure-body">
+              <h2 className="mb-4 text-lg">Actual contact history</h2>
+              <p className="mb-4 text-xs leading-6 text-muted-foreground">
+                Manually record conversations that took place outside this
+                application. Drafts do not count as outreach. Replies stop
+                follow-up preparation; opt-outs persist on the suppression list.
+              </p>
+              <ContactEventForm lead={id} />
+              <ul className="mt-5 space-y-4">
+                {events.data.map((e) => (
+                  <li
+                    key={e.id}
+                    className="border-t border-border pt-3 text-xs"
+                  >
+                    <p>
+                      {e.kind.replaceAll("_", " ")} /{" "}
+                      {e.occurred_at.slice(0, 10)} / manually logged
+                    </p>
+                    <p className="mt-2 whitespace-pre-wrap break-words text-muted-foreground">
+                      {e.note}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
         </Card>
-        <div className="min-w-0 space-y-5">
+        <div className="min-w-0 space-y-4 xl:sticky xl:top-5 xl:self-start">
           <Card className="p-5">
             <h2 className="mb-4 text-base">Public contact information</h2>
             <dl className="space-y-3 text-sm">
@@ -246,70 +318,78 @@ export default async function Preparation({
               Confirm the correct recipient before future outreach.
             </p>
           </Card>
-          <Card className="p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base">Three-point review</h2>
-              <Link
-                href={`/dashboard/research/${id}`}
-                className="text-xs text-primary underline"
-              >
-                Edit review
-              </Link>
-            </div>
-            <p className="my-4 text-xs text-muted-foreground">
-              {review.approved_at
-                ? "Manually approved review version"
-                : "Awaiting manual approval · version"}{" "}
-              {review.revision}
-            </p>
-            <div className="space-y-5">
-              {PILLARS.map((pillar) => {
-                const p = points.find((point) => point.pillar === pillar)!;
-                return (
-                  <section key={p.id} className="border-t border-border pt-4">
-                    <h3 className="text-sm font-medium">{pillar}</h3>
-                    <Badge className="mt-2">
-                      {p.verification_status} · {p.confidence} confidence
-                    </Badge>
-                    <p className="mt-3 whitespace-pre-wrap text-xs leading-6">
-                      {p.observation ||
-                        "No observation recorded. Research required."}
-                    </p>
-                    <p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-muted-foreground">
-                      Recommendation:{" "}
-                      {p.recommendation || "Not yet supported by research."}
-                    </p>
-                    {p.source_url && (
-                      <a
-                        href={p.source_url}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                        className="mt-3 block break-all text-xs text-primary underline"
-                      >
-                        {p.source_url}
-                      </a>
-                    )}
-                    <p className="mt-2 text-[10px] text-muted-foreground">
-                      Last researched:{" "}
-                      {p.last_researched_date ?? "Not researched"}
-                    </p>
-                  </section>
-                );
-              })}
-            </div>
-            <div className="mt-5 border-t border-border pt-4">
-              <h3 className="text-xs text-muted-foreground">
-                Suggested service offer
-              </h3>
-              <p className="mt-2 text-sm">
-                {review.suggested_offer ||
-                  "Research and scope discussion required."}
+          <details className="workspace-disclosure">
+            <summary>
+              Three-point review{" "}
+              <span className="mr-auto text-xs font-normal text-muted-foreground">
+                {verifiedDetails.length}/3 verified
+              </span>
+            </summary>
+            <div className="disclosure-body">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base">Three-point review</h2>
+                <Link
+                  href={`/dashboard/research/${id}`}
+                  className="text-xs text-primary underline"
+                >
+                  Edit review
+                </Link>
+              </div>
+              <p className="my-4 text-xs text-muted-foreground">
+                {review.approved_at
+                  ? "Manually approved review version"
+                  : "Awaiting manual approval · version"}{" "}
+                {review.revision}
               </p>
-              <p className="mt-2 text-[10px] text-muted-foreground">
-                A suggestion is not a confirmed budget or signed scope.
-              </p>
+              <div className="space-y-5">
+                {PILLARS.map((pillar) => {
+                  const p = points.find((point) => point.pillar === pillar)!;
+                  return (
+                    <section key={p.id} className="border-t border-border pt-4">
+                      <h3 className="text-sm font-medium">{pillar}</h3>
+                      <Badge className="mt-2">
+                        {p.verification_status} · {p.confidence} confidence
+                      </Badge>
+                      <p className="mt-3 whitespace-pre-wrap text-xs leading-6">
+                        {p.observation ||
+                          "No observation recorded. Research required."}
+                      </p>
+                      <p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-muted-foreground">
+                        Recommendation:{" "}
+                        {p.recommendation || "Not yet supported by research."}
+                      </p>
+                      {p.source_url && (
+                        <a
+                          href={p.source_url}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                          className="mt-3 block break-all text-xs text-primary underline"
+                        >
+                          {p.source_url}
+                        </a>
+                      )}
+                      <p className="mt-2 text-[10px] text-muted-foreground">
+                        Last researched:{" "}
+                        {p.last_researched_date ?? "Not researched"}
+                      </p>
+                    </section>
+                  );
+                })}
+              </div>
+              <div className="mt-5 border-t border-border pt-4">
+                <h3 className="text-xs text-muted-foreground">
+                  Suggested service offer
+                </h3>
+                <p className="mt-2 text-sm">
+                  {review.suggested_offer ||
+                    "Research and scope discussion required."}
+                </p>
+                <p className="mt-2 text-[10px] text-muted-foreground">
+                  A suggestion is not a confirmed budget or signed scope.
+                </p>
+              </div>
             </div>
-          </Card>
+          </details>
         </div>
       </div>
     </>

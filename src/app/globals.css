@@ -147,7 +147,7 @@ input[type="date"] {
   z-index: 100;
   pointer-events: none;
   background: #0d0e0d;
-  animation: startup-fail-open 200ms 8s forwards;
+  animation: startup-fail-open 120ms 1000ms forwards;
 }
 .startup-splash[hidden] {
   display: none;
@@ -1800,4 +1800,222 @@ input[type="radio"] {
 .ir-action-card[aria-busy="true"] a {
   pointer-events: none;
   opacity: 0.55;
+}
+
+/* Seamless workspace: assistance stays out of the work until requested. */
+.ir-has-agent {
+  padding-bottom: 76px;
+}
+.ir-agent-dock {
+  left: auto;
+  right: 24px;
+  max-width: min(680px, calc(100vw - 288px));
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 8px;
+}
+.ir-agent-launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 17px;
+  border: 1px solid #d4f34360;
+  border-radius: 999px;
+  background: #141716;
+  box-shadow: 0 6px 20px #0004;
+  color: #e7efcf;
+  font-size: 13px;
+  transition:
+    background 120ms ease-out,
+    border-color 120ms ease-out;
+}
+.ir-agent-launcher:hover,
+.ir-agent-launcher[aria-expanded="true"] {
+  border-color: #d4f34a;
+  background: #20251a;
+}
+.ir-agent-popover {
+  width: min(680px, calc(100vw - 288px));
+  border: 1px solid #d4f34340;
+  border-radius: 18px;
+  padding: 8px;
+  background: #141716;
+  box-shadow: 0 16px 48px #0006;
+  animation: ir-panel-reveal 120ms ease-out;
+}
+.ir-agent-popover-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ir-agent-popover .ir-composer {
+  border-color: transparent;
+  box-shadow: none;
+}
+.ir-agent-popover .ir-composer:focus-within {
+  border-color: #d4f34a;
+}
+.workspace-disclosure {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+.workspace-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 14px 18px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  list-style: none;
+}
+.workspace-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.workspace-disclosure > summary::after {
+  content: "+";
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--primary);
+}
+.workspace-disclosure[open] > summary::after {
+  content: "−";
+}
+.workspace-disclosure > .disclosure-body {
+  padding: 0 18px 18px;
+}
+.workspace-disclosure > summary:hover {
+  background: #ffffff03;
+  border-radius: inherit;
+}
+.workspace-next-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #d4f34340;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #d4f34309, transparent 70%);
+}
+.workspace-next-action p {
+  max-width: 42rem;
+}
+.workspace-next-action a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 11px 17px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #11150b;
+  font-size: 13px;
+  font-weight: 600;
+}
+.workflow-step-link {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  transition:
+    border-color 120ms ease-out,
+    background 120ms ease-out;
+}
+.workflow-step-link:hover {
+  border-color: #d4f34360;
+  background: #161a14;
+}
+.workflow-step-number {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #d4f34335;
+  border-radius: 8px;
+  color: var(--primary);
+  font-size: 11px;
+}
+.workflow-step-count {
+  min-width: 32px;
+  text-align: right;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.workspace-sidebar-group summary {
+  list-style: none;
+  cursor: pointer;
+}
+.workspace-sidebar-group summary::-webkit-details-marker {
+  display: none;
+}
+.workspace-sidebar-group summary::after {
+  content: "+";
+  color: #a9b396;
+}
+.workspace-sidebar-group[open] summary::after {
+  content: "−";
+}
+@keyframes ir-panel-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 767px) {
+  .ir-agent-dock {
+    left: auto;
+    right: 12px;
+    max-width: calc(100vw - 24px);
+  }
+  .ir-agent-popover {
+    width: calc(100vw - 24px);
+  }
+  .ir-agent-launcher {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+  .workflow-step-link {
+    padding: 16px;
+    gap: 12px;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+  .workflow-step-number {
+    width: 28px;
+    height: 28px;
+  }
+  .workspace-next-action {
+    padding: 17px;
+  }
+  .workspace-next-action a {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ir-agent-popover {
+    animation: none;
+  }
+  .ir-agent-launcher,
+  .workflow-step-link {
+    transition: none;
+  }
 }

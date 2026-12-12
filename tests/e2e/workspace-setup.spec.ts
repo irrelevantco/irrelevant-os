@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openAgentComposer } from "./navigation";
 import { randomUUID } from "node:crypto";
 import { assertLocalTestEnvironment } from "../integration/local-guard";
 assertLocalTestEnvironment();
@@ -40,6 +41,7 @@ test("hosted setup explains model availability, exports a safe PC connection and
   await expect(
     page.getByRole("link", { name: "Open Studio", exact: true }),
   ).toBeVisible();
+  await openAgentComposer(page);
   await page
     .getByRole("button", { name: "Agent settings", exact: true })
     .click();

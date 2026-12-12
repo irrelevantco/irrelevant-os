@@ -1,0 +1,68 @@
+{
+  "version": "0.7.4",
+  "date": "2026-12-12",
+  "timezone": "America/New_York",
+  "scope": "Workspace usability refinement; Slice 4 verify.json remains historical",
+  "status": "local-verification-complete",
+  "checks": {
+    "typecheck": "passed",
+    "lint": "passed",
+    "unit": {
+      "passed": 244
+    },
+    "targeted_browser": {
+      "passed": 14,
+      "skipped": 2,
+      "skip_reason": "Local model adapter not enabled in the standard browser run; exercised separately with synthetic adapter fixtures."
+    },
+    "latest_interactions": {
+      "passed": 4
+    },
+    "database": {
+      "rls": 24,
+      "imports_reviews_idempotency": 53,
+      "chat_isolation_and_allowances": 33,
+      "acquisition": 78,
+      "isolated_clock": 12
+    },
+    "windows_connection_fixture": {
+      "passed": 10,
+      "providers": "Loopback synthetic ChatGPT broker and Ollama adapter; no real model account or API used"
+    },
+    "production_build": "passed"
+  },
+  "visual_audit": {
+    "fixture": "synthetic loopback organization; no production login",
+    "desktop": [
+      1440,
+      960
+    ],
+    "phone": [
+      390,
+      844
+    ],
+    "routes": [
+      "Overview",
+      "Grow",
+      "Outreach draft",
+      "iR Agent"
+    ],
+    "horizontal_overflow": false,
+    "phone_draft_height_before": 4681,
+    "phone_draft_height_after": 2380
+  },
+  "unchanged_boundaries": [
+    "Organization authentication and RLS",
+    "Verified evidence and review approvals",
+    "Exact email approval, suppression, pause and quotas",
+    "Seven supplied Spotlight template bodies",
+    "Free hosting plan and existing integrations"
+  ],
+  "external_actions": {
+    "email_sent": false,
+    "campaign_activated": false,
+    "billing_changed": false,
+    "database_migration": false
+  },
+  "release_gate": "Exact-commit GitHub CI and Windows package verification must pass before desktop publication. Hosted HTTPS is checked after deployment."
+}

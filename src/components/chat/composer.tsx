@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowUp, Square, Settings2 } from "lucide-react";
+import { ArrowUp, Square, Settings2, Sparkles, X } from "lucide-react";
 import { STARTERS } from "@/lib/chat/contracts";
 import { PopInput } from "@/components/interaction/pop-input";
 import { useExpressiveInput } from "@/components/interaction/preferences";
@@ -154,10 +154,73 @@ export function AgentComposer({ dock = false }: { dock?: boolean }) {
 }
 export function AgentDock() {
   const pathname = usePathname();
+  const agent = useAgent();
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const open = openedOn === pathname;
+  const panelId = useId();
+  const launcher = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open)
+      panel.current
+        ?.querySelector<HTMLInputElement>('[aria-label="Message iR Agent"]')
+        ?.focus({ preventScroll: true });
+  }, [open]);
   if (pathname === "/dashboard/agents") return null;
+  const close = () => {
+    setOpenedOn(null);
+    launcher.current?.focus({ preventScroll: true });
+  };
   return (
-    <aside className="ir-agent-dock" aria-label="Persistent iR Agent">
-      <AgentComposer dock />
+    <aside
+      className="ir-agent-dock"
+      data-expanded={open}
+      aria-label="Persistent iR Agent"
+    >
+      {open && (
+        <div
+          id={panelId}
+          ref={panel}
+          className="ir-agent-popover"
+          role="region"
+          aria-label="Quick Agent message"
+          onKeyDown={(e) => {
+            if (
+              e.key === "Escape" &&
+              !(e.target instanceof HTMLElement && e.target.closest("dialog"))
+            ) {
+              e.preventDefault();
+              e.stopPropagation();
+              close();
+            }
+          }}
+        >
+          <div className="ir-agent-popover-heading">
+            <span>iR Agent</span>
+            <button
+              type="button"
+              aria-label="Close quick Agent"
+              className="ir-icon-button"
+              onClick={close}
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <AgentComposer dock />
+        </div>
+      )}
+      <button
+        ref={launcher}
+        type="button"
+        className="ir-agent-launcher"
+        aria-label="Open iR Agent composer"
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        onClick={() => (open ? close() : setOpenedOn(pathname))}
+      >
+        <Sparkles size={16} aria-hidden="true" />
+        <span>{agent.busy ? "Agent responding…" : "Ask iR Agent"}</span>
+      </button>
     </aside>
   );
 }

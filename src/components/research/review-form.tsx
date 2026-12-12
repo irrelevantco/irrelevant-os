@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useState, useRef } from "react";
 import {
   SpotlightSelector,
   type VerifiedSpotlightDetail,
@@ -164,28 +164,40 @@ export function OutreachDraftForm({
   draft,
   followUp,
   verifiedDetails = [],
+  businessName,
 }: {
   draft: Draft;
   followUp: string | null;
   verifiedDetails?: VerifiedSpotlightDetail[];
+  businessName?: string;
 }) {
   const [state, action] = useActionState(saveDraft, {});
   const [email, setEmail] = useState(draft.email_draft);
   const [call, setCall] = useState(draft.call_script);
+  const emailInput = useRef<HTMLTextAreaElement>(null);
+  const callInput = useRef<HTMLTextAreaElement>(null);
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="lead_id" value={draft.lead_id} />
       <SpotlightSelector
         details={verifiedDetails}
-        onInsert={(target, body) =>
-          target === "email" ? setEmail(body) : setCall(body)
-        }
+        businessName={businessName}
+        onInsert={(target, body) => {
+          if (target === "email") {
+            setEmail(body);
+            emailInput.current?.focus();
+          } else {
+            setCall(body);
+            callInput.current?.focus();
+          }
+        }}
       />
       <Field
         label="Personalized email draft"
         hint="Template-based introduction. Review facts and fill sender details before any future sending workflow."
       >
         <Textarea
+          ref={emailInput}
           name="email_draft"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -198,6 +210,7 @@ export function OutreachDraftForm({
         hint="60–6,000 characters. Preparation only; this does not place a call."
       >
         <Textarea
+          ref={callInput}
           name="call_script"
           value={call}
           onChange={(e) => setCall(e.target.value)}
