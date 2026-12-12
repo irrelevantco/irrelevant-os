@@ -159,9 +159,25 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
   await expect(
     page.getByLabel("Template business name", { exact: true }),
   ).toHaveValue(name);
-  await page
-    .getByLabel("Template business name", { exact: true })
-    .press("Enter");
+  const templateName = page.getByLabel("Template business name", {
+    exact: true,
+  });
+  // Composition-confirmation keys belong to the native input method, not form submission.
+  for (const options of [{ isComposing: true }, { keyCode: 229 }]) {
+    expect(
+      await templateName.evaluate((input, extra) => {
+        const event = new KeyboardEvent("keydown", {
+          key: "Enter",
+          bubbles: true,
+          cancelable: true,
+          ...extra,
+        });
+        input.dispatchEvent(event);
+        return event.defaultPrevented;
+      }, options),
+    ).toBe(false);
+  }
+  await templateName.press("Enter");
   await expect(
     page.getByRole("status").filter({ hasText: "Preparation saved as draft" }),
   ).toHaveCount(0);

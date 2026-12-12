@@ -33,7 +33,12 @@ export function SpotlightSelector({
     <fieldset
       className="space-y-3 rounded-lg border border-border p-4"
       onKeyDown={(e) => {
-        if (e.key === "Enter" && e.target instanceof HTMLInputElement)
+        if (
+          e.key === "Enter" &&
+          e.target instanceof HTMLInputElement &&
+          !e.nativeEvent.isComposing &&
+          e.keyCode !== 229
+        )
           e.preventDefault();
       }}
     >

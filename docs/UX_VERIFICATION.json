@@ -29,7 +29,11 @@
       "passed": 10,
       "providers": "Loopback synthetic ChatGPT broker and Ollama adapter; no real model account or API used"
     },
-    "production_build": "passed"
+    "production_build": "passed",
+    "template_composition_keys": {
+      "passed": 2,
+      "scope": "Desktop and phone native-key-event cancellation regression, plus complete draft/approval flow"
+    }
   },
   "visual_audit": {
     "fixture": "synthetic loopback organization; no production login",
