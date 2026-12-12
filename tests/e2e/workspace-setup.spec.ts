@@ -118,7 +118,7 @@ test("hosted setup explains model availability, exports a safe PC connection and
     "Upload footage you are authorized to use",
   );
   await page.screenshot({ path: info.outputPath("studio-setup.png") });
-  await page.goto("/dashboard/settings");
+  await page.goto("/dashboard/settings#another-workspace");
   await page
     .getByLabel("Organization name", { exact: true })
     .last()

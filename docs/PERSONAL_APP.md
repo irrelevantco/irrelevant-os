@@ -66,3 +66,7 @@ After applying the local database update, open Connections to enable hourly targ
 ## Development: ChatGPT plan connection
 
 The next personal update can connect an eligible ChatGPT account through the bundled Windows app while keeping separate API billing off. It requires the updated installer and additive database migration; existing published installers do not gain the feature through a web reload. See [CHATGPT_PLAN.md](CHATGPT_PLAN.md) for eligibility, browser consent, model selection, usage controls and sign-out. The connection is personal/desktop-scoped and is not transferred to Render/iPhone.
+
+## Hosted addresses and company websites (0.7.5)
+
+Use the actual OS application address for Hosted mode, such as https://irrelevant-os-personal.onrender.com. The desktop checks a minimal product marker before loading `/dashboard`. A Framer marketing website does not become an OS backend by entering its domain here. Choose companies through the authenticated workspace switcher. New desktop builds require an updated self-hosted OS for compatibility discovery. See [Client portal architecture](CLIENT_PORTAL_ARCHITECTURE.md) and the [Framer handoff prompt](FRAMER_CLIENT_PORTAL_PROMPT.md) for future customer access.

@@ -1,3 +1,19 @@
+# 0.7.5 — Guided paths and readable glass
+
+Open **Workflows** in the sidebar. Choose Grow, Create content, Company, Business review or Workspace setup. Each branch has three to five existing steps; the task path provides Previous, Next and a way back. Navigation does not save or approve work. Save or confirm in the tool before continuing.
+
+Research, draft and meeting preparation now retain the selected business. Meeting focus is checked against the current organization; it cannot bring another workspace's lead into the form. Studio uses Projects/Editor/Tools/Render queue URLs with working Back/Forward navigation and retained tool settings. Production tools are grouped into Video, Audio, Timing and Conversion.
+
+Settings now has five expandable categories and a direct link to the existing Agent settings dialog. The shell has rounded glass surfaces, thin highlights and pill actions with solid, readable fallbacks. Existing reduced motion and focus behavior remain.
+
+**Company websites:** Windows → Change connection selects the OS server/backend. Enter the hosted OS address, not a Framer/company website. The updated app checks compatibility first and offers the official address. A free host may need time to wake. A self-hosted older OS build must be updated before the new desktop can recognize it. Company switching happens inside OS.
+
+Client website login and shared client records require a separately implemented portal. This release supplies an architecture document and a Framer handoff prompt; it does not create client access, change DNS, modify a Framer site or expose your private dashboard.
+
+No database migration, new credentials, paid hosting, email, campaign activation or billing change is needed. Existing records and connections are retained. This remains an unsigned personal preview.
+
+---
+
 # 0.7.4 — A clearer workspace
 
 Overview now puts your live metrics and **Next up** first. Expand **Workspace insights & inventory** for detailed counts. Automation and Workspace tools expand from the sidebar and open automatically when their section is active.

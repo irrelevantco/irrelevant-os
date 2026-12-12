@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.5 — Guided paths and readable glass
+
+- Added five click-by-click workflow branches with contextual Previous/Next/return links. Research, drafts and meeting preparation retain the selected prospect under the current organization.
+- Made Studio views navigable with Back/Forward, retained tool state and grouped six production tools into four categories.
+- Grouped settings into five expandable sections, with direct access to the existing Agent configuration dialog.
+- Refined the workspace with rounded glass surfaces, readable fields, pill actions and transparency/contrast fallbacks.
+- Added a bounded hosted-app compatibility check and clear guidance for company websites versus OS workspaces.
+- Documented a future client portal and supplied a Framer handoff prompt. Client login roles/sharing remain unimplemented; no Framer site, billing, campaign or schema change is activated.
+
+See [the flow audit](docs/GUIDED_WORKFLOWS.md).
+
 ## 0.7.4 — A clearer workspace
 
 - Put live metrics and one contextual next action first; fold inventory and pipeline details.

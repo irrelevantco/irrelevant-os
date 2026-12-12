@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { ArrowUp, Square, Settings2, Sparkles, X } from "lucide-react";
 import { STARTERS } from "@/lib/chat/contracts";
 import { PopInput } from "@/components/interaction/pop-input";
@@ -11,7 +11,10 @@ import { AgentSettings } from "./settings";
 export function AgentComposer({ dock = false }: { dock?: boolean }) {
   const agent = useAgent();
   const [focused, setFocused] = useState(false);
-  const [settings, setSettings] = useState(false);
+  const query = useSearchParams();
+  const [settings, setSettings] = useState(
+    () => !dock && query.get("panel") === "settings",
+  );
   const [expressive] = useExpressiveInput();
   const provider = agent.state?.settings.provider;
   useEffect(() => {

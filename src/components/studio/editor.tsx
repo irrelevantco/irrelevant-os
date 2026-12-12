@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Activity, useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { LayoutGroup, motion } from "motion/react";
 import { useReducedMotion } from "@/components/interaction/preferences";
 import {
@@ -40,7 +41,14 @@ const sections = [
   { id: "queue", label: "Render queue", icon: ListVideo },
 ] as const;
 export function StudioEditor() {
-  const [section, setSection] = useState<Section>("projects");
+  const query = useSearchParams();
+  const section: Section =
+    sections.find((s) => s.id === query.get("view"))?.id ?? "projects";
+  const setSection = (next: Section) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", next);
+    window.history.pushState(null, "", url.pathname + url.search + url.hash);
+  };
   const [projects, setProjects] = useState<StudioProject[]>([]);
   const [jobs, setJobs] = useState<StudioJob[]>([]);
   const [project, setProject] = useState<StudioProject | null>(null);
@@ -597,7 +605,7 @@ export function StudioEditor() {
             )}
           </>
         ))}
-      {section === "tools" && (
+      <Activity mode={section === "tools" ? "visible" : "hidden"}>
         <StudioTools
           onQueued={async () => {
             await refresh();
@@ -605,7 +613,7 @@ export function StudioEditor() {
             notify("Editing tool queued.");
           }}
         />
-      )}
+      </Activity>
       {section === "queue" && <StudioJobs jobs={jobs} onChange={save} />}
       <div className="mt-7 flex flex-wrap justify-between gap-3 border-t border-border pt-4 text-[10px] text-muted-foreground">
         <span className="flex items-center gap-2">

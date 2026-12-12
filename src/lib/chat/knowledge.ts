@@ -1,6 +1,8 @@
 import { isCompanyDirection } from "./memory-presets";
 /** Versioned product knowledge; neither client claims nor private account exports. */
 export const PRODUCT_KNOWLEDGE = [
+  "Workflows at /dashboard/workflows offers five guided paths: Grow, Create content, Company, Business review and Workspace setup. Their route buttons navigate only; save form changes separately. Research, drafts and meeting preparation can carry the same selected prospect. Studio Projects/Editor/Tools/Render queue are URL views on the PC, not hosted rendering.",
+  "Settings has five expandable categories: PC & models, Workspace identity, Account & access, Phone access and Add a workspace. Change connection in the Windows menu selects an OS app/backend, not a company website. Switch companies inside OS using the workspace switcher. Client website login/sharing is planned, not an available client portal; never expose the private operator dashboard as a public client page.",
   "iRRELEVANT CO: Build your position. The acquisition goal is roughly one $3,000–$10,000 service engagement monthly. Goals and price examples are not verified revenue or client budgets.",
   "CRM leads, businesses, notes, imports, review evidence, pipeline and approvals belong to organizations. A user's preferred workspace does not grant authority.",
   "CSV/XLSX conversion supports preview, mapping, validation and duplicate detection. Imported hypotheses remain unverified. App updates do not add leads automatically or move local databases to hosted accounts.",

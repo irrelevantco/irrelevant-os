@@ -1,0 +1,58 @@
+{
+  "version": "0.7.5",
+  "date": "2026-12-12",
+  "timezone": "America/New_York",
+  "status": "local-verification-complete",
+  "checks": {
+    "typecheck": "passed",
+    "lint": "passed, zero warnings",
+    "unit": {
+      "passed": 252,
+      "files": 29
+    },
+    "targeted_core_browser": {
+      "passed": 12,
+      "skipped": 2,
+      "skip_reason": "Local chat model adapter not enabled in standard run; separate release fixture remains required"
+    },
+    "supporting_workspace_browser": {
+      "passed": 8,
+      "scope": "Acquisition, creator, workspace layout and setup; desktop and phone"
+    },
+    "rls_assertions": 24,
+    "import_review_idempotency_assertions": 53,
+    "chat_isolation_assertions": 33,
+    "acquisition_assertions": 78,
+    "isolated_clock_assertions": 12,
+    "production_build": "passed"
+  },
+  "visual_checks": {
+    "desktop": [
+      1440,
+      960
+    ],
+    "phone": [
+      390,
+      844
+    ],
+    "narrow_browser_assertions": 320,
+    "routes": [
+      "Overview",
+      "Workflows",
+      "Growth steps",
+      "Settings",
+      "Outreach",
+      "Studio"
+    ],
+    "horizontal_overflow": false,
+    "fixture": "Synthetic local organization; Studio GETs mocked for UI capture"
+  },
+  "boundaries": {
+    "client_portal_roles_and_sharing": "planned, not implemented",
+    "schema_migration": false,
+    "paid_services_added": false,
+    "email_or_campaign_activated": false,
+    "framer_site_modified": false
+  },
+  "release_gate": "Exact-commit main CI plus Windows installation/updater and public hosted checks are required separately. Slice 4 verify.json and 0.7.4 UX_VERIFICATION.json remain historical."
+}

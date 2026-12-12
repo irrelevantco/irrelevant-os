@@ -1,3 +1,4 @@
+import { WorkflowRail } from "@/components/workflow-rail";
 import { AgentProvider } from "@/components/chat/provider";
 import { AgentDock } from "@/components/chat/composer";
 import { studioPreferences } from "@/lib/studio/data";
@@ -140,7 +141,10 @@ export default async function WorkspaceLayout({
           className="mx-auto max-w-[1600px] px-5 py-7 md:px-7 md:py-8"
         >
           <ShellEntrance part="content">
-            <WorkspaceTransition>{children}</WorkspaceTransition>
+            <WorkspaceTransition>
+              <WorkflowRail owner={role === "owner"} />
+              {children}
+            </WorkspaceTransition>
           </ShellEntrance>
         </main>
         {role === "owner" && <AgentDock />}

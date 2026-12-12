@@ -33,3 +33,9 @@ byId("connection").addEventListener("submit", async (event) => {
     byId("connect").disabled = false;
   }
 });
+
+byId("use-hosted").addEventListener("click", () => {
+  byId("appUrl").value = "https://irrelevant-os-personal.onrender.com";
+  byId("status").textContent =
+    "Hosted OS address selected. Open the workspace, then sign in. Choose a company with the workspace switcher after signing in.";
+});

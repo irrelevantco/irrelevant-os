@@ -95,6 +95,10 @@ test("one identity switches experiences while creator drafts stay private and ex
   });
   await navigateWorkspace(page, "Settings");
   await page
+    .getByRole("navigation", { name: "Settings categories" })
+    .getByRole("link", { name: "Workspace identity", exact: true })
+    .click();
+  await page
     .getByLabel("Workspace experience", { exact: true })
     .selectOption("business");
   await page
@@ -125,6 +129,10 @@ test("one identity switches experiences while creator drafts stay private and ex
   expect(kept.headers()["cache-control"]).toContain("no-store");
   expect((await kept.json()).profile.display_name).toContain("N A R Y");
   await navigateWorkspace(page, "Settings");
+  await page
+    .getByRole("navigation", { name: "Settings categories" })
+    .getByRole("link", { name: "Add a workspace", exact: true })
+    .click();
   await page
     .getByLabel("Organization name", { exact: true })
     .last()

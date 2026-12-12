@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { requireContext } from "@/lib/context";
@@ -14,9 +15,15 @@ import {
   CancelGoogleMeetingForm,
 } from "@/components/acquisition/forms";
 export const metadata = { title: "Calls and meetings" };
-export default async function Schedule() {
+export default async function Schedule({
+  searchParams,
+}: {
+  searchParams: Promise<{ prospect?: string }>;
+}) {
+  const query = await searchParams;
+  const requested = z.uuid().safeParse(query.prospect);
   const { db, organization, role } = await requireContext();
-  const [result, leads] = await Promise.all([
+  const [result, leads, focused] = await Promise.all([
     db.rpc("acquisition_state", { org: organization.id }),
     db
       .from("leads")
@@ -25,9 +32,23 @@ export default async function Schedule() {
       .not("status", "in", "(Won,Lost,Suppressed)")
       .order("created_at", { ascending: false })
       .limit(500),
+    requested.success
+      ? db
+          .from("leads")
+          .select("id,business:businesses!inner(name)")
+          .eq("organization_id", organization.id)
+          .eq("id", requested.data)
+          .not("status", "in", "(Won,Lost,Suppressed)")
+          .maybeSingle()
+      : Promise.resolve(null),
   ]);
   if (missingDatabaseMigration(result.error)) return <DatabaseUpdate />;
-  if (result.error || leads.error) throw Error("Could not load appointments.");
+  if (result.error || leads.error || focused?.error)
+    throw Error("Could not load appointments.");
+  const candidates = [
+    ...(focused?.data ? [focused.data] : []),
+    ...(leads.data ?? []).filter((l) => l.id !== focused?.data?.id),
+  ];
   const data = acquisitionSchema.parse(result.data),
     google = role === "owner" ? await connection(db, organization.id) : null;
   const connected = Boolean(
@@ -53,8 +74,10 @@ export default async function Schedule() {
           <Card className="min-w-0 p-6">
             <h2 className="mb-5 text-lg">Record an agreed call or meeting</h2>
             <MeetingForm
+              key={focused?.data?.id ?? "choose-prospect"}
               requestKey={randomUUID()}
-              leads={(leads.data ?? []).map((l) => ({
+              initialLeadId={focused?.data?.id}
+              leads={candidates.map((l) => ({
                 id: l.id,
                 name: l.business.name,
               }))}

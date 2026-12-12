@@ -4,12 +4,17 @@ import { supabaseConfig } from "@/lib/supabase/config";
 import { requireContext } from "@/lib/context";
 import { PageHeading } from "@/components/page-heading";
 import { OrganizationForm } from "@/components/forms";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { InstallApp } from "@/components/install-app";
 import Link from "next/link";
 import { PCSetupGuide } from "@/components/pc-setup-guide";
 export const metadata = { title: "Settings" };
+const categories = [
+  ["settings-pc", "PC & models"],
+  ["settings-workspace", "Workspace identity"],
+  ["settings-account", "Account & access"],
+  ["settings-phone", "Phone access"],
+  ["another-workspace", "Add a workspace"],
+];
 export default async function Settings() {
   const { organization, user, role } = await requireContext();
   const experience = await workspaceExperience();
@@ -26,106 +31,168 @@ export default async function Settings() {
       <PageHeading
         eyebrow="Workspace / Settings"
         title="A solid foundation."
-        description="Manage your organization and keep your workspace in order."
+        description="Choose what to change. Your workspace, sign-in, PC and connected services each have a clear place."
       />
-      <div className="grid max-w-5xl gap-6 lg:grid-cols-2">
-        <Card className="p-6">
-          {role === "owner" ? (
-            <PCSetupGuide />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Ask the workspace owner to configure the PC connection and
-              production runtime.
-            </p>
-          )}
-        </Card>
-        <Card className="p-6">
-          <h2 className="mb-4 font-medium">Workspace experience</h2>
-          <p className="mb-4 text-sm text-muted-foreground">
-            One account can own separate Business, Creator and Agency
-            workspaces. Experience choices do not change membership roles,
-            billing, visibility or automation settings. Platform administration
-            is not self-service.
-          </p>
-          {experience.missing ? (
-            <p className="text-sm">
-              Apply the creator-foundation database update before changing
-              experiences.
-            </p>
-          ) : role === "owner" ? (
-            <WorkspaceExperienceForm
-              kind={experience.kind}
-              revision={experience.revision}
-            />
-          ) : (
-            <p className="capitalize">
-              {experience.kind} · Ask the owner to change this experience.
-            </p>
-          )}
-          {(experience.kind === "creator" || profile) && role === "owner" && (
+      <nav
+        aria-label="Settings categories"
+        className="mb-6 flex max-w-5xl flex-wrap gap-2"
+      >
+        {categories.map(([id, label]) => (
+          <a className="workflow-bubble" key={id} href={`#${id}`}>
+            {label}
+          </a>
+        ))}
+      </nav>
+      <div className="grid max-w-5xl gap-3">
+        <details className="workspace-disclosure">
+          <summary>
+            PC & models{" "}
+            <span className="settings-summary-hint">
+              Desktop connection, Studio and Agent
+            </span>
+          </summary>
+          <div className="disclosure-body" id="settings-pc">
+            {role === "owner" ? (
+              <PCSetupGuide />
+            ) : (
+              <p>
+                Ask the workspace owner to configure the PC connection and
+                production runtime.
+              </p>
+            )}
             <Link
-              className="mt-4 block text-sm text-primary underline"
-              href="/dashboard/creator"
+              href="/dashboard/agents?panel=settings&flow=setup"
+              className="mt-4 inline-flex min-h-11 items-center text-sm text-primary underline"
             >
-              Open private creator profile
+              Open iR Agent settings and memory
             </Link>
-          )}
-        </Card>
-        <Card className="p-6">
-          <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-base font-medium">Organization</h2>
-            <Badge>{role}</Badge>
           </div>
-          {role === "owner" ? (
-            <OrganizationForm name={organization.name} />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {organization.name} · Contact your owner to rename this workspace.
-            </p>
-          )}
-          <p className="mt-6 break-all text-[10px] leading-5 text-muted-foreground">
-            Organization ID: {organization.id}
-          </p>
-        </Card>
-        <Card className="p-6">
-          <h2 className="mb-5 text-base font-medium">Your account</h2>
-          <p className="break-all text-sm">{user.email}</p>
-          <p className="mt-3 text-xs leading-6 text-muted-foreground">
-            Authentication is managed by Supabase. Every data request is checked
-            against organization membership.
-          </p>
-          <div className="mt-5 border-t border-border pt-5">
-            <p className="eyebrow mb-3 text-muted-foreground">Integrations</p>
-            <p className="text-xs leading-6 text-muted-foreground">
-              Controlled preparation jobs and manual contact logging are
-              available in Agent control. Google connection, approved email
-              delivery and appointment controls are available under Connections.
-              Contracts and payments remain unconnected.
-            </p>
-          </div>
-        </Card>
-        <Card className="p-6">
-          <h2 className="mb-5 text-base font-medium">Use it on your phone</h2>
-          <InstallApp hostedUrl={hostedUrl} />
-          <Link
-            href="/dashboard/agents"
-            className="mt-4 inline-block text-sm text-primary underline"
+        </details>
+        <details className="workspace-disclosure">
+          <summary>
+            Workspace identity{" "}
+            <span className="settings-summary-hint">
+              Experience and organization name
+            </span>
+          </summary>
+          <div
+            id="settings-workspace"
+            className="disclosure-body grid gap-6 md:grid-cols-2"
           >
-            Open agent control
-          </Link>
-        </Card>
-        <Card className="p-6">
-          <h2 id="another-workspace" className="mb-2 text-base font-medium">
-            Add a Business or Creator workspace
-          </h2>
-          <p className="mb-5 text-xs leading-6 text-muted-foreground">
-            Use this same login for both capacities. Choose Business, Creator or
-            Agency below; each workspace has its own data and memberships.
-            You’ll switch into the new workspace after creation. Use the
-            workspace switcher to return without another login.
-          </p>
-          <OrganizationForm />
-        </Card>
+            <section>
+              <h2 className="mb-3 font-semibold">Workspace experience</h2>
+              <p className="mb-4 text-sm leading-6 text-muted-foreground">
+                One account can own separate Business, Creator and Agency
+                workspaces. Experience choices keep the same membership
+                permissions and existing records.
+              </p>
+              {experience.missing ? (
+                <p>
+                  Apply the creator-foundation database update before changing
+                  experiences.
+                </p>
+              ) : role === "owner" ? (
+                <WorkspaceExperienceForm
+                  kind={experience.kind}
+                  revision={experience.revision}
+                />
+              ) : (
+                <p className="capitalize">
+                  {experience.kind} · Ask the owner to change this experience.
+                </p>
+              )}
+              {(experience.kind === "creator" || profile) &&
+                role === "owner" && (
+                  <Link
+                    className="mt-4 block text-sm text-primary underline"
+                    href="/dashboard/creator"
+                  >
+                    Open private creator profile
+                  </Link>
+                )}
+            </section>
+            <section>
+              <h2 className="mb-3 font-semibold">Organization</h2>
+              {role === "owner" ? (
+                <OrganizationForm name={organization.name} />
+              ) : (
+                <p>
+                  {organization.name} · Contact the owner to rename this
+                  workspace.
+                </p>
+              )}
+              <p className="mt-4 text-xs leading-6 text-muted-foreground">
+                Use the workspace switcher at the top of the app to move between
+                companies. Change connection in the Windows menu chooses the
+                application server, not the company website.
+              </p>
+            </section>
+          </div>
+        </details>
+        <details className="workspace-disclosure">
+          <summary>
+            Account & access{" "}
+            <span className="settings-summary-hint">
+              Sign-in and connected services
+            </span>
+          </summary>
+          <div className="disclosure-body space-y-4" id="settings-account">
+            <h2 className="font-semibold">Your account</h2>
+            <p className="break-all text-sm">{user.email}</p>
+            <p className="text-sm text-muted-foreground">
+              Workspace role: {role}. Each workspace has its own membership and
+              records. Connecting Google is separate from signing in to this
+              application.
+            </p>
+            <p className="break-all text-xs text-muted-foreground">
+              Organization ID: {organization.id}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link className="workflow-bubble" href="/dashboard/connections">
+                Manage Google connections
+              </Link>
+              <Link
+                className="workflow-bubble"
+                href="/dashboard/workspace#client-websites"
+              >
+                Plan a client website login
+              </Link>
+            </div>
+          </div>
+        </details>
+        <details className="workspace-disclosure">
+          <summary>
+            Phone access{" "}
+            <span className="settings-summary-hint">
+              Hosted workspace and Home Screen
+            </span>
+          </summary>
+          <div className="disclosure-body" id="settings-phone">
+            <h2 className="mb-4 font-semibold">Use it on your phone</h2>
+            <InstallApp hostedUrl={hostedUrl} />
+          </div>
+        </details>
+        <details className="workspace-disclosure">
+          <summary>
+            Add a workspace{" "}
+            <span className="settings-summary-hint">
+              Separate Business, Creator or Agency records
+            </span>
+          </summary>
+          <div className="disclosure-body" id="another-workspace">
+            <h2 className="mb-3 font-semibold">
+              Add a Business or Creator workspace
+            </h2>
+            <p className="mb-5 text-sm leading-6 text-muted-foreground">
+              Use this same login for both capacities. Each workspace has its
+              own data and memberships. You’ll switch into the new workspace
+              after creation. Use the workspace switcher to return without
+              another login. Creating a company workspace does not publish a
+              client portal or invite a client.
+            </p>
+            <OrganizationForm />
+          </div>
+        </details>
       </div>
     </>
   );

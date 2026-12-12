@@ -25,6 +25,7 @@ export const workspaceNavigation = [
     title: "Workspace",
     items: [
       { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+      { href: "/dashboard/workflows", label: "Workflows", icon: Workflow },
       { href: "/dashboard/leads", label: "Leads", icon: UsersRound },
       { href: "/dashboard/pipeline", label: "Pipeline", icon: Columns3 },
     ],

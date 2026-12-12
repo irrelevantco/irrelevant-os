@@ -10,6 +10,12 @@ import {
 } from "lucide-react";
 import { StudioButton } from "./motion/button";
 import { studioRequest, studioBase } from "@/lib/studio/client-contracts";
+const groups = [
+  { name: "Video", tools: ["quality", "slow", "blur"] },
+  { name: "Audio", tools: ["audio"] },
+  { name: "Timing", tools: ["beats"] },
+  { name: "Conversion", tools: ["ae"] },
+];
 const choices = [
   {
     id: "quality",
@@ -71,6 +77,7 @@ const number = (
 );
 export function StudioTools({ onQueued }: { onQueued: () => Promise<void> }) {
   const [selected, setSelected] = useState("quality");
+  const group = groups.find((g) => g.tools.includes(selected))!;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [expression, setExpression] = useState("");
@@ -78,24 +85,46 @@ export function StudioTools({ onQueued }: { onQueued: () => Promise<void> }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(240px,.8fr)_minmax(0,1.4fr)]">
       <div className="grid content-start gap-3">
-        {choices.map(({ id, name, detail, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => {
-              setSelected(id);
-              setError("");
-            }}
-            aria-pressed={id === selected}
-            className={`studio-project-card ${selected === id ? "!border-primary/50" : ""}`}
-          >
-            <span className="project-tile">
-              <Icon size={18} />
-            </span>
-            <strong>{name}</strong>
-            <small>{detail}</small>
-          </button>
-        ))}
+        <div
+          role="group"
+          aria-label="Production tool groups"
+          className="flex flex-wrap gap-2"
+        >
+          {groups.map((g) => (
+            <button
+              type="button"
+              key={g.name}
+              className="workflow-bubble"
+              aria-pressed={g === group}
+              onClick={() => {
+                setSelected(g.tools[0]);
+                setError("");
+              }}
+            >
+              {g.name}
+            </button>
+          ))}
+        </div>
+        {choices
+          .filter((tool) => group.tools.includes(tool.id))
+          .map(({ id, name, detail, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                setSelected(id);
+                setError("");
+              }}
+              aria-pressed={id === selected}
+              className={`studio-project-card ${selected === id ? "!border-primary/50" : ""}`}
+            >
+              <span className="project-tile">
+                <Icon size={18} />
+              </span>
+              <strong>{name}</strong>
+              <small>{detail}</small>
+            </button>
+          ))}
       </div>
       <section className="studio-panel">
         <div className="studio-section-head">

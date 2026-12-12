@@ -111,16 +111,18 @@ export function AutomationForm({
 export function MeetingForm({
   leads,
   requestKey,
+  initialLeadId,
 }: {
   leads: { id: string; name: string }[];
   requestKey: string;
+  initialLeadId?: string;
 }) {
   const [state, action] = useActionState(saveMeeting, {});
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="request_key" value={requestKey} />
       <Field label="Appointment prospect">
-        <Select name="lead_id" required>
+        <Select name="lead_id" required defaultValue={initialLeadId ?? ""}>
           <option value="">Choose a business</option>
           {leads.map((l) => (
             <option key={l.id} value={l.id}>

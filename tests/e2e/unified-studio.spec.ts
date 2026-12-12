@@ -251,6 +251,10 @@ test("local Studio creates, analyzes, captions and renders real footage through 
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("content-package.zip");
   await frame.getByRole("button", { name: "Tools", exact: true }).click();
+  await frame
+    .getByRole("group", { name: "Production tool groups" })
+    .getByRole("button", { name: "Audio", exact: true })
+    .click();
   await frame.getByRole("button", { name: /^Audio Studio/ }).click();
   await frame.getByLabel("Source file", { exact: true }).setInputFiles(source);
   await frame.getByLabel("Bass gain (dB)", { exact: true }).fill("2");

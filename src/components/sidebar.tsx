@@ -250,7 +250,7 @@ export function Sidebar({
     <>
       <aside
         aria-label="Workspace sidebar"
-        className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col border-r border-border bg-card md:flex"
+        className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col border-r border-border bg-card md:flex"
       >
         <ShellEntrance part="rail" className="flex h-full min-h-0 flex-col">
           <SidebarContents

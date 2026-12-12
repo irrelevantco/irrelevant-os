@@ -12,7 +12,11 @@ const { spawn } = require("node:child_process");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const net = require("node:net");
-const { validateConfig, importEnvironment } = require("./config.cjs");
+const {
+  validateConfig,
+  importEnvironment,
+  verifyHostedApplication,
+} = require("./config.cjs");
 const { installedClient } = require("./google-setup.cjs");
 const { upgradeLocal, validateLocalTarget } = require("./local-upgrade.cjs");
 const { createAppUpdater } = require("./app-updater.cjs");
@@ -219,6 +223,7 @@ async function openWorkspace(config) {
     await startupProgress(next, "connection");
     activeConfig = validated;
     let origin = validated.appUrl;
+    if (validated.mode === "hosted") await verifyHostedApplication(origin);
     if (validated.mode === "bundled") {
       const health = await fetch(`${validated.supabaseUrl}/auth/v1/health`, {
         headers: { apikey: validated.publishableKey },

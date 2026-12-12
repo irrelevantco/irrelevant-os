@@ -78,3 +78,61 @@ function importEnvironment(text) {
   };
 }
 module.exports = { validateConfig, importEnvironment };
+
+// Product compatibility only, never proof of identity, membership or trust.
+async function verifyHostedApplication(appUrl, request = fetch) {
+  const config = validateConfig({ mode: "hosted", appUrl });
+  const message =
+    "This address is not a recognized iRRELEVANT OS app. Enter the hosted OS address, not a company website or Framer page. Your previous connection is retained. If you host OS yourself, update it before connecting.";
+  let response;
+  try {
+    response = await request(`${config.appUrl}/api/app-identity`, {
+      redirect: "error",
+      credentials: "omit",
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(45000),
+    });
+  } catch {
+    throw Error(
+      "The hosted app could not be reached. Check the OS address and your connection, then try again. Your previous connection is retained.",
+    );
+  }
+  if (response.status >= 500 || response.status === 429)
+    throw Error(
+      "The hosted app is starting or temporarily unavailable. Wait a moment, then try again. Your previous connection is retained.",
+    );
+  try {
+    if (
+      !response.ok ||
+      !response.headers.get("content-type")?.includes("application/json")
+    )
+      throw Error(message);
+    const reader = response.body?.getReader();
+    if (!reader) throw Error(message);
+    let text = "",
+      size = 0;
+    try {
+      const decoder = new TextDecoder();
+      while (true) {
+        const part = await reader.read();
+        if (part.done) break;
+        size += part.value.byteLength;
+        if (size > 2048) throw Error(message);
+        text += decoder.decode(part.value, { stream: true });
+      }
+      text += decoder.decode();
+    } finally {
+      await reader.cancel().catch(() => {});
+    }
+    const data = JSON.parse(text);
+    if (
+      data.application !== "irrelevant-os" ||
+      data.protocol !== 1 ||
+      data.dashboard !== "/dashboard"
+    )
+      throw Error(message);
+  } catch {
+    throw Error(message);
+  }
+}
+module.exports.verifyHostedApplication = verifyHostedApplication;

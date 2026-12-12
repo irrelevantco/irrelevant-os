@@ -106,6 +106,10 @@ test("agreed appointments update opportunity value without a page reload", async
     page.getByRole("checkbox", { name: /Enable hourly discovery/ }),
   ).not.toBeChecked();
   await navigateWorkspace(page, "Settings");
+  await page
+    .getByRole("navigation", { name: "Settings categories" })
+    .getByRole("link", { name: "Phone access", exact: true })
+    .click();
   await expect(
     page.getByText("Phone hosting is not connected yet.", { exact: true }),
   ).toBeVisible();

@@ -1,0 +1,105 @@
+import Link from "next/link";
+import { requireContext } from "@/lib/context";
+import { WORKFLOWS, workflowById, workflowHref } from "@/lib/workflows";
+import { PageHeading } from "@/components/page-heading";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+export const metadata = { title: "Workflows" };
+export default async function Workflows({
+  searchParams,
+}: {
+  searchParams: Promise<{ flow?: string }>;
+}) {
+  const { role } = await requireContext();
+  const query = await searchParams;
+  const selected = workflowById(query.flow, role === "owner");
+  return (
+    <>
+      <PageHeading
+        eyebrow="Your workspace / One step at a time"
+        title={selected ? selected.title : "What are we moving forward?"}
+        description={
+          selected
+            ? selected.description
+            : "Choose one task. Follow a short path, branch into a tool when needed and return here."
+        }
+      />
+      {selected ? (
+        <>
+          <Link
+            href="/dashboard/workflows"
+            className="inline-flex min-h-11 items-center gap-2 text-sm text-primary"
+          >
+            <ArrowLeft size={15} />
+            All workflows
+          </Link>
+          <ol
+            aria-label={`${selected.title} steps`}
+            className="mt-4 grid max-w-4xl gap-3"
+          >
+            {selected.steps.map((step, index) => (
+              <li key={step.href}>
+                <Link
+                  className="workflow-choice glass-surface"
+                  href={workflowHref(step.href, selected.id, index)}
+                >
+                  <span className="workflow-choice-number">{index + 1}</span>
+                  <span className="min-w-0">
+                    <strong>{step.title}</strong>
+                    <span className="mt-1 block text-sm leading-6 text-muted-foreground">
+                      {step.detail}
+                    </span>
+                  </span>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 max-w-3xl text-xs leading-6 text-muted-foreground">
+            These are places to work, not completion badges. Moving to another
+            step does not save a form, approve research, send a message or start
+            a render. Save your work before leaving.
+          </p>
+          <details className="workspace-disclosure mt-6 max-w-4xl">
+            <summary>Branch into another task</summary>
+            <div className="disclosure-body flex flex-wrap gap-2">
+              {WORKFLOWS.filter(
+                (w) => w.id !== selected.id && (!w.owner || role === "owner"),
+              ).map((w) => (
+                <Link
+                  key={w.id}
+                  className="workflow-bubble"
+                  href={`/dashboard/workflows?flow=${w.id}`}
+                >
+                  {w.title}
+                </Link>
+              ))}
+            </div>
+          </details>
+        </>
+      ) : (
+        <div className="grid max-w-5xl gap-3 sm:grid-cols-2">
+          {WORKFLOWS.filter((w) => !w.owner || role === "owner").map(
+            (flow, i) => (
+              <Link
+                key={flow.id}
+                className="workflow-choice glass-surface"
+                href={`/dashboard/workflows?flow=${flow.id}`}
+              >
+                <span className="workflow-choice-number">0{i + 1}</span>
+                <span className="min-w-0">
+                  <strong>{flow.title}</strong>
+                  <span className="mt-2 block text-sm leading-6 text-muted-foreground">
+                    {flow.description}
+                  </span>
+                  <span className="mt-3 block text-xs text-primary">
+                    {flow.steps.length} steps · Start here →
+                  </span>
+                </span>
+              </Link>
+            ),
+          )}
+        </div>
+      )}
+    </>
+  );
+}
