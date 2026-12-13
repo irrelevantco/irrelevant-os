@@ -1,7 +1,62 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+export function GoogleSignIn({
+  nativeView,
+  autoStart = false,
+}: {
+  nativeView: boolean;
+  autoStart?: boolean;
+}) {
+  const form = useRef<HTMLFormElement>(null);
+  const started = useRef(false);
+  const router = useRouter();
+  useEffect(() => {
+    if (autoStart && !nativeView && !started.current) {
+      started.current = true;
+      form.current?.requestSubmit();
+    }
+  }, [autoStart, nativeView]);
+  useEffect(() => {
+    const refresh = () => router.refresh();
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [router]);
+  if (nativeView)
+    return (
+      <Button asChild>
+        <a
+          href="/dashboard/connections?google=signin"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Sign in with Google
+        </a>
+      </Button>
+    );
+  return (
+    <form
+      ref={form}
+      method="post"
+      action="/api/integrations/google/start"
+      onSubmit={(event) => {
+        if (autoStart) return;
+        const popup = window.open(
+          "about:blank",
+          "ir-google-sign-in",
+          "popup,width=520,height=720",
+        );
+        event.currentTarget.target = popup ? "ir-google-sign-in" : "_self";
+      }}
+    >
+      <Button type="submit">Sign in with Google</Button>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Choose your Google account in the browser window, then return here.
+      </p>
+    </form>
+  );
+}
 export function VerifyGoogleConnection() {
   const router = useRouter();
   const [pending, setPending] = useState(false);

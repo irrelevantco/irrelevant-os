@@ -3,7 +3,10 @@ import Link from "next/link";
 import { requireContext } from "@/lib/context";
 import { googleStatus, googleConfigured } from "@/lib/acquisition/google";
 import { googleRuntime } from "@/lib/acquisition/google-runtime";
-import { VerifyGoogleConnection } from "@/components/acquisition/google-health";
+import {
+  GoogleSignIn,
+  VerifyGoogleConnection,
+} from "@/components/acquisition/google-health";
 import { acquisitionSchema } from "@/lib/acquisition/state";
 import { missingDatabaseMigration } from "@/lib/database-failure";
 import { DatabaseUpdate } from "@/components/database-update";
@@ -95,12 +98,11 @@ export default async function Connections({
           )}
           {role === "owner" && (
             <>
-              {configured && !nativeView ? (
-                <form method="post" action="/api/integrations/google/start">
-                  <Button type="submit">
-                    Connect / renew Google permission
-                  </Button>
-                </form>
+              {configured ? (
+                <GoogleSignIn
+                  nativeView={nativeView}
+                  autoStart={query.google === "signin"}
+                />
               ) : (
                 <div className="text-xs leading-6 text-muted-foreground">
                   <p>
