@@ -2,6 +2,7 @@
 import { requireContext } from "@/lib/context";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { approveOutreach, sendOutreach } from "@/lib/acquisition/dispatch";
 import type { ActionState } from "@/lib/domain";
 import {
   automationSchema,
@@ -10,11 +11,7 @@ import {
   decodeApprovalBody,
 } from "@/lib/acquisition/contracts";
 import { accessToken, rpc, credentialKeyId } from "@/lib/acquisition/google";
-import {
-  gmailSend,
-  calendarSave,
-  calendarCancel,
-} from "@/lib/acquisition/google-http";
+import { calendarSave, calendarCancel } from "@/lib/acquisition/google-http";
 async function owner() {
   const c = await requireContext();
   if (c.role !== "owner") throw Error("Organization owner required.");
@@ -105,74 +102,32 @@ export async function sendApprovedEmail(
   _: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  let attempt: string | undefined;
   const c = await owner();
   try {
-    const input = z
-      .object({
-        lead_id: z.uuid(),
-        request_key: z.uuid(),
-        draft_updated_at: z.string(),
-        recipient: z.email(),
-        expected_body_base64: z.string().min(1).max(75000),
-        subject: z
-          .string()
-          .trim()
-          .min(1)
-          .max(160)
-          .refine((s) => !/[\r\n]/.test(s)),
-        confirmed: z.literal("on"),
-      })
-      .parse(Object.fromEntries(form));
-    const { expected_body_base64, ...approval } = input;
-    const expectedBody = decodeApprovalBody(expected_body_base64);
-    const token = await accessToken(c.db, c.organization.id, c.user.id);
-    const result = z.object({ id: z.uuid() }).parse(
-      await rpc(c.db, "approve_email_delivery", c.organization.id, {
-        ...approval,
-        expected_body: expectedBody,
-        confirmed: true,
-      }),
-    );
-    const raw = await rpc(c.db, "claim_email_delivery", c.organization.id, {
-      id: result.id,
+    const approved = await approveOutreach(c, {
+      lead_id: form.get("lead_id"),
+      request_key: form.get("request_key"),
+      draft_updated_at: form.get("draft_updated_at"),
+      recipient: form.get("recipient"),
+      sender_email: form.get("sender_email"),
+      subject: form.get("subject"),
+      expected_body: decodeApprovalBody(
+        String(form.get("expected_body_base64")),
+      ),
+      confirmed: form.get("confirmed") === "on",
     });
-    if (!raw)
-      return {
-        error:
-          "This approval was already processed. Check delivery history; no duplicate was sent.",
-      };
-    const message = z
-      .object({
-        id: z.uuid(),
-        recipient: z.email(),
-        subject: z.string(),
-        body: z.string(),
-      })
-      .parse(raw);
-    attempt = message.id;
-    const sent = await gmailSend(token, message);
-    await rpc(c.db, "finish_email_delivery", c.organization.id, {
-      id: message.id,
-      message_id: sent.id,
-      thread_id: sent.threadId ?? null,
-    });
+    const result = await sendOutreach(c, approved);
     changed();
-    return {
-      success:
-        "Gmail confirmed this approved message. Actual outbound contact is logged in the CRM.",
-    };
+    return result.status === "sent"
+      ? {
+          success:
+            "Approved Gmail message sent. Next-business-day call task saved.",
+        }
+      : {
+          error:
+            "Delivery was not confirmed. Check Gmail and history; do not resend automatically.",
+        };
   } catch (error) {
-    if (attempt) {
-      await rpc(c.db, "finish_email_delivery", c.organization.id, {
-        id: attempt,
-      }).catch(() => undefined);
-      changed();
-      return {
-        error:
-          "Delivery is uncertain. Check Gmail and delivery history before any further attempt. Nothing was automatically retried.",
-      };
-    }
     return failure(error);
   }
 }

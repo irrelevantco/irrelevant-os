@@ -1,5 +1,8 @@
 export function appOrigin(request: Request) {
-  const configured = process.env.APP_URL;
+  const configured =
+    process.env.IRRELEVANT_DESKTOP === "true"
+      ? process.env.APP_URL
+      : process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
   const canonical = new URL(configured || request.url);
   if (
     canonical.protocol === "https:" ||

@@ -14,7 +14,7 @@ describe("large pipeline navigation", () => {
   }));
   it("groups all 387 leads without losing the last page", () => {
     const groups = pipelineGroups(leads, "");
-    expect(groups).toHaveLength(12);
+    expect(groups).toHaveLength(13);
     expect(groups[0].leads).toHaveLength(387);
     expect(stagePage(groups[0].leads, 33).items.map((l) => l.id)).toEqual([
       384, 385, 386,

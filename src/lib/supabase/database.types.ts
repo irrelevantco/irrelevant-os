@@ -9,6 +9,9 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      suppressions: { Row: {id:string;organization_id:string;to_email:string;reason:string;created_by:string;created_at:string};Insert:{id?:string;organization_id:string;to_email:string;reason?:string;created_by?:string;created_at?:string};Update:never;Relationships:[] };
+      outreach_logs: { Row: {id:string;organization_id:string;lead_id:string;attempt_id:string;phase:string;provider_message_id:string|null;thread_id:string|null;approved_payload_hash:string;approved_by:string;status:string;created_at:string};Insert:never;Update:never;Relationships:[] };
+
       studio_references: {Row:{id:string;organization_id:string;name:string;kind:string;source_filename:string;sha256:string;document:Json;ratio:string|null;created_at:string};Insert:{id?:string;organization_id:string;name:string;kind:string;source_filename:string;sha256:string;document:Json;ratio?:string|null;created_at?:string};Update:never;Relationships:[]};
       workspace_blueprints: { Row: {identity: Json;organization_id: string;preset: string;industry: string;goals: string[];team_size: string;tips: boolean;navigation: Json;revision: number;updated_at: string}; Insert: {identity?: Json;organization_id: string;preset: string;industry?: string;goals: string[];team_size: string;tips?: boolean;navigation: Json;revision?: number;updated_at?: string}; Update: Partial<{identity: Json;organization_id: string;preset: string;industry: string;goals: string[];team_size: string;tips: boolean;navigation: Json;revision: number;updated_at: string}>; Relationships: [] };
       production_orders: { Row: {id: string;organization_id: string;name: string;work_center: string;quantity: number;due_on: string;status: string;created_at: string}; Insert: {id?: string;organization_id: string;name: string;work_center?: string;quantity: number;due_on: string;status?: string;created_at?: string}; Update: Partial<{id: string;organization_id: string;name: string;work_center: string;quantity: number;due_on: string;status: string;created_at: string}>; Relationships: [] };
@@ -823,6 +826,7 @@ export type Database = {
           deleted_by: string | null
           estimated_value_cents: number | null
           id: string
+          follow_up_date: string | null
           next_follow_up: string | null
           organization_id: string
           research_metadata: Json
@@ -931,6 +935,7 @@ export type Database = {
       }
       outreach_drafts: {
         Row: {
+          email_subject: string
           call_script: string
           created_at: string
           email_draft: string
@@ -1030,6 +1035,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      playbook_control: { Args: {org:string;payload?:Json}; Returns: Json };
       company_admission: {Args:{payload:Json};Returns:Json};
       agent_chat_control: { Args: { org: string; payload?: Json }; Returns: Json }
       configure_workspace_experience: {Args: {org: string;kind: string;expected_revision:number};Returns:Json};
@@ -1167,6 +1173,7 @@ export type Database = {
         | "Qualified"
         | "Ready for Outreach"
         | "Contacted"
+        | "Outreach Sent"
         | "Replied"
         | "Meeting Scheduled"
         | "Audit Delivered"
@@ -1307,6 +1314,7 @@ export const Constants = {
         "Qualified",
         "Ready for Outreach",
         "Contacted",
+        "Outreach Sent",
         "Replied",
         "Meeting Scheduled",
         "Audit Delivered",

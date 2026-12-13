@@ -1,4 +1,5 @@
 "use server";
+import { ENABLE_LEGACY_CAMPAIGNS } from "@/lib/acquisition/outreach-policy";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -81,6 +82,11 @@ export async function approveCampaign(
 ): Promise<ActionState> {
   try {
     const c = await owner();
+    if (!ENABLE_LEGACY_CAMPAIGNS)
+      return {
+        error:
+          "Legacy campaigns are disabled. Approve each exact message separately.",
+      };
     const policy = campaignPolicySchema.parse({
       ...Object.fromEntries(form),
       follow_ups: form.get("follow_ups") === "on",

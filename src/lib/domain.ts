@@ -5,6 +5,7 @@ export const STATUSES = [
   "Qualified",
   "Ready for Outreach",
   "Contacted",
+  "Outreach Sent",
   "Replied",
   "Meeting Scheduled",
   "Audit Delivered",

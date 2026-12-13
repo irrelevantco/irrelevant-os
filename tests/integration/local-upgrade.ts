@@ -87,7 +87,7 @@ try {
   const snapshot = () =>
     sql(
       dbName,
-      "select jsonb_build_object('businesses',(select jsonb_agg(to_jsonb(b)) from public.businesses b),'leads',(select jsonb_agg(to_jsonb(l)-'deleted_at'-'deleted_by') from public.leads l),'notes',(select jsonb_agg(to_jsonb(n)) from public.lead_notes n),'reviews',(select jsonb_agg(to_jsonb(r)) from public.growth_reviews r),'points',(select jsonb_agg(to_jsonb(p)) from public.growth_review_points p),'drafts',(select jsonb_agg(to_jsonb(d)) from public.outreach_drafts d))::text;",
+      "select jsonb_build_object('businesses',(select jsonb_agg(to_jsonb(b)) from public.businesses b),'leads',(select jsonb_agg(to_jsonb(l)-'deleted_at'-'deleted_by'-'follow_up_date') from public.leads l),'notes',(select jsonb_agg(to_jsonb(n)) from public.lead_notes n),'reviews',(select jsonb_agg(to_jsonb(r)) from public.growth_reviews r),'points',(select jsonb_agg(to_jsonb(p)) from public.growth_review_points p),'drafts',(select jsonb_agg(to_jsonb(d)-'email_subject') from public.outreach_drafts d))::text;",
     );
   const before = snapshot();
   check(
@@ -137,6 +137,10 @@ try {
         "20261212102000",
         "20261212103000",
         "20261212214348",
+        "20261213090000",
+        "20261213100000",
+        "20261213101000",
+        "20261213110000",
       ]),
     "Applied precisely the missing migrations",
   );

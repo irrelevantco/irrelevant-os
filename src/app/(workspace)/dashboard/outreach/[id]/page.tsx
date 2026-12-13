@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { SendEmailForm } from "@/components/acquisition/forms";
 import { messageBody, encodeApprovalBody } from "@/lib/acquisition/contracts";
-import { connection } from "@/lib/acquisition/google";
+import { googleStatus } from "@/lib/acquisition/google";
 import { sendBlockers } from "@/lib/acquisition/send-readiness";
 import { acquisitionSchema } from "@/lib/acquisition/state";
 import Link from "next/link";
@@ -60,7 +60,7 @@ export default async function Preparation({
       "Could not load sending controls. No sending approval is available.",
     );
   const google =
-    role === "owner" ? await connection(db, organization.id) : null;
+    role === "owner" ? await googleStatus(db, organization.id) : null;
   let approvedBody = "";
   try {
     approvedBody = messageBody(
@@ -72,7 +72,7 @@ export default async function Preparation({
   const sendingSettings = acquisitionSchema.parse(controls.data);
   const blockers = sendBlockers(
     {
-      googleConnected: Boolean(google),
+      googleConnected: google?.state === "connected",
       gmailSendGranted: Boolean(
         google?.scopes.includes("https://www.googleapis.com/auth/gmail.send"),
       ),
@@ -244,6 +244,7 @@ export default async function Preparation({
                     recipient={lead.business.email}
                     body={approvedBody}
                     bodySnapshot={encodeApprovalBody(approvedBody)}
+                    senderEmail={google?.sender_email ?? ""}
                     enabled={canSend}
                   />
                 ) : (

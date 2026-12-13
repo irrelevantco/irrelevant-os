@@ -13,6 +13,11 @@ export const tokenSchema = z.object({
   expires_in: z.number().positive().max(86400),
   scope: z.string().max(4000),
 });
+export class GoogleRequestError extends Error {
+  constructor(public readonly status: number) {
+    super(`Google request rejected (${status}). No automatic retry.`);
+  }
+}
 export async function googleJson(
   url: string,
   init: RequestInit,
@@ -24,10 +29,7 @@ export async function googleJson(
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok)
-    throw Error(
-      `Google request rejected (${response.status}). No automatic retry.`,
-    );
+  if (!response.ok) throw new GoogleRequestError(response.status);
   const reader = response.body?.getReader();
   if (!reader) throw Error("Google returned an empty response.");
   const chunks: Uint8Array[] = [];

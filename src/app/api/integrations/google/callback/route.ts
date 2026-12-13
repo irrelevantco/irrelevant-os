@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireContext } from "@/lib/context";
 import { unseal } from "@/lib/acquisition/crypto";
 import { finishConnection, redirectUri } from "@/lib/acquisition/google";
+import { googleRuntime } from "@/lib/acquisition/google-runtime";
 export async function GET(request: NextRequest) {
   const origin = appOrigin(request);
   const response = NextResponse.redirect(
@@ -23,9 +24,13 @@ export async function GET(request: NextRequest) {
       user: string;
       expires: number;
       mailbox?: boolean;
+      redirect: string;
+      runtime: string;
     }>(raw, "google-oauth-state");
     if (
       state.expires < Date.now() ||
+      state.redirect !== redirectUri(origin) ||
+      state.runtime !== googleRuntime() ||
       request.nextUrl.searchParams.get("state") !== state.state ||
       request.nextUrl.searchParams.has("error")
     )
@@ -45,7 +50,7 @@ export async function GET(request: NextRequest) {
       user.id,
       code,
       state.verifier,
-      redirectUri(origin),
+      state.redirect,
       state.mailbox === true,
     );
     response.headers.set(

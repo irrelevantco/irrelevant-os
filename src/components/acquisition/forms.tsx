@@ -1,11 +1,11 @@
 "use client";
 import { useActionState } from "react";
+import { useRouter } from "next/navigation";
 import {
   saveAutomation,
   saveMeeting,
   cancelMeeting,
   syncMeeting,
-  sendApprovedEmail,
   disconnectGoogle,
   cancelGoogleMeeting,
 } from "@/app/acquisition-actions";
@@ -243,6 +243,7 @@ export function SendEmailForm({
   recipient,
   body,
   bodySnapshot,
+  senderEmail,
   enabled,
 }: {
   leadId: string;
@@ -251,19 +252,67 @@ export function SendEmailForm({
   recipient: string;
   body: string;
   bodySnapshot: string;
+  senderEmail: string;
   enabled: boolean;
 }) {
-  const [state, action] = useActionState(sendApprovedEmail, {});
+  const router = useRouter();
+  const [state, action] = useActionState(
+    async (_: ActionState, form: FormData): Promise<ActionState> => {
+      try {
+        const approved = await fetch("/api/outreach/approve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lead_id: leadId,
+            request_key: requestKey,
+            draft_updated_at: draftAt,
+            recipient,
+            sender_email: senderEmail,
+            subject: form.get("subject"),
+            expected_body: body,
+            confirmed: form.get("confirmed") === "on",
+          }),
+        });
+        const approval = await approved.json();
+        if (!approved.ok) return { error: approval.error };
+        const sent = await fetch("/api/outreach/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(approval),
+        });
+        const result = await sent.json();
+        router.refresh();
+        return result.status === "sent"
+          ? {
+              success:
+                "Gmail confirmed this message. Next-business-day call follow-up saved.",
+            }
+          : {
+              error:
+                result.error ||
+                result.message ||
+                "Check delivery history before continuing. No resend was made.",
+            };
+      } catch {
+        return {
+          error:
+            "Dispatch could not be confirmed. Check Gmail and delivery history; do not resend automatically.",
+        };
+      }
+    },
+    {},
+  );
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="lead_id" value={leadId} />
       <input type="hidden" name="recipient" value={recipient} />
+      <input type="hidden" name="sender_email" value={senderEmail} />
       <input type="hidden" name="expected_body_base64" value={bodySnapshot} />
       <input type="hidden" name="draft_updated_at" value={draftAt} />
       <input type="hidden" name="request_key" value={requestKey} />
       <p className="break-all text-sm">To: {recipient}</p>
       <p className="break-all text-xs text-muted-foreground">
-        From: contact.irrelevantcollective@gmail.com
+        From: {senderEmail || "Mailbox not verified"}
       </p>
       <Field label="Approved email subject">
         <Input

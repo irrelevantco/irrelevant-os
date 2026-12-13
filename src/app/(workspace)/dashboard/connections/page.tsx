@@ -1,7 +1,9 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { requireContext } from "@/lib/context";
-import { connection, googleConfigured } from "@/lib/acquisition/google";
+import { googleStatus, googleConfigured } from "@/lib/acquisition/google";
+import { googleRuntime } from "@/lib/acquisition/google-runtime";
+import { VerifyGoogleConnection } from "@/components/acquisition/google-health";
 import { acquisitionSchema } from "@/lib/acquisition/state";
 import { missingDatabaseMigration } from "@/lib/database-failure";
 import { DatabaseUpdate } from "@/components/database-update";
@@ -27,8 +29,10 @@ export default async function Connections({
   const nativeView =
     (await headers()).get("user-agent")?.includes("Electron/") ?? false;
   const data = acquisitionSchema.parse(result.data),
-    google = role === "owner" ? await connection(db, organization.id) : null,
+    google = role === "owner" ? await googleStatus(db, organization.id) : null,
     configured = googleConfigured();
+  const connected = google?.state === "connected";
+  const saved = Boolean(google && google.state !== "disconnected");
   return (
     <>
       <PageHeading
@@ -39,13 +43,45 @@ export default async function Connections({
       <div className="grid gap-6 xl:grid-cols-2">
         <Card className="min-w-0 space-y-5 p-6">
           <h2 className="text-lg">Google account</h2>
-          <p className="break-all text-sm">
-            contact.irrelevantcollective@gmail.com
-          </p>
+          <dl className="space-y-2 break-words text-sm">
+            <div>
+              <dt className="text-muted-foreground">Active runtime</dt>
+              <dd>{googleRuntime()}</dd>
+            </div>
+            {role === "owner" && (
+              <>
+                <div>
+                  <dt className="text-muted-foreground">
+                    Verified sender email
+                  </dt>
+                  <dd>{google?.sender_email ?? "Not verified"}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Connection state</dt>
+                  <dd>{google?.state ?? "disconnected"}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Last verified</dt>
+                  <dd>
+                    {google?.last_verified_at
+                      ? new Date(google.last_verified_at).toLocaleString(
+                          "en-US",
+                          { timeZone: "America/New_York" },
+                        ) + " ET"
+                      : "Never — verify or reconnect"}
+                  </dd>
+                </div>
+              </>
+            )}
+          </dl>
           <p className="text-xs leading-6 text-muted-foreground">
-            {google
-              ? "Connected for this organization owner. Encrypted credentials are stored on the server."
-              : "Not connected. No Gmail sends or Google events are active."}{" "}
+            {connected
+              ? "Verified mailbox and sender identity saved for this owner/runtime. Encrypted credentials remain server-only."
+              : google?.state === "missing_sender_identity"
+                ? "Save sender name, the matching verified email and a real postal address in Agent control. Legacy connections need Verify Connection first."
+                : google?.state === "token_expired"
+                  ? "The token is expired or unverified. Verify Connection can refresh it; reconnect if Google rejects access."
+                  : "No verified connection in this runtime. Connect Google below."}{" "}
             Requested permissions: verified account email, send Gmail, check
             calendar availability, and manage events on calendars you own. No
             mailbox-reading permission is included in the basic connection.
@@ -53,7 +89,7 @@ export default async function Connections({
           {query.google && (
             <p role="status" className="text-sm text-primary">
               {query.google === "connected"
-                ? "Google account connected."
+                ? "Google consent saved. Verify Connection and complete any sender-identity requirements."
                 : "Connection was not completed. Check the OAuth setup and consented account; no sending was enabled."}
             </p>
           )}
@@ -82,7 +118,8 @@ export default async function Connections({
                   </p>
                 </div>
               )}
-              {google && <DisconnectGoogleForm />}
+              {saved && <VerifyGoogleConnection />}
+              {saved && <DisconnectGoogleForm />}
               {configured && !nativeView && (
                 <form
                   method="post"
@@ -135,6 +172,7 @@ export default async function Connections({
             <AutomationForm
               settings={data.settings}
               googleConnected={Boolean(
+                connected &&
                 google?.scopes.includes(
                   "https://www.googleapis.com/auth/gmail.send",
                 ),

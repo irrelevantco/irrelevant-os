@@ -96,10 +96,26 @@ test("agreed appointments update opportunity value without a page reload", async
   await navigateWorkspace(page, "Connections");
   await expect(
     page.getByText(
-      "Not connected. No Gmail sends or Google events are active.",
+      "No verified connection in this runtime. Connect Google below.",
       { exact: false },
     ),
   ).toBeVisible();
+  await expect(page.getByText("web", { exact: true })).toBeVisible();
+  await expect(page.getByText("Not verified", { exact: true })).toBeVisible();
+  const googleHealth = await page.request.get(
+    "/api/integrations/google/status",
+  );
+  expect(googleHealth.status()).toBe(200);
+  const health = await googleHealth.json();
+  expect(health).toMatchObject({
+    state: "disconnected",
+    runtime: "web",
+    sender_email: null,
+    last_verified_at: null,
+  });
+  expect(JSON.stringify(health)).not.toMatch(
+    /access_token|refresh_token|ciphertext/,
+  );
   await expect(
     page.getByLabel("Allow separately approved Gmail sends", { exact: false }),
   ).toBeDisabled();

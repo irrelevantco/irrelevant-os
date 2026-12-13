@@ -13,6 +13,12 @@ export default async function GrowPage() {
         title="Start with a Spotlight."
         description="Research first. Make a thoughtful invitation, agree on the visit, deliver the work and listen before offering more."
       />
+      <Link
+        href="/dashboard/playbook"
+        className="mb-6 flex min-h-12 items-center rounded-xl border border-primary/40 px-4 text-base text-primary"
+      >
+        Open daily Playbook → Morning drafts and follow-up calls
+      </Link>
       <div className="mb-6">
         <WorkspaceNextAction snapshot={snapshot} />
       </div>

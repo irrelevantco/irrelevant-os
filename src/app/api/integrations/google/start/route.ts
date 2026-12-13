@@ -6,6 +6,7 @@ import { seal } from "@/lib/acquisition/crypto";
 import { GOOGLE_SCOPES } from "@/lib/acquisition/google-http";
 import { googleConfigured, redirectUri } from "@/lib/acquisition/google";
 import { THREAD_READ_SCOPE } from "@/lib/engine/contracts";
+import { googleRuntime } from "@/lib/acquisition/google-runtime";
 export async function POST(request: Request) {
   const origin = appOrigin(request);
   if (request.headers.get("origin") !== origin)
@@ -19,10 +20,11 @@ export async function POST(request: Request) {
   const state = randomBytes(32).toString("base64url"),
     verifier = randomBytes(48).toString("base64url");
   const mailbox = (await request.formData()).get("mailbox") === "on";
+  const redirect = redirectUri(origin);
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.search = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID!,
-    redirect_uri: redirectUri(origin),
+    redirect_uri: redirect,
     response_type: "code",
     scope: [...GOOGLE_SCOPES, ...(mailbox ? [THREAD_READ_SCOPE] : [])].join(
       " ",
@@ -46,6 +48,8 @@ export async function POST(request: Request) {
         user: user.id,
         expires: Date.now() + 600000,
         mailbox,
+        redirect,
+        runtime: googleRuntime(),
       },
       "google-oauth-state",
     ),

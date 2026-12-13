@@ -1,3 +1,4 @@
+import { ENABLE_LEGACY_CAMPAIGNS } from "@/lib/acquisition/outreach-policy";
 import Link from "next/link";
 import { CampaignForm } from "@/components/engine/forms";
 import { Card } from "@/components/ui/card";
@@ -13,6 +14,16 @@ export function CampaignPanel({
   canActivate: boolean;
 }) {
   const settings = state.settings;
+  if (!ENABLE_LEGACY_CAMPAIGNS)
+    return (
+      <Card className="p-6">
+        <h2>Manual email approval only</h2>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Legacy campaigns are disabled. Review and approve each saved
+          recipient, subject, message and sender in Outreach drafts.
+        </p>
+      </Card>
+    );
   return (
     <Card className="min-w-0 space-y-6 p-5 sm:p-7">
       <h2 className="text-lg">Review automatic outreach before activation</h2>

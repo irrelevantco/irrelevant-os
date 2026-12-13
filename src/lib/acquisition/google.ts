@@ -8,9 +8,13 @@ import {
   googleJson,
   tokenSchema,
   verifyGoogleAccount,
+  GoogleRequestError,
 } from "./google-http";
 import { z } from "zod";
 import { THREAD_READ_SCOPE } from "../engine/contracts";
+import { googleRuntime } from "./google-runtime";
+import { googleHealth, googleMetadataSchema } from "./google-health";
+export { googleRedirectUri as redirectUri } from "./google-runtime";
 export function credentialKeyId() {
   return createHash("sha256").update(secretKey()).digest("hex").slice(0, 16);
 }
@@ -25,6 +29,9 @@ const connectionSchema = z.object({
   ciphertext: z.string(),
   email: z.string(),
   scopes: z.array(z.string()),
+  sender_email: z.email().nullable().optional(),
+  last_verified_at: z.string().nullable().optional(),
+  runtime: z.enum(["web", "desktop"]).nullable().optional(),
 });
 export function googleConfigured() {
   try {
@@ -36,23 +43,6 @@ export function googleConfigured() {
     return false;
   }
 }
-export function redirectUri(origin: string) {
-  const configured =
-    process.env.GOOGLE_REDIRECT_URI ||
-    `${origin}/api/integrations/google/callback`;
-  const url = new URL(configured);
-  if (
-    url.origin !== origin ||
-    !(
-      url.protocol === "https:" ||
-      ["localhost", "127.0.0.1"].includes(url.hostname)
-    )
-  )
-    throw Error(
-      "Google redirect must match this app's HTTPS or loopback origin.",
-    );
-  return url.href;
-}
 export async function connection(db: Db, org: string) {
   if (!googleConfigured()) return null;
   const r = await db.rpc("google_connection", {
@@ -60,13 +50,42 @@ export async function connection(db: Db, org: string) {
     payload: { key_id: credentialKeyId() },
   });
   if (r.error) throw Error("Could not load the owner Google connection.");
-  return r.data ? connectionSchema.parse(r.data) : null;
+  const saved = r.data ? connectionSchema.parse(r.data) : null;
+  return saved?.runtime && saved.runtime !== googleRuntime() ? null : saved;
+}
+export async function googleStatus(db: Db, org: string) {
+  const runtime = googleRuntime(),
+    configured = googleConfigured();
+  if (!configured) return googleHealth(null, null, runtime, false);
+  const [saved, identity] = await Promise.all([
+    db.rpc("google_connection", {
+      org,
+      payload: { op: "status", key_id: credentialKeyId() },
+    }),
+    db
+      .from("agent_settings")
+      .select("sender_name,sender_email,postal_address")
+      .eq("organization_id", org)
+      .maybeSingle(),
+  ]);
+  if (saved.error || identity.error)
+    throw Error(
+      "Could not load Google connection health. Check the database update.",
+    );
+  return googleHealth(
+    saved.data ? googleMetadataSchema.parse(saved.data) : null,
+    identity.data,
+    runtime,
+    configured,
+  );
 }
 export async function storeTokens(
   db: Db,
   org: string,
   user: string,
   tokens: Tokens,
+  identity: { sender_email: string | null; last_verified_at: string | null },
+  expectedCiphertext?: string,
 ) {
   const r = await db.rpc("google_connection", {
     org,
@@ -76,6 +95,12 @@ export async function storeTokens(
       email: "contact.irrelevantcollective@gmail.com",
       ciphertext: seal(tokens, `${org}:${user}:${credentialKeyId()}`),
       scopes: tokens.scopes,
+      ...identity,
+      token_expires_at: new Date(tokens.expires_at).toISOString(),
+      runtime: googleRuntime(),
+      ...(expectedCiphertext
+        ? { expected_ciphertext: expectedCiphertext }
+        : {}),
     },
   });
   if (r.error) throw Error("Could not save encrypted Google credentials.");
@@ -108,25 +133,37 @@ export async function accessToken(db: Db, org: string, user: string) {
     `${org}:${user}:${credentialKeyId()}`,
   );
   if (tokens.expires_at > Date.now() + 60000) return tokens.access_token;
-  const next = tokenSchema.parse(
-    await googleJson("https://oauth2.googleapis.com/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: process.env.GOOGLE_CLIENT_ID!,
-        client_secret: process.env.GOOGLE_CLIENT_SECRET!,
-        refresh_token: tokens.refresh_token,
-        grant_type: "refresh_token",
-      }).toString(),
-    }),
-  );
+  const next = tokenSchema
+    .extend({ scope: z.string().max(4000).optional() })
+    .parse(
+      await googleJson("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: process.env.GOOGLE_CLIENT_ID!,
+          client_secret: process.env.GOOGLE_CLIENT_SECRET!,
+          refresh_token: tokens.refresh_token,
+          grant_type: "refresh_token",
+        }).toString(),
+      }),
+    );
   tokens = {
     access_token: next.access_token,
     refresh_token: next.refresh_token ?? tokens.refresh_token,
     expires_at: Date.now() + next.expires_in * 1000,
-    scopes: next.scope.split(" "),
+    scopes: next.scope ? next.scope.split(" ") : tokens.scopes,
   };
-  await storeTokens(db, org, user, tokens);
+  await storeTokens(
+    db,
+    org,
+    user,
+    tokens,
+    {
+      sender_email: c.sender_email ?? null,
+      last_verified_at: c.last_verified_at ?? null,
+    },
+    c.ciphertext,
+  );
   return tokens.access_token;
 }
 export async function finishConnection(
@@ -139,7 +176,7 @@ export async function finishConnection(
   mailbox = false,
 ) {
   const next = await exchangeGoogle(code, verifier, redirect);
-  await verifyGoogleAccount(next.access_token);
+  const senderEmail = await verifyGoogleAccount(next.access_token);
   const scopes = next.scope.split(" ");
   if (
     ![...GOOGLE_SCOPES, ...(mailbox ? [THREAD_READ_SCOPE] : [])]
@@ -160,12 +197,71 @@ export async function finishConnection(
     throw Error(
       "Google did not provide offline access. Reconnect and grant consent.",
     );
-  await storeTokens(db, org, user, {
-    access_token: next.access_token,
-    refresh_token: refresh,
-    expires_at: Date.now() + next.expires_in * 1000,
-    scopes,
-  });
+  await storeTokens(
+    db,
+    org,
+    user,
+    {
+      access_token: next.access_token,
+      refresh_token: refresh,
+      expires_at: Date.now() + next.expires_in * 1000,
+      scopes,
+    },
+    { sender_email: senderEmail, last_verified_at: new Date().toISOString() },
+  );
+}
+/** Explicit read-only provider check; refreshing credentials does not send mail. */
+export async function verifyConnection(db: Db, org: string, user: string) {
+  let current = await connection(db, org);
+  try {
+    const token = await accessToken(db, org, user);
+    current = await connection(db, org);
+    if (
+      !current ||
+      unseal<Tokens>(current.ciphertext, `${org}:${user}:${credentialKeyId()}`)
+        .access_token !== token
+    )
+      throw Error("Google connection changed. Verify again.");
+    const email = await verifyGoogleAccount(token);
+    const tokens = unseal<Tokens>(
+      current.ciphertext,
+      `${org}:${user}:${credentialKeyId()}`,
+    );
+    await storeTokens(
+      db,
+      org,
+      user,
+      tokens,
+      {
+        sender_email: email,
+        last_verified_at: new Date().toISOString(),
+      },
+      current.ciphertext,
+    );
+    return googleStatus(db, org);
+  } catch (error) {
+    // A rejected token must not keep showing as connected until its old expiry.
+    // CAS prevents a late failed verification from invalidating a new connection.
+    if (
+      current &&
+      error instanceof GoogleRequestError &&
+      [400, 401, 403].includes(error.status)
+    ) {
+      const saved = await db.rpc("google_connection", {
+        org,
+        payload: {
+          op: "invalidate",
+          key_id: credentialKeyId(),
+          expected_ciphertext: current.ciphertext,
+        },
+      });
+      if (saved.error)
+        throw Error(
+          "Google connection changed. Reload before verifying again.",
+        );
+    }
+    throw error;
+  }
 }
 export async function rpc(
   db: Db,

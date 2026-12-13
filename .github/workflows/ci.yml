@@ -46,6 +46,9 @@ jobs:
       - run: npm run test:business-audits
       - run: npm run test:agents
       - run: npm run test:acquisition
+      - run: npm run test:google-health
+      - run: npm run test:outreach
+      - run: npm run test:playbook
       - run: npm run test:engine
       - run: npm run test:lead-trash
       - run: npm run test:upgrade

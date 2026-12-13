@@ -1,4 +1,5 @@
 import "server-only";
+import { ENABLE_LEGACY_CAMPAIGNS } from "../acquisition/outreach-policy";
 import { z } from "zod";
 import {
   accessToken,
@@ -138,6 +139,8 @@ async function deliver(
   id: string,
   transport: typeof fetch,
 ) {
+  if (!ENABLE_LEGACY_CAMPAIGNS)
+    return "Legacy campaigns are disabled. Approve each exact message.";
   const preview = deliverySchema.parse(
     await engineRpc(db, org, "delivery", { id }),
   );
@@ -433,7 +436,11 @@ export async function tickEngine(c: Context, transport: typeof fetch = fetch) {
   const state = engineStateSchema.parse(stateResult.data);
   const results = await Promise.allSettled([
     runNext(c.db, c.organization.id),
-    automaticMail(c, state, transport),
+    ENABLE_LEGACY_CAMPAIGNS
+      ? automaticMail(c, state, transport)
+      : Promise.resolve(
+          "Legacy campaigns are disabled; per-message approval is required.",
+        ),
   ]);
   const messages = results.map((result) =>
     result.status === "fulfilled"

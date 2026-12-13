@@ -1,6 +1,6 @@
 {
   "name": "irrelevant-os",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",
@@ -35,7 +35,10 @@
     "test:studio": "node --env-file=.env.local --import tsx tests/integration/studio.ts",
     "test:chat": "node --env-file=.env.local --import tsx tests/integration/chat.ts",
     "test:chatgpt-e2e": "node --env-file=.env.local --import tsx scripts/test-chatgpt-e2e.mjs",
-    "test:company": "node --env-file=.env.local --import tsx tests/integration/company-blueprints.ts"
+    "test:company": "node --env-file=.env.local --import tsx tests/integration/company-blueprints.ts",
+    "test:google-health": "node --env-file=.env.local --import tsx tests/integration/google-health.ts",
+    "test:outreach": "node --env-file=.env.local --import tsx tests/integration/outreach-dispatch.ts",
+    "test:playbook": "node --env-file=.env.local --import tsx tests/integration/playbook.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "4.0.121",

@@ -1,5 +1,7 @@
 # Google connection and acquisition policies
 
+Current runtime separation, token-health API and manual mailbox verification: [Slice 1 checklist](GOOGLE_OAUTH_SLICE_1.md). The legacy seven-day campaign below remains outside this slice and must not be enabled for the per-message approval workflow.
+
 The OAuth, encrypted credential store, exact-message Gmail delivery and owned-calendar adapters are implemented. No Google Cloud project/client has been created in this session; Google Cloud sign-in was not completed. Live Gmail sending and Calendar writes have **not** been verified or activated. Provider transport tests use synthetic responses and never send a message or invitation.
 
 ## Create the Google application

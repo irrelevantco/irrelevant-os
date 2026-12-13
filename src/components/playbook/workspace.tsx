@@ -1,0 +1,897 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  cardProgress,
+  telephoneHref,
+  type PlaybookCard,
+  type PlaybookCall,
+  type PlaybookState,
+  OUTCOMES,
+} from "@/lib/playbook/contracts";
+import { messageBody } from "@/lib/acquisition/contracts";
+import type { ActionState } from "@/lib/domain";
+async function post(value: unknown) {
+  const response = await fetch("/api/playbook", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(value),
+  });
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error || "The change was not saved.");
+  return result;
+}
+export function PlaybookCallCard({
+  call,
+  pending,
+  onCheck,
+  onOutcome,
+}: {
+  call: PlaybookCall;
+  pending: boolean;
+  onCheck: (checked: boolean) => void;
+  onOutcome: (outcome: (typeof OUTCOMES)[number]) => void;
+}) {
+  const href = telephoneHref(call.phone),
+    stopped = call.outcome === "Not Interested";
+  return (
+    <article
+      className="pb-panel pb-call"
+      aria-label={`Follow-up call: ${call.name}`}
+    >
+      <div className="pb-call-heading">
+        <h2>{call.name}</h2>
+        <label className="pb-check">
+          <input
+            type="checkbox"
+            checked={call.checked}
+            disabled={pending || stopped}
+            onChange={(e) => onCheck(e.target.checked)}
+          />
+          Handled today
+        </label>
+      </div>
+      <p>
+        Call follow-up: {call.follow_up_date || "No follow-up date scheduled"}
+      </p>
+      {href && !stopped && !call.checked ? (
+        <a className="pb-button pb-primary pb-dial" href={href}>
+          Call {call.phone}
+        </a>
+      ) : (
+        <p>
+          {stopped
+            ? "Further outreach stopped."
+            : call.checked
+              ? "Handled today. Uncheck to work on this call again."
+              : "Add a valid phone number to use tap-to-call."}{" "}
+          <Link href={`/dashboard/leads/${call.lead_id}`}>Open lead</Link>
+        </p>
+      )}
+      {call.call_script && (
+        <details>
+          <summary>Call notes</summary>
+          <p className="pb-pre">{call.call_script}</p>
+        </details>
+      )}
+      {call.outcome && <p>Recorded: {call.outcome}</p>}
+      {call.outcome === "Booked 15-Min Spotlight" && (
+        <Link
+          className="pb-button"
+          href={`/dashboard/schedule?prospect=${call.lead_id}`}
+        >
+          Confirm the agreed date and time
+        </Link>
+      )}
+      <div className="pb-outcomes">
+        {OUTCOMES.map((outcome) => (
+          <button
+            key={outcome}
+            className="pb-button"
+            disabled={pending || call.checked || stopped}
+            onClick={() => onOutcome(outcome)}
+          >
+            {outcome}
+          </button>
+        ))}
+      </div>
+      <p className="pb-help">
+        Only record an outcome after the call. Not Interested stops future
+        outreach. Checking Handled does not log a phone call.
+      </p>
+    </article>
+  );
+}
+export function PlaybookDraftCard({
+  card,
+  day,
+  identity,
+  sender,
+  index,
+  total,
+  locked,
+  onSave,
+  onSend,
+  onSkip,
+}: {
+  card: PlaybookCard;
+  day: string;
+  identity: PlaybookState["identity"];
+  sender: PlaybookState["sender"];
+  index: number;
+  total: number;
+  locked: boolean;
+  onSave: (card: PlaybookCard) => Promise<PlaybookCard>;
+  onSend: (card: PlaybookCard) => Promise<boolean>;
+  onSkip: () => Promise<void>;
+}) {
+  const [edit, setEdit] = useState(card),
+    [dirty, setDirty] = useState(card.proposal),
+    [busy, setBusy] = useState(false),
+    [confirmed, setConfirmed] = useState(false),
+    [message, setMessage] = useState<ActionState>({});
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (index > 0) title.current?.focus();
+  }, [index]);
+  function change(patch: Partial<PlaybookCard>) {
+    setEdit((v) => ({ ...v, ...patch }));
+    setDirty(true);
+    setConfirmed(false);
+    setMessage({});
+  }
+  async function act(action: () => Promise<void>) {
+    setBusy(true);
+    setMessage({});
+    try {
+      await action();
+    } catch (error) {
+      setMessage({
+        error:
+          error instanceof Error ? error.message : "The action was not saved.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+  const verified = edit.points.every(
+    (p) =>
+      p.verification_status === "verified" &&
+      p.source_url &&
+      p.observation.trim(),
+  );
+  let website: string | null = null;
+  try {
+    const url = new URL(card.website);
+    if (
+      ["http:", "https:"].includes(url.protocol) &&
+      !url.username &&
+      !url.password
+    )
+      website = url.href;
+  } catch {}
+  return (
+    <article
+      className={`pb-panel ${index > 0 ? "pb-card-enter" : ""}`}
+      aria-label="Morning draft card"
+    >
+      <p className="pb-progress" role="status">
+        {cardProgress(index, total)}
+      </p>
+      <h2 ref={title} tabIndex={-1}>
+        {card.name}
+      </h2>
+      {website && (
+        <a
+          href={website}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="pb-website"
+        >
+          Visit website ↗ <span>{website}</span>
+        </a>
+      )}
+      <p>
+        To:{" "}
+        {card.email || "No email saved — add a verified contact on the lead."}
+      </p>
+      <h3>3-Point Site Audit</h3>
+      <p>
+        These are suggestions until you check each source. Save your changes
+        before sending.
+      </p>
+      {edit.points.map((point, i) => (
+        <fieldset key={point.pillar} disabled={busy}>
+          <legend>
+            {i + 1}. {point.pillar}
+          </legend>
+          <label>
+            Audit point
+            <textarea
+              rows={3}
+              value={point.observation}
+              maxLength={3000}
+              onChange={(e) =>
+                change({
+                  points: edit.points.map((p, n) =>
+                    n === i
+                      ? {
+                          ...p,
+                          observation: e.target.value,
+                          verification_status: "unverified",
+                        }
+                      : p,
+                  ),
+                })
+              }
+            />
+          </label>
+          <details>
+            <summary>Source and recommendation</summary>
+            <label>
+              Source URL
+              <input
+                type="url"
+                value={point.source_url || ""}
+                maxLength={2048}
+                onChange={(e) =>
+                  change({
+                    points: edit.points.map((p, n) =>
+                      n === i
+                        ? {
+                            ...p,
+                            source_url: e.target.value || null,
+                            verification_status: "unverified",
+                          }
+                        : p,
+                    ),
+                  })
+                }
+              />
+            </label>
+            {point.source_url && (
+              <a
+                href={
+                  /^https?:\/\//.test(point.source_url)
+                    ? point.source_url
+                    : undefined
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open source ↗
+              </a>
+            )}
+            <label>
+              Suggested next step
+              <textarea
+                rows={2}
+                value={point.recommendation}
+                maxLength={3000}
+                onChange={(e) =>
+                  change({
+                    points: edit.points.map((p, n) =>
+                      n === i ? { ...p, recommendation: e.target.value } : p,
+                    ),
+                  })
+                }
+              />
+            </label>
+          </details>
+          <label className="pb-check">
+            <input
+              type="checkbox"
+              checked={point.verification_status === "verified"}
+              disabled={!point.source_url || !point.observation.trim()}
+              onChange={(e) =>
+                change({
+                  points: edit.points.map((p, n) =>
+                    n === i
+                      ? {
+                          ...p,
+                          verification_status: e.target.checked
+                            ? "verified"
+                            : "unverified",
+                          confidence:
+                            p.confidence === "unknown" ? "low" : p.confidence,
+                          last_researched_date: e.target.checked
+                            ? day
+                            : p.last_researched_date,
+                        }
+                      : p,
+                  ),
+                })
+              }
+            />
+            I checked this source and observation
+          </label>
+        </fieldset>
+      ))}
+      <h3>15-Min Spotlight Pitch</h3>
+      <label>
+        Email subject
+        <input
+          value={edit.email_subject}
+          maxLength={160}
+          disabled={busy}
+          onChange={(e) => change({ email_subject: e.target.value })}
+        />
+      </label>
+      <label>
+        Email draft
+        <textarea
+          rows={9}
+          value={edit.email_draft}
+          maxLength={12000}
+          disabled={busy}
+          onChange={(e) => change({ email_draft: e.target.value })}
+        />
+      </label>
+      <div className="pb-footer-preview">
+        <p>From: {sender.sender_email || "Connect a verified Gmail sender"}</p>
+        <p className="pb-pre">
+          {edit.email_draft.trim() &&
+          identity.sender_name.trim() &&
+          identity.postal_address.trim()
+            ? messageBody(
+                edit.email_draft,
+                identity.sender_name,
+                identity.postal_address,
+              )
+                .slice(edit.email_draft.length)
+                .trim()
+            : "Save your email draft, sender name and real business postal address before approving."}
+        </p>
+      </div>
+      <label className="pb-check">
+        <input
+          type="checkbox"
+          checked={confirmed}
+          disabled={dirty || busy || !verified || locked}
+          onChange={(e) => setConfirmed(e.target.checked)}
+        />
+        I reviewed the saved audit, recipient, subject, full email and sender. I
+        approve this one message.
+      </label>
+      {dirty && (
+        <p className="pb-help">
+          Unsaved changes — Save Edit to replace the old draft and invalidate
+          its previous approval.
+        </p>
+      )}
+      {sender.state !== "connected" && (
+        <p>
+          Connect Gmail and complete sender identity in{" "}
+          <Link href="/dashboard/connections">Connections</Link> before sending.
+        </p>
+      )}
+      {message.error && (
+        <p role="alert" className="pb-error">
+          {message.error}
+        </p>
+      )}
+      {message.success && <p role="status">{message.success}</p>}
+      {locked && (
+        <p role="alert">
+          This card has a dispatch to review. Check Gmail and delivery history
+          before doing anything else.
+        </p>
+      )}
+      <div className="pb-actions">
+        <button
+          className="pb-button"
+          disabled={busy || !dirty}
+          onClick={() =>
+            act(async () => {
+              const saved = await onSave(edit);
+              setEdit(saved);
+              setDirty(false);
+              setConfirmed(false);
+              setMessage({
+                success:
+                  "Saved. Review the final message, then approve it separately.",
+              });
+            })
+          }
+        >
+          {busy ? "Working…" : "Save Edit"}
+        </button>
+        <button
+          className="pb-button"
+          disabled={busy}
+          onClick={() => act(onSkip)}
+        >
+          Skip
+        </button>
+        <button
+          className="pb-button pb-primary"
+          disabled={
+            busy ||
+            dirty ||
+            !verified ||
+            !confirmed ||
+            !card.email ||
+            sender.state !== "connected" ||
+            locked
+          }
+          onClick={() =>
+            act(async () => {
+              if (!(await onSend(edit)))
+                setMessage({
+                  error:
+                    "Dispatch needs review. Check Gmail and delivery history; no automatic resend was made.",
+                });
+            })
+          }
+        >
+          Approve &amp; Send in Gmail
+        </button>
+      </div>
+      <p className="pb-help">
+        One free video is prepared only after they reply and agree to the visit.
+        Nothing is filmed, rendered or posted by this card.
+      </p>
+    </article>
+  );
+}
+export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
+  const [state, setState] = useState(initial),
+    [cards, setCards] = useState(initial.cards),
+    [index, setIndex] = useState(0),
+    [tab, setTab] = useState<"drafts" | "calls">("drafts"),
+    [notice, setNotice] = useState(""),
+    [preparing, setPreparing] = useState(false),
+    [pendingCall, setPendingCall] = useState<string | null>(null),
+    [locked, setLocked] = useState<Set<string>>(new Set());
+  const running = useRef(false),
+    mounted = useRef(true),
+    deckStarted = useRef(false);
+  async function refresh(page = state.call_page) {
+    const response = await fetch(`/api/playbook?call_page=${page}`, {
+      cache: "no-store",
+    });
+    if (!response.ok) throw Error("Could not refresh Playbook.");
+    const data = (await response.json()) as PlaybookState;
+    if (mounted.current) {
+      setState(data);
+      if (!deckStarted.current) setCards(data.cards);
+    }
+    return data;
+  }
+  useEffect(() => {
+    mounted.current = true;
+    const poll = setInterval(() => {
+      if (document.visibilityState === "visible")
+        void fetch("/api/integrations/google/status", { cache: "no-store" })
+          .then((r) => {
+            if (!r.ok) throw Error("Connection status unavailable");
+            return r.json();
+          })
+          .then((health) => {
+            if (health && mounted.current)
+              setState((s) => ({
+                ...s,
+                sender: {
+                  state: health.state,
+                  sender_email: health.sender_email,
+                },
+              }));
+          })
+          .catch(() => {
+            if (mounted.current)
+              setState((s) => ({
+                ...s,
+                sender: {
+                  state: "unavailable",
+                  sender_email: s.sender.sender_email,
+                },
+              }));
+          });
+    }, 30000);
+    return () => {
+      mounted.current = false;
+      running.current = false;
+      clearInterval(poll);
+    };
+  }, []);
+  async function runPreparation(queue: boolean) {
+    setPreparing(true);
+    running.current = true;
+    setNotice("");
+    try {
+      if (queue) {
+        const result = await post({ op: "prepare" });
+        setNotice(
+          `${result.queued} preparation requests queued. No email will be sent.`,
+        );
+      }
+      if (state.local_runtime) {
+        for (let n = 0; n < 25 && running.current; n++) {
+          const result = await post({ op: "process" });
+          if (!mounted.current) break;
+          await refresh();
+          if (result.failed) {
+            setNotice(
+              "Preparation stopped on a draft that needs review. Check Ollama, source permissions and job history, then continue queued work.",
+            );
+            break;
+          }
+          if (!result.processed) break;
+        }
+      } else
+        setNotice(
+          (previous) =>
+            `${previous} Open Playbook in the bundled Windows app to prepare queued work with local Ollama.`,
+        );
+    } catch (error) {
+      setNotice(
+        error instanceof Error ? error.message : "Preparation stopped.",
+      );
+    } finally {
+      running.current = false;
+      if (mounted.current) {
+        setPreparing(false);
+        await refresh().catch(() => {});
+      }
+    }
+  }
+  async function save(card: PlaybookCard) {
+    await post({
+      op: "save",
+      card: {
+        lead_id: card.lead_id,
+        review_revision: card.review_revision,
+        draft_updated_at: card.draft_updated_at,
+        job_id: card.job_id,
+        points: card.points,
+        email_subject: card.email_subject,
+        email_draft: card.email_draft,
+        call_script:
+          card.call_script ||
+          "Ask whether a free 15-minute Spotlight visit would be useful. Agree on permission and timing before filming.",
+      },
+    });
+    const data = await refresh();
+    const saved = data.cards.find((c) => c.lead_id === card.lead_id);
+    if (!saved) throw Error("Card changed. Reload before continuing.");
+    setCards((current) =>
+      current.map((c) => (c.lead_id === saved.lead_id ? saved : c)),
+    );
+    return saved;
+  }
+  async function send(card: PlaybookCard) {
+    await post({
+      op: "review",
+      lead_id: card.lead_id,
+      review_revision: card.review_revision,
+    });
+    const approve = await fetch("/api/outreach/approve", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        lead_id: card.lead_id,
+        request_key: crypto.randomUUID(),
+        draft_updated_at: card.draft_updated_at,
+        recipient: card.email,
+        sender_email: state.sender.sender_email,
+        subject: card.email_subject,
+        expected_body: messageBody(
+          card.email_draft,
+          state.identity.sender_name,
+          state.identity.postal_address,
+        ),
+        confirmed: true,
+      }),
+    });
+    const approval = await approve.json();
+    if (!approve.ok) throw Error(approval.error || "Approval was held.");
+    setLocked((v) => new Set(v).add(card.lead_id));
+    const response = await fetch("/api/outreach/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(approval),
+    });
+    const result = await response.json();
+    if (result.status !== "sent") return false;
+    deckStarted.current = true;
+    setIndex((i) => i + 1);
+    setNotice(
+      "Gmail confirmed one approved email. Check the lead's next-business-day call task.",
+    );
+    await refresh();
+    return true;
+  }
+  async function skip() {
+    const card = cards[index];
+    await post({ op: "skip", lead_id: card.lead_id });
+    deckStarted.current = true;
+    setIndex((i) => i + 1);
+  }
+  async function callAction(
+    call: PlaybookCall,
+    checked: boolean,
+    outcome?: (typeof OUTCOMES)[number],
+  ) {
+    const previous = state;
+    setPendingCall(call.lead_id);
+    setState((s) => ({
+      ...s,
+      calls_due: Math.max(
+        0,
+        s.calls_due +
+          (call.checked === checked ||
+          !call.follow_up_date ||
+          call.follow_up_date > state.day
+            ? 0
+            : checked
+              ? -1
+              : 1),
+      ),
+      calls: s.calls.map((c) =>
+        c.lead_id === call.lead_id
+          ? { ...c, checked }
+          : c,
+      ),
+    }));
+    try {
+      await post({
+        op: outcome ? "call" : "check",
+        lead_id: call.lead_id,
+        checked,
+        outcome,
+        request_key: crypto.randomUUID(),
+      });
+      await refresh();
+    } catch (error) {
+      setState(previous);
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "Call check-off was not saved.",
+      );
+    } finally {
+      setPendingCall(null);
+    }
+  }
+  return (
+    <div className="playbook">
+      <header className="pb-heading">
+        <p>YOUR DAILY PLAYBOOK · {state.day} · NEW YORK</p>
+        <h1>One conversation at a time.</h1>
+        <p>
+          Review your morning cards, send one thoughtful invitation, then work
+          through your call follow-ups.
+        </p>
+      </header>
+      <section className="pb-brief" aria-label="Morning Brief">
+        <div>
+          <h2>Drafts Ready (up to 25)</h2>
+          <strong>{state.cards.length}</strong>
+        </div>
+        <div>
+          <h2>Follow-Up Calls Due Today</h2>
+          <strong>{state.calls_due}</strong>
+        </div>
+        <div>
+          <h2>Gmail Connected</h2>
+          <p role="status">
+            {state.sender.state === "connected"
+              ? state.sender.sender_email
+              : state.sender.state === "unavailable"
+                ? "Status unavailable"
+                : "Not connected"}
+          </p>
+          <Link href="/dashboard/connections">Manage connection</Link>
+        </div>
+      </section>
+      <section className="pb-prep pb-panel" aria-label="Daily preparation">
+        <p>
+          Morning preparation · aim for 8–9 AM. Local model:{" "}
+          {state.provider === "ollama"
+            ? state.model || "not selected"
+            : "choose Ollama in Agent settings"}
+          .
+        </p>
+        {state.paused && (
+          <p>
+            Preparation is paused.{" "}
+            <Link href="/dashboard/agents">
+              Open Agent control to resume it.
+            </Link>
+          </p>
+        )}
+        <div className="pb-prep-actions">
+          <button
+            className="pb-button"
+            disabled={preparing || state.paused || state.provider !== "ollama"}
+            onClick={() => runPreparation(true)}
+          >
+            Prepare Today&apos;s 25 Drafts
+          </button>
+          {state.jobs.queued > 0 && !preparing && (
+            <button className="pb-button" onClick={() => runPreparation(false)}>
+              Continue local preparation
+            </button>
+          )}
+          {preparing && (
+            <button
+              className="pb-button"
+              onClick={() => {
+                running.current = false;
+                setNotice(
+                  "Pausing after the current preparation. Nothing will be sent.",
+                );
+              }}
+            >
+              Pause after this draft
+            </button>
+          )}
+          <Link className="pb-button" href="/dashboard/agents?panel=settings">
+            Model &amp; preparation settings
+          </Link>
+        </div>
+        <p>
+          {state.jobs.succeeded} prepared · {state.jobs.queued} queued ·{" "}
+          {state.jobs.running} working · {state.jobs.failed} need review. At
+          most 25 new requests per day; existing limits still apply.
+        </p>
+      </section>
+      {notice && (
+        <p className="pb-notice" role="status">
+          {notice}
+        </p>
+      )}
+      <div className="pb-tabs" role="tablist" aria-label="Playbook views">
+        {(
+          [
+            ["drafts", "Morning 25 Drafts"],
+            ["calls", "Follow-Up Calls"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            id={`pb-tab-${id}`}
+            role="tab"
+            aria-selected={tab === id}
+            aria-controls={`pb-panel-${id}`}
+            tabIndex={tab === id ? 0 : -1}
+            className="pb-button"
+            onClick={() => setTab(id)}
+            onKeyDown={(event) => {
+              if (
+                ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
+              ) {
+                event.preventDefault();
+                const target =
+                  event.key === "Home"
+                    ? "drafts"
+                    : event.key === "End"
+                      ? "calls"
+                      : id === "drafts"
+                        ? "calls"
+                        : "drafts";
+                setTab(target);
+                document.getElementById(`pb-tab-${target}`)?.focus();
+              }
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <section
+        id="pb-panel-drafts"
+        role="tabpanel"
+        aria-labelledby="pb-tab-drafts"
+        hidden={tab !== "drafts"}
+        onFocusCapture={() => {
+          if (cards[index]) deckStarted.current = true;
+        }}
+      >
+        {cards[index] ? (
+          <PlaybookDraftCard
+            key={cards[index].lead_id}
+            card={cards[index]}
+            day={state.day}
+            identity={state.identity}
+            sender={state.sender}
+            index={index}
+            total={cards.length}
+            locked={locked.has(cards[index].lead_id)}
+            onSave={save}
+            onSend={send}
+            onSkip={skip}
+          />
+        ) : (
+          <div className="pb-panel">
+            <h2>
+              {cards.length
+                ? cardProgress(index, cards.length)
+                : "No prepared cards yet"}
+            </h2>
+            <p>
+              {cards.length
+                ? "Your current cards are reviewed. Follow up on calls or return later."
+                : "Prepare up to 25 drafts locally, or finish three source-backed audit points in Research. No messages have been sent."}
+            </p>
+            <button
+              className="pb-button"
+              onClick={() => {
+                deckStarted.current = false;
+                void refresh()
+                  .then(() => setIndex(0))
+                  .catch((error) =>
+                    setNotice(
+                      error instanceof Error
+                        ? error.message
+                        : "Could not refresh cards.",
+                    ),
+                  );
+              }}
+            >
+              Refresh ready cards
+            </button>
+          </div>
+        )}
+      </section>
+      <section
+        id="pb-panel-calls"
+        role="tabpanel"
+        aria-labelledby="pb-tab-calls"
+        hidden={tab !== "calls"}
+      >
+        <h2>Today&apos;s call list</h2>
+        <p>
+          Due today or overdue in New York time. Tap a number to open your phone
+          dialer; then record what actually happened.
+        </p>
+        {state.calls.map((call) => (
+          <PlaybookCallCard
+            key={call.lead_id}
+            call={call}
+            pending={pendingCall !== null}
+            onCheck={(checked) => void callAction(call, checked)}
+            onOutcome={(outcome) => void callAction(call, true, outcome)}
+          />
+        ))}
+        {!state.calls.length && (
+          <p className="pb-panel">
+            No call follow-ups due. Confirmed Gmail sends create the
+            next-business-day reminder.
+          </p>
+        )}
+        {state.call_total > 50 && (
+          <div className="pb-actions">
+            <button
+              className="pb-button"
+              disabled={state.call_page <= 1 || pendingCall !== null}
+              onClick={() =>
+                void refresh(state.call_page - 1).catch(() =>
+                  setNotice("Could not load calls. Check your connection."),
+                )
+              }
+            >
+              Previous calls
+            </button>
+            <p>
+              Page {state.call_page} of {Math.ceil(state.call_total / 50)}
+            </p>
+            <button
+              className="pb-button"
+              disabled={
+                state.call_page * 50 >= state.call_total || pendingCall !== null
+              }
+              onClick={() =>
+                void refresh(state.call_page + 1).catch(() =>
+                  setNotice("Could not load calls. Check your connection."),
+                )
+              }
+            >
+              Next calls
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

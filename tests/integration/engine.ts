@@ -1,3 +1,4 @@
+import { ENABLE_LEGACY_CAMPAIGNS } from "../../src/lib/acquisition/outreach-policy";
 // Every engine fixture and clock change lives in a disposable local database.
 import assert from "node:assert/strict";
 import { randomUUID, createHash } from "node:crypto";
@@ -333,319 +334,337 @@ try {
     }),
     "Stale sender identity cannot approve a campaign",
   );
-  check(
-    call("approve_campaign", policy).revision === 1,
-    "Owner approves the reviewed seven-day policy",
-  );
-  const prepared = call("prepare_send", {
-    lead_id: lead,
-    kind: "intro",
-    key_id: "test",
-  });
-  check(
-    prepared?.id,
-    "Approved three-pillar review generates a persisted introduction",
-  );
-  check(
-    call("prepare_send", { lead_id: lead, kind: "intro", key_id: "test" })
-      .id === prepared.id,
-    "Introduction preparation is idempotent",
-  );
-  check(
-    call("claim_send", { id: prepared.id, key_id: "test" }) === null,
-    "Automatic sending waits for observed account volume",
-  );
-  call("account_usage", { count: 500, key_id: "test" });
-  check(
-    call("claim_send", { id: prepared.id, key_id: "test" }) === null,
-    "Mail sent outside this app consumes the allowance",
-  );
-  call("account_usage", { count: 0, key_id: "test" });
-  const claimed = call("claim_send", { id: prepared.id, key_id: "test" });
-  check(
-    claimed?.status === "sending" &&
-      claimed.body.includes("Synthetic source observation"),
-    "Exact rendered evidence is reserved before delivery",
-  );
-  check(
-    call("claim_send", { id: prepared.id, key_id: "test" }) === null,
-    "A claimed message cannot send twice",
-  );
-  rpc("finish_email_delivery", {
-    id: prepared.id,
-    message_id: "synthetic-gmail-1",
-    thread_id: "synthetic-thread",
-  });
-  const reply = {
-    lead_id: lead,
-    message_id: "synthetic-reply-1",
-    thread_id: "synthetic-thread",
-    received_at: "2026-11-18T15:00:00Z",
-    subject: "Re: review",
-    body: "Sounds good",
-    classification: "positive",
-    selected_option: null,
-    authenticated_sender: true,
-  };
-  const saved = call("record_reply", reply);
-  check(saved.id, "Gmail reply becomes an actual contact event");
-  check(
-    call("record_reply", reply).id === saved.id,
-    "Reply sync is idempotent",
-  );
-  const offer = call("offer_slots", {
-    reply_id: saved.id,
-    key_id: "test",
-    slots: [
-      { starts_at: "2026-11-19T14:00:00Z", ends_at: "2026-11-19T14:30:00Z" },
-      { starts_at: "2026-11-19T15:00:00Z", ends_at: "2026-11-19T15:30:00Z" },
-    ],
-  });
-  check(
-    offer.id,
-    "Authenticated positive reply may receive checked appointment options",
-  );
-  check(
-    fails("record_booking", {
-      reply_id: saved.id,
-      offer_id: offer.id,
+  const secondLead = discovered.leads[1].id;
+  // Archived campaign assertions are retained but cannot run in manual-only builds.
+  if (ENABLE_LEGACY_CAMPAIGNS) {
+    check(
+      call("approve_campaign", policy).revision === 1,
+      "Owner approves the reviewed seven-day policy",
+    );
+    const prepared = call("prepare_send", {
+      lead_id: lead,
+      kind: "intro",
       key_id: "test",
-    }),
-    "Positive interest alone cannot book a meeting",
-  );
-  check(
-    fails("offer_slots", {
+    });
+    check(
+      prepared?.id,
+      "Approved three-pillar review generates a persisted introduction",
+    );
+    check(
+      call("prepare_send", { lead_id: lead, kind: "intro", key_id: "test" })
+        .id === prepared.id,
+      "Introduction preparation is idempotent",
+    );
+    check(
+      call("claim_send", { id: prepared.id, key_id: "test" }) === null,
+      "Automatic sending waits for observed account volume",
+    );
+    call("account_usage", { count: 500, key_id: "test" });
+    check(
+      call("claim_send", { id: prepared.id, key_id: "test" }) === null,
+      "Mail sent outside this app consumes the allowance",
+    );
+    call("account_usage", { count: 0, key_id: "test" });
+    const claimed = call("claim_send", { id: prepared.id, key_id: "test" });
+    check(
+      claimed?.status === "sending" &&
+        claimed.body.includes("Synthetic source observation"),
+      "Exact rendered evidence is reserved before delivery",
+    );
+    check(
+      call("claim_send", { id: prepared.id, key_id: "test" }) === null,
+      "A claimed message cannot send twice",
+    );
+    rpc("finish_email_delivery", {
+      id: prepared.id,
+      message_id: "synthetic-gmail-1",
+      thread_id: "synthetic-thread",
+    });
+    const reply = {
+      lead_id: lead,
+      message_id: "synthetic-reply-1",
+      thread_id: "synthetic-thread",
+      received_at: "2026-11-18T15:00:00Z",
+      subject: "Re: review",
+      body: "Sounds good",
+      classification: "positive",
+      selected_option: null,
+      authenticated_sender: true,
+    };
+    const saved = call("record_reply", reply);
+    check(saved.id, "Gmail reply becomes an actual contact event");
+    check(
+      call("record_reply", reply).id === saved.id,
+      "Reply sync is idempotent",
+    );
+    const offer = call("offer_slots", {
       reply_id: saved.id,
       key_id: "test",
       slots: [
-        { starts_at: "2026-11-21T14:00:00Z", ends_at: "2026-11-21T14:30:00Z" },
-        { starts_at: "2026-11-21T15:00:00Z", ends_at: "2026-11-21T15:30:00Z" },
+        { starts_at: "2026-11-19T14:00:00Z", ends_at: "2026-11-19T14:30:00Z" },
+        { starts_at: "2026-11-19T15:00:00Z", ends_at: "2026-11-19T15:30:00Z" },
       ],
-    }) === false,
-    "Existing offer lookup is idempotent and never replaced by a new slot payload",
-  );
-  sql(
-    database,
-    `update public.email_deliveries set started_at='2026-11-18T14:58:00Z' where id='${prepared.id}';`,
-  );
-  call("thread_checked", {
-    lead_id: lead,
-    thread_id: "synthetic-thread",
-    rfc_message_id: "<synthetic-reply@example.test>",
-  });
-  const offerMessage = call("prepare_send", {
-    lead_id: lead,
-    kind: "offer",
-    reply_id: saved.id,
-    offer_id: offer.id,
-    key_id: "test",
-  });
-  check(
-    Boolean(offerMessage?.id),
-    "An offered appointment is prepared from the positive reply",
-  );
-  check(
-    call("claim_send", { id: offerMessage.id, key_id: "test" })?.status ===
-      "sending",
-    "A freshly synchronized appointment offer is claimed once",
-  );
-  rpc("finish_email_delivery", {
-    id: offerMessage.id,
-    message_id: "synthetic-offer-message",
-    thread_id: "synthetic-thread",
-  });
-  call("ack_sent", { id: offerMessage.id });
-  const selection = call("record_reply", {
-    ...reply,
-    message_id: "synthetic-selection",
-    classification: "selection",
-    body: "Option 1",
-    selected_option: 1,
-  });
-  sql(
-    database,
-    prefix() +
-      `update public.leads set estimated_value_cents=300000 where id='${lead}';`,
-  );
-  const booking = call("record_booking", {
-    reply_id: selection.id,
-    offer_id: offer.id,
-    key_id: "test",
-  });
-  check(
-    booking.meeting.starts_at === "2026-11-19T14:00:00+00:00",
-    "Only the exact selected offered time is booked",
-  );
-  check(
-    call("record_booking", {
+    });
+    check(
+      offer.id,
+      "Authenticated positive reply may receive checked appointment options",
+    );
+    check(
+      fails("record_booking", {
+        reply_id: saved.id,
+        offer_id: offer.id,
+        key_id: "test",
+      }),
+      "Positive interest alone cannot book a meeting",
+    );
+    check(
+      fails("offer_slots", {
+        reply_id: saved.id,
+        key_id: "test",
+        slots: [
+          {
+            starts_at: "2026-11-21T14:00:00Z",
+            ends_at: "2026-11-21T14:30:00Z",
+          },
+          {
+            starts_at: "2026-11-21T15:00:00Z",
+            ends_at: "2026-11-21T15:30:00Z",
+          },
+        ],
+      }) === false,
+      "Existing offer lookup is idempotent and never replaced by a new slot payload",
+    );
+    sql(
+      database,
+      `update public.email_deliveries set started_at='2026-11-18T14:58:00Z' where id='${prepared.id}';`,
+    );
+    call("thread_checked", {
+      lead_id: lead,
+      thread_id: "synthetic-thread",
+      rfc_message_id: "<synthetic-reply@example.test>",
+    });
+    const offerMessage = call("prepare_send", {
+      lead_id: lead,
+      kind: "offer",
+      reply_id: saved.id,
+      offer_id: offer.id,
+      key_id: "test",
+    });
+    check(
+      Boolean(offerMessage?.id),
+      "An offered appointment is prepared from the positive reply",
+    );
+    check(
+      call("claim_send", { id: offerMessage.id, key_id: "test" })?.status ===
+        "sending",
+      "A freshly synchronized appointment offer is claimed once",
+    );
+    rpc("finish_email_delivery", {
+      id: offerMessage.id,
+      message_id: "synthetic-offer-message",
+      thread_id: "synthetic-thread",
+    });
+    call("ack_sent", { id: offerMessage.id });
+    const selection = call("record_reply", {
+      ...reply,
+      message_id: "synthetic-selection",
+      classification: "selection",
+      body: "Option 1",
+      selected_option: 1,
+    });
+    sql(
+      database,
+      prefix() +
+        `update public.leads set estimated_value_cents=300000 where id='${lead}';`,
+    );
+    const booking = call("record_booking", {
       reply_id: selection.id,
       offer_id: offer.id,
       key_id: "test",
-    }).meeting.id === booking.meeting.id,
-    "Repeated selection cannot create a duplicate meeting",
-  );
-  rpc("calendar_meeting", {
-    id: booking.meeting.id,
-    op: "claim",
-    invite_guest: true,
-  });
-  rpc("calendar_meeting", {
-    id: booking.meeting.id,
-    op: "finish",
-    event_id: "ir" + booking.meeting.id.replaceAll("-", ""),
-    calendar_url: "https://www.google.com/calendar/event?eid=synthetic",
-  });
-  call("booking_result", { offer_id: offer.id });
-  check(
-    rpc("acquisition_state", { metrics_only: true }).meeting_value_cents ===
-      300000,
-    "Recorded agreed meeting updates estimated opportunity value",
-  );
-  check(
+    });
+    check(
+      booking.meeting.starts_at === "2026-11-19T14:00:00+00:00",
+      "Only the exact selected offered time is booked",
+    );
+    check(
+      call("record_booking", {
+        reply_id: selection.id,
+        offer_id: offer.id,
+        key_id: "test",
+      }).meeting.id === booking.meeting.id,
+      "Repeated selection cannot create a duplicate meeting",
+    );
+    rpc("calendar_meeting", {
+      id: booking.meeting.id,
+      op: "claim",
+      invite_guest: true,
+    });
+    rpc("calendar_meeting", {
+      id: booking.meeting.id,
+      op: "finish",
+      event_id: "ir" + booking.meeting.id.replaceAll("-", ""),
+      calendar_url: "https://www.google.com/calendar/event?eid=synthetic",
+    });
+    call("booking_result", { offer_id: offer.id });
+    check(
+      rpc("acquisition_state", { metrics_only: true }).meeting_value_cents ===
+        300000,
+      "Recorded agreed meeting updates estimated opportunity value",
+    );
+    check(
+      sql(
+        database,
+        prefix() +
+          `select public.change_lead_trash('${org}','${lead}',false,(select updated_at from public.leads where id='${lead}'));`,
+        false,
+      ),
+      "Future appointment prevents lead removal",
+    );
+    const opt = call("record_reply", {
+      ...reply,
+      message_id: "synthetic-optout",
+      classification: "opt_out",
+      body: "Please stop emailing me",
+    });
+    check(opt.classification === "opt_out", "Actual opt-out is recorded");
+    check(
+      fails("prepare_send", {
+        lead_id: lead,
+        kind: "follow_up_1",
+        key_id: "test",
+      }),
+      "Suppression is enforced before follow-up preparation",
+    );
+    const status = String(
+      sql(
+        database,
+        prefix() + `select status from public.leads where id='${lead}';`,
+      ),
+    );
+    check(status === "Suppressed", "Opt-out suppresses the lead");
+    check(
+      Boolean(
+        sql(
+          database,
+          prefix() +
+            `select handled_at from public.engine_replies where id='${selection.id}';`,
+        ),
+      ),
+      "A later genuine reply retires an older pending automatic response",
+    );
+    check(
+      Number(
+        sql(
+          database,
+          prefix() +
+            `select count(*) from public.suppression_entries where lead_id='${lead}';`,
+        ),
+      ) === 1,
+      "Suppression identity is retained",
+    );
+    call("pause_campaign");
+    check(
+      fails("approve_campaign", { ...policy, expected_revision: 0 }),
+      "Old campaign revision cannot be reused",
+    );
+    check(
+      sql(
+        database,
+        prefix(outsider) + `select public.engine_state('${org}');`,
+        false,
+      ),
+      "Other tenant cannot inspect engine state",
+    );
+    const state = rpc("engine_state", {});
+    check(
+      state.sent === 2 && state.replies.length === 3,
+      "Engine metrics reflect recorded confirmations and replies only",
+    );
+    let secondRevision = Number(
+      sql(
+        database,
+        prefix() +
+          `select revision from public.growth_reviews where lead_id='${secondLead}';`,
+      ),
+    );
     sql(
       database,
       prefix() +
-        `select public.change_lead_trash('${org}','${lead}',false,(select updated_at from public.leads where id='${lead}'));`,
-      false,
-    ),
-    "Future appointment prevents lead removal",
-  );
-  const opt = call("record_reply", {
-    ...reply,
-    message_id: "synthetic-optout",
-    classification: "opt_out",
-    body: "Please stop emailing me",
-  });
-  check(opt.classification === "opt_out", "Actual opt-out is recorded");
-  check(
-    fails("prepare_send", {
-      lead_id: lead,
-      kind: "follow_up_1",
+        `select public.save_growth_review('${org}','${secondLead}',${secondRevision},${quoted(points)},'Discussion only');`,
+    );
+    secondRevision = Number(
+      sql(
+        database,
+        prefix() +
+          `select revision from public.growth_reviews where lead_id='${secondLead}';`,
+      ),
+    );
+    sql(
+      database,
+      prefix() +
+        `select public.approve_growth_review('${org}','${secondLead}',${secondRevision});`,
+    );
+    // Resume only the synthetic policy, then mutate contact after preparation.
+    call("approve_campaign", { ...policy, expected_revision: 1 });
+    const staleMessage = call("prepare_send", {
+      lead_id: secondLead,
+      kind: "intro",
       key_id: "test",
-    }),
-    "Suppression is enforced before follow-up preparation",
-  );
-  const status = String(
-    sql(
-      database,
-      prefix() + `select status from public.leads where id='${lead}';`,
-    ),
-  );
-  check(status === "Suppressed", "Opt-out suppresses the lead");
-  check(
-    Boolean(
-      sql(
-        database,
-        prefix() +
-          `select handled_at from public.engine_replies where id='${selection.id}';`,
-      ),
-    ),
-    "A later genuine reply retires an older pending automatic response",
-  );
-  check(
-    Number(
-      sql(
-        database,
-        prefix() +
-          `select count(*) from public.suppression_entries where lead_id='${lead}';`,
-      ),
-    ) === 1,
-    "Suppression identity is retained",
-  );
-  call("pause_campaign");
-  check(
-    fails("approve_campaign", { ...policy, expected_revision: 0 }),
-    "Old campaign revision cannot be reused",
-  );
-  check(
-    sql(
-      database,
-      prefix(outsider) + `select public.engine_state('${org}');`,
-      false,
-    ),
-    "Other tenant cannot inspect engine state",
-  );
-  const state = rpc("engine_state", {});
-  check(
-    state.sent === 2 && state.replies.length === 3,
-    "Engine metrics reflect recorded confirmations and replies only",
-  );
-  const secondLead = discovered.leads[1].id;
-  let secondRevision = Number(
+    });
     sql(
       database,
       prefix() +
-        `select revision from public.growth_reviews where lead_id='${secondLead}';`,
-    ),
-  );
-  sql(
-    database,
-    prefix() +
-      `select public.save_growth_review('${org}','${secondLead}',${secondRevision},${quoted(points)},'Discussion only');`,
-  );
-  secondRevision = Number(
+        `update public.businesses set email='changed@example.test' where id=(select business_id from public.leads where id='${secondLead}');`,
+    );
+    check(
+      call("claim_send", { id: staleMessage.id, key_id: "test" }) === null &&
+        String(
+          sql(
+            database,
+            prefix() +
+              `select status from public.email_deliveries where id='${staleMessage.id}';`,
+          ),
+        ) === "cancelled",
+      "A contact changed after preparation cancels the exact queued introduction",
+    );
+    call("pause_campaign");
+    const uncertainManual = randomUUID();
     sql(
       database,
-      prefix() +
-        `select revision from public.growth_reviews where lead_id='${secondLead}';`,
-    ),
-  );
-  sql(
-    database,
-    prefix() +
-      `select public.approve_growth_review('${org}','${secondLead}',${secondRevision});`,
-  );
-  // Resume only the synthetic policy, then mutate contact after preparation.
-  call("approve_campaign", { ...policy, expected_revision: 1 });
-  const staleMessage = call("prepare_send", {
-    lead_id: secondLead,
-    kind: "intro",
-    key_id: "test",
-  });
-  sql(
-    database,
-    prefix() +
-      `update public.businesses set email='changed@example.test' where id=(select business_id from public.leads where id='${secondLead}');`,
-  );
-  check(
-    call("claim_send", { id: staleMessage.id, key_id: "test" }) === null &&
+      `insert into public.email_deliveries(id,organization_id,lead_id,recipient,subject,body,draft_updated_at,review_revision,request_key,fingerprint,status,created_by,started_at) select '${uncertainManual}',organization_id,lead_id,recipient,subject,body,draft_updated_at,review_revision,gen_random_uuid(),'synthetic-manual-unknown','unknown',created_by,${clock} from public.email_deliveries where id='${staleMessage.id}';`,
+    );
+    check(
+      rpc("engine_state", {}).outbox.some(
+        (d: { id: string; kind: string }) =>
+          d.id === uncertainManual && d.kind === "manual",
+      ),
+      "Uncertain manual sends are visible alongside campaign outcomes for reconciliation",
+    );
+    call("resolve_delivery", {
+      id: uncertainManual,
+      message_id: "",
+      confirmed: true,
+    });
+    check(
       String(
         sql(
           database,
           prefix() +
-            `select status from public.email_deliveries where id='${staleMessage.id}';`,
+            `select status from public.email_deliveries where id='${uncertainManual}';`,
         ),
-      ) === "cancelled",
-    "A contact changed after preparation cancels the exact queued introduction",
-  );
-  call("pause_campaign");
-  const uncertainManual = randomUUID();
-  sql(
-    database,
-    `insert into public.email_deliveries(id,organization_id,lead_id,recipient,subject,body,draft_updated_at,review_revision,request_key,fingerprint,status,created_by,started_at) select '${uncertainManual}',organization_id,lead_id,recipient,subject,body,draft_updated_at,review_revision,gen_random_uuid(),'synthetic-manual-unknown','unknown',created_by,${clock} from public.email_deliveries where id='${staleMessage.id}';`,
-  );
-  check(
-    rpc("engine_state", {}).outbox.some(
-      (d: { id: string; kind: string }) =>
-        d.id === uncertainManual && d.kind === "manual",
-    ),
-    "Uncertain manual sends are visible alongside campaign outcomes for reconciliation",
-  );
-  call("resolve_delivery", {
-    id: uncertainManual,
-    message_id: "",
-    confirmed: true,
-  });
-  check(
-    String(
-      sql(
-        database,
-        prefix() +
-          `select status from public.email_deliveries where id='${uncertainManual}';`,
-      ),
-    ) === "failed",
-    "Owner can reconcile a prior manual unknown without re-sending it",
-  );
+      ) === "failed",
+      "Owner can reconcile a prior manual unknown without re-sending it",
+    );
+  } else {
+    check(
+      fails("approve_campaign", policy),
+      "Legacy campaign activation stays hard-disabled",
+    );
+    check(
+      call("claim_send", { id: randomUUID(), key_id: "test" }) === null,
+      "No background Gmail message can be claimed",
+    );
+  }
   sql(
     database,
     `insert into public.agent_jobs(organization_id,lead_id,kind,idempotency_key,status,input,attempts,created_by,created_at,started_at) select '${org}','${secondLead}','research_audit',gen_random_uuid()::text,'failed','{"ai_provider":"rules","ai_model":""}',1,'${owner}',${clock}-interval '1 day',${clock} from generate_series(1,24);`,

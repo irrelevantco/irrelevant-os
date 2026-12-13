@@ -47,6 +47,7 @@ export const TOOL_IDS = [
   "leads",
   "pipeline",
   "grow",
+  "playbook",
   "audits",
   "demand",
   "research",
@@ -205,6 +206,7 @@ export function defaultNavigation(
       "leads",
       "pipeline",
       "grow",
+      "playbook",
       "audits",
       "demand",
       "research",
@@ -229,6 +231,7 @@ export function defaultNavigation(
   const group = (id: ToolId): (typeof GROUP_IDS)[number] =>
     [
       "grow",
+      "playbook",
       "audits",
       "demand",
       "research",

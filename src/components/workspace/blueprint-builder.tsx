@@ -36,19 +36,37 @@ export function BlueprintBuilder({
 }) {
   const preset = workflow === "company" ? "service" : workflow;
   const [draft, setDraft] = useState<Blueprint>(
-    initial ?? {
-      identity: {
-        website: verifiedWebsite ?? "",
-        socials: [],
-        reviewed: false,
-      },
-      preset,
-      industry: preset === "service" ? "general" : preset,
-      goals: goalsForPreset(preset),
-      team_size: "solo",
-      tips: true,
-      navigation: defaultNavigation(goalsForPreset(preset), preset),
-    },
+    initial
+      ? {
+          ...initial,
+          navigation: {
+            ...initial.navigation,
+            items: initial.navigation.items.some((i) => i.id === "playbook")
+              ? initial.navigation.items
+              : [
+                  ...initial.navigation.items,
+                  {
+                    id: "playbook",
+                    visible: initial.goals.includes("growth"),
+                    pinned: false,
+                    group: "Growth",
+                  },
+                ],
+          },
+        }
+      : {
+          identity: {
+            website: verifiedWebsite ?? "",
+            socials: [],
+            reviewed: false,
+          },
+          preset,
+          industry: preset === "service" ? "general" : preset,
+          goals: goalsForPreset(preset),
+          team_size: "solo",
+          tips: true,
+          navigation: defaultNavigation(goalsForPreset(preset), preset),
+        },
   );
   const [customizing, setCustomizing] = useState(false);
   const [step, rawStep] = useState(0);

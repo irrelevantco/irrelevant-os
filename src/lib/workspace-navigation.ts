@@ -35,6 +35,7 @@ export const workspaceNavigation = [
     title: "Growth",
     items: [
       { href: "/dashboard/grow", label: "Grow", icon: Sparkles },
+      { href: "/dashboard/playbook", label: "Playbook", icon: NotebookPen },
       {
         href: "/dashboard/audits",
         label: "Business audits",
@@ -259,7 +260,20 @@ export const toolCatalog = [
   },
 ];
 export function configuredNavigation(config: NavigationConfig) {
-  const links = config.items
+  const items =
+    config.items.some((i) => i.id === "playbook") ||
+    !config.items.some((i) => i.id === "grow" && i.visible)
+      ? config.items
+      : [
+          ...config.items,
+          {
+            id: "playbook" as const,
+            visible: true,
+            pinned: false,
+            group: "Growth" as const,
+          },
+        ];
+  const links = items
     .filter(
       (i) => i.visible || ["overview", "settings", "workspace"].includes(i.id),
     )

@@ -1,3 +1,4 @@
+import { approvedPayloadHash } from "../../src/lib/acquisition/approval";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -428,6 +429,53 @@ check(
     0,
   "No active agreed appointments means zero meeting-backed value",
 );
+// The manual dispatcher now requires a verified runtime and exact-payload hash.
+await owner.rpc("google_connection", {
+  org,
+  payload: {
+    op: "save",
+    key_id: "primary",
+    email: "contact.irrelevantcollective@gmail.com",
+    sender_email: "contact.irrelevantcollective@gmail.com",
+    runtime: "web",
+    ciphertext: "synthetic-encrypted-payload-not-a-token",
+    scopes: [
+      "https://www.googleapis.com/auth/gmail.send",
+      "https://www.googleapis.com/auth/calendar.events.owned",
+    ],
+    last_verified_at: new Date().toISOString(),
+    token_expires_at: new Date(Date.now() + 3600000).toISOString(),
+  },
+});
+const exactHashes = new Map<string, string>();
+async function manualRpc(
+  name:
+    "approve_email_delivery" | "claim_email_delivery" | "finish_email_delivery",
+  args: { org: string; payload: Record<string, unknown> },
+) {
+  const payload = {
+    ...args.payload,
+    key_id: "primary",
+    runtime: "web",
+  } as Record<string, unknown>;
+  if (name === "approve_email_delivery") {
+    payload.sender_email = "contact.irrelevantcollective@gmail.com";
+    payload.approved_payload_hash = approvedPayloadHash({
+      organization_id: org,
+      lead_id: String(payload.lead_id),
+      sender_email: String(payload.sender_email),
+      to_email: String(payload.recipient),
+      subject: String(payload.subject),
+      body: String(payload.expected_body),
+    });
+  } else payload.approved_payload_hash = exactHashes.get(String(payload.id));
+  if (name === "finish_email_delivery" && !payload.message_id)
+    payload.status = "failed";
+  const result = await owner.rpc(name, { org: args.org, payload });
+  if (name === "approve_email_delivery" && result.data)
+    exactHashes.set(result.data.id, result.data.approved_payload_hash);
+  return result;
+}
 const points = PILLARS.map((pillar, i) => ({
   pillar,
   observation:
@@ -492,7 +540,7 @@ const approval = {
 check(
   Boolean(
     (
-      await owner.rpc("approve_email_delivery", {
+      await manualRpc("approve_email_delivery", {
         org,
         payload: { ...approval, recipient: "changed@example.test" },
       })
@@ -503,7 +551,7 @@ check(
 check(
   Boolean(
     (
-      await owner.rpc("approve_email_delivery", {
+      await manualRpc("approve_email_delivery", {
         org,
         payload: { ...approval, expected_body: "Changed footer" },
       })
@@ -511,7 +559,7 @@ check(
   ),
   "Body/footer changes invalidate approval",
 );
-const approved = await owner.rpc("approve_email_delivery", {
+const approved = await manualRpc("approve_email_delivery", {
   org,
   payload: approval,
 });
@@ -522,7 +570,7 @@ assert.equal(
 );
 check(Boolean(approved.data.id), "Exact saved message can be approved");
 check(
-  (await owner.rpc("approve_email_delivery", { org, payload: approval })).data
+  (await manualRpc("approve_email_delivery", { org, payload: approval })).data
     .id === approved.data.id,
   "Repeated approval uses one delivery record",
 );
@@ -535,7 +583,7 @@ await owner.rpc("save_outreach_draft", {
 check(
   Boolean(
     (
-      await owner.rpc("claim_email_delivery", {
+      await manualRpc("claim_email_delivery", {
         org,
         payload: { id: approved.data.id },
       })
@@ -547,7 +595,7 @@ for (let i = 0; i < 6; i++) {
   draft = (
     await owner.from("outreach_drafts").select("*").eq("lead_id", lead).single()
   ).data!;
-  const a = await owner.rpc("approve_email_delivery", {
+  const a = await manualRpc("approve_email_delivery", {
     org,
     payload: {
       ...approval,
@@ -562,7 +610,7 @@ for (let i = 0; i < 6; i++) {
     },
   });
   assert.equal(a.error, null);
-  const claim = await owner.rpc("claim_email_delivery", {
+  const claim = await manualRpc("claim_email_delivery", {
     org,
     payload: { id: a.data.id },
   });
@@ -579,14 +627,14 @@ for (let i = 0; i < 6; i++) {
   );
   check(
     (
-      await owner.rpc("claim_email_delivery", {
+      await manualRpc("claim_email_delivery", {
         org,
         payload: { id: a.data.id },
       })
     ).data === null,
     "A claimed message is never claimed twice",
   );
-  await owner.rpc("finish_email_delivery", {
+  await manualRpc("finish_email_delivery", {
     org,
     payload: {
       id: a.data.id,
@@ -605,9 +653,9 @@ check(
       .from("email_deliveries")
       .select("status")
       .eq("organization_id", org)
-      .eq("status", "unknown")
+      .eq("status", "failed")
   ).data?.length === 1,
-  "Uncertain outcome remains unknown, never retried",
+  "Definitive rejected attempt stays recorded; uncertainty is covered by Slice 2 tests",
 );
 check(
   (

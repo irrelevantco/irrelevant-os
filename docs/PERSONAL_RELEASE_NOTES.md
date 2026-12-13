@@ -1,3 +1,17 @@
+# 0.8.1 — Verified Gmail and daily Playbook
+
+Google Connections now shows the verified sender, current web/desktop runtime and token health, with an explicit Verify Connection action. Desktop loopback consent stays separate from the hosted web callback. Existing Google credentials remain encrypted and need explicit verification.
+
+Each Gmail message requires human approval of its exact saved recipient, subject, body and sender. Saved edits invalidate old approval; suppressed recipients are blocked. Uncertain sends are recorded for manual review and never automatically retried. Confirmed sends set the next Monday–Friday call follow-up in New York time. Legacy campaigns remain disabled.
+
+Growth → Playbook contains Morning 25 Drafts and Follow-Up Calls. Review/edit three audit points and a free 15-minute Spotlight pitch, save, verify sources, then approve/send one message. Call cards include large phone links, reversible daily check-offs and explicit call outcomes. No Spotlight video is created before agreement.
+
+Local preparation requires the bundled Windows runtime, an installed selected Ollama model, and the app open on the PC. The hosted phone app reviews saved results and call tasks; it does not reach PC localhost. The batch button queues up to 25 eligible uncontacted businesses with websites; it does not send mail or schedule unattended morning work.
+
+Apply the four additive Slice 1–3 migrations to your existing backend before using the updated app. Do not reset or reimport the CRM. Google consent, real-model GPU performance and a controlled live-email test still require operator validation. Existing hosting costs and API billing settings are unchanged.
+
+---
+
 # 0.7.5 — Guided paths and readable glass
 
 Open **Workflows** in the sidebar. Choose Grow, Create content, Company, Business review or Workspace setup. Each branch has three to five existing steps; the task path provides Previous, Next and a way back. Navigation does not save or approve work. Save or confirm in the tool before continuing.
