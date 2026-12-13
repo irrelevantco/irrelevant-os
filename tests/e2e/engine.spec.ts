@@ -40,7 +40,13 @@ test("engine controls, inactive campaign and private inventory report", async ({
       name: "Approve seven-day automatic campaign",
       exact: true,
     }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", {
+      name: "Manual email approval only",
+      exact: true,
+    }),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: "Save local engine controls", exact: true })
     .click();

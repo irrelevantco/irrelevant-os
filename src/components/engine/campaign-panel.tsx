@@ -22,6 +22,12 @@ export function CampaignPanel({
           Legacy campaigns are disabled. Review and approve each saved
           recipient, subject, message and sender in Outreach drafts.
         </p>
+        <Link
+          href="/dashboard/playbook"
+          className="mt-4 inline-flex min-h-12 items-center text-primary underline"
+        >
+          Open daily Playbook
+        </Link>
       </Card>
     );
   return (

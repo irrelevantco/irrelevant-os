@@ -32,9 +32,9 @@ export const ASSISTANT_TASKS = [
   },
   {
     id: "campaign",
-    label: "Approve an email campaign",
+    label: "Review email approval",
     prompt:
-      "Review the full templates, sender, examples and limits before authorizing a seven-day campaign.",
+      "Review the exact saved message and verified sender. Approve and send one email at a time; automatic campaigns stay disabled.",
   },
   {
     id: "meetings",

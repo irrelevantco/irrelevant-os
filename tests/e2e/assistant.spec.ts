@@ -47,14 +47,23 @@ test("guided choices expose real controls and retain selected timing", async ({
   await expect(page.getByLabel("Check queued work")).toHaveValue("15");
   await expect(page.getByLabel("Automation starts · Eastern")).toHaveValue("9");
   await page
-    .getByRole("button", { name: "Approve an email campaign", exact: true })
+    .getByRole("button", { name: "Review email approval", exact: true })
     .click();
   await expect(
     page.getByRole("button", {
       name: "Approve seven-day automatic campaign",
       exact: true,
     }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", {
+      name: "Manual email approval only",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Open daily Playbook", exact: true }),
+  ).toHaveAttribute("href", "/dashboard/playbook");
   await page
     .getByRole("button", { name: "Import or convert files", exact: true })
     .click();
