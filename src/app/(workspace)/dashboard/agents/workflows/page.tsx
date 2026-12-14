@@ -172,6 +172,20 @@ export default async function Agent({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Controls",
+            detail: "Review tasks and proposals",
+            action: "View controls",
+            href: "#page-tools",
+          },
+          {
+            label: "Agent",
+            detail: "Ask about your workspace",
+            action: "Open Agent",
+            href: "/dashboard/agents",
+          },
+        ]}
         eyebrow="Your workspace / Guided operations"
         title="Workflow controls"
         description="Existing preparation, research, import and approval controls. These forms keep their original authorization checks."

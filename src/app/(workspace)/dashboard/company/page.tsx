@@ -53,6 +53,34 @@ export default async function CompanyPage({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "People",
+            detail: "Create a team member’s record",
+            action: "Add employee",
+            href: "#people",
+          },
+          {
+            label: "Shifts",
+            detail: "Plan time for your team",
+            action: "Plan shift",
+            href: "#schedule",
+          },
+          {
+            label: "Directory",
+            count: employees.length,
+            detail: "Employee records shown",
+            action: "Browse team",
+            href: "#directory",
+          },
+          {
+            label: "Schedule",
+            count: shifts.data?.length,
+            detail: "Recent shifts shown",
+            action: "View schedule",
+            href: "#shift-list",
+          },
+        ]}
         eyebrow="Company / People and time"
         title="Keep the team moving."
         description="Private employee records and planned shifts. All times are Eastern."
@@ -83,7 +111,7 @@ export default async function CompanyPage({
           </a>
         </Card>
       </div>
-      <Card className="mt-6 p-6">
+      <Card id="directory" className="mt-6 p-6">
         <h2 className="mb-4 text-xl font-semibold">
           People · first {employees.length} / up to 200
         </h2>
@@ -105,7 +133,7 @@ export default async function CompanyPage({
           ))
         )}
       </Card>
-      <Card className="mt-6 p-6">
+      <Card id="shift-list" className="mt-6 p-6">
         <h2 className="mb-4 text-xl font-semibold">
           Latest 100 planned shifts
         </h2>

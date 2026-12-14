@@ -15,9 +15,16 @@ export function AgentComposer({ dock = false }: { dock?: boolean }) {
   const agent = useAgent();
   const [focused, setFocused] = useState(false);
   const query = useSearchParams();
-  const [settings, setSettings] = useState(
-    () => !dock && query.get("panel") === "settings",
-  );
+  const [settings, setSettings] = useState(false);
+  const linkedSettings = !dock && query.get("panel") === "settings";
+  function closeSettings() {
+    setSettings(false);
+    if (linkedSettings) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("panel");
+      window.history.replaceState(null, "", url);
+    }
+  }
   const [expressive] = useExpressiveInput();
   const provider = agent.state?.settings.provider;
   useEffect(() => {
@@ -154,7 +161,10 @@ export function AgentComposer({ dock = false }: { dock?: boolean }) {
           {agent.busy ? agent.status : "Review proposals before running work"}
         </span>
       </div>
-      <AgentSettings open={settings} onClose={() => setSettings(false)} />
+      <AgentSettings
+        open={settings || linkedSettings}
+        onClose={closeSettings}
+      />
     </div>
   );
 }
@@ -209,7 +219,8 @@ export function AgentDock() {
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
-  if (["/agent", "/dashboard/agent", "/dashboard/agents"].includes(pathname)) return null;
+  if (["/agent", "/dashboard/agent", "/dashboard/agents"].includes(pathname))
+    return null;
   const close = () => {
     setOpenedOn(null);
     launcher.current?.focus({ preventScroll: true });

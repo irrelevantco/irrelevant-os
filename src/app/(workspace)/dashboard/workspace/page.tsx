@@ -31,20 +31,23 @@ export default async function WorkspaceSetup({
       <PageHeading
         eyebrow="Workspace / Guided setup"
         title="Make this your studio."
-        description="Choose how you work. Your existing records stay in their own tools."
       />
-      <Link
-        href={
-          settings.workflow === "creator" ? "/dashboard/creator" : "/dashboard"
-        }
-        className="mb-5 inline-flex min-h-11 items-center text-sm text-muted-foreground underline"
-      >
-        Set up later
-      </Link>
       <div className={welcome ? "mx-auto grid max-w-6xl gap-6" : "grid gap-6"}>
         <div>
           {role === "owner" ? (
             <BlueprintBuilder
+              afterHero={
+                <Link
+                  href={
+                    settings.workflow === "creator"
+                      ? "/dashboard/creator"
+                      : "/dashboard"
+                  }
+                  className="mb-5 inline-flex min-h-11 items-center text-sm text-muted-foreground underline"
+                >
+                  Set up later
+                </Link>
+              }
               verifiedWebsite={
                 verifiedSite ? `https://${verifiedSite.domain}/` : undefined
               }
@@ -55,7 +58,20 @@ export default async function WorkspaceSetup({
               workflow={settings.workflow}
             />
           ) : (
-            <p>Only the owner can change workspace setup.</p>
+            <>
+              {" "}
+              <Link
+                href={
+                  settings.workflow === "creator"
+                    ? "/dashboard/creator"
+                    : "/dashboard"
+                }
+                className="mb-5 inline-flex min-h-11 items-center text-sm text-muted-foreground underline"
+              >
+                Set up later
+              </Link>
+              <p>Only the owner can change workspace setup.</p>
+            </>
           )}
         </div>
         {!welcome && (

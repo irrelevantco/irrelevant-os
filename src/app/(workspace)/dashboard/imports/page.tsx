@@ -21,6 +21,20 @@ export default async function Imports() {
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Imports",
+            detail: "Review your source before adding leads",
+            action: "Open imports",
+            href: "#page-tools",
+          },
+          {
+            label: "Convert",
+            detail: "Prepare your source data",
+            action: "Open Convert",
+            href: "/dashboard/converter",
+          },
+        ]}
         eyebrow="Acquisition / Imports"
         title="Start with a considered list."
         description="Preview your data, preserve its context, and bring good-fit prospects into your organization."

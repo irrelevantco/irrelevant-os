@@ -19,6 +19,20 @@ export default async function NewAudit({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Assessment",
+            detail: "Document the business as it is",
+            action: "Start assessment",
+            href: "#page-tools",
+          },
+          {
+            label: "Audits",
+            detail: "Review your audit list",
+            action: "Open Audits",
+            href: "/dashboard/audits",
+          },
+        ]}
         eyebrow="Independent Business Audit"
         title={lead.business.name}
         description="Assess revenue, expenses, workforce, operations, and ownership. Starting an audit makes no claims about this business."

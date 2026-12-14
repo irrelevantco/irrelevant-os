@@ -95,6 +95,20 @@ export default async function Engine() {
     <>
       <EngineRefresh />
       <PageHeading
+        chapters={[
+          {
+            label: "Acquisition",
+            detail: "Review your territory and limits",
+            action: "View controls",
+            href: "#page-tools",
+          },
+          {
+            label: "Activity",
+            detail: "Check recent operations",
+            action: "Open Activity",
+            href: "/dashboard/activity",
+          },
+        ]}
         eyebrow="Acquisition / Local engine"
         title="A considered path to more clients."
         description="Discover businesses, research public evidence, review the three pillars, and optionally authorize a bounded automatic campaign. Goals and estimates are distinct from actual replies, agreed meetings and signed work."

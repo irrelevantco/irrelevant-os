@@ -23,6 +23,20 @@ export default async function ActivityPage({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Activity",
+            detail: "Review recent workspace changes",
+            action: "View activity",
+            href: "#page-tools",
+          },
+          {
+            label: "Settings",
+            detail: "Manage your workspace",
+            action: "Open Settings",
+            href: "/dashboard/settings",
+          },
+        ]}
         eyebrow="Workspace / History"
         title="Every move, accounted for."
         description="An append-only record of organization, business, lead, and note changes."

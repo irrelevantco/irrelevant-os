@@ -27,6 +27,27 @@ export default async function Workflows({
   return (
     <div className="directive-workflows">
       <PageHeading
+        chapters={
+          selected
+            ? selected.steps.map((step, i) => ({
+                label: step.title,
+                detail: step.detail,
+                href: workflowHref(step.href, selected.id, i),
+                action: "Open step",
+              }))
+            : branches
+                .filter(
+                  (b) =>
+                    role === "owner" ||
+                    !WORKFLOWS.find((w) => w.id === b.id)?.owner,
+                )
+                .map((b) => ({
+                  label: b.title,
+                  detail: WORKFLOWS.find((w) => w.id === b.id)!.description,
+                  href: "/dashboard/workflows?flow=" + b.id,
+                  action: "Open workflow",
+                }))
+        }
         eyebrow="Your workspace / One step at a time"
         title={selected ? selected.title : "Workflows"}
         description={

@@ -119,6 +119,20 @@ export default async function Preparation({
         ← Outreach preparation
       </Link>
       <PageHeading
+        chapters={[
+          {
+            label: "Draft",
+            detail: "Write a sourced introduction",
+            action: "Review draft",
+            href: "#outreach-draft",
+          },
+          {
+            label: "Outreach",
+            detail: "Browse other businesses",
+            action: "Open Outreach",
+            href: "/dashboard/outreach",
+          },
+        ]}
         eyebrow="Outreach / Exact-message approval"
         title={lead.business.name}
         description="Write a sourced introduction, save it, then review delivery separately."

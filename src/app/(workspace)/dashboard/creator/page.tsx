@@ -17,6 +17,20 @@ export default async function Creator() {
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Profile",
+            detail: "Define your creative direction",
+            action: "Open profile",
+            href: "#page-tools",
+          },
+          {
+            label: "Studio",
+            detail: "Work on a new project",
+            action: "Open Studio",
+            href: "/dashboard/studio",
+          },
+        ]}
         eyebrow="iRRELEVANT Creator / Private foundation"
         title="Build an independent career."
         description="Your professional identity, current work and next milestone. Use the existing CRM for brand research and approved outreach."

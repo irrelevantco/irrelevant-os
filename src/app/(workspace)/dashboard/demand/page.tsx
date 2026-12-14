@@ -26,6 +26,20 @@ export default async function Demand({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Demand",
+            detail: "Review reported business needs",
+            action: "View demand",
+            href: "#page-tools",
+          },
+          {
+            label: "Audits",
+            detail: "Explore business assessments",
+            action: "Open Audits",
+            href: "/dashboard/audits",
+          },
+        ]}
         eyebrow="iRRELEVANT Intelligence / Market validation"
         title="Build from reported need."
         description="Structured, business-reported problems linked to CRM records. Unknown budgets stay unknown; research hypotheses are not customer demand."

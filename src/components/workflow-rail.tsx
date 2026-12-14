@@ -1,11 +1,26 @@
 "use client";
+import { createContext, useContext, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Route } from "lucide-react";
 import { workflowHref, workflowRoute } from "@/lib/workflows";
-export function WorkflowRail({ owner }: { owner: boolean }) {
+const OwnerContext = createContext<boolean | null>(null);
+export function WorkflowProvider({
+  owner,
+  children,
+}: {
+  owner: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <OwnerContext.Provider value={owner}>{children}</OwnerContext.Provider>
+  );
+}
+export function WorkflowRail() {
+  const owner = useContext(OwnerContext);
   const path = usePathname();
   const query = useSearchParams();
+  if (owner === null) return null;
   const route = workflowRoute(
     path,
     new URLSearchParams(query.toString()),

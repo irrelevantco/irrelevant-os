@@ -46,6 +46,27 @@ export default async function Leads({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Leads",
+            count,
+            detail: "Businesses matching your filters",
+            action: "Search leads",
+            href: "#lead-search",
+          },
+          {
+            label: "Add",
+            detail: "Record a new business",
+            action: "Start a record",
+            href: "/dashboard/leads/new",
+          },
+          {
+            label: "Pipeline",
+            detail: "See progress by stage",
+            action: "Open board",
+            href: "/dashboard/pipeline",
+          },
+        ]}
         eyebrow="Acquisition / Relationships"
         title="Good fits. Real potential."
         description="Build a considered pipeline, with the context to move each opportunity forward."

@@ -66,6 +66,20 @@ export default async function Agents() {
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Preparation",
+            detail: "Check your preparation settings",
+            action: "Open controls",
+            href: "#page-tools",
+          },
+          {
+            label: "Connections",
+            detail: "Check connected services",
+            action: "Open Connections",
+            href: "/dashboard/connections",
+          },
+        ]}
         eyebrow="Operations / Controlled preparation"
         title="Work worth approving."
         description="Research plans, evidence-based introductions, follow-up drafts and optional provider discovery. Nothing sends email, publishes content or changes billing."

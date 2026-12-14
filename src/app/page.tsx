@@ -1,10 +1,12 @@
+import { Tide } from "@/components/workspace/tide";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 export default function Home() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen surface-canvas isolate">
+      <Tide />
       <header className="mx-auto flex max-w-7xl items-center justify-between border-b border-border px-6 py-6 sm:px-12">
         <Brand />
         <Button asChild variant="outline">
@@ -15,13 +17,13 @@ export default function Home() {
         </Button>
       </header>
       <main id="main" className="mx-auto max-w-7xl px-6 sm:px-12">
-        <div className="grid gap-12 py-24 lg:grid-cols-[1.5fr_1fr] lg:py-36">
+        <div className="landing-hero grid gap-8 my-10 p-6 sm:p-12 lg:grid-cols-[1.5fr_1fr] lg:py-24">
           <div>
             <p className="eyebrow mb-8 flex items-center gap-3 text-primary">
               <span className="h-px w-8 bg-primary" />
               iRRELEVANT CO / Operating system
             </p>
-            <h1 className="editorial text-7xl leading-[.95] sm:text-8xl lg:text-[112px]">
+            <h1 className="editorial text-[clamp(42px,12vw,72px)] leading-[.95] sm:text-8xl lg:text-[112px]">
               Build your
               <br />
               <span className="italic text-primary">position.</span>
@@ -74,7 +76,7 @@ export default function Home() {
               "A foundation for durable client relationships and sustainable growth.",
             ],
           ].map(([n, title, body]) => (
-            <div key={n}>
+            <div className="landing-step" key={n}>
               <span className="eyebrow text-primary">{n} /</span>
               <h2 className="mt-4 text-xl tracking-tight">{title}</h2>
               <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">

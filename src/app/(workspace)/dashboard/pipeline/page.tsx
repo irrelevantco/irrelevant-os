@@ -31,8 +31,18 @@ export default async function Pipeline({
       <PageHeading
         eyebrow="Acquisition / Pipeline"
         title="Progress, in perspective."
-        description="Stages run top to bottom. Expand a stage, search, or jump straight to the work that matters."
-        action={
+      />
+      {params.removed === "1" && (
+        <p role="status" className="mb-5 text-sm text-primary">
+          Lead moved to Trash. Queued work was cancelled.{" "}
+          <Link className="underline" href="/dashboard/leads/trash">
+            View Trash
+          </Link>
+        </p>
+      )}
+      <PipelineBoard
+        key={`${initial.total}:${initial.groups.map((g) => g.leads[0]?.updated_at).join(":")}`}
+        tools={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline">
               <Link href="/dashboard/leads">
@@ -56,17 +66,6 @@ export default async function Pipeline({
             </Button>
           </div>
         }
-      />
-      {params.removed === "1" && (
-        <p role="status" className="mb-5 text-sm text-primary">
-          Lead moved to Trash. Queued work was cancelled.{" "}
-          <Link className="underline" href="/dashboard/leads/trash">
-            View Trash
-          </Link>
-        </p>
-      )}
-      <PipelineBoard
-        key={`${initial.total}:${initial.groups.map((g) => g.leads[0]?.updated_at).join(":")}`}
         initial={initial}
         canDelete={canDelete}
       />

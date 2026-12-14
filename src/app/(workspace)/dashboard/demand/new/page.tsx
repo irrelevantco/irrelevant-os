@@ -20,6 +20,20 @@ export default async function NewPain({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Interview",
+            detail: "Capture a reported need",
+            action: "Enter details",
+            href: "#page-tools",
+          },
+          {
+            label: "Demand",
+            detail: "Explore existing interviews",
+            action: "Open Demand",
+            href: "/dashboard/demand",
+          },
+        ]}
         eyebrow="Market validation / New interaction"
         title={lead.business.name}
         description="Record what the business actually reported. Inclusion in aggregated demand counts is optional and requires its authorization."

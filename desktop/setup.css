@@ -1,8 +1,8 @@
 :root {
   color-scheme: dark;
-  font-family: Arial, sans-serif;
-  background: #101110;
-  color: #eeeee7;
+  font-family: Inter, "Segoe UI", sans-serif;
+  background: #0d0e0d;
+  color: #f4f4f5;
 }
 * {
   box-sizing: border-box;
@@ -18,12 +18,12 @@ main {
 .eyebrow {
   font-size: 11px;
   letter-spacing: 0.18em;
-  color: #d6f55b;
+  color: #d9f99d;
 }
 h1 {
-  font-family: Georgia, serif;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
   font-size: 48px;
-  font-weight: 400;
+  font-weight: 700;
 }
 p {
   color: #b0b3a8;
@@ -45,15 +45,15 @@ textarea {
   border-radius: 6px;
   background: #1a1c17;
   padding: 12px;
-  color: #eeeee7;
+  color: #f4f4f5;
   font: inherit;
 }
 button {
   margin-top: 22px;
   border: 0;
   border-radius: 6px;
-  background: #d6f55b;
-  color: #101110;
+  background: #d9f99d;
+  color: #0d0e0d;
   padding: 12px 20px;
   font-weight: 600;
   cursor: pointer;
@@ -65,14 +65,14 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #d6f55b;
+  outline: 2px solid #d9f99d;
   outline-offset: 3px;
 }
 .hint {
   font-size: 12px;
 }
 #status {
-  color: #d6f55b;
+  color: #d9f99d;
   overflow-wrap: anywhere;
 }
 [hidden] {
@@ -81,7 +81,7 @@ textarea:focus-visible {
 main {
   border: 1px solid #ffffff19;
   border-radius: 28px;
-  background: linear-gradient(145deg, #ffffff05, transparent), #151b17;
+  background: radial-gradient(ellipse 48% 70px at 50% -32px, #d9f99dbb, rgba(46,111,64,.3) 65%, transparent), #141614;
   margin: 4vh auto;
   box-shadow:
     inset 0 1px #ffffff10,
@@ -93,13 +93,13 @@ textarea {
   border-radius: 14px;
 }
 button {
-  min-height: 44px;
+  min-height: 48px;
   border-radius: 999px;
 }
 #use-hosted {
-  background: #d6f55b12;
-  color: #d6f55b;
-  border: 1px solid #d6f55b55;
+  background: #d9f99d12;
+  color: #d9f99d;
+  border: 1px solid #d9f99d55;
 }
 @media (max-width: 640px) {
   main {
@@ -113,3 +113,6 @@ button {
 html.windows-overlay::before{content:"";display:block;position:fixed;inset:0 0 auto;height:40px;background:#0D0E0D;-webkit-app-region:drag;z-index:99}
 html.windows-overlay body{padding-top:56px}
 button,input,select,textarea,a{-webkit-app-region:no-drag}
+
+.eyebrow, label, .hint, button, input, textarea, select {font-size:16px}
+input,textarea,select {min-height:48px}

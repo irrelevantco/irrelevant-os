@@ -53,6 +53,20 @@ export default async function Operations({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Records",
+            detail: "Manage company records",
+            action: "Open records",
+            href: "#page-tools",
+          },
+          {
+            label: "Company",
+            detail: "Plan people and shifts",
+            action: "Open Company",
+            href: "/dashboard/company",
+          },
+        ]}
         eyebrow="Company / Daily work"
         title={titles[kind]}
         description="Your company's operational records, separate from its sales pipeline."

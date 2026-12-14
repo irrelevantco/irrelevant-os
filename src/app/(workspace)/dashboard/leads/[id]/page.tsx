@@ -82,6 +82,20 @@ export default async function LeadDetail({
         All leads
       </Link>
       <PageHeading
+        chapters={[
+          {
+            label: "Business",
+            detail: "Review the record and next action",
+            action: "Open record",
+            href: "#page-tools",
+          },
+          {
+            label: "Pipeline",
+            detail: "Check the wider pipeline",
+            action: "Open Pipeline",
+            href: "/dashboard/pipeline",
+          },
+        ]}
         eyebrow={`${b.industry} / ${b.location}`}
         title={b.name}
         description={`Added ${dateTime(lead.created_at)} · Source: ${b.source_type}`}

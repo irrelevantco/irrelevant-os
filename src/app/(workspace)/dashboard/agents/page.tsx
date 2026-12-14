@@ -1,3 +1,4 @@
+import { Recap } from "@/components/workspace/recap";
 import { requireContext } from "@/lib/context";
 import { AgentWorkspace } from "@/components/chat/workspace";
 import { redirect } from "next/navigation";
@@ -22,5 +23,33 @@ export default async function Agent({
         operational actions.
       </p>
     );
-  return <AgentWorkspace />;
+  return (
+    <>
+      <Recap
+        chapters={[
+          {
+            label: "iR Agent",
+            detail: "Ask about your workspace",
+            href: "#agent-chat",
+            action: "Open conversation",
+          },
+          {
+            label: "Workflows",
+            detail: "Review guided tasks",
+            href: "/dashboard/agents/workflows",
+            action: "View controls",
+          },
+          {
+            label: "Models",
+            detail: "Manage your connections",
+            href: "/dashboard/agents?panel=settings",
+            action: "Open settings",
+          },
+        ]}
+      />
+      <div id="agent-chat">
+        <AgentWorkspace />
+      </div>
+    </>
+  );
 }

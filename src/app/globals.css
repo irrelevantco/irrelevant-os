@@ -3271,3 +3271,97 @@ dialog.liquid-screen {
 .liquid-mark::after {
   --wave: translate(9%, 35%) rotate(159deg);
 }
+
+/* Walkthroughs share the Command center material, including inside specialist tools. */
+:root {
+  --air-band: radial-gradient(ellipse 48% 46px at 50% -24px, #d9f99d91, rgba(46,111,64,.28) 56%, transparent);
+  --task-surface: var(--air-band), linear-gradient(125deg, #ffffff04, transparent 50%), var(--glass);
+}
+.walkthrough-heading h1 {
+  font: 700 clamp(23px, 3vw, 34px)/1.2 var(--font-display);
+  letter-spacing: -.04em;
+}
+.walkthrough-heading .eyebrow, .walkthrough-intro { color: #b3b9b0; }
+.walkthrough-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.walkthrough-intro:empty { margin:0; }
+.walkthrough-intro p { max-width: 65ch; line-height: 1.55; }
+.walkthrough .reply-space { background: transparent; padding: 0; }
+.walkthrough .playbook { max-width: none; }
+.walkthrough .pb-brief { margin-bottom: 20px; }
+.workspace-shell main :is([data-slot="card"],.workspace-disclosure,.pb-panel,.pb-brief > div,.pb-call,.reply-space article,.reply-space aside,.warm-grid > div,.workflow-choice,.workflow-step-link,.ir-chat-welcome,.ir-chat-messages,details[data-stage],.workspace-setup-stage,.setup-preview,#studio-setup,.directive-ui,.bg-card),
+.auth-frame .auth-card, body > main [data-slot="card"], .grid-paper {
+  background: var(--task-surface);
+  border: 1px solid #ffffff1a;
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 #ffffff10, 0 12px 36px #0002;
+}
+.workspace-shell main :is(.workflow-choice,.workflow-step-link,[data-slot="card"]):focus-within {
+  border-color: #d9f99d55;
+}
+.workspace-shell main :is(.workflow-choice,.workflow-step-link):hover {
+  border-color: #d9f99d55;
+}
+.workspace-shell main :is(.pb-brief > div,.reply-space aside,.pb-call,.workspace-setup-stage) {
+  background-color: var(--card);
+}
+.workspace-shell main :is(.pb-button,.reply-space button,.reply-space nav a,.directive-ui button,.workflow-bubble,button.bg-primary,[data-slot="button"].bg-primary),
+.auth-card :is(.google-primary,.studio-button,.magic-form button,.auth-switch,.auth-switch button) {border-radius:999px}
+.workspace-shell main :is(.pb-primary,.reply-space .primary,.directive-ui button.primary) {
+  background:var(--primary);
+  color:var(--background) !important;
+}
+.workspace-shell main :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select) {border-radius:14px}
+.workspace-shell main :is(.recap-panel,.recap-tabs) {box-shadow: inset 0 1px #ffffff09, 0 16px 40px #0002}
+.recap-panel h2:only-of-type:not(:has(+ strong)) {font-size:clamp(36px,9cqw,100px);text-wrap:balance}
+.recap-panel h2 {text-wrap:balance}
+.recap-panel p {text-wrap:balance}
+.recap-panel .step-transition {min-width:0}
+.recap-panel > [aria-live] {min-width:0;max-width:100%}
+.recap-tabs {overscroll-behavior-x: contain}
+.recap-tools {z-index:1}
+.recap-tools button:focus-visible,.recap-panel a:focus-visible,.recap-tabs button:focus-visible {outline-offset:2px}
+#page-tools,#reply-work,#pb-prepare,#customize,#studio-setup,main [id^="prospect-"] {scroll-margin-block:24px}
+.auth-frame {isolation:isolate}
+@media (max-width:767px) {
+  .walkthrough-heading .eyebrow {display:none}
+  .walkthrough .pb-brief > div {padding:16px}
+  .walkthrough .pb-brief h2 {overflow-wrap:anywhere}
+  .recap[data-mode=playbook] .recap-tabs {padding-right:5px;mask-image:none}
+  .recap[data-mode=playbook] .recap-tabs button {padding-inline:9px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tide span::before,.tide span::after {animation: air-drift 18s ease-in-out infinite alternate}
+  .tide span::after {animation-delay:-12s;animation-direction:alternate-reverse}
+}
+@keyframes air-drift {
+  from {transform:var(--tilt) translateX(-3%) scale(1)}
+  to {transform:var(--tilt) translateX(5%) scale(1.14,1.06)}
+}
+.tide span::before {--tilt:rotate(-27deg)}
+.tide span::after {--tilt:rotate(155deg)}
+@media (prefers-contrast:more),(prefers-reduced-transparency:reduce) {
+  :root {--task-surface:var(--card)}
+  .tide,.chapter-drift {display:none}
+}
+.landing-hero,.landing-step {
+  min-width:0;
+  border:1px solid #ffffff21;
+  border-radius:32px;
+  background:var(--task-surface);
+}
+.landing-hero {
+  background: radial-gradient(ellipse 45% 100px at 50% -46px, #d9f99dbb, rgba(46,111,64,.36) 58%, transparent),
+    radial-gradient(ellipse 45% 100px at 50% calc(100% + 46px), #d9f99dbb, rgba(46,111,64,.36) 58%, transparent),var(--background);
+}
+.landing-step {padding:24px}
+@media(max-width:430px){
+  .landing-hero .grid-paper {display:none}
+  .landing-hero {padding-block:48px}
+}

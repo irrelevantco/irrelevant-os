@@ -33,6 +33,20 @@ export default async function Research({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Research",
+            detail: "Find the next business to verify",
+            action: "View queue",
+            href: "#page-tools",
+          },
+          {
+            label: "Drafts",
+            detail: "Prepare a sourced introduction",
+            action: "Open Drafts",
+            href: "/dashboard/outreach",
+          },
+        ]}
         eyebrow="Acquisition / Research"
         title="Evidence before assumptions."
         description="A priorities first, then B and C. These are supplied research priorities—not qualification scores, confirmed budgets, or evidence of digital weaknesses."

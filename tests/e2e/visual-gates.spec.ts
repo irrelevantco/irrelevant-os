@@ -13,6 +13,7 @@ async function snapshot(page: Page, name: string) {
   });
   await page.screenshot({
     path: test.info().outputPath(name + ".png"),
+    caret: "initial",
     animations: "disabled",
     style: "nextjs-portal{display:none!important}",
   });
@@ -262,4 +263,154 @@ test("V2 depth, keyboard, dock and scroll surfaces", async ({ page }) => {
       await snapshot(page, selector.split(" ")[0].slice(1) + "-" + size.width);
     }
   }
+});
+
+test("V3A shared walkthroughs, steps and responsive surfaces", async ({
+  page,
+}) => {
+  test.setTimeout(420000);
+  await signIn(page, true);
+  const routes = [
+    "",
+    "playbook",
+    "replies",
+    "leads",
+    "pipeline",
+    "grow",
+    "company",
+    "workspace",
+    "studio",
+    "outreach",
+    "connections",
+    "leads/new",
+    "settings",
+    "workflows",
+    "agents",
+    "activity",
+    "audits",
+    "converter",
+    "creator",
+    "demand",
+    "engine",
+    "imports",
+    "operations",
+    "research",
+    "schedule",
+    "leads/trash",
+    "agents/advanced",
+    "agents/workflows",
+  ];
+  for (const route of routes)
+    await test.step(route || "home", async () => {
+      await page.goto("/dashboard" + (route ? "/" + route : ""));
+      const hero = page.locator(".recap");
+      await expect(hero).toBeVisible();
+      const tabs = hero.getByRole("tab");
+      const total = await tabs.count();
+      expect(total).toBeGreaterThan(1);
+      for (const size of sizes) {
+        await page.setViewportSize(size);
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          window.scrollTo(0, 0);
+        });
+        await expect(hero.locator(".recap-panel")).toBeVisible();
+        await expect(hero.locator(".recap-tools span")).toHaveText(
+          "iR / 01 of " + String(total).padStart(2, "0"),
+        );
+        await snapshot(
+          page,
+          (route.replaceAll("/", "-") || "home") + "-" + size.width,
+        );
+        expect
+          .soft(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth - innerWidth,
+            ),
+            route + size.width,
+          )
+          .toBeLessThanOrEqual(1);
+        expect
+          .soft(
+            await hero
+              .locator("button,a")
+              .evaluateAll((items) =>
+                items.every(
+                  (el) =>
+                    el.getBoundingClientRect().height >= 48 &&
+                    parseFloat(getComputedStyle(el).fontSize) >= 16,
+                ),
+              ),
+            route,
+          )
+          .toBe(true);
+      }
+      const panel = hero.locator(".recap-panel");
+      const link = panel.getByRole("link");
+      const href = await link.getAttribute("href");
+      if (href?.startsWith("#"))
+        await expect.soft(page.locator(href)).toHaveCount(1, { timeout: 1500 });
+      if (route === "leads/new") {
+        await link.click();
+        await expect(
+          page.getByLabel("Business name", { exact: true }),
+        ).toBeFocused();
+      }
+      if (
+        ![
+          "",
+          "playbook",
+          "replies",
+          "workspace",
+          "studio",
+          "pipeline",
+          "grow",
+        ].includes(route)
+      )
+        return;
+      await hero.getByLabel("Next highlight").click();
+      await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+      await expect(hero.locator(".step-transition")).toHaveAttribute(
+        "data-direction",
+        "forward",
+      );
+      if (route === "playbook")
+        await expect(page.locator("#pb-panel-calls")).toBeVisible();
+      if (route === "replies") await expect(page).toHaveURL(/view=unmatched/);
+      await hero.getByLabel("Previous highlight").click();
+      await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+      await expect(hero.locator(".step-transition")).toHaveAttribute(
+        "data-direction",
+        "backward",
+      );
+      await tabs.first().press("ArrowRight");
+      await expect(tabs.nth(1)).toBeFocused();
+      await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+      await tabs.first().click();
+      await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await panel.dispatchEvent("touchstart", {
+        touches: [{ identifier: 0, clientX: 285, clientY: 320 }],
+      });
+      await panel.dispatchEvent("touchend", {
+        changedTouches: [{ identifier: 0, clientX: 60, clientY: 310 }],
+      });
+      await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+      await expect(hero.locator(".recap-light")).toHaveCSS(
+        "animation-name",
+        "none",
+      );
+      await expect(hero.locator(".step-transition")).toHaveCSS(
+        "transform",
+        "none",
+      );
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      if (route === "pipeline") {
+        await link.click();
+        await expect(page.locator("#pipeline-stage-1")).toHaveJSProperty(
+          "open",
+          true,
+        );
+      }
+    });
 });

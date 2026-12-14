@@ -1,4 +1,4 @@
-import { ActiveTab } from "@/components/ui/StepTransition";
+import { Recap } from "@/components/workspace/recap";
 import Link from "next/link";
 import { z } from "zod";
 import { requireContext } from "@/lib/context";
@@ -159,134 +159,168 @@ export default async function Page({
       ).data
     : null;
   return (
-    <section className="reply-space">
-      <h1>Replies &amp; Warm Leads</h1>
-      <nav>
-        {Object.entries({
-          inbox: "Inbox",
-          unmatched: "Unmatched",
-          warm: "Warm leads",
-          phone: "Phone & manual",
-          history: "All replies",
-        }).map(([k, label]) => (
-          <Link
-            key={k}
-            aria-current={section === k ? "page" : undefined}
-            href={"?view=" + k}
-          >
-            {section === k && <ActiveTab />}
-            {label}
-          </Link>
-        ))}
-      </nav>
-      {(!status.has_reply_scope ||
-        !status.has_calendar_scope ||
-        status.state !== "connected") && (
-        <aside>
-          Connect or verify{" "}
-          {!status.has_reply_scope ? "Gmail read access · " : ""}
-          {!status.has_calendar_scope ? "Calendar events · " : ""}for replies
-          and visits.{" "}
-          <Link href="/dashboard/connections">Google connections →</Link>
-        </aside>
-      )}
-      {section === "warm" && <WarmLeadQueueView />}
-      {(section === "phone" || section === "unmatched") && (
-        <form>
-          <input type="hidden" name="view" value={section} />
-          {selected && (
-            <>
-              <input type="hidden" name="thread" value={selected.id} />
-              <input type="hidden" name="page" value={page} />
-            </>
-          )}
-          <label>
-            Find a business
-            <input name="q" defaultValue={search} placeholder="Business name" />
-          </label>
-          <button>Search</button>
-        </form>
-      )}
-      {section === "phone" && (
-        <nav>
-          {choices.map((c) => (
-            <Link key={c.id} href={"?view=phone&lead=" + c.id}>
-              {c.businesses.name} · {c.businesses.location}
-            </Link>
-          ))}
-        </nav>
-      )}
-      <div className={mail ? "reply-grid" : ""}>
-        {rows && (
-          <div>
-            <h2>{rows.count} conversations</h2>
-            {rows.data.map((r) => (
-              <Link
-                key={r.id}
-                aria-current={selected?.id === r.id ? "page" : undefined}
-                href={"?view=" + section + "&page=" + page + "&thread=" + r.id}
-              >
-                <strong>{r.sender_email}</strong>
-                {r.subject || r.snippet}
-              </Link>
-            ))}
-            <nav>
-              {page > 0 && (
-                <Link href={"?view=" + section + "&page=" + (page - 1)}>
-                  Previous
-                </Link>
-              )}
-              {(rows.count || 0) > start + 20 && (
-                <Link href={"?view=" + section + "&page=" + (page + 1)}>
-                  Next
-                </Link>
-              )}
-            </nav>
-          </div>
+    <div className="walkthrough">
+      <header className="walkthrough-heading">
+        <p className="eyebrow">Mail &amp; bookings</p>
+        <h1>Replies &amp; Warm Leads</h1>
+      </header>
+      <Recap
+        mode="replies"
+        chapters={[
+          {
+            key: "inbox",
+            label: "Inbox",
+            detail: "New replies awaiting review",
+            action: "Review inbox",
+          },
+          {
+            key: "unmatched",
+            label: "Unmatched",
+            detail: "Match senders to businesses",
+            action: "Match replies",
+          },
+          {
+            key: "warm",
+            label: "Warm leads",
+            detail: "Plan your next conversation",
+            action: "Open warm leads",
+          },
+          {
+            key: "phone",
+            label: "Phone",
+            detail: "Record a reply from a call",
+            action: "Find a business",
+          },
+          {
+            key: "history",
+            label: "All replies",
+            detail: "Browse your reply history",
+            action: "View history",
+          },
+        ].map((c) => ({
+          ...c,
+          count: c.key === section ? rows?.count : null,
+          href: "#reply-work",
+        }))}
+      />
+      <section className="reply-space">
+        {(!status.has_reply_scope ||
+          !status.has_calendar_scope ||
+          status.state !== "connected") && (
+          <aside>
+            Connect or verify{" "}
+            {!status.has_reply_scope ? "Gmail read access · " : ""}
+            {!status.has_calendar_scope ? "Calendar events · " : ""}for replies
+            and visits.{" "}
+            <Link href="/dashboard/connections">Google connections →</Link>
+          </aside>
         )}
-        <article key={section + selected?.id}>
-          <ReplyInboxView
-            key={[
-              org,
-              section,
-              lead?.id,
-              thread?.latest_gmail_message_id,
-              thread?.id,
-            ].join(":")}
-            org={org}
-            sender={status.sender_email}
-            lead={lead}
-            thread={thread}
-            choices={choices}
-            inbox={section === "inbox"}
-            points={points}
-          />
-          {lead && (
-            <>
-              <h2>Contact history</h2>
-              {history.map((h, i) => (
-                <p key={i}>
-                  {h.occurred_at.slice(0, 10)} · {h.kind} · {h.note}
-                </p>
-              ))}
-              {notes.map((n, i) => (
-                <p key={i}>
-                  {n.created_at.slice(0, 10)} · {n.body}
-                </p>
-              ))}
-              {!history.length && !notes.length && (
-                <p>No prior notes or calls.</p>
+        <div id="reply-work" tabIndex={-1}>
+          {section === "warm" && <WarmLeadQueueView />}
+          {(section === "phone" || section === "unmatched") && (
+            <form>
+              <input type="hidden" name="view" value={section} />
+              {selected && (
+                <>
+                  <input type="hidden" name="thread" value={selected.id} />
+                  <input type="hidden" name="page" value={page} />
+                </>
               )}
-            </>
+              <label>
+                Find a business
+                <input
+                  name="q"
+                  defaultValue={search}
+                  placeholder="Business name"
+                />
+              </label>
+              <button>Search</button>
+            </form>
           )}
-          {pending && (
-            <p>
-              Calendar reconciliation needed. Open Warm leads to check this
-              visit.
-            </p>
+          {section === "phone" && (
+            <nav>
+              {choices.map((c) => (
+                <Link key={c.id} href={"?view=phone&lead=" + c.id}>
+                  {c.businesses.name} · {c.businesses.location}
+                </Link>
+              ))}
+            </nav>
           )}
-        </article>
-      </div>
-    </section>
+          <div className={mail ? "reply-grid" : ""}>
+            {rows && (
+              <div>
+                <h2>{rows.count} conversations</h2>
+                {rows.data.map((r) => (
+                  <Link
+                    key={r.id}
+                    aria-current={selected?.id === r.id ? "page" : undefined}
+                    href={
+                      "?view=" + section + "&page=" + page + "&thread=" + r.id
+                    }
+                  >
+                    <strong>{r.sender_email}</strong>
+                    {r.subject || r.snippet}
+                  </Link>
+                ))}
+                <nav>
+                  {page > 0 && (
+                    <Link href={"?view=" + section + "&page=" + (page - 1)}>
+                      Previous
+                    </Link>
+                  )}
+                  {(rows.count || 0) > start + 20 && (
+                    <Link href={"?view=" + section + "&page=" + (page + 1)}>
+                      Next
+                    </Link>
+                  )}
+                </nav>
+              </div>
+            )}
+            <article key={section + selected?.id}>
+              <ReplyInboxView
+                key={[
+                  org,
+                  section,
+                  lead?.id,
+                  thread?.latest_gmail_message_id,
+                  thread?.id,
+                ].join(":")}
+                org={org}
+                sender={status.sender_email}
+                lead={lead}
+                thread={thread}
+                choices={choices}
+                inbox={section === "inbox"}
+                points={points}
+              />
+              {lead && (
+                <>
+                  <h2>Contact history</h2>
+                  {history.map((h, i) => (
+                    <p key={i}>
+                      {h.occurred_at.slice(0, 10)} · {h.kind} · {h.note}
+                    </p>
+                  ))}
+                  {notes.map((n, i) => (
+                    <p key={i}>
+                      {n.created_at.slice(0, 10)} · {n.body}
+                    </p>
+                  ))}
+                  {!history.length && !notes.length && (
+                    <p>No prior notes or calls.</p>
+                  )}
+                </>
+              )}
+              {pending && (
+                <p>
+                  Calendar reconciliation needed. Open Warm leads to check this
+                  visit.
+                </p>
+              )}
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

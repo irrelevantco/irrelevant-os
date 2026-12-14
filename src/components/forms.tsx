@@ -87,7 +87,8 @@ export function Field({
   hint?: string;
   children: ReactElement;
 }) {
-  const id = useId();
+  const generatedId = useId();
+  const id = (children.props as { id?: string }).id ?? generatedId;
   const hintId = `${id}-hint`;
   const control = cloneElement(
     children as ReactElement<{ id?: string; "aria-describedby"?: string }>,
@@ -222,6 +223,7 @@ function BusinessFields({ business }: { business?: Business }) {
       <div className="sm:col-span-2">
         <Field label="Business name">
           <Input
+            id={business ? undefined : "prospect-name"}
             name="name"
             required
             minLength={2}
@@ -253,6 +255,7 @@ function BusinessFields({ business }: { business?: Business }) {
       </Field>
       <Field label="Website">
         <Input
+          id={business ? undefined : "prospect-site"}
           name="website"
           type="url"
           maxLength={2048}
@@ -321,6 +324,7 @@ export function ProspectForm() {
               hint="Record where you found the business. The time of entry is saved automatically."
             >
               <Input
+                id="prospect-source"
                 name="source_url"
                 type="url"
                 maxLength={2048}

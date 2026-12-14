@@ -36,6 +36,20 @@ export default async function Review({
         ← Research queue
       </Link>
       <PageHeading
+        chapters={[
+          {
+            label: "Evidence",
+            detail: "Record what you verified",
+            action: "Open research",
+            href: "#page-tools",
+          },
+          {
+            label: "Queue",
+            detail: "Choose another business",
+            action: "Open Queue",
+            href: "/dashboard/research",
+          },
+        ]}
         eyebrow="Three-Point Growth Review"
         title={lead.business.name}
         description="Record what you actually observed, cite the source, and separate uncertainty from evidence."

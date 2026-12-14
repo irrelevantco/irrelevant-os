@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useStudioNotice } from "@/components/studio/motion/provider";
-import { ActiveTab } from "@/components/ui/StepTransition";
+import { Recap } from "@/components/workspace/recap";
 import { IrTransitionLoader } from "@/components/ui/IrTransitionLoader";
 import { useReducedMotion } from "@/components/interaction/preferences";
 import { directiveRequest } from "@/components/agent/directive-panel";
@@ -466,11 +466,6 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
   const query = useSearchParams();
   const router = useRouter();
   const tab = query.get("tab") === "calls" ? "calls" : "drafts";
-  const setTab = (value: "drafts" | "calls") => {
-    const params = new URLSearchParams(query.toString());
-    params.set("tab", value);
-    router.replace(`/dashboard/playbook?${params}`, { scroll: false });
-  };
   const [state, setState] = useState(initial),
     [cards, setCards] = useState(initial.cards),
     [index, setIndex] = useState(0),
@@ -713,270 +708,266 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
     }
   }
   return (
-    <div className="playbook">
-      <header className="pb-heading">
-        <p>YOUR DAILY PLAYBOOK · {state.day} · NEW YORK</p>
+    <div className="walkthrough">
+      <header className="walkthrough-heading">
+        <p className="eyebrow">Playbook · {state.day} · New York</p>
         <h1>One conversation at a time.</h1>
-        <p>
-          Review your morning cards, send one thoughtful invitation, then work
-          through your call follow-ups.
-        </p>
       </header>
-      <section className="pb-brief" aria-label="Morning Brief">
-        <div>
-          <h2>Drafts Ready (up to 25)</h2>
-          <strong>{state.cards.length}</strong>
-        </div>
-        <div>
-          <h2>Follow-Up Calls Due Today</h2>
-          <strong>{state.calls_due}</strong>
-        </div>
-        <div>
-          <h2>Gmail Connected</h2>
-          <p role="status">
-            {state.sender.state === "connected"
-              ? state.sender.sender_email
-              : state.sender.state === "unavailable"
-                ? "Status unavailable"
-                : "Not connected"}
-          </p>
-          <Link href="/dashboard/connections">Manage connection</Link>
-        </div>
-      </section>
-      <section className="pb-prep pb-panel" aria-label="Daily preparation">
-        <p>
-          Morning preparation · aim for 8–9 AM. Local model:{" "}
-          {state.provider === "ollama"
-            ? state.model || "not selected"
-            : "choose Ollama in Agent settings"}
-          .
-        </p>
-        {state.paused && (
-          <p>
-            Preparation is paused.{" "}
-            <Link href="/dashboard/agents">
-              Open Agent control to resume it.
-            </Link>
-          </p>
-        )}
-        {preparing && <IrTransitionLoader label="Preparing drafts…" />}
-        <div className="pb-prep-actions">
-          <button
-            className="pb-button pb-primary"
-            disabled={preparing || state.paused}
-            onClick={async () => {
-              setPreparing(true);
-              setNotice("");
-              try {
-                const result = await directiveRequest({ intent: "prepare" });
-                await refresh();
-                setNotice(
-                  `${result.prepared} native review templates prepared. Inspect the site and replace review prompts with sourced facts before approval. Nothing was sent.`,
-                );
-              } catch (e) {
-                setNotice(
-                  e instanceof Error ? e.message : "Preparation failed.",
-                );
-              } finally {
-                setPreparing(false);
-              }
-            }}
-          >
-            Prepare native drafts · no model needed
-          </button>
-          <button
-            className="pb-button"
-            disabled={preparing || state.paused || state.provider !== "ollama"}
-            onClick={() => runPreparation(true)}
-          >
-            Prepare Today&apos;s 25 Drafts
-          </button>
-          {state.jobs.queued > 0 && !preparing && (
-            <button className="pb-button" onClick={() => runPreparation(false)}>
-              Continue local preparation
-            </button>
-          )}
-          {preparing && (
-            <button
-              className="pb-button"
-              onClick={() => {
-                running.current = false;
-                setNotice(
-                  "Pausing after the current preparation. Nothing will be sent.",
-                );
-              }}
-            >
-              Pause after this draft
-            </button>
-          )}
-          <Link className="pb-button" href="/dashboard/agents?panel=settings">
-            Model &amp; preparation settings
-          </Link>
-        </div>
-        <p>
-          {state.jobs.succeeded} prepared · {state.jobs.queued} queued ·{" "}
-          {state.jobs.running} working · {state.jobs.failed} need review. At
-          most 25 new requests per day; existing limits still apply.
-        </p>
-      </section>
-      {notice && (
-        <p className="pb-notice" role="status">
-          {notice}
-        </p>
-      )}
-      <div className="pb-tabs" role="tablist" aria-label="Playbook views">
-        {(
-          [
-            ["drafts", "Morning 25 Drafts"],
-            ["calls", "Follow-Up Calls"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            id={`pb-tab-${id}`}
-            role="tab"
-            aria-selected={tab === id}
-            aria-controls={`pb-panel-${id}`}
-            tabIndex={tab === id ? 0 : -1}
-            className="pb-button"
-            onClick={() => setTab(id)}
-            onKeyDown={(event) => {
-              if (
-                ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
-              ) {
-                event.preventDefault();
-                const target =
-                  event.key === "Home"
-                    ? "drafts"
-                    : event.key === "End"
-                      ? "calls"
-                      : id === "drafts"
-                        ? "calls"
-                        : "drafts";
-                setTab(target);
-                document.getElementById(`pb-tab-${target}`)?.focus();
-              }
-            }}
-          >
-            {tab === id && <ActiveTab />}
-            {label}
-          </button>
-        ))}
-      </div>
-      <section
-        ref={deck}
-        id="pb-panel-drafts"
-        role="tabpanel"
-        aria-labelledby="pb-tab-drafts"
-        hidden={tab !== "drafts"}
-        onFocusCapture={() => {
-          if (cards[index]) deckStarted.current = true;
-        }}
-      >
-        {cards[index] ? (
-          <PlaybookDraftCard
-            key={cards[index].lead_id}
-            card={cards[index]}
-            day={state.day}
-            identity={state.identity}
-            sender={state.sender}
-            index={index}
-            total={cards.length}
-            locked={locked.has(cards[index].lead_id)}
-            onSave={save}
-            onSend={send}
-            onSkip={skip}
-          />
-        ) : (
-          <div className="pb-panel">
-            <h2>
-              {cards.length
-                ? cardProgress(index, cards.length)
-                : "No prepared cards yet"}
-            </h2>
-            <p>
-              {cards.length
-                ? "Your current cards are reviewed. Follow up on calls or return later."
-                : "Prepare up to 25 drafts locally, or finish three source-backed audit points in Research. No messages have been sent."}
-            </p>
-            <button
-              className="pb-button"
-              onClick={() => {
-                deckStarted.current = false;
-                void refresh()
-                  .then(() => setIndex(0))
-                  .catch((error) =>
-                    setNotice(
-                      error instanceof Error
-                        ? error.message
-                        : "Could not refresh cards.",
-                    ),
-                  );
-              }}
-            >
-              Refresh ready cards
-            </button>
+      <Recap
+        mode="playbook"
+        chapters={[
+          {
+            key: "drafts",
+            title: "Morning 25",
+            label: "Morning 25",
+            count: state.cards.length,
+            detail: "Drafts ready for your review",
+            href: state.cards.length ? "#pb-panel-drafts" : "#pb-prepare",
+            action: state.cards.length ? "Review drafts" : "Open preparation",
+          },
+          {
+            key: "calls",
+            title: "Calls",
+            label: "Follow-Up Calls",
+            count: state.calls_due,
+            detail: "Follow-ups due today or earlier",
+            href: "#pb-panel-calls",
+            action: "Open call list",
+          },
+        ]}
+      />
+      <div className="playbook">
+        <section className="pb-brief" aria-label="Morning Brief">
+          <div>
+            <h2>Drafts Ready (up to 25)</h2>
+            <strong>{state.cards.length}</strong>
           </div>
-        )}
-      </section>
-      <section
-        id="pb-panel-calls"
-        role="tabpanel"
-        aria-labelledby="pb-tab-calls"
-        hidden={tab !== "calls"}
-      >
-        <h2>Today&apos;s call list</h2>
-        <p>
-          Due today or overdue in New York time. Tap a number to open your phone
-          dialer; then record what actually happened.
-        </p>
-        {state.calls.map((call) => (
-          <PlaybookCallCard
-            key={call.lead_id}
-            call={call}
-            pending={pendingCall !== null}
-            onCheck={(checked) => void callAction(call, checked)}
-            onOutcome={(outcome) => void callAction(call, true, outcome)}
-          />
-        ))}
-        {!state.calls.length && (
-          <p className="pb-panel">
-            No call follow-ups due. Confirmed Gmail sends create the
-            next-business-day reminder.
-          </p>
-        )}
-        {state.call_total > 50 && (
-          <div className="pb-actions">
-            <button
-              className="pb-button"
-              disabled={state.call_page <= 1 || pendingCall !== null}
-              onClick={() =>
-                void refresh(state.call_page - 1).catch(() =>
-                  setNotice("Could not load calls. Check your connection."),
-                )
-              }
-            >
-              Previous calls
-            </button>
-            <p>
-              Page {state.call_page} of {Math.ceil(state.call_total / 50)}
+          <div>
+            <h2>Follow-Up Calls Due Today</h2>
+            <strong>{state.calls_due}</strong>
+          </div>
+          <div>
+            <h2>Gmail Connected</h2>
+            <p role="status">
+              {state.sender.state === "connected"
+                ? state.sender.sender_email
+                : state.sender.state === "unavailable"
+                  ? "Status unavailable"
+                  : "Not connected"}
             </p>
+            <Link href="/dashboard/connections">Manage connection</Link>
+          </div>
+        </section>
+        <section
+          id="pb-prepare"
+          tabIndex={-1}
+          hidden={tab !== "drafts"}
+          className="pb-prep pb-panel"
+          aria-label="Daily preparation"
+        >
+          <p>
+            Morning preparation · aim for 8–9 AM. Local model:{" "}
+            {state.provider === "ollama"
+              ? state.model || "not selected"
+              : "choose Ollama in Agent settings"}
+            .
+          </p>
+          {state.paused && (
+            <p>
+              Preparation is paused.{" "}
+              <Link href="/dashboard/agents">
+                Open Agent control to resume it.
+              </Link>
+            </p>
+          )}
+          {preparing && <IrTransitionLoader label="Preparing drafts…" />}
+          <div className="pb-prep-actions">
+            <button
+              className="pb-button pb-primary"
+              disabled={preparing || state.paused}
+              onClick={async () => {
+                setPreparing(true);
+                setNotice("");
+                try {
+                  const result = await directiveRequest({ intent: "prepare" });
+                  await refresh();
+                  setNotice(
+                    `${result.prepared} native review templates prepared. Inspect the site and replace review prompts with sourced facts before approval. Nothing was sent.`,
+                  );
+                } catch (e) {
+                  setNotice(
+                    e instanceof Error ? e.message : "Preparation failed.",
+                  );
+                } finally {
+                  setPreparing(false);
+                }
+              }}
+            >
+              Prepare native drafts · no model needed
+            </button>
             <button
               className="pb-button"
               disabled={
-                state.call_page * 50 >= state.call_total || pendingCall !== null
+                preparing || state.paused || state.provider !== "ollama"
               }
-              onClick={() =>
-                void refresh(state.call_page + 1).catch(() =>
-                  setNotice("Could not load calls. Check your connection."),
-                )
-              }
+              onClick={() => runPreparation(true)}
             >
-              Next calls
+              Prepare Today&apos;s 25 Drafts
             </button>
+            {state.jobs.queued > 0 && !preparing && (
+              <button
+                className="pb-button"
+                onClick={() => runPreparation(false)}
+              >
+                Continue local preparation
+              </button>
+            )}
+            {preparing && (
+              <button
+                className="pb-button"
+                onClick={() => {
+                  running.current = false;
+                  setNotice(
+                    "Pausing after the current preparation. Nothing will be sent.",
+                  );
+                }}
+              >
+                Pause after this draft
+              </button>
+            )}
+            <Link className="pb-button" href="/dashboard/agents?panel=settings">
+              Model &amp; preparation settings
+            </Link>
           </div>
+          <p>
+            {state.jobs.succeeded} prepared · {state.jobs.queued} queued ·{" "}
+            {state.jobs.running} working · {state.jobs.failed} need review. At
+            most 25 new requests per day; existing limits still apply.
+          </p>
+        </section>
+        {notice && (
+          <p className="pb-notice" role="status">
+            {notice}
+          </p>
         )}
-      </section>
+        <section
+          ref={deck}
+          id="pb-panel-drafts"
+          tabIndex={-1}
+          role="tabpanel"
+          aria-labelledby="pb-tab-drafts"
+          hidden={tab !== "drafts"}
+          onFocusCapture={() => {
+            if (cards[index]) deckStarted.current = true;
+          }}
+        >
+          {cards[index] ? (
+            <PlaybookDraftCard
+              key={cards[index].lead_id}
+              card={cards[index]}
+              day={state.day}
+              identity={state.identity}
+              sender={state.sender}
+              index={index}
+              total={cards.length}
+              locked={locked.has(cards[index].lead_id)}
+              onSave={save}
+              onSend={send}
+              onSkip={skip}
+            />
+          ) : (
+            <div className="pb-panel">
+              <h2>
+                {cards.length
+                  ? cardProgress(index, cards.length)
+                  : "No prepared cards yet"}
+              </h2>
+              <p>
+                {cards.length
+                  ? "Your current cards are reviewed. Follow up on calls or return later."
+                  : "Prepare up to 25 drafts locally, or finish three source-backed audit points in Research. No messages have been sent."}
+              </p>
+              <button
+                className="pb-button"
+                onClick={() => {
+                  deckStarted.current = false;
+                  void refresh()
+                    .then(() => setIndex(0))
+                    .catch((error) =>
+                      setNotice(
+                        error instanceof Error
+                          ? error.message
+                          : "Could not refresh cards.",
+                      ),
+                    );
+                }}
+              >
+                Refresh ready cards
+              </button>
+            </div>
+          )}
+        </section>
+        <section
+          id="pb-panel-calls"
+          tabIndex={-1}
+          role="tabpanel"
+          aria-labelledby="pb-tab-calls"
+          hidden={tab !== "calls"}
+        >
+          <h2>Today&apos;s call list</h2>
+          <p>
+            Due today or overdue in New York time. Tap a number to open your
+            phone dialer; then record what actually happened.
+          </p>
+          {state.calls.map((call) => (
+            <PlaybookCallCard
+              key={call.lead_id}
+              call={call}
+              pending={pendingCall !== null}
+              onCheck={(checked) => void callAction(call, checked)}
+              onOutcome={(outcome) => void callAction(call, true, outcome)}
+            />
+          ))}
+          {!state.calls.length && (
+            <p className="pb-panel">
+              No call follow-ups due. Confirmed Gmail sends create the
+              next-business-day reminder.
+            </p>
+          )}
+          {state.call_total > 50 && (
+            <div className="pb-actions">
+              <button
+                className="pb-button"
+                disabled={state.call_page <= 1 || pendingCall !== null}
+                onClick={() =>
+                  void refresh(state.call_page - 1).catch(() =>
+                    setNotice("Could not load calls. Check your connection."),
+                  )
+                }
+              >
+                Previous calls
+              </button>
+              <p>
+                Page {state.call_page} of {Math.ceil(state.call_total / 50)}
+              </p>
+              <button
+                className="pb-button"
+                disabled={
+                  state.call_page * 50 >= state.call_total ||
+                  pendingCall !== null
+                }
+                onClick={() =>
+                  void refresh(state.call_page + 1).catch(() =>
+                    setNotice("Could not load calls. Check your connection."),
+                  )
+                }
+              >
+                Next calls
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

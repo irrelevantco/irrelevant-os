@@ -39,12 +39,36 @@ export default async function Connections({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Google",
+            detail: "Check Gmail and Calendar access",
+            action: "View connection",
+            href: "#google-account",
+          },
+          ...(role === "owner"
+            ? [
+                {
+                  label: "Controls",
+                  detail: "Review acquisition limits",
+                  action: "View controls",
+                  href: "#hourly-controls",
+                },
+              ]
+            : []),
+          {
+            label: "Delivery",
+            detail: "Review recent email delivery",
+            action: "Open history",
+            href: "#delivery-log",
+          },
+        ]}
         eyebrow="Operations / Connections"
         title="Connected, with your approval."
         description="Company Gmail, Calendar and bounded hourly discovery. External sends and invitations require a separate explicit approval."
       />
       <div className="grid gap-6 xl:grid-cols-2">
-        <Card className="min-w-0 space-y-5 p-6">
+        <Card id="google-account" className="min-w-0 space-y-5 p-6">
           <h2 className="text-lg">Google account</h2>
           <dl className="space-y-2 break-words text-sm">
             <div>
@@ -171,7 +195,7 @@ export default async function Connections({
           </Link>
         </Card>
         {role === "owner" && (
-          <Card className="min-w-0 p-6">
+          <Card id="hourly-controls" className="min-w-0 p-6">
             <h2 className="mb-5 text-lg">Hourly acquisition controls</h2>
             <AutomationForm
               settings={data.settings}
@@ -198,7 +222,7 @@ export default async function Connections({
           </Card>
         )}
       </div>
-      <Card className="mt-6 p-6">
+      <Card id="delivery-log" className="mt-6 p-6">
         <h2 className="mb-4 text-lg">Email delivery history / latest 50</h2>
         {!data.deliveries.length ? (
           <p className="text-sm text-muted-foreground">

@@ -1,3 +1,4 @@
+import { Tide } from "./workspace/tide";
 import { Brand } from "./brand";
 export function AuthShell({
   children,
@@ -12,6 +13,7 @@ export function AuthShell({
 }) {
   return (
     <div className="auth-frame surface-canvas">
+      <Tide />
       <aside className="auth-story">
         <Brand />
         <div className="auth-copy">

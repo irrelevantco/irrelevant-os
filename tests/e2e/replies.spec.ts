@@ -72,6 +72,6 @@ test("Reply Inbox and phone-only workflow", async ({ page }, info) => {
   await page.goto("/dashboard/replies?view=phone&lead=" + lead);
   await page.getByRole("button", { name: "Mark replied by phone" }).click();
   await expect(page.getByText("Phone reply recorded")).toBeVisible();
-  await page.getByRole("link", { name: "Warm leads", exact: true }).click();
+  await page.getByRole("tab", { name: "Warm leads", exact: true }).click();
   await expect(page.getByRole("link", { name: /Erie Test/ })).toBeVisible();
 });

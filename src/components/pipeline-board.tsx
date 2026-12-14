@@ -1,5 +1,6 @@
 "use client";
 
+import { Recap } from "@/components/workspace/recap";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
@@ -12,9 +13,11 @@ import { LeadItem, LeadMenuButton } from "./lead-actions";
 
 export function PipelineBoard({
   initial,
+  tools,
   canDelete,
 }: {
   initial: PipelinePage;
+  tools: React.ReactNode;
   canDelete: boolean;
 }) {
   const [query, setQuery] = useState(initial.query);
@@ -91,6 +94,19 @@ export function PipelineBoard({
       aria-label="Pipeline board"
       className="min-w-0 space-y-4"
     >
+      <Recap
+        chapters={groups.map((group, i) => ({
+          label: group.status,
+          count: group.count,
+          detail: query ? "Matches in this stage" : "Businesses in this stage",
+          href: "#pipeline-stage-" + i,
+          action: "View stage",
+        }))}
+      />
+      <div className="walkthrough-intro">
+        <p>Expand a stage, search, or jump to a business.</p>
+        {tools}
+      </div>
       <div className="sticky top-2 z-20 space-y-3 rounded-lg border border-border bg-card p-4 shadow-lg">
         <div className="flex flex-wrap gap-3">
           <div className="min-w-0 flex-1 basis-52">
@@ -225,6 +241,7 @@ function Stage({
   };
   return (
     <details
+      id={"pipeline-stage-" + index}
       data-stage={index}
       data-count={total}
       open={expanded}

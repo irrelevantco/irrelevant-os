@@ -32,6 +32,20 @@ export default async function LeadTrash({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Trash",
+            detail: "Review removed records",
+            action: "View records",
+            href: "#page-tools",
+          },
+          {
+            label: "Leads",
+            detail: "Return to active businesses",
+            action: "Open Leads",
+            href: "/dashboard/leads",
+          },
+        ]}
         eyebrow="Acquisition / Trash"
         title="Room to reconsider."
         description="Removed leads stay out of the active CRM. Restore a lead with its history intact; cancelled preparation and email approvals do not resume."

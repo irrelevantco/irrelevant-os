@@ -12,8 +12,9 @@ function useDrift() {
   useEffect(() => {
     if (reduce) return;
     function drift(e: PointerEvent) {
-      x.set((e.clientX / window.innerWidth - 0.5) * 32);
-      y.set((e.clientY / window.innerHeight - 0.5) * 24);
+      if (document.hidden) return;
+      x.set((e.clientX / window.innerWidth - 0.5) * 40);
+      y.set((e.clientY / window.innerHeight - 0.5) * 32);
     }
     function settle() {
       x.set(0);

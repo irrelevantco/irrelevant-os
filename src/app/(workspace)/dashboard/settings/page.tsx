@@ -30,6 +30,18 @@ export default async function Settings() {
   return (
     <>
       <PageHeading
+        chapters={categories.map(([id, label], i) => ({
+          label,
+          detail: [
+            "Connect your desktop tools",
+            "Choose how your team works",
+            "Manage access to your account",
+            "Set up your mobile device",
+            "Create another company space",
+          ][i],
+          href: "#" + id,
+          action: "Open settings",
+        }))}
         eyebrow="Workspace / Settings"
         title="A solid foundation."
         description="Choose what to change. Your workspace, sign-in, PC and connected services each have a clear place."

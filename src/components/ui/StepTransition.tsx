@@ -7,10 +7,12 @@ export function StepTransition({
   step,
   children,
   tab = false,
+  slide,
 }: {
   step: number;
   children: ReactNode;
   tab?: boolean;
+  slide?: 1 | -1;
 }) {
   const previous = useRef(step);
   const root = useRef<HTMLDivElement>(null);
@@ -20,14 +22,20 @@ export function StepTransition({
     const from = previous.current;
     previous.current = step;
     if (!el || step === from) return;
-    const direction = step > from ? "forward" : "backward";
+    const direction = (slide ?? step - from) > 0 ? "forward" : "backward";
     el.dataset.direction = direction;
     const heading = el.querySelector("h2");
-    if (!tab && heading) {
+    if (!tab && !slide && heading) {
       heading.tabIndex = -1;
       heading.focus();
     }
-    if (reduce) return;
+    if (reduce) {
+      if (!slide) return;
+      const fade = el.animate([{ opacity: 0.65 }, { opacity: 1 }], {
+        duration: 120,
+      });
+      return () => fade.cancel();
+    }
     const animation = el.animate(
       [
         {
@@ -43,7 +51,7 @@ export function StepTransition({
       { duration: 220, easing: "cubic-bezier(.22,1,.36,1)" },
     );
     return () => animation.cancel();
-  }, [step, reduce, tab]);
+  }, [step, reduce, tab, slide]);
   return (
     <div ref={root} className="step-transition">
       {children}

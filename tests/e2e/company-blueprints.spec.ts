@@ -112,14 +112,10 @@ test("local service industries and private creative profile imports", async ({
   page,
 }) => {
   await company(page);
-  await page
-    .getByRole("button", { name: "2. Business Type", exact: true })
-    .click();
+  await page.getByRole("tab", { name: "Business Type", exact: true }).click();
   await page.getByRole("radio", { name: /Service business/ }).check();
   await page.getByLabel("Your service industry").selectOption("beauty");
-  await page
-    .getByRole("button", { name: "4. Brand & Launch", exact: true })
-    .click();
+  await page.getByRole("tab", { name: "Brand & Launch", exact: true }).click();
   await page
     .getByRole("button", { name: "Save my company workspace", exact: true })
     .click();

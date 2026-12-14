@@ -9,6 +9,13 @@ export default async function GrowPage() {
   return (
     <>
       <PageHeading
+        chapters={snapshot.tasks.map((t) => ({
+          label: t.title,
+          count: t.count,
+          detail: t.unit,
+          action: "Open " + t.title,
+          href: t.href,
+        }))}
         eyebrow="Growth / Spotlight"
         title="Start with a Spotlight."
         description="Research first. Make a thoughtful invitation, agree on the visit, deliver the work and listen before offering more."

@@ -4,7 +4,7 @@ import { PRESETS } from "@/lib/workspace/blueprint";
 import { GmailBadge } from "@/components/gmail-badge";
 import { accentInk } from "@/lib/workspace/brand";
 import { workspaceBlueprint } from "@/lib/workspace/data";
-import { WorkflowRail } from "@/components/workflow-rail";
+import { WorkflowProvider } from "@/components/workflow-rail";
 import { AgentProvider } from "@/components/chat/provider";
 import { AgentDock } from "@/components/chat/composer";
 import { DirectiveAutoPreparation } from "@/components/agent/directive-panel";
@@ -246,8 +246,9 @@ export default async function WorkspaceLayout({
         >
           <ShellEntrance part="content">
             <WorkspaceTransition>
-              <WorkflowRail owner={role === "owner"} />
-              {children}
+              <WorkflowProvider owner={role === "owner"}>
+                {children}
+              </WorkflowProvider>
             </WorkspaceTransition>
           </ShellEntrance>
         </main>

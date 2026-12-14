@@ -1,3 +1,4 @@
+import { Recap } from "@/components/workspace/recap";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { z } from "zod";
@@ -43,8 +44,33 @@ export default async function Report({
     );
   return (
     <>
+      <Recap
+        chapters={[
+          {
+            label: "Summary",
+            detail: "Review your audit findings",
+            href: "#report",
+            action: "Read report",
+          },
+          {
+            label: "Roadmap",
+            detail: "Review priorities",
+            href: "#roadmap",
+            action: "View priorities",
+          },
+          {
+            label: "Pricing",
+            detail: "Review the proposed scope",
+            href: "#pricing",
+            action: "View scope",
+          },
+        ]}
+      />
       <ReportControls />
-      <article className="business-audit-report mx-auto max-w-4xl rounded-xl border border-border bg-white p-6 text-[#171816] sm:p-10">
+      <article
+        id="report"
+        className="business-audit-report mx-auto max-w-4xl rounded-xl border border-border bg-white p-6 text-[#171816] sm:p-10"
+      >
         <header className="mb-8 border-b border-[#d7d7d0] pb-6">
           <div className="flex items-center gap-3">
             <Image
@@ -157,7 +183,7 @@ export default async function Report({
             )}
           </section>
         ))}
-        <section className="mb-7 border-t border-[#d7d7d0] pt-5">
+        <section id="roadmap" className="mb-7 border-t border-[#d7d7d0] pt-5">
           <h2 className="text-lg font-semibold">
             Prioritized implementation roadmap
           </h2>
@@ -180,7 +206,10 @@ export default async function Report({
             </p>
           )}
         </section>
-        <section className="border-t border-[#d7d7d0] pt-5 text-sm leading-7">
+        <section
+          id="pricing"
+          className="border-t border-[#d7d7d0] pt-5 text-sm leading-7"
+        >
           <h2 className="text-lg font-semibold">
             Suggested scope and service pricing
           </h2>

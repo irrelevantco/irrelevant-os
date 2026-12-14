@@ -23,6 +23,20 @@ export default async function Audits({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Audits",
+            detail: "Select a business to assess",
+            action: "Browse businesses",
+            href: "#page-tools",
+          },
+          {
+            label: "Research",
+            detail: "Gather supporting evidence",
+            action: "Open Research",
+            href: "/dashboard/research",
+          },
+        ]}
         eyebrow="iRRELEVANT Growth / Business audits"
         title="Find the work that matters."
         description="Five-category assessments grounded in public evidence and owner interviews. Human approval comes before client report export."

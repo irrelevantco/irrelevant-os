@@ -112,9 +112,7 @@ test("hosted setup explains model availability, exports a safe PC connection and
   await expect(
     walkthrough.getByText("Studio setup walkthrough", { exact: true }),
   ).toBeVisible();
-  await walkthrough
-    .getByRole("button", { name: "3. Make your first clip" })
-    .click();
+  await page.getByRole("tab", { name: "First clip" }).click();
   await expect(walkthrough).toContainText(
     "Upload footage you are authorized to use",
   );

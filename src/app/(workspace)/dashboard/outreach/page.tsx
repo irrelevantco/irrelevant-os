@@ -6,7 +6,7 @@ import { StatusBadge, Badge } from "@/components/ui/badge";
 import type { Lead } from "@/lib/data";
 export const metadata = { title: "Outreach preparation" };
 export default async function Outreach() {
-  const { db, organization } = await requireContext();
+  const { db, organization, role } = await requireContext();
   const { data, error } = await db
     .from("leads")
     .select("*,business:businesses!inner(*)")
@@ -17,11 +17,36 @@ export default async function Outreach() {
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Drafts",
+            count: data?.length,
+            detail: "Business records available to review",
+            action: "Choose business",
+            href: "#draft-list",
+          },
+          {
+            label: "Research",
+            detail: "Verify the facts for your pitch",
+            action: "Review research",
+            href: "/dashboard/research",
+          },
+          ...(role === "owner"
+            ? [
+                {
+                  label: "Approval",
+                  detail: "Review each invitation before sending",
+                  action: "Go to Playbook",
+                  href: "/dashboard/playbook",
+                },
+              ]
+            : []),
+        ]}
         eyebrow="Acquisition / Preparation"
         title="Start a thoughtful conversation."
         description="Every message here is a draft. Review approval only marks research ready; it never sends or authorizes an email."
       />
-      <Card className="divide-y divide-border">
+      <Card id="draft-list" className="divide-y divide-border">
         {(data as Lead[]).map((lead) => (
           <Link
             key={lead.id}

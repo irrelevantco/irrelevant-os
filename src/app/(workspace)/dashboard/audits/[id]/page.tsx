@@ -15,6 +15,20 @@ export default async function Audit({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Findings",
+            detail: "Review your business assessment",
+            action: "Review audit",
+            href: "#page-tools",
+          },
+          {
+            label: "Audits",
+            detail: "Choose another business",
+            action: "Open Audits",
+            href: "/dashboard/audits",
+          },
+        ]}
         eyebrow={`Business audit / Saved revision ${audit.revision}`}
         title={lead.business.name}
         description="Editable research, client-reported pain points and transparent economic assumptions."

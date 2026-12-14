@@ -65,6 +65,20 @@ export default async function Schedule({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Meetings",
+            detail: "Record a conversation or visit",
+            action: "Open schedule",
+            href: "#page-tools",
+          },
+          {
+            label: "Pipeline",
+            detail: "Check lead progress",
+            action: "Open Pipeline",
+            href: "/dashboard/pipeline",
+          },
+        ]}
         eyebrow="Sales / Agreed next steps"
         title="Make time for the right conversation."
         description="Monday–Friday, 7 a.m.–3 p.m. Eastern. Record an actual agreement before scheduling. Values are manual estimates, counted once per open lead."

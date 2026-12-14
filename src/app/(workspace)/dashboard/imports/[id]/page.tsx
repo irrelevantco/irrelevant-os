@@ -69,6 +69,20 @@ export default async function Batch({
         ← All imports
       </Link>
       <PageHeading
+        chapters={[
+          {
+            label: "Batch",
+            detail: "Check the records in this import",
+            action: "Review batch",
+            href: "#page-tools",
+          },
+          {
+            label: "Imports",
+            detail: "View other imports",
+            action: "Open Imports",
+            href: "/dashboard/imports",
+          },
+        ]}
         eyebrow={`CSV / ${batch.data.filename}`}
         title={batch.data.label}
         description={

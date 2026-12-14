@@ -1,3 +1,4 @@
+import { Recap } from "@/components/workspace/recap";
 import Link from "next/link";
 import { requireUser } from "@/lib/context";
 import { operatorStateSchema } from "@/lib/admission/contracts";
@@ -43,6 +44,29 @@ export default async function OperatorPortal() {
           where you have owner access.
         </p>
       </header>
+      <Recap
+        chapters={[
+          {
+            label: "Companies",
+            count: state.sites.length,
+            detail: "Approved company websites",
+            href: "#company-list",
+            action: "Browse companies",
+          },
+          {
+            label: "Website",
+            detail: "Review a new website for access",
+            href: "#company-site",
+            action: "Open registration",
+          },
+          {
+            label: "Workspace",
+            detail: "Return to your own workspace",
+            href: "/dashboard",
+            action: "Open workspace",
+          },
+        ]}
+      />
       <Link className="workflow-bubble" href="/dashboard">
         Open my own workspace →
       </Link>
@@ -58,13 +82,13 @@ export default async function OperatorPortal() {
         </Card>
       )}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="p-6">
+        <Card id="company-site" className="p-6">
           <h2 className="mb-5 text-xl font-semibold">
             Approve a company website
           </h2>
           <CompanySiteRegistration />
         </Card>
-        <section className="space-y-4">
+        <section id="company-list" className="space-y-4">
           <h2 className="text-xl font-semibold">Approved companies</h2>
           {!state.sites.length && (
             <p className="text-sm text-muted-foreground">

@@ -16,6 +16,20 @@ export default async function Pain({
   return (
     <>
       <PageHeading
+        chapters={[
+          {
+            label: "Interview",
+            detail: "Update your interview notes",
+            action: "View interview",
+            href: "#page-tools",
+          },
+          {
+            label: "Demand",
+            detail: "Review reported needs",
+            action: "Open Demand",
+            href: "/dashboard/demand",
+          },
+        ]}
         eyebrow={`Market validation / Revision ${p.revision}`}
         title={lead.business.name}
         description="Correct interview details and track sales and implementation outcomes. Changes remain in the audit history."
