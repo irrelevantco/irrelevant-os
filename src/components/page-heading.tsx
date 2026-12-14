@@ -6,7 +6,7 @@ export function PageHeading({
 }: {
   eyebrow: string;
   title: string;
-  description: string;
+  description?: string;
   action?: React.ReactNode;
 }) {
   return (
@@ -16,9 +16,11 @@ export function PageHeading({
         <h1 className="break-words text-[28px] font-bold leading-tight tracking-[-.04em] sm:text-[34px]">
           {title}
         </h1>
-        <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
-          {description}
-        </p>
+        {description && (
+          <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
+            {description}
+          </p>
+        )}
       </div>
       {action}
     </div>

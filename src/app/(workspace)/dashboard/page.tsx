@@ -1,3 +1,4 @@
+import { Recap } from "@/components/workspace/recap";
 import { workspaceBlueprint } from "@/lib/workspace/data";
 import { CompanyHome } from "@/components/workspace/company-home";
 import { StudioGallery } from "@/components/studio/gallery";
@@ -20,7 +21,7 @@ import { BusinessInsightSummary } from "@/components/business-audits/summary";
 import { InventoryCard } from "@/components/engine/inventory";
 export const metadata = { title: "Overview" };
 export default async function Dashboard() {
-  const { db, organization } = await requireContext();
+  const { db, organization, role } = await requireContext();
   const { blueprint } = await workspaceBlueprint();
   if (blueprint && blueprint.preset !== "agency")
     return <CompanyHome blueprint={blueprint} />;
@@ -54,7 +55,7 @@ export default async function Dashboard() {
       <PageHeading
         eyebrow={`Your workspace / ${day}`}
         title="Command center"
-        description="Your acquisition pipeline, business audits and validated customer needs in one workspace."
+
         action={
           <Button asChild>
             <Link href="/dashboard/leads/new">
@@ -63,6 +64,58 @@ export default async function Dashboard() {
             </Link>
           </Button>
         }
+      />
+      <Recap
+        chapters={[
+          {
+            label: "Leads",
+            count: summary.total,
+            detail: "Businesses in your pipeline",
+            href: "/dashboard/leads",
+            action: summary.total ? "Explore leads" : "Open leads",
+          },
+          {
+            label: "Drafts",
+            count: summary.by_status["Ready for Outreach"] ?? 0,
+            detail: "Leads ready for outreach",
+            href:
+              role === "owner" ? "/dashboard/playbook" : "/dashboard/outreach",
+            action: role === "owner" ? "Open Playbook" : "Open outreach",
+          },
+          {
+            label: "Follow-ups",
+            count: summary.follow_ups_due,
+            detail: "Follow-ups due today or earlier",
+            href: "/dashboard/leads?due=1",
+            action: "Review queue",
+          },
+          ...(role === "owner"
+            ? [
+                {
+                  label: "Content",
+                  count: spotlight.tasks.find(
+                    (t) => t.href === "/dashboard/studio",
+                  )?.count,
+                  detail: "Synced Studio projects",
+                  href: "/dashboard/studio",
+                  action: "Open Studio",
+                },
+                {
+                  label: "Growth",
+                  count: summary.qualified,
+                  detail: "Opportunities from qualified through won",
+                  href: "/dashboard/workflows?flow=review",
+                  action: "Review a business",
+                },
+              ]
+            : []),
+          {
+            label: "Workflows",
+            detail: "Choose a task and follow it step by step.",
+            href: "/dashboard/workflows",
+            action: "View workflows",
+          },
+        ]}
       />
       {!blueprint && (
         <Card className="mb-6 p-5">

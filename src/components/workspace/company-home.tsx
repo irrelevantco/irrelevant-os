@@ -1,3 +1,4 @@
+import { Recap } from "@/components/workspace/recap";
 import Link from "next/link";
 import { requireContext } from "@/lib/context";
 import { type Blueprint, PRESETS, INDUSTRIES } from "@/lib/workspace/blueprint";
@@ -78,6 +79,43 @@ export async function CompanyHome({ blueprint: b }: { blueprint: Blueprint }) {
             Change my setup
           </Link>
         }
+      />
+      <Recap
+        chapters={[
+          ...modules.map((m, i) => ({
+            label: m.title,
+            count: counts[i].count,
+            detail: m.detail,
+            href: m.href,
+            action: "Open " + m.title.toLowerCase(),
+          })),
+          ...(b.goals.includes("growth")
+            ? [
+                {
+                  label: "Growth",
+                  detail: "Research customers and prepare outreach.",
+                  href: "/dashboard/grow",
+                  action: "Open Grow",
+                },
+              ]
+            : []),
+          ...(b.goals.includes("content")
+            ? [
+                {
+                  label: "Studio",
+                  detail: "Prepare a project and review your exports.",
+                  href: "/dashboard/studio",
+                  action: "Open Studio",
+                },
+              ]
+            : []),
+          {
+            label: "Workspace",
+            detail: "Choose your tools, shortcuts and guidance.",
+            href: "/dashboard/workspace#customize",
+            action: "Customize workspace",
+          },
+        ]}
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {modules.map((m, i) => (

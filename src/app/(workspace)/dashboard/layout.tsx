@@ -1,3 +1,4 @@
+import { Tide } from "@/components/workspace/tide";
 import { WorkerStatus } from "@/components/models/worker-status";
 import { PRESETS } from "@/lib/workspace/blueprint";
 import { GmailBadge } from "@/components/gmail-badge";
@@ -78,6 +79,7 @@ export default async function WorkspaceLayout({
     <div
       className={`workspace-shell surface-canvas min-h-screen ${role === "owner" ? "ir-has-agent" : ""}`}
     >
+      <Tide />
       {role === "owner" && automaticEnabled && (
         <AcquisitionRunner
           desktop={
