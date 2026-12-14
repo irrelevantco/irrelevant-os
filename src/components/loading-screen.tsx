@@ -1,4 +1,1 @@
-import { StudioSkeleton } from "./studio/motion/skeleton";
-export function LoadingScreen() {
-  return <StudioSkeleton />;
-}
+export { WorkspaceLoader as LoadingScreen } from "./ui/WorkspaceLoader";

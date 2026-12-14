@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { LiquidMark } from "../../ui/WorkspaceLoader";
 import { useEffect, useRef } from "react";
 import { useAnimate } from "motion/react";
 import { useReducedMotion } from "@/components/interaction/preferences";
@@ -29,12 +29,6 @@ export function SplashScreen() {
     } else {
       control = animate([
         [
-          ".splash-mark",
-          { opacity: [0, 1] },
-          { duration: 0.12, ease: "easeOut" },
-        ],
-        [".splash-title", { opacity: [0, 1] }, { at: 0, duration: 0.12 }],
-        [
           element,
           { opacity: [1, 0] },
           { at: 0.08, duration: 0.12, ease: "easeOut" },
@@ -57,25 +51,7 @@ export function SplashScreen() {
       data-startup-splash=""
       aria-hidden="true"
     >
-      <div className="splash-grid" />
-      <div className="splash-emblem">
-        <Image
-          src="/brand-ir.svg"
-          width={44}
-          height={44}
-          alt=""
-          unoptimized
-          className="splash-mark"
-        />
-        <p className="splash-title">
-          iRRELEVANT <span>OS</span>
-        </p>
-        <p className="sr-only">Build your position.</p>
-        <div className="loading-rail splash-track">
-          <span className="splash-fill" />
-        </div>
-        <p className="splash-kicker">INITIALIZING WORKSPACE…</p>
-      </div>
+      <LiquidMark />
     </div>
   );
 }

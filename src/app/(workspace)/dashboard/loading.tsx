@@ -1,4 +1,1 @@
-import { IrTransitionLoader } from "@/components/ui/IrTransitionLoader";
-export default function Loading() {
-  return <IrTransitionLoader />;
-}
+export { WorkspaceLoader as default } from "@/components/ui/WorkspaceLoader";

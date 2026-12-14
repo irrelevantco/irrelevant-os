@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { z } from "zod";
 import { StudioButton } from "./motion/button";
-import { StudioSkeleton } from "./motion/skeleton";
+import { WorkspaceLoader } from "../ui/WorkspaceLoader";
 import { useStudioNotice } from "./motion/provider";
 import { ProjectDialog, SourceUpload, ClipForm } from "./project-forms";
 import { StudioTools } from "./tools";
@@ -172,7 +172,7 @@ export function StudioEditor({
   const save = async () => {
     await refresh();
   };
-  if (!ready) return <StudioSkeleton layout="editor" />;
+  if (!ready) return <WorkspaceLoader />;
   return (
     <section className="native-studio" aria-label="iRRELEVANT Studio editor">
       <div className="studio-toolbar">

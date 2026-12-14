@@ -288,58 +288,6 @@ input[type="date"] {
   place-items: center;
   overflow: hidden;
 }
-.splash-grid {
-  position: absolute;
-  inset: 0;
-  opacity: 0.3;
-  background-image:
-    linear-gradient(#232623 1px, transparent 1px),
-    linear-gradient(90deg, #232623 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at center, black, transparent 68%);
-}
-.splash-emblem {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  text-align: center;
-}
-.splash-mark {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-}
-.splash-title {
-  margin: 20px 0 0;
-  color: #f4f4f5;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-}
-.splash-title span {
-  color: #8e928e;
-  font-size: 10px;
-}
-.splash-track {
-  width: 140px;
-  margin-top: 24px;
-  background: #232623;
-}
-.splash-track > .splash-fill {
-  width: 100%;
-  background: #bef264;
-  animation: none;
-  transform-origin: left;
-}
-.splash-kicker {
-  margin-top: 14px;
-  font:
-    9px ui-monospace,
-    monospace;
-  letter-spacing: 0.12em;
-  color: #6e736e;
-}
 .studio-button {
   display: inline-flex;
   align-items: center;
@@ -467,46 +415,6 @@ input[type="date"] {
   height: 2px;
   background: #bef264;
   transform-origin: left;
-}
-.studio-skeleton {
-  min-height: 480px;
-  padding: 12px 0;
-}
-.studio-skeleton-card {
-  padding: 24px;
-  background: #141614;
-  border: 1px solid #232623;
-  border-radius: 12px;
-}
-.studio-skeleton-metric {
-  min-height: 170px;
-}
-.studio-skeleton-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 72px;
-  border-bottom: 1px solid #232623;
-}
-.studio-skeleton-block {
-  position: relative;
-  display: block;
-  border-radius: 5px;
-  background: #1c1f1c;
-  overflow: hidden;
-}
-.studio-skeleton-block::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent, #d9f99d0f, transparent);
-  animation: studio-shimmer 1.5s linear infinite;
-  transform: translateX(-100%);
-}
-@keyframes studio-shimmer {
-  to {
-    transform: translateX(100%);
-  }
 }
 .studio-arrow {
   display: inline-block;
@@ -893,8 +801,7 @@ input[type="date"] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .studio-spinner,
-  .studio-skeleton-block::after {
+  .studio-spinner {
     animation: none !important;
   }
   .studio-arrow,
@@ -903,9 +810,6 @@ input[type="date"] {
   }
   .studio-progress span {
     transition: none;
-  }
-  .splash-fill {
-    transform: scaleX(1) !important;
   }
 }
 
@@ -1743,10 +1647,6 @@ input[type="radio"] {
   .workspace-drawer[data-closing]::backdrop {
     animation-duration: 100ms !important;
   }
-}
-.splash-track,
-.splash-kicker {
-  display: none;
 }
 .ir-workflow-toggle {
   display: flex;
@@ -3183,4 +3083,92 @@ main:has(.recap) .eyebrow:first-child:has(+ h1) {
     min-height: clamp(378px, 51svh, 470px);
     padding: 76px 16px 56px;
   }
+}
+
+dialog.liquid-screen {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  background: #090b09;
+  border: 0;
+  overflow: hidden;
+}
+.liquid-screen::backdrop {
+  background: #090b09;
+}
+.liquid-mark {
+  isolation: isolate;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    #24301a 0%,
+    #0e1111 32%,
+    #090a0d 66%
+  );
+}
+.liquid-mark::before,
+.liquid-mark::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: max(130vw, 138vh);
+  height: max(74vw, 90vh);
+  background: url("/art/tide.webp") center / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0.68;
+  transform: translate(-9%, -35%) rotate(-21deg);
+}
+.liquid-mark::after {
+  transform: translate(9%, 35%) rotate(159deg);
+}
+.liquid-mark img {
+  width: clamp(76px, 12vmin, 116px);
+  height: auto;
+  box-shadow: 0 0 72px #d4f35a26;
+  border-radius: 12%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .liquid-screen[open] {
+    animation: liquid-arrival 150ms ease-out;
+  }
+  .liquid-mark::before,
+  .liquid-mark::after {
+    animation: liquid-breathe 3.2s ease-in-out infinite alternate;
+  }
+  .liquid-mark::after {
+    animation-delay: -1.6s;
+  }
+}
+@keyframes liquid-arrival {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes liquid-breathe {
+  from {
+    transform: var(--wave) scale(1);
+    opacity: 0.62;
+  }
+  to {
+    transform: var(--wave) rotate(11deg) scale(1.18, 0.89);
+    opacity: 0.9;
+  }
+}
+.liquid-mark::before {
+  --wave: translate(-9%, -35%) rotate(-21deg);
+}
+.liquid-mark::after {
+  --wave: translate(9%, 35%) rotate(159deg);
 }

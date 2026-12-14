@@ -6,10 +6,4 @@ export {
   ShellEntrance,
 } from "./primitives";
 export { StudioButton } from "./button";
-export {
-  StudioSkeleton,
-  SkeletonCard,
-  SkeletonRow,
-  SkeletonMetric,
-} from "./skeleton";
 export { StudioToast } from "./toast";
