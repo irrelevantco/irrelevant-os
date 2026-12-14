@@ -29,10 +29,12 @@ export function Submit({
   children,
   className,
   disabled = false,
+  pendingLabel = "Saving…",
 }: {
   children: React.ReactNode;
   className?: string;
   disabled?: boolean;
+  pendingLabel?: string;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -42,7 +44,7 @@ export function Submit({
       busy={pending}
       className={className}
     >
-      {pending ? "Saving…" : children}
+      {pending ? pendingLabel : children}
     </StudioButton>
   );
 }
@@ -124,10 +126,12 @@ export function AuthForm({
   );
   return (
     <form action={action} className="space-y-5">
-      <WorkspaceProcessing
-        label={mode === "login" ? "Signing you in…" : "Creating your account…"}
-        detail="Connecting your secure account to iRRELEVANT OS."
-      />
+      {mode === "signup" && (
+        <WorkspaceProcessing
+          label="Creating your account…"
+          detail="Connecting your secure account to iRRELEVANT OS."
+        />
+      )}
       {next && <input name="next" type="hidden" value={next} />}
       {entry && <input name="entry" type="hidden" value={entry} />}
       <Field label="Email address">
@@ -158,7 +162,12 @@ export function AuthForm({
         />
       </Field>
       <Feedback state={state} />
-      <Submit className="w-full">
+      <Submit
+        className="w-full"
+        pendingLabel={
+          mode === "login" ? "Signing you in…" : "Creating account…"
+        }
+      >
         {mode === "login" ? "Enter your workspace" : "Create account"}
         <ArrowUpRight />
       </Submit>

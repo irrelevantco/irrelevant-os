@@ -11,42 +11,29 @@ export function AuthShell({
   description: string;
 }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="grid-paper hidden flex-col justify-between border-r border-border p-14 lg:flex">
+    <div className="auth-frame surface-canvas">
+      <aside className="auth-story">
         <Brand />
-        <div>
-          <p className="eyebrow mb-6 text-primary">A little more intention.</p>
-          <p className="editorial max-w-lg text-[88px] leading-[.98]">
-            The next
+        <div className="auth-copy">
+          <p className="editorial max-w-md">
+            The next chapter
             <br />
-            chapter is
-            <br />
-            <span className="italic text-primary">yours to build.</span>
+            <em>is yours to build.</em>
           </p>
-          <p className="mt-8 max-w-xs text-sm leading-6 text-muted-foreground">
+          <p className="mt-6 max-w-xs text-muted-foreground">
             A focused operating system for the work that moves your business
             forward.
           </p>
         </div>
-        <p className="eyebrow text-muted-foreground">
-          iRRELEVANT CO · Build your position.
-        </p>
+        <p className="auth-credit">iRRELEVANT CO · Build your position.</p>
       </aside>
-      <main id="main" className="flex flex-col px-6 py-8 sm:px-12">
-        <div className="lg:hidden">
-          <Brand />
-        </div>
-        <div className="m-auto w-full max-w-sm py-16">
-          <p className="eyebrow mb-4 text-primary">{eyebrow}</p>
-          <h1 className="editorial text-5xl leading-tight">{title}</h1>
-          <p className="mb-8 mt-4 text-sm leading-6 text-muted-foreground">
-            {description}
-          </p>
+      <main id="main" className="min-w-0 grid place-items-center p-4 md:p-6">
+        <div className="auth-card surface-glass w-full max-w-md">
+          <p className="text-primary">{eyebrow}</p>
+          <h1 className="editorial text-4xl sm:text-5xl mt-2">{title}</h1>
+          <p className="mt-3 mb-5 text-muted-foreground">{description}</p>
           {children}
         </div>
-        <p className="text-center text-[11px] text-muted-foreground">
-          Private workspace · Human-led growth
-        </p>
       </main>
     </div>
   );

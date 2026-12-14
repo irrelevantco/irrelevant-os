@@ -12,6 +12,10 @@ export async function openWorkspaceNavigation(page: Page) {
       .getByRole("complementary", { name: "Workspace sidebar", exact: true })
       .or(trigger),
   ).toBeVisible();
+  if (!(await trigger.isVisible()))
+    await page
+      .locator(".workspace-sidebar")
+      .hover({ position: { x: 12, y: 24 } });
   if (
     (await trigger.isVisible()) &&
     !(await page

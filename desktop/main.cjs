@@ -83,7 +83,11 @@ function createWindow(setup = false) {
     height: 900,
     minWidth: 390,
     minHeight: 600,
-    backgroundColor: "#101110",
+    backgroundColor: "#090B09",
+    ...(process.platform === "win32" && {
+      titleBarStyle: "hidden",
+      titleBarOverlay: { color: "#090B09", symbolColor: "#D4F35A", height: 40 },
+    }),
     title: "iRRELEVANT OS",
     icon: path.join(webRoot, "public", "icon-192.png"),
     show: false,

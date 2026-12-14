@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import {
   DEFAULT_MEMORY,
@@ -19,17 +19,22 @@ export async function directiveRequest(body?: unknown) {
     throw Error(data.error || "Directive request could not be completed.");
   return data;
 }
-export function DirectivePanel() {
+export function DirectivePanel({ quick = false }: { quick?: boolean } = {}) {
   const [intent, setIntent] = useState("route"),
     [goal, setGoal] = useState(""),
     [result, setResult] = useState<DirectiveResult | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  async function run() {
+  const output = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (result && quick) output.current?.scrollIntoView({ block: "nearest" });
+  }, [result, quick]);
+  async function run(kind = intent, text = goal) {
     setBusy(true);
     setError("");
     try {
-      setResult(await directiveRequest({ intent, goal }));
+      setResult(await directiveRequest({ intent: kind, goal: text }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Guide unavailable.");
     } finally {
@@ -38,6 +43,40 @@ export function DirectivePanel() {
   }
   return (
     <section className="directive-ui" aria-label="Native iR directives">
+      {quick && (
+        <nav aria-label="Quick directives">
+          <button
+            type="button"
+            onClick={() => {
+              setIntent("route");
+              setGoal("");
+              setResult(null);
+              input.current?.focus();
+            }}
+          >
+            Route an Idea
+          </button>
+          {[
+            ["suggest_leads", "Suggest Erie Leads"],
+            ["create_plan", "25-Draft Batch Plan"],
+          ].map(([kind, text]) => (
+            <button
+              type="button"
+              key={kind}
+              disabled={busy}
+              onClick={() => {
+                setIntent(kind);
+                setGoal(text);
+                void run(kind, text);
+              }}
+            >
+              {text}
+            </button>
+          ))}
+          <Link href="/dashboard/replies">Check Replies &amp; Warm Leads</Link>
+          <Link href="/dashboard/agents?panel=settings">Check PC Worker</Link>
+        </nav>
+      )}
       <p>Built-in guide · no external model or model usage charge</p>
       <form
         onSubmit={(e) => {
@@ -59,6 +98,7 @@ export function DirectivePanel() {
         <label>
           Your goal
           <input
+            ref={input}
             aria-label="Directive goal"
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
@@ -72,14 +112,14 @@ export function DirectivePanel() {
       </form>
       {error && <p role="alert">{error}</p>}
       {result && (
-        <div className="directive-result" aria-live="polite">
+        <div ref={output} className="directive-result" aria-live="polite">
           <h3>{result.title}</h3>
           <p>{result.summary}</p>
           <p>Memory revision {result.memory_revision}</p>
           <nav aria-label="Suggested workflow routes">
             {result.routes.map((r) => (
-              <Link key={r.href} href={r.href}>
-                {r.label} →
+              <Link key={r.href} href={r.href} aria-label={r.label + " →"}>
+                {r.label} · Open Route →
               </Link>
             ))}
           </nav>

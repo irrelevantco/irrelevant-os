@@ -62,27 +62,25 @@ export default async function Login({
           </form>
         </div>
       )}
-      <LinkSignIn next={safeNext(next)} />
-      <p className="my-4">Or sign in with your password</p>
-      <AuthForm
-        next={safeNext(next)}
-        mode="login"
-        entry={entry === "operator" ? "operator" : undefined}
-      />
-      <Link
-        className="mt-5 inline-flex min-h-11 items-center text-sm text-primary underline"
-        href={entry === "operator" ? "/login" : "/login?entry=operator"}
+      <LinkSignIn
+        next={safeNext(
+          next || (entry === "operator" ? "/operator" : "/dashboard"),
+        )}
       >
-        {entry === "operator"
-          ? "Company sign in"
-          : "Operator portal / admin sign in"}
-      </Link>
-      <p className="mt-6 text-sm text-muted-foreground">
-        First time here?{" "}
-        <Link href="/signup" className="text-foreground underline">
-          Create an account
+        <AuthForm
+          next={safeNext(next)}
+          mode="login"
+          entry={entry === "operator" ? "operator" : undefined}
+        />
+      </LinkSignIn>
+      <footer className="auth-footer">
+        <Link href="/signup">Create an account</Link>
+        <Link href={entry === "operator" ? "/login" : "/login?entry=operator"}>
+          {entry === "operator"
+            ? "Company sign in"
+            : "Operator portal / admin sign in"}
         </Link>
-      </p>
+      </footer>
     </AuthShell>
   );
 }

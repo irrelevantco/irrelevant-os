@@ -1,9 +1,4 @@
-import { LoadingScreen } from "@/components/loading-screen";
-
+import { IrTransitionLoader } from "@/components/ui/IrTransitionLoader";
 export default function Loading() {
-  return (
-    <div role="status" aria-live="polite" className="workspace-page-enter">
-      <LoadingScreen />
-    </div>
-  );
+  return <IrTransitionLoader />;
 }

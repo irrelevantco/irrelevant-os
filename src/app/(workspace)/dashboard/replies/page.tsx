@@ -1,3 +1,4 @@
+import { ActiveTab } from "@/components/ui/StepTransition";
 import Link from "next/link";
 import { z } from "zod";
 import { requireContext } from "@/lib/context";
@@ -173,6 +174,7 @@ export default async function Page({
             aria-current={section === k ? "page" : undefined}
             href={"?view=" + k}
           >
+            {section === k && <ActiveTab />}
             {label}
           </Link>
         ))}
@@ -242,7 +244,7 @@ export default async function Page({
             </nav>
           </div>
         )}
-        <article>
+        <article key={section + selected?.id}>
           <ReplyInboxView
             key={[
               org,

@@ -2,8 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useStudioNotice } from "@/components/studio/motion/provider";
+import { ActiveTab } from "@/components/ui/StepTransition";
+import { IrTransitionLoader } from "@/components/ui/IrTransitionLoader";
+import { useReducedMotion } from "@/components/interaction/preferences";
 import { directiveRequest } from "@/components/agent/directive-panel";
 import {
+  newYorkDay,
   cardProgress,
   telephoneHref,
   type PlaybookCard,
@@ -76,6 +81,9 @@ export function PlaybookCallCard({
           <p className="pb-pre">{call.call_script}</p>
         </details>
       )}
+      {call.checked && !pending && (
+        <p className="success-badge">✓ Handled today</p>
+      )}
       {call.outcome && <p>Recorded: {call.outcome}</p>}
       {call.outcome === "Booked 15-Min Spotlight" && (
         <Link
@@ -85,22 +93,27 @@ export function PlaybookCallCard({
           Confirm the agreed date and time
         </Link>
       )}
-      <div className="pb-outcomes">
-        {OUTCOMES.map((outcome) => (
-          <button
-            key={outcome}
-            className="pb-button"
-            disabled={pending || call.checked || stopped}
-            onClick={() => onOutcome(outcome)}
-          >
-            {outcome}
-          </button>
-        ))}
-      </div>
-      <p className="pb-help">
-        Only record an outcome after the call. Not Interested stops future
-        outreach. Checking Handled does not log a phone call.
-      </p>
+      {!call.checked && (
+        <>
+          {" "}
+          <div className="pb-outcomes">
+            {OUTCOMES.map((outcome) => (
+              <button
+                key={outcome}
+                className="pb-button"
+                disabled={pending || call.checked || stopped}
+                onClick={() => onOutcome(outcome)}
+              >
+                {outcome}
+              </button>
+            ))}
+          </div>
+          <p className="pb-help">
+            Only record an outcome after the call. Not Interested stops future
+            outreach. Checking Handled does not log a phone call.
+          </p>
+        </>
+      )}
     </article>
   );
 }
@@ -447,6 +460,9 @@ export function PlaybookDraftCard({
   );
 }
 export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
+  const toast = useStudioNotice();
+  const reduce = useReducedMotion();
+  const deck = useRef<HTMLElement>(null);
   const query = useSearchParams();
   const router = useRouter();
   const tab = query.get("tab") === "calls" ? "calls" : "drafts";
@@ -613,13 +629,36 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
       body: JSON.stringify(approval),
     });
     const result = await response.json();
-    if (result.status !== "sent") return false;
+    if (!response.ok || result.status !== "sent") return false;
+    const fridayOrSaturday = [5, 6].includes(
+      new Date(newYorkDay() + "T12:00:00Z").getUTCDay(),
+    );
+    toast(
+      "Sent via Gmail • Follow-up call scheduled for " +
+        (fridayOrSaturday ? "Monday" : "tomorrow"),
+    );
+    const article = deck.current?.querySelector("article");
+    if (!reduce && article && !deck.current?.hidden) {
+      await article
+        .animate(
+          [
+            { transform: "scale(1)", opacity: 1 },
+            { transform: "scale(.994)", opacity: 1, offset: 0.32 },
+            { transform: "translateX(24px)", opacity: 0 },
+          ],
+          { duration: 260, easing: "ease-out", fill: "forwards" },
+        )
+        .finished.catch(() => {});
+    }
     deckStarted.current = true;
     setIndex((i) => i + 1);
     setNotice(
       "Gmail confirmed one approved email. Check the lead's next-business-day call task.",
     );
-    await refresh();
+    await refresh().catch(() =>
+      setNotice("Sent via Gmail. Reload to refresh the remaining cards."),
+    );
+    router.refresh();
     return true;
   }
   async function skip() {
@@ -661,6 +700,7 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
         request_key: crypto.randomUUID(),
       });
       await refresh();
+      router.refresh();
     } catch (error) {
       setState(previous);
       setNotice(
@@ -719,6 +759,7 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
             </Link>
           </p>
         )}
+        {preparing && <IrTransitionLoader label="Preparing drafts…" />}
         <div className="pb-prep-actions">
           <button
             className="pb-button pb-primary"
@@ -817,11 +858,13 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
               }
             }}
           >
+            {tab === id && <ActiveTab />}
             {label}
           </button>
         ))}
       </div>
       <section
+        ref={deck}
         id="pb-panel-drafts"
         role="tabpanel"
         aria-labelledby="pb-tab-drafts"

@@ -1,16 +1,23 @@
 "use client";
-import "@/components/agent/directive.css";
+
 import { useState } from "react";
 declare global {
   interface Window {
     irrelevantAuth?: { open: (url: string) => Promise<void> };
   }
 }
-export function LinkSignIn({ next }: { next: string }) {
+export function LinkSignIn({
+  next,
+  children,
+}: {
+  next: string;
+  children: React.ReactNode;
+}) {
+  const [magic, setMagic] = useState(false);
   const [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   return (
-    <section className="directive-ui space-y-4" aria-label="Quick sign in">
+    <section className="auth-methods space-y-4" aria-label="Quick sign in">
       <form
         action="/api/auth/google"
         method="post"
@@ -44,11 +51,34 @@ export function LinkSignIn({ next }: { next: string }) {
         }}
       >
         <input name="next" type="hidden" value={next} />
-        <button className="w-full" type="submit">
+        <button className="google-primary" disabled={busy} type="submit">
           Continue with Google
         </button>
       </form>
+      <div
+        role="group"
+        aria-label="Email sign-in method"
+        className="auth-switch"
+      >
+        {["Password", "Magic Link"].map((label, i) => (
+          <button
+            type="button"
+            key={label}
+            disabled={busy}
+            aria-pressed={magic === Boolean(i)}
+            onClick={() => {
+              setMagic(Boolean(i));
+              setMessage("");
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div hidden={magic}>{children}</div>
       <form
+        hidden={!magic}
+        className="magic-form"
         onSubmit={async (e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);

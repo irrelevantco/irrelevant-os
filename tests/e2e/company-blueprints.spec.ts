@@ -37,16 +37,31 @@ test("manufacturing setup, customization, real records and restore after reload"
     page.getByRole("heading", { name: "Build your position.", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Continue →", exact: true }).click();
-  await page.getByRole("radio", { name: /Manufacturing/ }).check();
+  await expect(page.locator(".step-transition")).toHaveAttribute(
+    "data-direction",
+    "forward",
+  );
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.locator(".step-transition")).toHaveAttribute(
+    "data-direction",
+    "backward",
+  );
   await page.getByRole("button", { name: "Continue →", exact: true }).click();
+  await page.getByRole("radio", { name: /Manufacturing/ }).check();
+  await expect(page.locator(".setup-preview")).toContainText(
+    "Production orders",
+  );
   await expect(
     page.getByRole("checkbox", { name: "Plan production", exact: true }),
   ).toBeChecked();
   await page.getByRole("button", { name: "Continue →", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Connect Gmail" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Continue →", exact: true }).click();
   await page
     .getByLabel("Company website (optional)")
     .fill("https://example.test/");
-  await page.getByRole("button", { name: "Continue →", exact: true }).click();
   await page
     .getByRole("button", { name: "Customize tabs and sections", exact: true })
     .click();
@@ -98,11 +113,13 @@ test("local service industries and private creative profile imports", async ({
 }) => {
   await company(page);
   await page
-    .getByRole("button", { name: "3. Choose business", exact: true })
+    .getByRole("button", { name: "2. Business Type", exact: true })
     .click();
   await page.getByRole("radio", { name: /Service business/ }).check();
   await page.getByLabel("Your service industry").selectOption("beauty");
-  await page.getByRole("button", { name: "6. Start", exact: true }).click();
+  await page
+    .getByRole("button", { name: "4. Brand & Launch", exact: true })
+    .click();
   await page
     .getByRole("button", { name: "Save my company workspace", exact: true })
     .click();

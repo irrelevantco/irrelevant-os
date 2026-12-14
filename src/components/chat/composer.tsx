@@ -177,6 +177,32 @@ export function AgentDock() {
         )
         ?.focus({ preventScroll: true });
   }, [open, chat]);
+  useEffect(() => {
+    if (!open) return;
+    function outside(event: PointerEvent) {
+      if (
+        !panel.current?.parentElement?.contains(event.target as Node) &&
+        !document.querySelector("dialog[open]")
+      )
+        setOpenedOn(null);
+    }
+    function escape(event: KeyboardEvent) {
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !document.querySelector("dialog[open]")
+      ) {
+        setOpenedOn(null);
+        launcher.current?.focus({ preventScroll: true });
+      }
+    }
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
   if (pathname === "/dashboard/agents") return null;
   const close = () => {
     setOpenedOn(null);
@@ -192,7 +218,7 @@ export function AgentDock() {
         <div
           id={panelId}
           ref={panel}
-          className="ir-agent-popover directive-guide-popover"
+          className="ir-agent-popover directive-guide-popover surface-glass"
           role="region"
           aria-label="Quick Agent message"
           onKeyDown={(e) => {
@@ -234,7 +260,7 @@ export function AgentDock() {
             </button>
           </div>
           <WorkerStatus />
-          {chat ? <AgentComposer dock /> : <DirectivePanel />}
+          {chat ? <AgentComposer dock /> : <DirectivePanel quick />}
         </div>
       )}
       <button

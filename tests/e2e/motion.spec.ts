@@ -6,9 +6,11 @@ import { assertLocalTestEnvironment } from "../integration/local-guard";
 assertLocalTestEnvironment();
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
-  test(`startup paints before hydration and releases with ${reducedMotion} motion`, async ({
+  test(`login is usable before hydration with ${reducedMotion} motion`, async ({
     page,
   }, info) => {
+    if (info.project.name === "mobile")
+      await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion });
     let release!: () => void;
     const scripts = new Promise<void>((resolve) => {
@@ -21,25 +23,37 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     try {
       await page.goto("/login", { waitUntil: "commit" });
       const splash = page.locator("[data-startup-splash]");
-      await expect(splash).toBeVisible();
-      await expect(splash).toContainText("Build your position.");
-      await expect(splash.locator("img")).toHaveAttribute(
-        "src",
-        "/brand-ir.svg",
-      );
-      await expect(splash).toHaveCSS("pointer-events", "none");
-      if (reducedMotion === "reduce") {
-        await expect(splash.locator(".loading-rail > span")).toHaveCSS(
-          "animation-name",
-          "none",
-        );
-      }
+      await expect(
+        page.getByRole("button", { name: "Continue with Google" }),
+      ).toBeVisible();
+      await expect(page.locator('img[src="/brand-ir.svg"]')).toHaveCount(1);
+      await expect(splash).toHaveCount(0);
+      await expect(page.getByText(/Initializing workspace/i)).toHaveCount(0);
       await page.screenshot({
         path: info.outputPath(`startup-${reducedMotion}.png`),
       });
       release();
       await expect(splash).toBeHidden();
       await page.getByLabel("Email address").fill("synthetic@example.test");
+      for (const element of await page
+        .locator(".auth-card :is(input:not([type=hidden]),button):visible")
+        .all()) {
+        expect((await element.boundingBox())!.height).toBeGreaterThanOrEqual(
+          48,
+        );
+        expect(
+          await element.evaluate((el) =>
+            parseFloat(getComputedStyle(el).fontSize),
+          ),
+        ).toBeGreaterThanOrEqual(16);
+      }
+      await page.getByRole("button", { name: "Magic Link" }).click();
+      const email = await page.getByLabel("Account email").boundingBox();
+      const send = await page
+        .getByRole("button", { name: "Email me a sign-in link" })
+        .boundingBox();
+      expect(email!.y + email!.height).toBeLessThanOrEqual(send!.y);
+      await page.getByRole("button", { name: "Password", exact: true }).click();
       await expect(page.getByLabel("Email address")).toHaveValue(
         "synthetic@example.test",
       );

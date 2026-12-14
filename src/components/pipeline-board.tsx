@@ -249,7 +249,7 @@ function Stage({
       <div className="border-t border-border p-3 sm:p-5">
         {leads.length ? (
           <>
-            <div className="grid min-w-0 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+            <div className="edge-scroll grid min-w-0 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
               {current.items.map((lead) => (
                 <LeadItem
                   key={lead.id}

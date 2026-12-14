@@ -50,7 +50,7 @@ export default async function Workflows({
             {selected.steps.map((step, index) => (
               <li key={step.href}>
                 <Link
-                  className="workflow-choice glass-surface"
+                  className="workflow-choice surface-elevated"
                   href={workflowHref(step.href, selected.id, index)}
                 >
                   <span className="workflow-choice-number">{index + 1}</span>
@@ -98,7 +98,7 @@ export default async function Workflows({
               return (
                 <Link
                   key={flow.id}
-                  className="workflow-choice glass-surface"
+                  className="workflow-choice surface-elevated"
                   href={`/dashboard/workflows?flow=${flow.id}`}
                 >
                   <span className="workflow-choice-number">0{i + 1}</span>
@@ -115,7 +115,7 @@ export default async function Workflows({
               );
             })}
           </div>
-          <h2>Company &amp; System Services</h2>
+          <h2 id="services">Company &amp; System Services</h2>
           <div className="flex flex-wrap gap-3">
             <Link
               className="workflow-bubble min-h-12"

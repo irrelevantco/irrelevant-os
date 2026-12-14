@@ -33,6 +33,22 @@ test("CUT-style sidebar fits split windows and the phone menu preserves the curr
       name: "Workspace sidebar",
     });
     await expect(sidebar).toBeVisible();
+    await page
+      .locator(".shell-tools > .workspace-search input")
+      .first()
+      .focus();
+    await page.mouse.move(500, 8);
+    await expect(sidebar).toHaveCSS("opacity", "0.5");
+    await sidebar.hover({ position: { x: 20, y: 40 } });
+    await expect(sidebar).toHaveCSS("opacity", "1");
+    await expect(sidebar.locator(".nav-caption").first()).toHaveCSS(
+      "opacity",
+      "1",
+    );
+    const badge = await page.locator(".workspace-identity").boundingBox();
+    expect(badge!.y + badge!.height).toBeLessThanOrEqual(
+      (await page.locator("main h1").first().boundingBox())!.y,
+    );
     await expect(
       page.getByRole("button", {
         name: "Open workspace navigation",
@@ -52,7 +68,9 @@ test("CUT-style sidebar fits split windows and the phone menu preserves the curr
       "Calls & meetings",
       "Studio",
     ])
-      await expect(links.filter({ hasText: label })).toHaveCount(1);
+      await expect(
+        sidebar.getByRole("link", { name: label, exact: true }),
+      ).toHaveCount(1);
     const tools = sidebar.locator('details[data-nav-group="Workspace tools"]');
     await expect(tools).toHaveJSProperty("open", false);
     await tools.locator(":scope > summary").click();
@@ -66,7 +84,7 @@ test("CUT-style sidebar fits split windows and the phone menu preserves the curr
     expect(second!.y).toBeGreaterThan(first!.y);
     expect(
       (await page.locator("main#main").boundingBox())!.x,
-    ).toBeGreaterThanOrEqual(240);
+    ).toBeGreaterThanOrEqual(96);
     if (size.width === 960)
       await page.screenshot({
         path: info.outputPath("cut-style-split-window.png"),
@@ -87,6 +105,21 @@ test("CUT-style sidebar fits split windows and the phone menu preserves the curr
     ).toBe(true);
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  const launcher = page.getByRole("button", { name: "Open iR Agent composer" });
+  const popover = page.getByRole("region", { name: "Quick Agent message" });
+  await launcher.click();
+  await expect(popover).toBeVisible();
+  await page.mouse.click(2, 5);
+  await expect(popover).toHaveCount(0);
+  await launcher.click();
+  await page.keyboard.press("Escape");
+  await expect(popover).toHaveCount(0);
+  await expect(launcher).toBeFocused();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
   const trigger = page.getByRole("button", {
     name: "Open workspace navigation",
     exact: true,

@@ -1,4 +1,5 @@
 "use client";
+import { useStudioNotice } from "@/components/studio/motion/provider";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { later, visitLabel } from "@/lib/calendar/corry-slots";
@@ -6,6 +7,7 @@ import { newYorkDay } from "@/lib/playbook/contracts";
 import type { Database } from "@/lib/supabase/database.types";
 import { ReplyComposerCard } from "./ReplyComposerCard";
 function useAction(org: string) {
+  const toast = useStudioNotice();
   const router = useRouter(),
     [busy, setBusy] = useState(false),
     [message, set] = useState("");
@@ -24,6 +26,8 @@ function useAction(org: string) {
         router.refresh();
         return;
       }
+      if (path.endsWith("/disposition") || path === "bookings/confirm")
+        toast("✓ " + success);
       set(
         path === "replies/sync"
           ? data.changed + " updated · " + data.errors + " could not be checked"
@@ -134,7 +138,19 @@ export function ReplyInboxView({
           </p>
         </>
       )}
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <p
+          key={message}
+          className={
+            /recorded$|^Visit booked$/.test(message)
+              ? "success-badge"
+              : undefined
+          }
+          role="status"
+        >
+          {message}
+        </p>
+      )}
       {t && (
         <>
           <h2>{t.subject}</h2>

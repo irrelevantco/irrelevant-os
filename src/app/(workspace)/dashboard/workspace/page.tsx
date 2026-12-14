@@ -41,15 +41,8 @@ export default async function WorkspaceSetup({
       >
         Set up later
       </Link>
-      <div
-        className={
-          welcome
-            ? "mx-auto grid max-w-4xl gap-6"
-            : "grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"
-        }
-      >
-        <Card className="p-6">
-          <h2 className="mb-4 text-lg font-semibold">Your starting setup</h2>
+      <div className={welcome ? "mx-auto grid max-w-6xl gap-6" : "grid gap-6"}>
+        <div>
           {role === "owner" ? (
             <BlueprintBuilder
               verifiedWebsite={
@@ -64,7 +57,7 @@ export default async function WorkspaceSetup({
           ) : (
             <p>Only the owner can change workspace setup.</p>
           )}
-        </Card>
+        </div>
         {!welcome && (
           <Card id="payroll" className="space-y-4 p-6">
             <h2 className="text-lg font-semibold">Payroll preparation</h2>

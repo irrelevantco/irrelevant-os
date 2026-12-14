@@ -39,6 +39,7 @@ test("cross-device email confirmation resumes the bound connection; phone approv
   await expect(
     page.getByRole("button", { name: "Continue with Google" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Magic Link" }).click();
   await expect(
     page.getByRole("button", { name: "Email me a sign-in link" }),
   ).toBeVisible();

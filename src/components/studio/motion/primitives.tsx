@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { motion, useAnimate } from "motion/react";
 import { useReducedMotion } from "@/components/interaction/preferences";
 export function PageTransition({ children }: { children: ReactNode }) {
   const path = usePathname();
+  const step = Number(useSearchParams().get("taskStep") ?? -1);
+  const priorStep = useRef(step);
   const previousPath = useRef(path);
   const entryIndex = () =>
     (window as Window & { navigation?: { currentEntry?: { index: number } } })
@@ -24,7 +26,9 @@ export function PageTransition({ children }: { children: ReactNode }) {
   useEffect(() => {
     // The cold-load shell owns its entrance. Only animate later navigations,
     // so hydration cannot move a small link underneath the first pointer tap.
-    if (previousPath.current === path) return;
+    if (previousPath.current === path && priorStep.current === step) return;
+    const reverseStep = priorStep.current >= 0 && step < priorStep.current;
+    priorStep.current = step;
     previousPath.current = path;
     const element = scope.current;
     const index = entryIndex();
@@ -36,8 +40,11 @@ export function PageTransition({ children }: { children: ReactNode }) {
     backward.current = false;
     const control = animate(
       scope.current,
-      { opacity: [0.96, 1], x: reduce ? [0, 0] : [reverse ? -18 : 18, 0] },
-      { duration: reduce ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] },
+      {
+        opacity: reduce ? [1, 1] : [0, 1],
+        x: reduce ? [0, 0] : [reverseStep || reverse ? -18 : 18, 0],
+      },
+      { duration: reduce ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] },
     );
     let active = true;
     const settle = () => {
@@ -54,7 +61,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
       element?.style.removeProperty("transform");
       element?.style.setProperty("opacity", "1");
     };
-  }, [path, reduce, animate, scope]);
+  }, [path, step, reduce, animate, scope]);
   return (
     <div ref={scope} className="studio-page">
       {children}
