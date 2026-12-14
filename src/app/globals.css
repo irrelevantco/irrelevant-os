@@ -2619,16 +2619,19 @@ html {
 }
 .workspace-shell .ir-agent-dock.directive-dock {
   opacity: 1;
-  left: 50%;
+  left: auto;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  transform: none;
+  align-items: flex-end;
   bottom: calc(
-    20px + env(safe-area-inset-bottom, 0px) + var(--ir-keyboard-inset, 0px)
+    16px + env(safe-area-inset-bottom, 0px) + var(--ir-keyboard-inset, 0px)
   );
   z-index: 50;
   max-width: calc(100vw - 32px);
   width: max-content;
 }
 .workspace-shell .directive-dock .ir-agent-popover {
-  width: min(640px, calc(100vw - 32px));
+  width: min(640px, calc(100vw - 32px - env(safe-area-inset-right, 0px) - env(safe-area-inset-left, 0px)));
   padding: 18px;
   max-height: calc(100dvh - 136px - var(--ir-keyboard-inset, 0px));
 }
