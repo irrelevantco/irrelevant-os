@@ -32,12 +32,19 @@ if ($info.remote_model -or $info.remote_host -or $info.capabilities -notcontains
 if ($LASTEXITCODE -ne 0) { throw 'Profile creation failed.' }
 $created=Invoke-RestMethod "$base/api/show" -Method Post -ContentType 'application/json' -Body (@{model=$selected.model}|ConvertTo-Json) -TimeoutSec 15
 if ($created.remote_model -or $created.remote_host -or $created.capabilities -notcontains 'tools') {throw 'Created profile did not retain local tool support.'}
+$running=Invoke-RestMethod "$base/api/ps" -TimeoutSec 10
+foreach ($loaded in $running.models) {
+  if ($loaded.name -ne $selected.model) {
+    if ($loaded.name -notin @('irrelevant-agent:fast','irrelevant-agent:8b')) { throw 'Close other loaded Ollama models before using the 8GB setup.' }
+    Invoke-RestMethod "$base/api/generate" -Method Post -ContentType 'application/json' -Body (@{model=$loaded.name;keep_alive=0;stream=$false}|ConvertTo-Json) -TimeoutSec 30 | Out-Null
+  }
+}
 Write-Host 'Warming the local model and running one short connectivity test. No private business data is included.'
 $timer=[Diagnostics.Stopwatch]::StartNew()
 $result=Invoke-RestMethod "$base/api/chat" -Method Post -ContentType 'application/json' -TimeoutSec 180 -Body (@{
-  model=$selected.model;stream=$false;think=$false;keep_alive='10m';
+  model=$selected.model;stream=$false;think=$false;keep_alive='2m';
   messages=@(@{role='user';content='State that you are ready to help prepare evidence-backed drafts. Do not claim you researched any business. Answer in one sentence.'});
-  options=@{num_predict=96;num_ctx=$selected.context}
+  options=@{num_ctx=4096;num_predict=96;num_ctx=$selected.context}
 }|ConvertTo-Json -Depth 6)
 $timer.Stop()
 if (-not $result.done -or [string]::IsNullOrWhiteSpace($result.message.content)) {throw 'The local model did not complete the connectivity test.'}

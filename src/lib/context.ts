@@ -12,6 +12,13 @@ export const requireUser = cache(async () => {
     error,
   } = await db.auth.getUser();
   if (error || !user) redirect("/login");
+  const active = await db.rpc("operator_sessions", {
+    payload: { op: "active" },
+  });
+  if (active.error || !(active.data as { active?: boolean })?.active) {
+    await db.auth.signOut({ scope: "local" });
+    redirect("/login?error=session");
+  }
   if (
     !operatorAllowed(
       user.email,

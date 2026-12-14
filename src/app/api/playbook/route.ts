@@ -1,3 +1,5 @@
+import { chatCapabilities } from "@/lib/chat/server";
+import { hubRpc } from "@/lib/models/server";
 import { requireContext } from "@/lib/context";
 import { appOrigin } from "@/lib/acquisition/origin";
 import { readDispatchJSON } from "@/lib/acquisition/dispatch-http";
@@ -71,6 +73,18 @@ export async function POST(request: Request) {
       return Response.json(await processPlaybook(c, request.signal), {
         headers,
       });
+    if (op === "prepare") {
+      const hub = (await hubRpc(c, { op: "state" })) as {
+        workers?: { revoked_at: string | null }[];
+      };
+      if (
+        !(await chatCapabilities()).local ||
+        hub.workers?.some((w) => !w.revoked_at)
+      ) {
+        const queued = (await hubRpc(c, { op: "queue" })) as { queued: number };
+        return Response.json({ ...queued, paired: true }, { headers });
+      }
+    }
     let payload: Record<string, unknown> = { op };
     if (op === "save") payload = { op, ...saveSchema.parse(body.card) };
     else if (op !== "prepare") {

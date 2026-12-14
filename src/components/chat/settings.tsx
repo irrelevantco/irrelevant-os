@@ -1,4 +1,6 @@
 "use client";
+import { ModelHub } from "@/components/models/hub";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useAgent } from "./provider";
 import { Dialog, Toggle, Checkbox } from "@/components/interaction/controls";
@@ -39,12 +41,15 @@ export function AgentSettings({
             workflows remain accessible.
           </p>
         ) : tab === "model" ? (
-          <ModelSettings
-            key={JSON.stringify(agent.state.settings)}
-            state={agent.state}
-            active={open}
-            onClose={onClose}
-          />
+          <>
+            <ModelHub />
+            <ModelSettings
+              key={JSON.stringify(agent.state.settings)}
+              state={agent.state}
+              active={open}
+              onClose={onClose}
+            />
+          </>
         ) : tab === "memory" ? (
           <MemorySettings />
         ) : (
@@ -76,7 +81,10 @@ function ModelSettings({
   active: boolean;
 }) {
   const agent = useAgent();
-  const [provider, setProvider] = useState(state.settings.provider);
+  const requested = useSearchParams().get("connect");
+  const [provider, setProvider] = useState(
+    requested === "chatgpt" ? "chatgpt" : state.settings.provider,
+  );
   const [model, setModel] = useState(state.settings.model);
   const [models, setModels] = useState<string[]>([]);
   const [checking, setChecking] = useState(false);
@@ -211,7 +219,7 @@ function ModelSettings({
           <h3 className="font-semibold">Your local business assistant</h3>
           <p className="ir-help">
             Balanced: <strong>irrelevant-agent:8b</strong> uses Qwen3 8B Q4_K_M,
-            about 5.2 GB. It targets an RTX 3070 and 32 GB RAM.{" "}
+            about 5.2 GB. It targets an RTX 3060 (8 GB VRAM) and 32 GB RAM.{" "}
             <strong>irrelevant-agent:fast</strong> uses the smaller 4B Instruct
             base. GPU placement and response quality need testing on your PC.
           </p>

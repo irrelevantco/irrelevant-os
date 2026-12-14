@@ -1,3 +1,19 @@
+# 0.8.3 — Model Connections, paired PC drafts and cross-device sign-in links
+
+RTX 3060 8GB profiles now default to 4096 context, 512 output tokens and one loaded Ollama model at a time. Fast 4B route hints fall back to native guidance; Qwen3 8B prepares queued PC drafts. Local health shows installed/loaded models and reported VRAM. Optional 8192 headless context still requires actual GPU validation.
+
+Model Connections adds localhost LM Studio, explicit encrypted BYOK providers, role assignments and a manual Muse brief. Cloud use stays off unless the operator verifies a key and explicitly enables and requests usage. No hosted model weights, paid infrastructure or legacy drip campaigns were enabled.
+
+Phone requests can queue bounded existing Playbook jobs for an outbound-only paired Windows PC. Pair by private link/QR, then approve on phone. The phone/renderer never gets a device secret. Revoked workers immediately receive 401; uncertain/expired work is not retried. Results remain unverified proposals requiring the existing exact Gmail approval.
+
+Login adds Google app consent and email magic links, safe cross-device confirmation, optional Windows app handoff, signed-in device listing/revocation and ten-minute, single-use organization-bound provider setup links. Google Auth and the token-hash email template require Supabase dashboard configuration before real consent/email delivery can be validated. Password sign-in stays available.
+
+Apply the three additive `2026121401...` migrations after Slice 4; existing CRM remains intact. See [setup and validation](MODEL_CONNECTIONS_SLICE_5.md). No real email, external account consent or GPU inference was run by release tests.
+
+Local checks passed across 335 unit tests, 36 model, link and worker checks, nine upgrade checks, 38 outreach checks, 30 Playbook checks and 18 directive checks. Desktop and mobile browser tests used synthetic sign-in tokens. Windows pairing, protocol activation and GPU placement still need testing on the PC.
+
+---
+
 # 0.8.2 — Native directives and four workflow branches
 
 Workflows now starts with Leads, Drafts, Content and Growth, with Company & System Services below. Memory & Directives stores editable organization guidance, areas, industries, three audit checks and a daily maximum of 25. Existing private chat notes remain separate and unchanged.

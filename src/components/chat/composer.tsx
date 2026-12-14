@@ -1,4 +1,5 @@
 "use client";
+import { WorkerStatus } from "@/components/models/worker-status";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ArrowUp, Square, Settings2, Sparkles, X } from "lucide-react";
@@ -232,6 +233,7 @@ export function AgentDock() {
               Open chat composer
             </button>
           </div>
+          <WorkerStatus />
           {chat ? <AgentComposer dock /> : <DirectivePanel />}
         </div>
       )}

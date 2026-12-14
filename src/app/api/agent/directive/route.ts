@@ -1,3 +1,5 @@
+import { chatCapabilities } from "@/lib/chat/server";
+import { nativeDraft, FAST_MODEL } from "@/lib/models/ollama";
 import { z } from "zod";
 import { appOrigin } from "@/lib/acquisition/origin";
 import { readDispatchJSON } from "@/lib/acquisition/dispatch-http";
@@ -65,11 +67,53 @@ export async function POST(request: Request) {
         { headers },
       );
     const state = await directiveState(c);
-    if ("goal" in body)
-      return Response.json(
-        runDirective(body.intent, body.goal, state.memory, state.context),
-        { headers },
+    if ("goal" in body) {
+      const result = runDirective(
+        body.intent,
+        body.goal,
+        state.memory,
+        state.context,
       );
+      if (body.intent === "route" && (await chatCapabilities()).local) {
+        try {
+          const text = await nativeDraft(
+            FAST_MODEL,
+            JSON.stringify({
+              goal: body.goal,
+              request:
+                'Return JSON {"branch":"leads|drafts|content|growth|calls"}. Select only one branch. No tools.',
+            }),
+            AbortSignal.any([request.signal, AbortSignal.timeout(6000)]),
+          );
+          const hint = z
+            .object({
+              branch: z.enum(["leads", "drafts", "content", "growth", "calls"]),
+            })
+            .parse(JSON.parse(text));
+          const routes = {
+            leads: { label: "Open leads", href: "/dashboard/leads" },
+            drafts: {
+              label: "Open morning drafts",
+              href: "/dashboard/playbook",
+            },
+            content: { label: "Open Studio", href: "/dashboard/studio" },
+            growth: {
+              label: "Open growth workflows",
+              href: "/dashboard/workflows?flow=review",
+            },
+            calls: {
+              label: "Open today’s calls",
+              href: "/dashboard/playbook?tab=calls",
+            },
+          };
+          if (!result.routes.some((r) => r.href === routes[hint.branch].href))
+            result.routes.push(routes[hint.branch]);
+        } catch {
+          /* Native routes remain complete when Fast is busy, cold or absent. */
+        }
+      }
+      return Response.json(result, { headers });
+    }
     throw Error("Unsupported directive");
   } catch (e) {
     return failure(e);

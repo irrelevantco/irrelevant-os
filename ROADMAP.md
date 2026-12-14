@@ -71,3 +71,7 @@ The immediate business revenue priorities above remain in order. Do not delay pr
 | E — Community and scale | Opt-in coarse discovery, member networking, moderated Vault/contributions/events/mentorship, blocking/reporting, non-monetary recognition and authorized supply/demand learning |
 
 Creator pricing experiments and the proposed $iRRE recognition layer are documented in [MEMBERSHIP_MODEL.md](MEMBERSHIP_MODEL.md), not activated. See [MARKETPLACE_SPEC.md](MARKETPLACE_SPEC.md), [MATCHING_ENGINE.md](MATCHING_ENGINE.md), [COMMUNITY_GUIDELINES.md](COMMUNITY_GUIDELINES.md), [CREATOR_ONBOARDING.md](CREATOR_ONBOARDING.md) and [PILOT_PROGRAM.md](PILOT_PROGRAM.md). No public creator data, financial assets, automated contract awards or self-service administrator role is introduced.
+
+## Slice 5 / 5.1 implementation
+
+Model profiles, Model Connections, outbound paired tasks and cross-device link/session flows are implemented in 0.8.3. See [setup and actual validation boundaries](docs/MODEL_CONNECTIONS_SLICE_5.md). External Auth configuration and physical PC validation remain acceptance work. Next remains Master Visual Overhaul, then Slice 6 **Reply-to-Booked**; Slices 7–8 remain future.

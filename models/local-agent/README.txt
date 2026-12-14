@@ -1,9 +1,9 @@
 iR Agent local profile setup
 
 This kit contains configuration and business guidance, not newly trained model weights.
-Balanced: Qwen3 8B Q4_K_M, about 5.2 GB of base weights, 8K context.
-Fast: Qwen3 4B Instruct Q4_K_M, about 2.5 GB, 8K context.
-Balanced targets the founder's RTX 3070 (normally 8 GB VRAM), i7 and 32 GB RAM. Actual speed/GPU placement must be tested on the PC. Close games/video applications if VRAM is occupied. Fast is an alternative if Balanced spills onto CPU.
+Balanced: Qwen3 8B Q4_K_M, about 5.2 GB of base weights, 4K context.
+Fast: Qwen3 4B Instruct Q4_K_M, about 2.5 GB, 4K context.
+Balanced targets the founder's RTX 3060 (normally 8 GB VRAM), i7 and 32 GB RAM. Actual speed/GPU placement must be tested on the PC. Close games/video applications if VRAM is occupied. Fast is an alternative if Balanced spills onto CPU.
 
 1. Install/update Ollama from https://ollama.com/download/windows and keep it running. Open a new PowerShell window. No Ollama cloud login or API key is required.
 2. Extract this ZIP. Open that extracted folder in Explorer, type powershell into its address bar and press Enter.

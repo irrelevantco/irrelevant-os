@@ -1,3 +1,4 @@
+import { Sessions } from "@/components/models/sessions";
 import { workspaceExperience, creatorProfile } from "@/lib/creator/data";
 import { WorkspaceExperienceForm } from "@/components/creator/forms";
 import { supabaseConfig } from "@/lib/supabase/config";
@@ -44,6 +45,7 @@ export default async function Settings() {
         ))}
       </nav>
       <div className="grid max-w-5xl gap-3">
+        <Sessions />
         <details className="workspace-disclosure">
           <summary>
             PC & models{" "}

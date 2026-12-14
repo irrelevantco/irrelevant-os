@@ -50,6 +50,7 @@ jobs:
       - run: npm run test:outreach
       - run: npm run test:playbook
       - run: npm run test:directives
+      - run: npm run test:model-links
       - run: npm run test:engine
       - run: npm run test:lead-trash
       - run: npm run test:upgrade

@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { seal, unseal } from "../../src/lib/acquisition/crypto";
+import { boundGrant } from "../../src/lib/models/links";
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: mocks.cookie }),
+}));
 const mocks = vi.hoisted(() => ({
+  cookie: vi.fn(),
   context: vi.fn(),
   status: vi.fn(),
   verify: vi.fn(),
@@ -93,6 +99,24 @@ describe("Google metadata API permissions", () => {
   });
 });
 describe("Google authorization/callback runtime binding", () => {
+  it("refuses to start consent in a different organization after link approval", async () => {
+    const key = Buffer.alloc(32, 7).toString("base64");
+    vi.stubEnv("MODEL_CONNECTION_ENCRYPTION_KEY", key);
+    mocks.cookie.mockReturnValueOnce({
+      value: boundGrant("org-a", "user", key),
+    });
+    const response = await start(
+      new Request(`${web}/api/integrations/google/start`, {
+        method: "POST",
+        headers: { origin: web },
+        body: new FormData(),
+      }),
+    );
+    expect(response.headers.get("location")).toBe(
+      `${web}/dashboard/connections?google=workspace`,
+    );
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
   it.each([false, true])(
     "binds consent and code exchange to the same redirect (desktop=%s)",
     async (desktop) => {

@@ -52,6 +52,14 @@ function validateConfig(raw) {
     supabaseUrl: url.origin,
     publishableKey: key,
     operatorEmail: email,
+    ...(raw.publicAppUrl
+      ? {
+          publicAppUrl: validateConfig({
+            mode: "hosted",
+            appUrl: raw.publicAppUrl,
+          }).appUrl,
+        }
+      : {}),
   };
 }
 function importEnvironment(text) {

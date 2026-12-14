@@ -331,7 +331,28 @@ test("configured local adapter streams actual chunks and proposes tools without 
     }
     if (req.url === "/api/show") {
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ capabilities: ["completion", "tools"] }));
+      res.end(
+        JSON.stringify({
+          capabilities: ["completion", "tools"],
+          parameters: "num_ctx 4096",
+        }),
+      );
+      return;
+    }
+    if (req.url === "/api/ps") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          models: [
+            {
+              name: "synthetic-chat-model",
+              size: 5000,
+              size_vram: 5000,
+              context_length: 4096,
+            },
+          ],
+        }),
+      );
       return;
     }
     if (req.url === "/api/generate") {
@@ -340,7 +361,8 @@ test("configured local adapter streams actual chunks and proposes tools without 
       const warm = JSON.parse(body);
       expect(warm.prompt).toBeUndefined();
       expect(warm.messages).toBeUndefined();
-      expect(warm.keep_alive).toBe("10m");
+      expect(warm.keep_alive).toBe("2m");
+      expect(warm.options.num_ctx).toBe(4096);
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ done: true }));
       return;
@@ -437,9 +459,9 @@ test("configured local adapter streams actual chunks and proposes tools without 
     await dialog
       .getByRole("button", { name: "Warm selected model", exact: true })
       .click();
-    await expect(dialog.getByRole("status")).toContainText(
-      "Local model loaded",
-    );
+    await expect(
+      dialog.getByRole("status").filter({ hasText: "Local model loaded" }),
+    ).toContainText("Local model loaded");
     await dialog
       .getByRole("button", { name: "Save agent settings", exact: true })
       .click();

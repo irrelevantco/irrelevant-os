@@ -1,6 +1,6 @@
 # Local iR Agent: setup and reviewed learning
 
-For an RTX 3070 (normally 8 GB VRAM), i7 and 32 GB RAM, start with **irrelevant-agent:8b**, based on Qwen3 8B Q4_K_M. The base download is about 5.2 GB. **irrelevant-agent:fast** uses Qwen3 4B Instruct Q4_K_M, about 2.5 GB, for lower memory use. Both use an 8K context and a 512-token output limit. These are practical starting points, not a claim that one model is universally best. Actual GPU placement, latency, tool accuracy and audit quality require evaluation on the PC.
+For an RTX 3060 (normally 8 GB VRAM), i7 and 32 GB RAM, start with **irrelevant-agent:8b**, based on Qwen3 8B Q4_K_M. The base download is about 5.2 GB. **irrelevant-agent:fast** uses Qwen3 4B Instruct Q4_K_M, about 2.5 GB, for lower memory use. Both use an 4K context and a 512-token output limit. These are practical starting points, not a claim that one model is universally best. Actual GPU placement, latency, tool accuracy and audit quality require evaluation on the PC.
 
 ## Windows setup
 
@@ -70,6 +70,6 @@ Run the kit's `evaluation.json` cases manually before relying on a profile: miss
 
 Profiles preserve the upstream chat/tool template and include the Qwen Apache 2.0 license. Both base manifest digests are pinned in `profiles.json`. The app and standalone profile share `guidance.txt`; standalone assets are explicitly included in web and Windows builds. The setup ZIP contains only a fixed allowlist of public configuration, documentation and scripts—no model weights, credentials, CRM records or private training corpus.
 
-`node --import tsx scripts/package-local-agent.ts` builds and reads back the release ZIP and writes its SHA-256 checksum. Unit tests cover local-only routing, metadata size, capabilities, prompt/output bounds, profile hashes and reviewed-dataset validation/splitting. Browser tests use a synthetic Ollama protocol fixture to exercise selection, authenticated download, origin checks, warm-up, streaming and proposal boundaries. That fixture is not a real-model or RTX 3070 benchmark. Windows CI parses the PowerShell script; its actual installation and GPU test must run on the operator's PC.
+`node --import tsx scripts/package-local-agent.ts` builds and reads back the release ZIP and writes its SHA-256 checksum. Unit tests cover local-only routing, metadata size, capabilities, prompt/output bounds, profile hashes and reviewed-dataset validation/splitting. Browser tests use a synthetic Ollama protocol fixture to exercise selection, authenticated download, origin checks, warm-up, streaming and proposal boundaries. That fixture is not a real-model or RTX 3060 benchmark. Windows CI parses the PowerShell script; its actual installation and GPU test must run on the operator's PC.
 
 Sources: [Qwen3 8B](https://ollama.com/library/qwen3:8b), [Qwen3 4B Instruct](https://ollama.com/library/qwen3:4b-instruct), [Modelfile](https://docs.ollama.com/modelfile), [OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility), [GPU support](https://docs.ollama.com/gpu), [memory and preloading](https://docs.ollama.com/faq).

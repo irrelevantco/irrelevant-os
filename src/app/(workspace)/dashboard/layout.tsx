@@ -1,3 +1,4 @@
+import { WorkerStatus } from "@/components/models/worker-status";
 import { PRESETS } from "@/lib/workspace/blueprint";
 import { accentInk } from "@/lib/workspace/brand";
 import { workspaceBlueprint } from "@/lib/workspace/data";
@@ -84,6 +85,7 @@ export default async function WorkspaceLayout({
             </ShellEntrance>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {role === "owner" && <WorkerStatus />}
             {blueprint?.identity.brand && (
               <span
                 className="max-w-40 truncate rounded-full px-3 py-1 text-xs font-semibold"

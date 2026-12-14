@@ -21,6 +21,23 @@ const { installedClient } = require("./google-setup.cjs");
 const { upgradeLocal, validateLocalTarget } = require("./local-upgrade.cjs");
 const { createAppUpdater } = require("./app-updater.cjs");
 const { createChatGPTPlanBroker } = require("./chatgpt-plan.cjs");
+const { randomBytes } = require("node:crypto");
+const { createPairedWorker } = require("./paired-worker.cjs");
+let pairedWorker;
+const { authTarget } = require("./auth-links.cjs");
+let pendingAuthLink;
+function openAppLink(raw) {
+  if (!raw) return;
+  if (!activeOrigin || !windowRef) {
+    pendingAuthLink = raw;
+    return;
+  }
+  try {
+    void windowRef.loadURL(authTarget(raw, activeOrigin));
+    windowRef.show();
+    windowRef.focus();
+  } catch {}
+}
 let chatgptBroker;
 let appUpdater, updateTimer, firstUpdateTimer;
 let automationTimer,
@@ -39,6 +56,8 @@ function connectionFile() {
   return path.join(app.getPath("userData"), "connection.json");
 }
 function stopServer() {
+  pairedWorker?.close();
+  pairedWorker = null;
   chatgptBroker?.close();
   chatgptBroker = null;
   clearInterval(automationTimer);
@@ -75,7 +94,7 @@ function createWindow(setup = false) {
       webSecurity: true,
       devTools: !app.isPackaged,
       partition: "persist:irrelevant-os",
-      ...(setup ? { preload: path.join(__dirname, "preload.cjs") } : {}),
+      preload: path.join(__dirname, setup ? "preload.cjs" : "app-preload.cjs"),
     },
   });
   win.once("ready-to-show", () => win.show());
@@ -244,6 +263,17 @@ async function openWorkspace(config) {
         safeStorage,
         openExternal: (url) => shell.openExternal(url),
       }).catch(() => null);
+      const executorToken = randomBytes(32).toString("base64url");
+      const publicOrigin =
+        validated.publicAppUrl || "https://irrelevant-os-personal.onrender.com";
+      pairedWorker = createPairedWorker({
+        directory: app.getPath("userData"),
+        safeStorage,
+        appOrigin: origin,
+        publicOrigin,
+        executorToken,
+        sessionFetch: (...args) => next.webContents.session.fetch(...args),
+      });
       child = spawn(process.execPath, [path.join(webRoot, "server.js")], {
         cwd: webRoot,
         windowsHide: true,
@@ -256,6 +286,8 @@ async function openWorkspace(config) {
           HOSTNAME: "127.0.0.1",
           APP_URL: origin,
           IRRELEVANT_DESKTOP: "true",
+          IR_PUBLIC_APP_URL: publicOrigin,
+          IR_WORKER_EXECUTOR_TOKEN: executorToken,
           IR_CHATGPT_BROKER_URL: chatgptBroker?.url || "",
           IR_CHATGPT_BROKER_TOKEN: chatgptBroker?.token || "",
           OPENAI_API_KEY: "",
@@ -312,7 +344,13 @@ async function openWorkspace(config) {
       }
     });
     await next.loadURL(`${origin}/dashboard`);
+    if (pendingAuthLink) {
+      const link = pendingAuthLink;
+      pendingAuthLink = null;
+      openAppLink(link);
+    }
     startAutomation(origin);
+    if (validated.mode === "bundled") void pairedWorker?.start();
     old?.close();
     connecting = false;
     return validated;
@@ -379,6 +417,14 @@ if (!app.requestSingleInstanceLock()) {
     windowRef?.restore();
     windowRef?.focus();
   });
+  app.on("open-url", (event, url) => {
+    event.preventDefault();
+    openAppLink(url);
+  });
+  app.on("second-instance", (_event, argv) =>
+    openAppLink(argv.find((a) => a.startsWith("irrelevant-os://"))),
+  );
+  pendingAuthLink = process.argv.find((a) => a.startsWith("irrelevant-os://"));
   app.on("before-quit", () => {
     quitting = true;
     clearInterval(updateTimer);
@@ -391,6 +437,7 @@ if (!app.requestSingleInstanceLock()) {
   app
     .whenReady()
     .then(async () => {
+      app.setAsDefaultProtocolClient("irrelevant-os");
       if (process.platform === "win32")
         app.setAppUserModelId("co.irrelevant.os");
       session
@@ -484,6 +531,38 @@ if (!app.requestSingleInstanceLock()) {
           },
         ]),
       );
+      ipcMain.handle("worker-pair", async (event) => {
+        if (
+          !pairedWorker ||
+          !activeOrigin ||
+          new URL(event.senderFrame.url).origin !== activeOrigin ||
+          event.senderFrame !== windowRef?.webContents.mainFrame
+        )
+          throw Error("Bundled workspace required");
+        return pairedWorker.pair();
+      });
+      ipcMain.handle("auth-open", async (event, url) => {
+        if (
+          !activeOrigin ||
+          new URL(event.senderFrame.url).origin !== activeOrigin ||
+          event.senderFrame !== windowRef?.webContents.mainFrame
+        )
+          throw Error("Workspace required");
+        const target = new URL(url);
+        const authOrigin =
+          activeConfig?.mode === "bundled"
+            ? new URL(activeConfig.supabaseUrl).origin
+            : null;
+        if (
+          target.protocol !== "https:" ||
+          !(
+            target.origin === authOrigin &&
+            target.pathname === "/auth/v1/authorize"
+          )
+        )
+          throw Error("Unsupported sign-in endpoint");
+        await shell.openExternal(target.href);
+      });
       ipcMain.handle("import-environment", async (event) => {
         if (
           event.sender !== windowRef?.webContents ||

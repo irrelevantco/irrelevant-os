@@ -1,3 +1,4 @@
+import { acquireGPU, prepareGPU } from "../models/ollama";
 import { z } from "zod";
 
 export const OLLAMA_ORIGIN = "http://127.0.0.1:11434";
@@ -6,9 +7,9 @@ export function replyDeadlineMs(provider: string) {
   return provider === "ollama" ? LOCAL_REPLY_MS : 45_000;
 }
 export function assertLocalPrompt(prompt: string) {
-  if (new TextEncoder().encode(prompt).byteLength > 24576)
+  if (new TextEncoder().encode(prompt).byteLength > 12000)
     throw Error(
-      "Local context is too large for the reviewed 8K profile. Start a new conversation or shorten the question/selected memory. No model call was made.",
+      "Local context is too large for the reviewed 4K profile. Start a new conversation or shorten the question/selected memory. No model call was made.",
     );
 }
 export function localModelName(value: string) {
@@ -110,15 +111,56 @@ export function localInferenceTransport(
       Number.isFinite(requested) && requested > 0
         ? Math.min(Math.floor(requested), 512)
         : 512;
-    return transport(input, {
-      ...init,
-      redirect: "error",
-      body: JSON.stringify({
-        ...body,
-        reasoning_effort: "none",
-        max_tokens: limit,
-      }),
-    });
+    const release = acquireGPU();
+    try {
+      await prepareGPU(
+        body.model,
+        init.signal ?? AbortSignal.timeout(75000),
+        transport,
+      );
+      const response = await transport(input, {
+        ...init,
+        redirect: "error",
+        body: JSON.stringify({
+          ...body,
+          reasoning_effort: "none",
+          max_tokens: limit,
+        }),
+      });
+      if (!response.body) {
+        release();
+        return response;
+      }
+      const reader = response.body.getReader();
+      const stream = new ReadableStream<Uint8Array>({
+        async pull(controller) {
+          try {
+            const part = await reader.read();
+            if (part.done) {
+              release();
+              controller.close();
+            } else controller.enqueue(part.value);
+          } catch (e) {
+            release();
+            controller.error(e);
+          }
+        },
+        async cancel(reason) {
+          try {
+            await reader.cancel(reason);
+          } finally {
+            release();
+          }
+        },
+      });
+      return new Response(stream, {
+        status: response.status,
+        headers: response.headers,
+      });
+    } catch (e) {
+      release();
+      throw e;
+    }
   };
 }
 export async function warmLocalModel(
@@ -127,22 +169,11 @@ export async function warmLocalModel(
   transport: typeof fetch = fetch,
 ) {
   await checkLocalModel(model, transport);
-  const response = await transport(`${OLLAMA_ORIGIN}/api/generate`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: localModelName(model),
-      stream: false,
-      keep_alive: "10m",
-    }),
-    signal,
-    cache: "no-store",
-    redirect: "error",
-  });
-  if (!response.ok)
-    throw Error("Local warm-up failed. Check Ollama and free GPU memory.");
-  const result = z
-    .object({ done: z.literal(true) })
-    .parse(await boundedLocalJSON(response));
-  return result.done;
+  const release = acquireGPU();
+  try {
+    await prepareGPU(localModelName(model), signal, transport);
+    return true;
+  } finally {
+    release();
+  }
 }

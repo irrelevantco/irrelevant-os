@@ -112,9 +112,11 @@ export function Field({
 export function AuthForm({
   mode,
   entry,
+  next,
 }: {
   mode: "login" | "signup";
   entry?: "operator";
+  next?: string;
 }) {
   const [state, action] = useActionState(
     mode === "login" ? signIn : signUp,
@@ -126,6 +128,7 @@ export function AuthForm({
         label={mode === "login" ? "Signing you in…" : "Creating your account…"}
         detail="Connecting your secure account to iRRELEVANT OS."
       />
+      {next && <input name="next" type="hidden" value={next} />}
       {entry && <input name="entry" type="hidden" value={entry} />}
       <Field label="Email address">
         <Input

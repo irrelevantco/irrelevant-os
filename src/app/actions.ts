@@ -1,4 +1,5 @@
 "use server";
+import { safeNext } from "@/lib/models/links";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -70,7 +71,12 @@ export async function signIn(
       };
     }
   }
-  redirect(form.get("entry") === "operator" ? "/operator" : "/dashboard");
+  redirect(
+    safeNext(
+      form.get("next") ||
+        (form.get("entry") === "operator" ? "/operator" : "/dashboard"),
+    ),
+  );
 }
 export async function signUp(
   _: ActionState,

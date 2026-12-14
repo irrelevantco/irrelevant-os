@@ -284,7 +284,11 @@ export function PlaybookDraftCard({
             <input
               type="checkbox"
               checked={point.verification_status === "verified"}
-              disabled={!point.source_url || !point.observation.trim() || point.observation.startsWith("Review needed:")}
+              disabled={
+                !point.source_url ||
+                !point.observation.trim() ||
+                point.observation.startsWith("Review needed:")
+              }
               onChange={(e) =>
                 change({
                   points: edit.points.map((p, n) =>
@@ -307,7 +311,12 @@ export function PlaybookDraftCard({
             />
             I checked this source and observation
           </label>
-          {point.observation.startsWith("Review needed:") && <p>Replace this checklist prompt with an actual sourced observation before verifying it.</p>}
+          {point.observation.startsWith("Review needed:") && (
+            <p>
+              Replace this checklist prompt with an actual sourced observation
+              before verifying it.
+            </p>
+          )}
         </fieldset>
       ))}
       <h3>15-Min Spotlight Pitch</h3>
@@ -509,13 +518,15 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
     running.current = true;
     setNotice("");
     try {
+      let paired = false;
       if (queue) {
         const result = await post({ op: "prepare" });
+        paired = result.paired === true;
         setNotice(
           `${result.queued} preparation requests queued. No email will be sent.`,
         );
       }
-      if (state.local_runtime) {
+      if (state.local_runtime && !paired) {
         for (let n = 0; n < 25 && running.current; n++) {
           const result = await post({ op: "process" });
           if (!mounted.current) break;
@@ -531,7 +542,7 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
       } else
         setNotice(
           (previous) =>
-            `${previous} Open Playbook in the bundled Windows app to prepare queued work with local Ollama.`,
+            `${previous} Keep the paired bundled Windows app open for local Ollama. Other explicitly selected providers run from Model Connections.`,
         );
     } catch (error) {
       setNotice(

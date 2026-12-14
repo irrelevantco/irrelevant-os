@@ -1,3 +1,5 @@
+import { LinkSignIn } from "@/components/models/sign-in";
+import { safeNext } from "@/lib/models/links";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/forms";
@@ -10,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function Login({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; entry?: string }>;
+  searchParams: Promise<{ error?: string; entry?: string; next?: string }>;
 }) {
   if (!isConfigured()) redirect("/setup");
   const db = await createClient();
@@ -20,7 +22,7 @@ export default async function Login({
     process.env.OPERATOR_EMAIL_ALLOWLIST,
     process.env.NODE_ENV === "production",
   );
-  const { error, entry } = await searchParams;
+  const { error, entry, next } = await searchParams;
   const admission = current
     ? await db.rpc("company_admission", { payload: { op: "state" } })
     : null;
@@ -31,7 +33,9 @@ export default async function Login({
     admission.data.enabled === true,
   );
   if (current && (allowed || companyEnabled))
-    redirect(entry === "operator" ? "/operator" : "/dashboard");
+    redirect(
+      safeNext(next || (entry === "operator" ? "/operator" : "/dashboard")),
+    );
   return (
     <AuthShell
       eyebrow="Your next move"
@@ -40,8 +44,9 @@ export default async function Login({
     >
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-300">
-          The confirmation link could not be verified. Try signing in or request
-          a new confirmation through signup.
+          {error === "google"
+            ? "Google app sign-in is unavailable. Check Supabase Google provider setup, or use your email link or password."
+            : "This sign-in or connection link could not be verified. Request a new link or use your password."}
         </p>
       )}
       {current && !allowed && (
@@ -57,7 +62,10 @@ export default async function Login({
           </form>
         </div>
       )}
+      <LinkSignIn next={safeNext(next)} />
+      <p className="my-4">Or sign in with your password</p>
       <AuthForm
+        next={safeNext(next)}
         mode="login"
         entry={entry === "operator" ? "operator" : undefined}
       />

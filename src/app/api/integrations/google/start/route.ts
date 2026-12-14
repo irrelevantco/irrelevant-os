@@ -1,3 +1,4 @@
+import { assertConnectionOrganization } from "@/lib/models/binding";
 import { appOrigin } from "@/lib/acquisition/origin";
 import { NextResponse } from "next/server";
 import { requireContext } from "@/lib/context";
@@ -12,6 +13,14 @@ export async function POST(request: Request) {
   if (request.headers.get("origin") !== origin)
     return new Response("Invalid origin", { status: 403 });
   const { organization, user, role } = await requireContext();
+  try {
+    await assertConnectionOrganization(organization.id, user.id);
+  } catch {
+    return NextResponse.redirect(
+      new URL("/dashboard/connections?google=workspace", origin),
+      303,
+    );
+  }
   if (role !== "owner" || !googleConfigured())
     return NextResponse.redirect(
       new URL("/dashboard/connections?google=setup", origin),

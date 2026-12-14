@@ -83,13 +83,28 @@ describe("local inference boundaries", () => {
     let payload: Record<string, unknown> = {},
       options: RequestInit | undefined;
     const signal = new AbortController().signal;
-    const fetcher: typeof fetch = async (_, init) => {
+    const fetcher: typeof fetch = async (input, init) => {
+      if (String(input).endsWith("/api/ps"))
+        return Response.json({
+          models: [
+            {
+              name: "qwen3:8b",
+              size: 5000,
+              size_vram: 5000,
+              context_length: 4096,
+            },
+          ],
+        });
+      if (String(input).endsWith("/api/show"))
+        return Response.json({ ...info, parameters: "num_ctx 4096" });
+      if (String(input).endsWith("/api/generate"))
+        return Response.json({ done: true });
       options = init;
       payload = JSON.parse(String(init?.body));
       return new Response("");
     };
     const call = localInferenceTransport(fetcher);
-    await call(OLLAMA_ORIGIN + "/v1/chat/completions", {
+    const response = await call(OLLAMA_ORIGIN + "/v1/chat/completions", {
       method: "POST",
       signal,
       body: JSON.stringify({
@@ -100,6 +115,7 @@ describe("local inference boundaries", () => {
         messages: [{ role: "user", content: "Hello" }],
       }),
     });
+    await response.text();
     expect(payload.reasoning_effort).toBe("none");
     expect(payload.max_tokens).toBe(512);
     expect(payload.tools).toEqual([{ type: "function" }]);
@@ -115,9 +131,22 @@ describe("local inference boundaries", () => {
   it("warms only verified local weights without prompts, messages or training", async () => {
     const bodies: unknown[] = [];
     const fetcher: typeof fetch = async (input, init) => {
+      if (String(input).endsWith("/api/ps"))
+        return Response.json({
+          models: [
+            {
+              name: "irrelevant-agent:8b",
+              size: 5000,
+              size_vram: 5000,
+              context_length: 4096,
+            },
+          ],
+        });
       bodies.push(JSON.parse(String(init?.body)));
       return Response.json(
-        String(input).endsWith("/show") ? info : { done: true },
+        String(input).endsWith("/show")
+          ? { ...info, parameters: "num_ctx 4096" }
+          : { done: true },
       );
     };
     expect(
@@ -129,7 +158,13 @@ describe("local inference boundaries", () => {
     ).toBe(true);
     expect(bodies).toEqual([
       { model: "irrelevant-agent:8b" },
-      { model: "irrelevant-agent:8b", stream: false, keep_alive: "10m" },
+      { model: "irrelevant-agent:8b" },
+      {
+        model: "irrelevant-agent:8b",
+        stream: false,
+        keep_alive: "2m",
+        options: { num_ctx: 4096, num_predict: 512 },
+      },
     ]);
     await expect(
       warmLocalModel("alias", new AbortController().signal, async () =>
@@ -138,8 +173,8 @@ describe("local inference boundaries", () => {
     ).rejects.toThrow("remote");
   });
   it("rejects oversized local prompts using actual UTF-8 bytes", () => {
-    expect(() => assertLocalPrompt("x".repeat(24576))).not.toThrow();
-    expect(() => assertLocalPrompt("💚".repeat(6145))).toThrow(
+    expect(() => assertLocalPrompt("x".repeat(12000))).not.toThrow();
+    expect(() => assertLocalPrompt("💚".repeat(3001))).toThrow(
       "context is too large",
     );
   });

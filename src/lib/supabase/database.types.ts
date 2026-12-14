@@ -9,6 +9,219 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      agent_tasks: {
+        Row: {
+          id: string
+          organization_id: string
+          user_id: string
+          version: number
+          kind: string
+          job_id: string
+          idempotency_key: string
+          timeout_seconds: number
+          max_tokens: number
+          status: string
+          unknown_outcome: boolean
+          worker_id: string | null
+          lease: string | null
+          lease_until: string | null
+          created_at: string
+          finished_at: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          user_id: string
+          version?: number
+          kind?: string
+          job_id: string
+          idempotency_key: string
+          timeout_seconds?: number
+          max_tokens?: number
+          status?: string
+          unknown_outcome?: boolean
+          worker_id?: string | null
+          lease?: string | null
+          lease_until?: string | null
+          created_at?: string
+          finished_at?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          user_id?: string
+          version?: number
+          kind?: string
+          job_id?: string
+          idempotency_key?: string
+          timeout_seconds?: number
+          max_tokens?: number
+          status?: string
+          unknown_outcome?: boolean
+          worker_id?: string | null
+          lease?: string | null
+          lease_until?: string | null
+          created_at?: string
+          finished_at?: string | null
+        }
+        Relationships: []
+      }
+      connection_links: {
+        Row: {
+          id: string
+          organization_id: string
+          user_id: string
+          provider_kind: string
+          token_hash: string
+          created_at: string
+          expires_at: string
+          used_at: string | null
+          revoked_at: string | null
+          expiry_logged: boolean
+          desktop_poll_hash: string | null
+          device_secret_hash: string | null
+          device_name: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          user_id: string
+          provider_kind: string
+          token_hash: string
+          created_at?: string
+          expires_at?: string
+          used_at?: string | null
+          revoked_at?: string | null
+          expiry_logged?: boolean
+          desktop_poll_hash?: string | null
+          device_secret_hash?: string | null
+          device_name?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          user_id?: string
+          provider_kind?: string
+          token_hash?: string
+          created_at?: string
+          expires_at?: string
+          used_at?: string | null
+          revoked_at?: string | null
+          expiry_logged?: boolean
+          desktop_poll_hash?: string | null
+          device_secret_hash?: string | null
+          device_name?: string | null
+        }
+        Relationships: []
+      }
+      model_assignments: {
+        Row: {
+          organization_id: string
+          user_id: string
+          batch_provider: string
+          mobile_provider: string
+          headless_8k: boolean
+          muse_manual: string
+          source: string
+        }
+        Insert: {
+          organization_id: string
+          user_id: string
+          batch_provider?: string
+          mobile_provider?: string
+          headless_8k?: boolean
+          muse_manual?: string
+          source?: string
+        }
+        Update: {
+          organization_id?: string
+          user_id?: string
+          batch_provider?: string
+          mobile_provider?: string
+          headless_8k?: boolean
+          muse_manual?: string
+          source?: string
+        }
+        Relationships: []
+      }
+      model_connections: {
+        Row: {
+          id: string
+          organization_id: string
+          user_id: string
+          provider_kind: string
+          base_url: string
+          model_id: string
+          encrypted_key: string | null
+          usage_enabled: boolean
+          verified_at: string
+          revision: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          user_id: string
+          provider_kind: string
+          base_url: string
+          model_id: string
+          encrypted_key?: string | null
+          usage_enabled?: boolean
+          verified_at?: string
+          revision?: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          user_id?: string
+          provider_kind?: string
+          base_url?: string
+          model_id?: string
+          encrypted_key?: string | null
+          usage_enabled?: boolean
+          verified_at?: string
+          revision?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
+      paired_workers: {
+        Row: {
+          id: string
+          organization_id: string
+          user_id: string
+          name: string
+          secret_hash: string
+          hardware: string
+          last_heartbeat: string | null
+          revoked_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          user_id: string
+          name: string
+          secret_hash: string
+          hardware?: string
+          last_heartbeat?: string | null
+          revoked_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          user_id?: string
+          name?: string
+          secret_hash?: string
+          hardware?: string
+          last_heartbeat?: string | null
+          revoked_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       agent_memory: {Row:{organization_id:string;asset:Json;revision:number;updated_by:string|null;updated_at:string};Insert:never;Update:never;Relationships:[]};
       suppressions: { Row: {id:string;organization_id:string;to_email:string;reason:string;created_by:string;created_at:string};Insert:{id?:string;organization_id:string;to_email:string;reason?:string;created_by?:string;created_at?:string};Update:never;Relationships:[] };
       outreach_logs: { Row: {id:string;organization_id:string;lead_id:string;attempt_id:string;phase:string;provider_message_id:string|null;thread_id:string|null;approved_payload_hash:string;approved_by:string;status:string;created_at:string};Insert:never;Update:never;Relationships:[] };
@@ -1036,6 +1249,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      model_task_control: {Args:{org:string;payload?:Json};Returns:Json}
+      model_hub_control: { Args: { org: string; payload?: Json }; Returns: Json }
+      worker_exchange: { Args: { credential: string; payload?: Json }; Returns: Json }
+      connection_link_control: { Args: { org: string; payload?: Json }; Returns: Json }
+      desktop_pair_status: { Args: { challenge: string }; Returns: Json }
+      resolve_connection_link: { Args: { link_hash: string }; Returns: Json }
+      operator_sessions: { Args: { payload?: Json }; Returns: Json }
       directive_control: { Args: { org: string; payload?: Json }; Returns: Json };
       playbook_control: { Args: {org:string;payload?:Json}; Returns: Json };
       company_admission: {Args:{payload:Json};Returns:Json};
