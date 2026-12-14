@@ -1,4 +1,4 @@
-import { navigateWorkspace } from "./navigation";
+import { navigateWorkspace, openWorkspaceAccount } from "./navigation";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { assertLocalTestEnvironment } from "../integration/local-guard";
@@ -140,8 +140,9 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
   await expect(
     page.getByRole("heading", { name: "A different direction." }),
   ).toBeVisible();
+  await openWorkspaceAccount(page);
   await page
-    .getByLabel("Active organization")
+    .getByRole("combobox", { name: "Active organization", exact: true })
     .selectOption({ label: organization });
   await page.getByRole("button", { name: "Switch", exact: true }).click();
   await expect(page.getByText(business, { exact: true }).first()).toBeVisible();
@@ -164,6 +165,7 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
   await expect(
     page.getByRole("alert").filter({ hasText: "This business already exists" }),
   ).toContainText("This business already exists");
+  await openWorkspaceAccount(page);
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.getByLabel("Email address").fill(email);

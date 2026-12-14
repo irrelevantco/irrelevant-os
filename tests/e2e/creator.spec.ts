@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { assertLocalTestEnvironment } from "../integration/local-guard";
-import { navigateWorkspace } from "./navigation";
+import { navigateWorkspace, openWorkspaceAccount } from "./navigation";
 assertLocalTestEnvironment();
 test("one identity switches experiences while creator drafts stay private and exportable", async ({
   page,
@@ -154,8 +154,9 @@ test("one identity switches experiences while creator drafts stay private and ex
   );
   expect(isolated.status()).toBe(404);
   expect(await isolated.text()).not.toContain("N A R Y");
+  await openWorkspaceAccount(page);
   await page
-    .getByLabel("Active organization", { exact: true })
+    .getByRole("combobox", { name: "Active organization", exact: true })
     .selectOption(data.workspace.id);
   await page.getByRole("button", { name: "Switch", exact: true }).click();
   await expect(page.getByLabel("Current workspace experience")).toHaveText(

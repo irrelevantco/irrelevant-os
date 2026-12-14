@@ -1,5 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 
+export async function openWorkspaceAccount(page: Page) {
+  const button = page.getByTitle("Workspace and sign out", { exact: true });
+  if ((await button.isVisible()) && !(await page.locator("#mobile-account").isVisible()))
+    await button.click();
+}
+
 export async function openWorkspaceNavigation(page: Page) {
   const trigger = page.getByRole("button", {
     name: "Open workspace navigation",

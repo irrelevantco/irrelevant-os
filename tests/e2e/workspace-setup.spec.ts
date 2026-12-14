@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { openAgentComposer } from "./navigation";
+import { openAgentComposer, openWorkspaceAccount } from "./navigation";
 import { randomUUID } from "node:crypto";
 import { assertLocalTestEnvironment } from "../integration/local-guard";
 assertLocalTestEnvironment();
@@ -138,8 +138,9 @@ test("hosted setup explains model availability, exports a safe PC connection and
   const creator = await (await page.request.get("/api/assistant")).json();
   expect(creator.organization_id).not.toBe(state.organization_id);
   expect(creator.memories).toHaveLength(0);
+  await openWorkspaceAccount(page);
   await page
-    .getByLabel("Active organization", { exact: true })
+    .getByRole("combobox", { name: "Active organization", exact: true })
     .selectOption(state.organization_id);
   await page.getByRole("button", { name: "Switch", exact: true }).click();
   await expect(page.getByLabel("Current workspace experience")).toHaveText(
