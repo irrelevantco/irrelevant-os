@@ -1,3 +1,5 @@
+> Current boundary: legacy seven-day campaigns are hard-disabled. Use exact per-message approval in Playbook/Outreach. Automatic preparation does not authorize sending. Older campaign descriptions below are historical; see [Slice 2](EXACT_OUTREACH_SLICE_2.md) and the [locked roadmap](../ROADMAP.md).
+
 # Local acquisition engine
 
 This personal Windows update adds a free public-web research adapter, regional discovery, complete pipeline pagination and an optional bounded automatic campaign. It does not activate a campaign or contact anyone on installation. It does not negotiate prices, accept agreements, mark clients Won or process payments.

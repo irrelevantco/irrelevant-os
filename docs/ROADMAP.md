@@ -1,5 +1,7 @@
 # Roadmap
 
+**Current numbering:** [locked slice sequence](../ROADMAP.md#locked-slice-sequence--december-13-2026). Slice 6 is **Reply-to-Booked**; Spotlight delivery/conversion is future Slice 7 and itemized quoting is future Slice 8. These supersede older pitch/offer numbering. [Exact source/schema audit](REPO_RECONCILIATION.md).
+
 Current priorities and status are in [../ROADMAP.md](../ROADMAP.md). The milestones below are historical; later sections supersede earlier implementation status.
 
 Business outcome: approximately one suitable $3k–$10k project/annual engagement monthly, expanding toward $25k/year partnerships. This is an operating goal, not a revenue claim. Fit takes precedence over volume. Long-term creator rankings, fulfillment networks and investing tools are explicitly excluded.

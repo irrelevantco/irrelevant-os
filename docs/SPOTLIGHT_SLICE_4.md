@@ -1,3 +1,5 @@
+> Historical Spotlight-first UI/template increment. Current Slice 4 is [Native Directives](NATIVE_DIRECTIVES_SLICE_4.md). Use the [locked roadmap](../ROADMAP.md) and [current schema inventory](REPO_RECONCILIATION.md); older status lists below are historical. Official Slice 6 is Reply-to-Booked, with Slices 7–8 future/out of scope.
+
 # Slice 4 — Spotlight first
 
 Implemented on `slice-4-spotlight-first` in the existing 0.7.2 application. The operator's follow-up authorized running/updating this slice in the cloud checkout rather than waiting for Windows-only diagnostics. No Windows FCC or local GPU validation is claimed. Later slices remain separate.
