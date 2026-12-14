@@ -22,7 +22,7 @@ describe("guided Studio contracts", () => {
       expect(items.some((i) => i.label === "Studio")).toBe(true);
     }
     expect(studioNavigation("company")[0].items.map((i) => i.label)).toEqual([
-      "Overview",
+      "Command center",
       "People",
       "Schedule",
       "Studio",

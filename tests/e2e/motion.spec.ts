@@ -206,7 +206,7 @@ test("the first link click skips startup choreography without moving its target"
     await expect(page).toHaveURL(/dashboard\/leads$/);
   }
   await page.goto("/dashboard");
-  await page.getByRole("link", { name: "Add business", exact: true }).click();
+  await page.getByRole("link", { name: "New business", exact: true }).click();
   await expect(page).toHaveURL(/dashboard\/leads\/new$/);
   await expect(page.getByLabel("Business name", { exact: true })).toBeVisible();
 });

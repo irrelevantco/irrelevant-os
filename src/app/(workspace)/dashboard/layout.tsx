@@ -12,7 +12,7 @@ import { studioPreferences } from "@/lib/studio/data";
 import { workspaceExperience } from "@/lib/creator/data";
 import { headers } from "next/headers";
 import { AcquisitionRunner } from "@/components/acquisition/runner";
-import { LogOut, Plus } from "lucide-react";
+import { ChevronDown, LogOut, Plus, Search } from "lucide-react";
 import Link from "next/link";
 
 import { requireContext } from "@/lib/context";
@@ -100,13 +100,8 @@ export default async function WorkspaceLayout({
     );
   const logout = (
     <form action={signOut}>
-      <Button
-        size="icon"
-        variant="ghost"
-        aria-label="Sign out"
-        title="Sign out"
-      >
-        <LogOut />
+      <Button size="sm" variant="ghost" aria-label="Sign out" title="Sign out">
+        <LogOut /> Sign out
       </Button>
     </form>
   );
@@ -143,23 +138,26 @@ export default async function WorkspaceLayout({
           <WorkspaceSearch workflow={setup.workflow} />
           <button
             type="button"
-            popoverTarget="mobile-account"
-            className="min-h-12 flex-1 truncate text-left font-semibold md:hidden"
-            title="Workspace and sign out"
+            className="mobile-search md:hidden"
+            aria-label="Open search"
+            popoverTarget="header-search"
           >
-            {organization.name}
+            <Search size={20} />
           </button>
           <div
-            id="mobile-account"
+            id="header-search"
             popover="auto"
-            className="surface-glass m-auto max-w-[92vw] md:hidden space-y-4 rounded-2xl p-5 text-white"
+            className="surface-glass shell-popover"
           >
-            <strong>{organization.name}</strong>
-            {switcher("mobile-org-switch")}
-            {logout}
+            <WorkspaceSearch workflow={setup.workflow} />
           </div>
-          <div className="workspace-identity">
-            <span>
+          <button
+            type="button"
+            popoverTarget="mobile-account"
+            className="workspace-identity"
+            title="Workspace and sign out"
+          >
+            <span className="hidden md:block">
               Private ·{" "}
               <span aria-label="Current workspace experience">
                 {blueprint ? PRESETS[blueprint.preset].label : experience.kind}{" "}
@@ -167,19 +165,29 @@ export default async function WorkspaceLayout({
               </span>
             </span>
             <strong>{organization.name}</strong>
+            <ChevronDown size={16} aria-hidden />
+          </button>
+          <div
+            id="mobile-account"
+            key={organization.id}
+            popover="auto"
+            className="surface-glass shell-popover space-y-4"
+          >
+            <strong>{organization.name}</strong>
+            {blueprint?.identity.brand && (
+              <span
+                className="block max-w-full rounded-full px-3 py-1 text-xs font-semibold"
+                style={{
+                  backgroundColor: blueprint.identity.brand.accent,
+                  color: accentInk(blueprint.identity.brand.accent),
+                }}
+              >
+                {blueprint.identity.brand.name || organization.name}
+              </span>
+            )}
+            {switcher("org-switch")}
+            {logout}
           </div>
-          {blueprint?.identity.brand && (
-            <span
-              className="hidden md:block max-w-full rounded-full px-3 py-1 text-xs font-semibold"
-              style={{
-                backgroundColor: blueprint.identity.brand.accent,
-                color: accentInk(blueprint.identity.brand.accent),
-              }}
-            >
-              {blueprint.identity.brand.name || organization.name}
-            </span>
-          )}
-          <div className="hidden md:contents">{switcher("org-switch")}</div>
           {role === "owner" && (
             <>
               <Link href="/dashboard/connections" className="shell-status">
@@ -231,11 +239,10 @@ export default async function WorkspaceLayout({
               </span>
             </Link>
           </Button>
-          <div className="hidden md:contents">{logout}</div>
         </header>
         <main
           id="main"
-          className="mx-auto max-w-[1600px] px-5 pt-7 pb-28 md:px-7 md:pt-8"
+          className="mx-auto max-w-[1600px] px-5 pt-7 pb-24 md:px-7 md:pt-8"
         >
           <ShellEntrance part="content">
             <WorkspaceTransition>

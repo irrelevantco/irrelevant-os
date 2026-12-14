@@ -25,7 +25,7 @@ export const workspaceNavigation = [
   {
     title: "Workspace",
     items: [
-      { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+      { href: "/dashboard", label: "Command center", icon: LayoutDashboard },
       { href: "/dashboard/workflows", label: "Workflows", icon: Workflow },
       { href: "/dashboard/leads", label: "Leads", icon: UsersRound },
       { href: "/dashboard/pipeline", label: "Pipeline", icon: Columns3 },
@@ -158,7 +158,7 @@ export function workspaceLocation(path: string) {
     );
     if (item) return { group: group.title, label: item.label };
   }
-  return { group: "Workspace", label: "Overview" };
+  return { group: "Workspace", label: "Command center" };
 }
 
 export function studioNavigation(workflow: "agency" | "company" | "creator") {
@@ -166,7 +166,7 @@ export function studioNavigation(workflow: "agency" | "company" | "creator") {
     {
       title: "Your studio",
       items: [
-        { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+        { href: "/dashboard", label: "Command center", icon: LayoutDashboard },
         ...(workflow === "company"
           ? [
               {

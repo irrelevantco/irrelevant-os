@@ -33,7 +33,7 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
   await expect(
     page.getByText("Your next opportunity starts here."),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Add business", exact: true }).click();
+  await page.getByRole("link", { name: "New business", exact: true }).click();
   await page.getByLabel("Business name", { exact: true }).fill(business);
   await page
     .getByLabel("Industry", { exact: true })
@@ -81,7 +81,7 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
     .getByRole("button", { name: "Save business", exact: true })
     .click();
   await expect(page.getByText("212-555-0100", { exact: true })).toBeVisible();
-  await navigateWorkspace(page, "Overview");
+  await navigateWorkspace(page, "Command center");
   await expect(
     page
       .getByRole("heading", { name: "Follow-ups due" })

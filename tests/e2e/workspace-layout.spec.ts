@@ -61,7 +61,7 @@ test("CUT-style sidebar fits split windows and the phone menu preserves the curr
       .filter({ visible: true });
     expect(await links.count()).toBeGreaterThan(5);
     for (const label of [
-      "Overview",
+      "Command center",
       "Grow",
       "Research",
       "Outreach drafts",

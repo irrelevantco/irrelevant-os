@@ -24,7 +24,7 @@ test("CRM business audit, private notes, approved PDF and authorized market feed
   await expect(
     page.getByRole("heading", { name: "Command center", exact: true }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Add business", exact: true }).click();
+  await page.getByRole("link", { name: "New business", exact: true }).click();
   await page.getByLabel("Business name", { exact: true }).fill(business);
   await page.getByLabel("Industry", { exact: true }).fill("Cleaning");
   await page.getByLabel("Location", { exact: true }).fill("Erie PA");

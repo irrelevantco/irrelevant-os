@@ -78,7 +78,7 @@ export default async function Login({
         <Link href={entry === "operator" ? "/login" : "/login?entry=operator"}>
           {entry === "operator"
             ? "Company sign in"
-            : "Operator portal / admin sign in"}
+            : "Operator portal"}
         </Link>
       </footer>
     </AuthShell>

@@ -50,7 +50,7 @@ async function workspace(page: Page) {
   return { run, email, password };
 }
 async function addLead(page: Page, name: string) {
-  await page.getByRole("link", { name: "Add business", exact: true }).click();
+  await page.getByRole("link", { name: "New business", exact: true }).click();
   await page.getByLabel("Business name", { exact: true }).fill(name);
   await page.getByLabel("Industry", { exact: true }).fill("Plumbing");
   await page.getByLabel("Location", { exact: true }).fill("Erie PA");

@@ -27,7 +27,7 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
   const queue = page.getByLabel("Spotlight queue", { exact: true });
   await expect(queue).toContainText("Qualified first · 0");
   await expect(queue).toContainText("None recorded on open leads.");
-  await page.getByRole("link", { name: "Add business", exact: true }).click();
+  await page.getByRole("link", { name: "New business", exact: true }).click();
   await page.getByLabel("Business name", { exact: true }).fill(name);
   await page.getByLabel("Industry", { exact: true }).fill("Bakery");
   await page.getByLabel("Location", { exact: true }).fill("Corry PA");

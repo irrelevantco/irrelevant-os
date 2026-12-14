@@ -9,17 +9,16 @@ import { DatabaseUpdate } from "@/components/database-update";
 import { missingDatabaseMigration } from "@/lib/database-failure";
 import { z } from "zod";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CalendarDays, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays } from "lucide-react";
 import { getLeads, getSummary } from "@/lib/data";
 import { spotlightSnapshot } from "@/lib/spotlight-data";
 import { SpotlightQueue } from "@/components/spotlight-queue";
 import { PageHeading } from "@/components/page-heading";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LeadsTable } from "@/components/leads-table";
 import { BusinessInsightSummary } from "@/components/business-audits/summary";
 import { InventoryCard } from "@/components/engine/inventory";
-export const metadata = { title: "Overview" };
+export const metadata = { title: "Command center" };
 export default async function Dashboard() {
   const { db, organization, role } = await requireContext();
   const { blueprint } = await workspaceBlueprint();
@@ -55,15 +54,6 @@ export default async function Dashboard() {
       <PageHeading
         eyebrow={`Your workspace / ${day}`}
         title="Command center"
-
-        action={
-          <Button asChild>
-            <Link href="/dashboard/leads/new">
-              <Plus />
-              Add business
-            </Link>
-          </Button>
-        }
       />
       <Recap
         chapters={[

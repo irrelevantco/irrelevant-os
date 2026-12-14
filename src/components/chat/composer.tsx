@@ -183,8 +183,14 @@ export function AgentDock() {
       if (
         !panel.current?.parentElement?.contains(event.target as Node) &&
         !document.querySelector("dialog[open]")
-      )
+      ) {
         setOpenedOn(null);
+        // Let the pointer focus another control before restoring focus on empty space.
+        requestAnimationFrame(() => {
+          if (document.activeElement === document.body)
+            launcher.current?.focus({ preventScroll: true });
+        });
+      }
     }
     function escape(event: KeyboardEvent) {
       if (

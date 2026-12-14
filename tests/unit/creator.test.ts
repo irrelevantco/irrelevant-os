@@ -88,7 +88,7 @@ describe("creator shared foundation", () => {
     const business = labels("business", true);
     expect(business).toEqual(
       expect.arrayContaining([
-        "Overview",
+        "Command center",
         "Leads",
         "Pipeline",
         "Grow",
