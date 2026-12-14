@@ -82,7 +82,7 @@ export function AgentWorkspace() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   useEffect(() => {
-    if (following.current && scroll.current)
+    if (agent.messages.length && following.current && scroll.current)
       scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [agent.messages, agent.actions]);
   return (

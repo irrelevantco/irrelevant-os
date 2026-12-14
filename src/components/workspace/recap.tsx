@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useId, type CSSProperties } from "react";
+import { useRef, useId } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useSearchParams } from "next/navigation";
@@ -14,15 +14,6 @@ type Chapter = {
   href: string;
   action: string;
 };
-const colors = [
-  "#dcff67",
-  "#ff9987",
-  "#b4aeff",
-  "#82f1da",
-  "#ffc774",
-  "#d7baff",
-];
-
 export function Recap({ chapters }: { chapters: Chapter[] }) {
   const tabs = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -45,11 +36,7 @@ export function Recap({ chapters }: { chapters: Chapter[] }) {
   }
   const value = current.count?.toLocaleString("en-US");
   return (
-    <section
-      className="recap"
-      aria-label="Workspace highlights"
-      style={{ "--tone": colors[index % colors.length] } as CSSProperties}
-    >
+    <section className="recap" aria-label="Workspace highlights">
       <div
         className="recap-panel"
         role="tabpanel"

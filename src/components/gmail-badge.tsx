@@ -33,5 +33,13 @@ export function GmailBadge() {
       window.removeEventListener("focus", check);
     };
   }, []);
-  return <span role="status">{label}</span>;
+  return (
+    <span
+      role="status"
+      data-online={label.startsWith("Gmail Connected")}
+      title={label}
+    >
+      <span className="status-detail">{label}</span>
+    </span>
+  );
 }

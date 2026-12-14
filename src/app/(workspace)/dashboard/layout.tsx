@@ -75,6 +75,41 @@ export default async function WorkspaceLayout({
     calls_due: number;
     cards: unknown[];
   } | null;
+  const switcher = (id: string) =>
+    memberships.length > 1 && (
+      <form action={switchOrganization} className="flex min-w-0 gap-2">
+        <label htmlFor={id} className="sr-only">
+          Active organization
+        </label>
+        <select
+          id={id}
+          name="organization_id"
+          defaultValue={organization.id}
+          className="min-w-0 max-w-full rounded border border-border bg-card p-1.5 text-base sm:text-xs"
+        >
+          {memberships.map((m) => (
+            <option key={m.organization.id} value={m.organization.id}>
+              {m.organization.name}
+            </option>
+          ))}
+        </select>
+        <Button size="sm" variant="outline" type="submit">
+          Switch
+        </Button>
+      </form>
+    );
+  const logout = (
+    <form action={signOut}>
+      <Button
+        size="icon"
+        variant="ghost"
+        aria-label="Sign out"
+        title="Sign out"
+      >
+        <LogOut />
+      </Button>
+    </form>
+  );
   const shell = (
     <div
       className={`workspace-shell surface-canvas min-h-screen ${role === "owner" ? "ir-has-agent" : ""}`}
@@ -106,6 +141,23 @@ export default async function WorkspaceLayout({
             workflow={setup.workflow}
           />
           <WorkspaceSearch workflow={setup.workflow} />
+          <button
+            type="button"
+            popoverTarget="mobile-account"
+            className="min-h-12 flex-1 truncate text-left font-semibold md:hidden"
+            title="Workspace and sign out"
+          >
+            {organization.name}
+          </button>
+          <div
+            id="mobile-account"
+            popover="auto"
+            className="surface-glass m-auto max-w-[92vw] md:hidden space-y-4 rounded-2xl p-5 text-white"
+          >
+            <strong>{organization.name}</strong>
+            {switcher("mobile-org-switch")}
+            {logout}
+          </div>
           <div className="workspace-identity">
             <span>
               Private ·{" "}
@@ -118,7 +170,7 @@ export default async function WorkspaceLayout({
           </div>
           {blueprint?.identity.brand && (
             <span
-              className="max-w-full rounded-full px-3 py-1 text-xs font-semibold"
+              className="hidden md:block max-w-full rounded-full px-3 py-1 text-xs font-semibold"
               style={{
                 backgroundColor: blueprint.identity.brand.accent,
                 color: accentInk(blueprint.identity.brand.accent),
@@ -127,37 +179,22 @@ export default async function WorkspaceLayout({
               {blueprint.identity.brand.name || organization.name}
             </span>
           )}
-          {memberships.length > 1 && (
-            <form action={switchOrganization} className="flex min-w-0 gap-2">
-              <label htmlFor="org-switch" className="sr-only">
-                Active organization
-              </label>
-              <select
-                id="org-switch"
-                name="organization_id"
-                defaultValue={organization.id}
-                className="min-w-0 max-w-full rounded border border-border bg-card p-1.5 text-base sm:text-xs"
-              >
-                {memberships.map((m) => (
-                  <option key={m.organization.id} value={m.organization.id}>
-                    {m.organization.name}
-                  </option>
-                ))}
-              </select>
-              <Button size="sm" variant="outline" type="submit">
-                Switch
-              </Button>
-            </form>
-          )}
+          <div className="hidden md:contents">{switcher("org-switch")}</div>
           {role === "owner" && (
             <>
               <Link href="/dashboard/connections" className="shell-status">
+                <span className="md:hidden" aria-hidden>
+                  Gmail
+                </span>
                 <GmailBadge />
               </Link>
               <Link
                 href="/dashboard/agents?panel=settings"
                 className="shell-status"
               >
+                <span className="md:hidden" aria-hidden>
+                  PC
+                </span>
                 <WorkerStatus />
               </Link>
             </>
@@ -179,33 +216,26 @@ export default async function WorkspaceLayout({
               }
             >
               <Plus />
-              {blueprint?.preset === "manufacturing"
-                ? "Add order"
-                : blueprint?.preset === "staffing"
-                  ? "Add applicant"
-                  : blueprint?.preset === "service"
-                    ? "Add service job"
-                    : setup.workflow === "company"
-                      ? "Add employee"
-                      : setup.workflow === "creator"
-                        ? "Create content"
-                        : "New business"}
+              <span className="max-md:sr-only">
+                {blueprint?.preset === "manufacturing"
+                  ? "Add order"
+                  : blueprint?.preset === "staffing"
+                    ? "Add applicant"
+                    : blueprint?.preset === "service"
+                      ? "Add service job"
+                      : setup.workflow === "company"
+                        ? "Add employee"
+                        : setup.workflow === "creator"
+                          ? "Create content"
+                          : "New business"}
+              </span>
             </Link>
           </Button>
-          <form action={signOut}>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label="Sign out"
-              title="Sign out"
-            >
-              <LogOut />
-            </Button>
-          </form>
+          <div className="hidden md:contents">{logout}</div>
         </header>
         <main
           id="main"
-          className="mx-auto max-w-[1600px] px-5 py-7 md:px-7 md:py-8"
+          className="mx-auto max-w-[1600px] px-5 pt-7 pb-28 md:px-7 md:pt-8"
         >
           <ShellEntrance part="content">
             <WorkspaceTransition>

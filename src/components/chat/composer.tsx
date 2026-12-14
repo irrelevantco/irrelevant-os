@@ -203,7 +203,7 @@ export function AgentDock() {
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
-  if (pathname === "/dashboard/agents") return null;
+  if (["/agent", "/dashboard/agent", "/dashboard/agents"].includes(pathname)) return null;
   const close = () => {
     setOpenedOn(null);
     launcher.current?.focus({ preventScroll: true });

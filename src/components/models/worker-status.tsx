@@ -32,10 +32,17 @@ export function WorkerStatus() {
     };
   }, []);
   return (
-    <span className="text-xs text-muted-foreground" role="status">
-      {online ? "PC Worker Online" : "PC Worker Offline"}
-      <span className="worker-detail">
-        {online ? " (RTX 3060 8GB)" : " — Drafts queued for desktop"}
+    <span
+      className="text-xs text-muted-foreground"
+      role="status"
+      data-online={online}
+      title={online ? "PC Worker Online" : "PC Worker Offline"}
+    >
+      <span className="status-detail">
+        {online ? "PC Worker Online" : "PC Worker Offline"}
+        <span className="worker-detail">
+          {online ? " (RTX 3060 8GB)" : " — Drafts queued for desktop"}
+        </span>
       </span>
     </span>
   );

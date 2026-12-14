@@ -1,3 +1,4 @@
+import { WorkspaceSearch } from "@/components/sidebar";
 import Link from "next/link";
 import { requireContext } from "@/lib/context";
 import { WORKFLOWS, workflowById, workflowHref } from "@/lib/workflows";
@@ -34,6 +35,9 @@ export default async function Workflows({
             : "Choose one task. Follow a short path, branch into a tool when needed and return here."
         }
       />
+      <div className="mb-4 md:hidden">
+        <WorkspaceSearch workflow="agency" />
+      </div>
       {selected ? (
         <>
           <Link

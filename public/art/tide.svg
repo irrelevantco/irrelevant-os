@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 448" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="ribbon" x2="0" y1=".27" y2="1">
+      <stop stop-color="#090B09" stop-opacity="0"/>
+      <stop offset=".23" stop-color="#2E6F40"/>
+      <stop offset=".34" stop-color="#D4F35A"/>
+      <stop offset=".37" stop-color="#2E6F40"/>
+      <stop offset=".55" stop-color="#090B09"/>
+      <stop offset=".68" stop-color="#2E6F40"/>
+      <stop offset=".71" stop-color="#D4F35A"/>
+      <stop offset=".79" stop-color="#2E6F40"/>
+      <stop offset="1" stop-color="#090B09" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <path fill="url(#ribbon)" filter="url(#soft)" d="M-60-200 Q210-156 485-36 T900-58 T1340-190 V74 Q1090 82 900 206 T485 228 T-60 64Z"/>
+</svg>

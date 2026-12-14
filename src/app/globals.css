@@ -1284,6 +1284,14 @@ input[type="radio"] {
   padding: 24px 8px 30px;
   scrollbar-gutter: stable;
 }
+.ir-chat-workspace:has(.ir-chat-welcome) {
+  height: auto;
+  padding-top: 1rem;
+}
+.ir-chat-messages:has(.ir-chat-welcome) {
+  overflow: visible;
+  padding-top: 1rem;
+}
 .ir-chat-welcome {
   max-width: 640px;
   margin: 20px auto;
@@ -2517,6 +2525,10 @@ html {
   .workspace-sidebar:not([data-dismissed]):is(:hover, :focus-within) {
     opacity: 1;
     width: 304px;
+    background: rgb(11 14 11 / 95%);
+    backdrop-filter: blur(40px);
+    border-right: 1px solid rgb(212 243 90 / 25%);
+    box-shadow: 16px 0 48px rgb(0 0 0 / 88%);
   }
   .workspace-sidebar:not([data-dismissed]):is(:hover, :focus-within)
     .nav-inner {
@@ -2563,17 +2575,50 @@ html {
 }
 @media (max-width: 767px) {
   .shell-tools {
-    padding: 12px 16px;
-    gap: 10px;
+    height: 56px;
+    padding: 3px 8px;
+    gap: 4px;
+    flex-wrap: nowrap;
   }
-  .shell-status {
-    flex: auto;
+  .shell-tools > .workspace-search,
+  .shell-tools > .workspace-identity {
+    display: none;
   }
-  .workspace-identity {
-    width: 100%;
+  .shell-tools > :is(button[aria-haspopup="dialog"], a[data-slot="button"]) {
+    flex: 0 0 48px;
+    height: 48px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+  .shell-tools .shell-status {
+    flex: none;
+    min-width: 48px;
+    flex-direction: column-reverse;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  .shell-status [data-online] {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #a1aaa4;
+  }
+  .shell-status [data-online="true"] {
+    background: #d4f35a;
+  }
+  .shell-status .status-detail {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 .workspace-shell .ir-agent-dock.directive-dock {
+  opacity: 1;
   left: 50%;
   bottom: calc(
     20px + env(safe-area-inset-bottom, 0px) + var(--ir-keyboard-inset, 0px)
@@ -2588,6 +2633,10 @@ html {
   max-height: calc(100dvh - 136px - var(--ir-keyboard-inset, 0px));
 }
 .workspace-shell .directive-dock .ir-agent-launcher {
+  background: rgb(11 14 11 / 95%);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgb(212 243 90 / 25%);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 90%);
   color: var(--primary);
 }
 .workspace-setup-stage {
@@ -2774,7 +2823,7 @@ html.windows-overlay {
 .reticle::before {
   content: "";
   position: absolute;
-  background: url("/art/tide.webp") center top / 100% 100% no-repeat;
+  background: url("/art/tide.svg") center top / 100% 100% no-repeat;
 }
 .tide span::before,
 .tide span::after {
@@ -2803,6 +2852,7 @@ html.windows-overlay {
   inset: -23% 0 0;
 }
 .recap {
+  --tone: #d4f35a;
   margin: 0 0 28px;
   min-width: 0;
   container-type: inline-size;
@@ -2817,13 +2867,13 @@ html.windows-overlay {
   border: 1px solid #ffffff26;
   border-radius: 32px;
   background:
-    radial-gradient(ellipse at center, #161617 30%, transparent 75%),
+    radial-gradient(ellipse at center, #090b09 30%, transparent 75%),
     linear-gradient(
       100deg,
-      color-mix(in srgb, var(--tone) 13%, #121214),
-      #101013 40%,
-      #121215 65%,
-      color-mix(in srgb, var(--tone) 11%, #111114)
+      color-mix(in srgb, var(--tone) 13%, #090b09),
+      #090b09 40%,
+      #090b09 65%,
+      color-mix(in srgb, var(--tone) 11%, #090b09)
     );
   padding: 84px 16px 72px;
   text-align: center;
@@ -2920,8 +2970,8 @@ html.windows-overlay {
   border-radius: 999px;
   font-weight: 700;
   margin-top: 24px;
-  color: #101114;
-  background: linear-gradient(115deg, var(--tone), #efffe6);
+  color: #090b09;
+  background: var(--tone);
 }
 .recap-tabs {
   display: flex;
@@ -2949,7 +2999,7 @@ html.windows-overlay {
   background: #ffffff0d;
 }
 .recap-tabs button[aria-selected="true"] {
-  color: #131415;
+  color: #090b09;
   background: var(--tone);
 }
 .recap-tabs button:focus-visible {
@@ -3015,8 +3065,10 @@ html.windows-overlay {
   }
 }
 /* Reserve room for the persistent composer, including short laptop screens. */
-.workspace-shell:has(.recap) .shell-tools > a[href="/dashboard/leads/new"] {
-  display: none;
+@media (min-width: 768px) {
+  .workspace-shell:has(.recap) .shell-tools > a[href="/dashboard/leads/new"] {
+    display: none;
+  }
 }
 main:has(.recap) {
   padding-top: 18px;
@@ -3050,23 +3102,6 @@ main:has(.recap) .eyebrow:first-child:has(+ h1) {
   }
 }
 @media (max-width: 767px) {
-  .workspace-shell:has(.recap) .shell-tools > .workspace-search {
-    display: none;
-  }
-  .workspace-shell:has(.recap) .workspace-identity {
-    width: auto;
-    flex: 1 1 calc(100% - 120px);
-  }
-  .workspace-shell:has(.recap) .shell-status {
-    order: 2;
-    justify-content: center;
-    padding: 6px 9px;
-    flex: 1 1 140px;
-    text-align: center;
-  }
-  .workspace-shell:has(.recap) .shell-status .worker-detail {
-    display: none;
-  }
   main:has(.recap) .eyebrow:has(+ h1) {
     display: none;
   }
@@ -3110,9 +3145,9 @@ dialog.liquid-screen {
   overflow: hidden;
   background: radial-gradient(
     ellipse at 50% 50%,
-    #24301a 0%,
-    #0e1111 32%,
-    #090a0d 66%
+    color-mix(in srgb, #2e6f40 50%, #090b09) 0%,
+    #090b09 32%,
+    #090b09 66%
   );
 }
 .liquid-mark::before,
@@ -3122,7 +3157,7 @@ dialog.liquid-screen {
   z-index: -1;
   width: max(130vw, 138vh);
   height: max(74vw, 90vh);
-  background: url("/art/tide.webp") center / 100% 100% no-repeat;
+  background: url("/art/tide.svg") center / 100% 100% no-repeat;
   mix-blend-mode: screen;
   opacity: 0.68;
   transform: translate(-9%, -35%) rotate(-21deg);
