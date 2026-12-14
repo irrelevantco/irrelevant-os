@@ -35,9 +35,12 @@ export async function POST(request: Request) {
     client_id: process.env.GOOGLE_CLIENT_ID!,
     redirect_uri: redirect,
     response_type: "code",
-    scope: [...GOOGLE_SCOPES, ...(mailbox ? [THREAD_READ_SCOPE] : [])].join(
-      " ",
-    ),
+    scope: [
+      ...GOOGLE_SCOPES,
+      ...(mailbox
+        ? [THREAD_READ_SCOPE, "https://www.googleapis.com/auth/calendar.events"]
+        : []),
+    ].join(" "),
     access_type: "offline",
     prompt: "consent",
     include_granted_scopes: "true",

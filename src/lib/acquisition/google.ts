@@ -56,7 +56,7 @@ export async function connection(db: Db, org: string) {
 export async function googleStatus(db: Db, org: string) {
   const runtime = googleRuntime(),
     configured = googleConfigured();
-  if (!configured) return googleHealth(null, null, runtime, false);
+  if (!configured) return withScopes(googleHealth(null, null, runtime, false));
   const [saved, identity] = await Promise.all([
     db.rpc("google_connection", {
       org,
@@ -72,11 +72,13 @@ export async function googleStatus(db: Db, org: string) {
     throw Error(
       "Could not load Google connection health. Check the database update.",
     );
-  return googleHealth(
-    saved.data ? googleMetadataSchema.parse(saved.data) : null,
-    identity.data,
-    runtime,
-    configured,
+  return withScopes(
+    googleHealth(
+      saved.data ? googleMetadataSchema.parse(saved.data) : null,
+      identity.data,
+      runtime,
+      configured,
+    ),
   );
 }
 export async function storeTokens(
@@ -179,7 +181,12 @@ export async function finishConnection(
   const senderEmail = await verifyGoogleAccount(next.access_token);
   const scopes = next.scope.split(" ");
   if (
-    ![...GOOGLE_SCOPES, ...(mailbox ? [THREAD_READ_SCOPE] : [])]
+    ![
+      ...GOOGLE_SCOPES,
+      ...(mailbox
+        ? [THREAD_READ_SCOPE, "https://www.googleapis.com/auth/calendar.events"]
+        : []),
+    ]
       .filter((s) => s.startsWith("https:"))
       .every((s) => scopes.includes(s))
   )
@@ -282,4 +289,13 @@ export async function rpc(
   const r = await db.rpc(name, { org, payload });
   if (r.error) throw Error(r.error.message.slice(0, 300));
   return r.data;
+}
+function withScopes(s: ReturnType<typeof googleHealth>) {
+  return {
+    ...s,
+    has_reply_scope: s.scopes.includes(THREAD_READ_SCOPE),
+    has_calendar_scope: s.scopes.includes(
+      "https://www.googleapis.com/auth/calendar.events",
+    ),
+  };
 }

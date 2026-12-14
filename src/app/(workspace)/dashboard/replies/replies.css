@@ -1,0 +1,123 @@
+.reply-space {
+  --surface: #111411;
+  --lime: #d4f35a;
+  background: #090b09;
+  color: #f4f6f2;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  padding: clamp(8px, 2vw, 28px);
+  margin: auto;
+  max-width: 1300px;
+}
+.reply-space :is(h1, h2) {
+  font-weight: 680;
+  letter-spacing: -0.03em;
+  margin: 0.65em 0;
+}
+.reply-space h1 {
+  font-size: clamp(26px, 4vw, 38px);
+}
+.reply-space h2 {
+  font-size: 20px;
+}
+.reply-space :is(p, label) {
+  display: block;
+  color: #c3ccc4;
+  margin: 12px 0;
+}
+.reply-space :is(article, aside, .warm-grid > div, blockquote) {
+  border: 1px solid #323a32;
+  background: var(--surface);
+  padding: clamp(12px, 2vw, 22px);
+  border-radius: 22px;
+  margin: 16px 0;
+  min-width: 0;
+}
+.reply-space blockquote {
+  white-space: pre-wrap;
+  max-height: 340px;
+  overflow: auto;
+  background: #090b09;
+}
+.reply-space :is(nav, form) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.reply-space form {
+  margin: 16px 0;
+}
+.reply-space form > *:not(button) {
+  width: 100%;
+}
+.reply-space :is(button, input, select, textarea, a) {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 15px;
+  background: #202620;
+  border: 1px solid #414a41;
+  border-radius: 16px;
+  font: inherit;
+  color: inherit;
+}
+.reply-space :is(input, textarea, select) {
+  background: #090b09;
+  width: 100%;
+  margin-top: 6px;
+}
+.reply-space :is(.primary, [aria-current="page"], [aria-pressed="true"]) {
+  background: var(--lime);
+  color: #101410;
+  font-weight: 650;
+}
+.reply-space :is(a, button):hover {
+  border-color: var(--lime);
+}
+.reply-space :focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 3px;
+}
+.reply-space button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.reply-space fieldset {
+  min-width: 0;
+}
+.reply-space [role="status"] {
+  color: var(--lime);
+}
+.reply-grid,
+.warm-grid {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.reply-grid > div > a,
+.warm-grid a {
+  display: block;
+  margin: 8px 0;
+}
+.reply-grid strong {
+  display: block;
+}
+@media (min-width: 1060px) {
+  .reply-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .warm-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .reply-space button:disabled {
+    opacity: 1;
+    color: #bdbfbd;
+  }
+}

@@ -133,8 +133,10 @@ export default async function Connections({
                     grant to check replies in CRM-tracked outbound threads and
                     count sent-message IDs. It does not auto-reply to unrelated
                     inbox mail. This permission requires new Google consent.
-                    Google’s read-only scope covers the mailbox; this engine
-                    limits message-body reads to tracked CRM conversations.
+                    Google grants mailbox-wide read access and Calendar event
+                    editing. Manual reply checks import tracked conversations
+                    and Spotlight inbox threads into this workspace. Use a
+                    dedicated mailbox.
                   </p>
                   <input type="hidden" name="mailbox" value="on" />
                   <Button variant="outline" type="submit">

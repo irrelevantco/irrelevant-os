@@ -1,3 +1,9 @@
+# 0.8.4 — Reply-to-Booked
+
+Agency owners can check replies manually, connect unmatched messages to existing leads, record phone responses, propose available visit times and track agreed bookings. Each email needs individual approval. The new Google permissions require separate consent. See the [setup and verification guide](REPLY_TO_BOOKED.md). The Windows personal preview remains unsigned.
+
+---
+
 # 0.8.3 — Model Connections, paired PC drafts and cross-device sign-in links
 
 RTX 3060 8GB profiles now default to 4096 context, 512 output tokens and one loaded Ollama model at a time. Fast 4B route hints fall back to native guidance; Qwen3 8B prepares queued PC drafts. Local health shows installed/loaded models and reported VRAM. Optional 8192 headless context still requires actual GPU validation.

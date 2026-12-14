@@ -9,6 +9,117 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      lead_bookings: {
+        Row: {
+          id: string
+          organization_id: string
+          lead_id: string
+          reply_thread_id: string | null
+          source: string
+          google_event_id: string | null
+          event_summary: string
+          location_text: string
+          starts_at: string
+          ends_at: string
+          timezone: string
+          status: string
+          created_by: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          lead_id: string
+          reply_thread_id?: string | null
+          source: string
+          google_event_id?: string | null
+          event_summary: string
+          location_text: string
+          starts_at: string
+          ends_at: string
+          timezone?: string
+          status: string
+          created_by?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          lead_id?: string
+          reply_thread_id?: string | null
+          source?: string
+          google_event_id?: string | null
+          event_summary?: string
+          location_text?: string
+          starts_at?: string
+          ends_at?: string
+          timezone?: string
+          status?: string
+          created_by?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      lead_reply_threads: {
+        Row: {
+          id: string
+          organization_id: string
+          lead_id: string | null
+          gmail_thread_id: string | null
+          latest_gmail_message_id: string | null
+          rfc_id: string | null
+          channel: string
+          sender_email: string
+          subject: string
+          snippet: string
+          body_plain: string
+          classification: string
+          disposition: string | null
+          received_at: string
+          reviewed_at: string | null
+          created_at: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          lead_id?: string | null
+          gmail_thread_id?: string | null
+          latest_gmail_message_id?: string | null
+          rfc_id?: string | null
+          channel: string
+          sender_email?: string
+          subject?: string
+          snippet?: string
+          body_plain?: string
+          classification: string
+          disposition?: string | null
+          received_at: string
+          reviewed_at?: string | null
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          lead_id?: string | null
+          gmail_thread_id?: string | null
+          latest_gmail_message_id?: string | null
+          rfc_id?: string | null
+          channel?: string
+          sender_email?: string
+          subject?: string
+          snippet?: string
+          body_plain?: string
+          classification?: string
+          disposition?: string | null
+          received_at?: string
+          reviewed_at?: string | null
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       agent_tasks: {
         Row: {
           id: string
@@ -1032,6 +1143,8 @@ export type Database = {
       }
       leads: {
         Row: {
+          last_replied_at: string | null
+          warm_status: string | null
           audit_hypothesis_not_verified: string | null
           business_id: string
           created_at: string
@@ -1049,6 +1162,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          last_replied_at?: string | null
+          warm_status?: string | null
           audit_hypothesis_not_verified?: string | null
           business_id: string
           created_at?: string
@@ -1065,6 +1180,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          last_replied_at?: string | null
+          warm_status?: string | null
           audit_hypothesis_not_verified?: string | null
           business_id?: string
           created_at?: string
@@ -1255,6 +1372,7 @@ export type Database = {
       connection_link_control: { Args: { org: string; payload?: Json }; Returns: Json }
       desktop_pair_status: { Args: { challenge: string }; Returns: Json }
       resolve_connection_link: { Args: { link_hash: string }; Returns: Json }
+      reply_control: { Args: { org:string; p:Json }; Returns: Json }
       operator_sessions: { Args: { payload?: Json }; Returns: Json }
       directive_control: { Args: { org: string; payload?: Json }; Returns: Json };
       playbook_control: { Args: {org:string;payload?:Json}; Returns: Json };

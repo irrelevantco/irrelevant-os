@@ -47,6 +47,17 @@ export default async function WorkspaceLayout({
     (engine?.data as { enabled?: boolean } | null)?.enabled === true ||
     (automatic?.data as { settings?: { enabled?: boolean } } | null)?.settings
       ?.enabled === true;
+  const unread =
+    role === "owner" && setup.workflow === "agency"
+      ? (
+          await db
+            .from("lead_reply_threads")
+            .select("id", { head: true, count: "exact" })
+            .eq("organization_id", organization.id)
+            .in("classification", ["genuine", "unmatched"])
+            .is("reviewed_at", null)
+        ).count
+      : 0;
   const shell = (
     <div
       className={`workspace-shell min-h-screen ${role === "owner" ? "ir-has-agent" : ""}`}
@@ -85,6 +96,14 @@ export default async function WorkspaceLayout({
             </ShellEntrance>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {role === "owner" && setup.workflow === "agency" && (
+              <Link
+                className="inline-flex min-h-12 items-center rounded-full border border-border px-4 text-base text-primary"
+                href="/dashboard/replies"
+              >
+                Replies &amp; Warm Leads {unread ? " · " + unread : ""}
+              </Link>
+            )}
             {role === "owner" && <WorkerStatus />}
             {blueprint?.identity.brand && (
               <span

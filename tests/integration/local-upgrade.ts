@@ -87,7 +87,7 @@ try {
   const snapshot = () =>
     sql(
       dbName,
-      "select jsonb_build_object('businesses',(select jsonb_agg(to_jsonb(b)) from public.businesses b),'leads',(select jsonb_agg(to_jsonb(l)-'deleted_at'-'deleted_by'-'follow_up_date') from public.leads l),'notes',(select jsonb_agg(to_jsonb(n)) from public.lead_notes n),'reviews',(select jsonb_agg(to_jsonb(r)) from public.growth_reviews r),'points',(select jsonb_agg(to_jsonb(p)) from public.growth_review_points p),'drafts',(select jsonb_agg(to_jsonb(d)-'email_subject') from public.outreach_drafts d))::text;",
+      "select jsonb_build_object('businesses',(select jsonb_agg(to_jsonb(b)) from public.businesses b),'leads',(select jsonb_agg(to_jsonb(l)-'deleted_at'-'deleted_by'-'follow_up_date'-'warm_status'-'last_replied_at') from public.leads l),'notes',(select jsonb_agg(to_jsonb(n)) from public.lead_notes n),'reviews',(select jsonb_agg(to_jsonb(r)) from public.growth_reviews r),'points',(select jsonb_agg(to_jsonb(p)) from public.growth_review_points p),'drafts',(select jsonb_agg(to_jsonb(d)-'email_subject') from public.outreach_drafts d))::text;",
     );
   const before = snapshot();
   check(
@@ -145,6 +145,7 @@ try {
         "20261214010000",
         "20261214011000",
         "20261214012000",
+        "20261214020000",
       ]),
     "Applied precisely the missing migrations",
   );
@@ -155,7 +156,7 @@ try {
   check(
     sql(
       dbName,
-      "select count(*) from public.leads where deleted_at is not null or deleted_by is not null;",
+      "select count(*) from public.leads where deleted_at is not null or deleted_by is not null or warm_status is not null or last_replied_at is not null;",
     ) === "0",
     "Existing leads are not removed by the upgrade",
   );
