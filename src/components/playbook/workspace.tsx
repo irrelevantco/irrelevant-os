@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { directiveRequest } from "@/components/agent/directive-panel";
 import {
   cardProgress,
   telephoneHref,
@@ -282,7 +284,7 @@ export function PlaybookDraftCard({
             <input
               type="checkbox"
               checked={point.verification_status === "verified"}
-              disabled={!point.source_url || !point.observation.trim()}
+              disabled={!point.source_url || !point.observation.trim() || point.observation.startsWith("Review needed:")}
               onChange={(e) =>
                 change({
                   points: edit.points.map((p, n) =>
@@ -305,6 +307,7 @@ export function PlaybookDraftCard({
             />
             I checked this source and observation
           </label>
+          {point.observation.startsWith("Review needed:") && <p>Replace this checklist prompt with an actual sourced observation before verifying it.</p>}
         </fieldset>
       ))}
       <h3>15-Min Spotlight Pitch</h3>
@@ -435,10 +438,17 @@ export function PlaybookDraftCard({
   );
 }
 export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
+  const query = useSearchParams();
+  const router = useRouter();
+  const tab = query.get("tab") === "calls" ? "calls" : "drafts";
+  const setTab = (value: "drafts" | "calls") => {
+    const params = new URLSearchParams(query.toString());
+    params.set("tab", value);
+    router.replace(`/dashboard/playbook?${params}`, { scroll: false });
+  };
   const [state, setState] = useState(initial),
     [cards, setCards] = useState(initial.cards),
     [index, setIndex] = useState(0),
-    [tab, setTab] = useState<"drafts" | "calls">("drafts"),
     [notice, setNotice] = useState(""),
     [preparing, setPreparing] = useState(false),
     [pendingCall, setPendingCall] = useState<string | null>(null),
@@ -628,9 +638,7 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
               : 1),
       ),
       calls: s.calls.map((c) =>
-        c.lead_id === call.lead_id
-          ? { ...c, checked }
-          : c,
+        c.lead_id === call.lead_id ? { ...c, checked } : c,
       ),
     }));
     try {
@@ -701,6 +709,29 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
           </p>
         )}
         <div className="pb-prep-actions">
+          <button
+            className="pb-button pb-primary"
+            disabled={preparing || state.paused}
+            onClick={async () => {
+              setPreparing(true);
+              setNotice("");
+              try {
+                const result = await directiveRequest({ intent: "prepare" });
+                await refresh();
+                setNotice(
+                  `${result.prepared} native review templates prepared. Inspect the site and replace review prompts with sourced facts before approval. Nothing was sent.`,
+                );
+              } catch (e) {
+                setNotice(
+                  e instanceof Error ? e.message : "Preparation failed.",
+                );
+              } finally {
+                setPreparing(false);
+              }
+            }}
+          >
+            Prepare native drafts · no model needed
+          </button>
           <button
             className="pb-button"
             disabled={preparing || state.paused || state.provider !== "ollama"}

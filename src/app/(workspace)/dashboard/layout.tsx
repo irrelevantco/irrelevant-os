@@ -4,6 +4,7 @@ import { workspaceBlueprint } from "@/lib/workspace/data";
 import { WorkflowRail } from "@/components/workflow-rail";
 import { AgentProvider } from "@/components/chat/provider";
 import { AgentDock } from "@/components/chat/composer";
+import { DirectiveAutoPreparation } from "@/components/agent/directive-panel";
 import { studioPreferences } from "@/lib/studio/data";
 import { workspaceExperience } from "@/lib/creator/data";
 import { headers } from "next/headers";
@@ -176,7 +177,12 @@ export default async function WorkspaceLayout({
             </WorkspaceTransition>
           </ShellEntrance>
         </main>
-        {role === "owner" && <AgentDock />}
+        {role === "owner" && (
+          <>
+            <DirectiveAutoPreparation />
+            <AgentDock />
+          </>
+        )}
         <footer className="mx-5 flex flex-wrap justify-between gap-2 border-t border-border py-5 text-[10px] text-muted-foreground md:mx-7">
           <span>iRRELEVANT OS / Build your position.</span>
           <span>

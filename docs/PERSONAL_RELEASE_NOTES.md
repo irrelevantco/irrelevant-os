@@ -1,3 +1,17 @@
+# 0.8.2 — Native directives and four workflow branches
+
+Workflows now starts with Leads, Drafts, Content and Growth, with Company & System Services below. Memory & Directives stores editable organization guidance, areas, industries, three audit checks and a daily maximum of 25. Existing private chat notes remain separate and unchanged.
+
+The bottom-center iR Agent dock fades from 45% idle opacity to full opacity on hover, keyboard focus or tap. Native guide returns fixed tool routes, bounded lead suggestions, practical checklists and read-only import/migration plans without a model. The separate chat composer retains configured-provider behavior; opening the native guide never invokes a model.
+
+Automatic campaign preparation means native review templates only, between 8–9 AM New York time while a signed-in workspace is open and preparation is resumed. Manual mode prepares only on click. This is not a server cron or background email campaign. Every Gmail message still needs exact per-card human approval. The organization allowance is capped at 25 dispatch starts per New York day, including uncertain attempts.
+
+Native templates never claim a website was inspected, never mark observations verified, and do not create videos. Replace checklist prompts with real sourced observations before verification. Valid recorded website/contact data is a prioritization aid, not proof of current activity or business quality.
+
+Apply `20261213234037_native_directive_engine.sql` after Slices 1–3. This adds one organization Memory Asset and guarded functions, retaining the same CRM and existing jobs/reviews/drafts. No paid dependency, model download, billing change, message, invitation or media production is activated by installation.
+
+---
+
 # 0.8.1 — Verified Gmail and daily Playbook
 
 Google Connections now shows the verified sender, current web/desktop runtime and token health, with an explicit Verify Connection action. Desktop loopback consent stays separate from the hosted web callback. Existing Google credentials remain encrypted and need explicit verification.

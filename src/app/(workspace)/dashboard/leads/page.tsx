@@ -17,6 +17,8 @@ export default async function Leads({
     page?: string;
     due?: string;
     removed?: string;
+    industry?: string;
+    location?: string;
   }>;
 }) {
   const p = await searchParams;
@@ -29,14 +31,18 @@ export default async function Leads({
     ? p.status!
     : "";
   const due = p.due === "1";
+  const industry = (p.industry || "").slice(0, 80),
+    location = (p.location || "").slice(0, 80);
   const { leads, count, canDelete } = await getLeads({
     search: q,
     status,
     page,
     due,
+    industry,
+    location,
   });
   const pageLink = (n: number) =>
-    `/dashboard/leads?${new URLSearchParams({ q, status, page: String(n), ...(due ? { due: "1" } : {}) })}`;
+    `/dashboard/leads?${new URLSearchParams({ q, status, industry, location, page: String(n), ...(due ? { due: "1" } : {}) })}`;
   return (
     <>
       <PageHeading
@@ -78,6 +84,24 @@ export default async function Leads({
       )}
       <Card>
         <form className="flex flex-wrap items-end gap-3 border-b border-border p-4">
+          <label className="text-base">
+            Industry
+            <Input
+              name="industry"
+              defaultValue={industry}
+              maxLength={80}
+              className="min-h-12 text-base"
+            />
+          </label>
+          <label className="text-base">
+            Area
+            <Input
+              name="location"
+              defaultValue={location}
+              maxLength={80}
+              className="min-h-12 text-base"
+            />
+          </label>
           <div className="min-w-44 flex-1">
             <label htmlFor="lead-search" className="sr-only">
               Business name

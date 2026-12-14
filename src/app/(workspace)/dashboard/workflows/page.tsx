@@ -3,20 +3,31 @@ import { requireContext } from "@/lib/context";
 import { WORKFLOWS, workflowById, workflowHref } from "@/lib/workflows";
 import { PageHeading } from "@/components/page-heading";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import {
+  MemoryPanel,
+  DirectivePanel,
+} from "@/components/agent/directive-panel";
+import "@/components/agent/directive.css";
 export const metadata = { title: "Workflows" };
 export default async function Workflows({
   searchParams,
 }: {
-  searchParams: Promise<{ flow?: string }>;
+  searchParams: Promise<{ flow?: string; memory?: string }>;
 }) {
   const { role } = await requireContext();
   const query = await searchParams;
   const selected = workflowById(query.flow, role === "owner");
+  const branches = [
+    { id: "growth", title: "Leads" },
+    { id: "drafts", title: "Drafts" },
+    { id: "studio", title: "Content" },
+    { id: "review", title: "Growth" },
+  ];
   return (
-    <>
+    <div className="directive-workflows">
       <PageHeading
         eyebrow="Your workspace / One step at a time"
-        title={selected ? selected.title : "What are we moving forward?"}
+        title={selected ? selected.title : "Workflows"}
         description={
           selected
             ? selected.description
@@ -77,29 +88,67 @@ export default async function Workflows({
           </details>
         </>
       ) : (
-        <div className="grid max-w-5xl gap-3 sm:grid-cols-2">
-          {WORKFLOWS.filter((w) => !w.owner || role === "owner").map(
-            (flow, i) => (
-              <Link
-                key={flow.id}
-                className="workflow-choice glass-surface"
-                href={`/dashboard/workflows?flow=${flow.id}`}
-              >
-                <span className="workflow-choice-number">0{i + 1}</span>
-                <span className="min-w-0">
-                  <strong>{flow.title}</strong>
-                  <span className="mt-2 block text-sm leading-6 text-muted-foreground">
-                    {flow.description}
+        <div className="directive-workflows">
+          <div
+            className="grid max-w-5xl gap-3 sm:grid-cols-2"
+            aria-label="Four workflow branches"
+          >
+            {branches.map((branch, i) => {
+              const flow = WORKFLOWS.find((w) => w.id === branch.id)!;
+              return (
+                <Link
+                  key={flow.id}
+                  className="workflow-choice glass-surface"
+                  href={`/dashboard/workflows?flow=${flow.id}`}
+                >
+                  <span className="workflow-choice-number">0{i + 1}</span>
+                  <span className="min-w-0">
+                    <strong>{branch.title}</strong>
+                    <span className="mt-2 block text-sm leading-6 text-muted-foreground">
+                      {flow.description}
+                    </span>
+                    <span className="mt-3 block text-xs text-primary">
+                      {flow.steps.length} steps · Start here →
+                    </span>
                   </span>
-                  <span className="mt-3 block text-xs text-primary">
-                    {flow.steps.length} steps · Start here →
-                  </span>
-                </span>
-              </Link>
-            ),
+                </Link>
+              );
+            })}
+          </div>
+          <h2>Company &amp; System Services</h2>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              className="workflow-bubble min-h-12"
+              href="/dashboard/workflows?flow=company"
+            >
+              Company &amp; team
+            </Link>
+            <Link
+              className="workflow-bubble min-h-12"
+              href="/dashboard/workflows?flow=setup"
+            >
+              Connections &amp; settings
+            </Link>
+            <Link
+              className="workflow-bubble min-h-12"
+              href="/dashboard/workflows?memory=1#memory"
+            >
+              Memory &amp; Directives
+            </Link>
+          </div>
+          {role === "owner" && (
+            <>
+              <MemoryPanel open={query.memory === "1"} />
+              <details className="directive-memory">
+                <summary className="min-h-12">
+                  Help me choose a next step
+                </summary>
+                <DirectivePanel />
+              </details>
+            </>
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }

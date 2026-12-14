@@ -1,0 +1,171 @@
+.directive-ui {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #f4f6ef;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.directive-ui :is(p, label, input, textarea, select, button, a, summary, li) {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.directive-ui p {
+  margin: 12px 0;
+  color: #c5cec0;
+}
+.directive-ui label {
+  display: block;
+  margin: 12px 0;
+}
+.directive-ui :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  min-height: 48px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  padding: 12px;
+  background: #0d0f0e;
+  border: 1px solid #809176;
+  border-radius: 12px;
+  color: #f4f6ef;
+}
+.directive-ui :is(button, nav a, summary) {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 16px;
+  margin: 6px 8px 6px 0;
+  border: 1px solid #879b66;
+  border-radius: 14px;
+  background: #1c221a;
+  color: #e0fa84;
+  text-decoration: none;
+  cursor: pointer;
+}
+.directive-ui button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.directive-ui a {
+  color: #d4f34a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.directive-ui :focus-visible {
+  outline: 2px solid #d4f34a;
+  outline-offset: 3px;
+}
+.directive-ui input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+  margin-right: 12px;
+  accent-color: #d4f34a;
+}
+.directive-ui li {
+  margin: 12px 0;
+}
+.directive-ui ol {
+  list-style: decimal;
+  padding-left: 24px;
+}
+.directive-result {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #59654d;
+}
+.directive-memory {
+  max-width: 960px;
+  border: 1px solid #59654d;
+  border-radius: 20px;
+  padding: 20px;
+  margin: 24px 0;
+  background: #141716;
+}
+.directive-workflows :is(p, a, span) {
+  font-size: 16px;
+}
+.directive-workflows .workflow-choice {
+  min-height: 64px;
+}
+.directive-workflows .workflow-choice-number {
+  flex-shrink: 0;
+}
+.directive-workflows > h2 {
+  font-size: 24px;
+  margin: 24px 0;
+}
+.directive-guide-popover {
+  max-height: min(72dvh, 720px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ir-agent-dock.directive-dock {
+  left: calc(
+    var(--ir-sidebar-width, 0px) + (100vw - var(--ir-sidebar-width, 0px)) / 2
+  );
+  right: auto;
+  transform: translateX(-50%);
+  opacity: 0.45;
+  transition: opacity 200ms ease;
+  width: min(680px, calc(100vw - 32px));
+  align-items: center;
+}
+.directive-dock:hover,
+.directive-dock:focus-within,
+.directive-dock[data-expanded="true"] {
+  opacity: 1;
+}
+.directive-dock .ir-agent-launcher {
+  min-height: 48px;
+  font-size: 16px;
+}
+.directive-dock .ir-agent-popover {
+  width: 100%;
+  max-width: 100%;
+}
+.directive-dock .ir-agent-popover button {
+  min-height: 48px;
+}
+.directive-dock-mode {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.directive-dock-mode button {
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid #809176;
+  border-radius: 12px;
+}
+.directive-dock-mode button[aria-pressed="true"] {
+  background: #d4f34a;
+  color: #10130d;
+}
+@media (min-width: 1024px) {
+  .ir-agent-dock.directive-dock {
+    left: calc(240px + (100vw - 240px) / 2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ir-agent-dock.directive-dock {
+    transition: none;
+  }
+}
+.directive-dock :is(button, input, select, textarea, label, p, a) {
+  font-size: 16px;
+}
+.directive-dock .ir-agent-popover-heading {
+  font-size: 16px;
+}
+.directive-ui label {
+  min-height: 48px;
+}
+.directive-workflows .workflow-bubble {
+  min-height: 48px;
+}
+.directive-dock .ir-agent-popover {
+  background: #141716;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

@@ -31,8 +31,8 @@ test("guided branches preserve the selected prospect, approvals and return paths
   await navigateWorkspace(page, "Workflows");
   await expect(
     page.getByRole("link", { name: /steps · Start here/ }),
-  ).toHaveCount(5);
-  await page.getByRole("link", { name: /Grow the business.*steps/ }).click();
+  ).toHaveCount(4);
+  await page.getByRole("link", { name: /Leads.*steps/ }).click();
   await expect(
     page
       .getByRole("list", { name: "Grow the business steps" })

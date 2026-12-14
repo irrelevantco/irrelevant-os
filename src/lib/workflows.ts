@@ -1,4 +1,5 @@
-export type WorkflowId = "growth" | "studio" | "company" | "review" | "setup";
+export type WorkflowId =
+  "growth" | "drafts" | "studio" | "company" | "review" | "setup";
 type Step = { title: string; href: string; detail: string };
 type Workflow = {
   id: WorkflowId;
@@ -8,6 +9,37 @@ type Workflow = {
   steps: Step[];
 };
 export const WORKFLOWS: Workflow[] = [
+  {
+    id: "drafts",
+    title: "Drafts",
+    description:
+      "Review evidence, save one invitation, approve its exact message and follow up by phone.",
+    steps: [
+      {
+        title: "Review morning cards",
+        href: "/dashboard/playbook",
+        detail:
+          "Inspect and verify three source-backed audit points. Native templates are not website findings.",
+      },
+      {
+        title: "Save your invitation",
+        href: "/dashboard/outreach",
+        detail:
+          "Edit and save the recipient, subject, body and real sender identity.",
+      },
+      {
+        title: "Approve one message",
+        href: "/dashboard/playbook",
+        detail:
+          "Check the full saved payload and approve one Gmail send. No bulk sending.",
+      },
+      {
+        title: "Work through calls",
+        href: "/dashboard/playbook?tab=calls",
+        detail: "Record real call outcomes and check off handled calls.",
+      },
+    ],
+  },
   {
     id: "growth",
     title: "Grow the business",

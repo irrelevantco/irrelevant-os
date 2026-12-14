@@ -13,7 +13,7 @@ export const pointSchema = z
     source_url: urlSchema,
     verification_status: z.enum(["unverified", "verified", "rejected"]),
     confidence: z.enum(["unknown", "low", "medium", "high"]),
-    last_researched_date: followUpSchema,
+    last_researched_date: followUpSchema.nullable(),
   })
   .refine(
     (p) =>

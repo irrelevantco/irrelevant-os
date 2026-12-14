@@ -9,7 +9,7 @@ import {
 const lead = "40cd7df8-e9c8-480b-aa8b-15f738e6fb6d";
 describe("guided task navigation", () => {
   it("uses three to five real existing steps in each branch", () => {
-    expect(WORKFLOWS).toHaveLength(5);
+    expect(WORKFLOWS).toHaveLength(6);
     for (const flow of WORKFLOWS) {
       expect(flow.steps.length).toBeGreaterThanOrEqual(3);
       expect(flow.steps.length).toBeLessThanOrEqual(5);

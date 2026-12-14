@@ -56,6 +56,11 @@ export async function openAgentComposer(page: Page) {
     (await launcher.getAttribute("aria-expanded")) === "false"
   )
     await launcher.click();
+  const chat = page.getByRole("button", {
+    name: "Open chat composer",
+    exact: true,
+  });
+  if (await chat.count()) await chat.click();
   await expect(
     page.getByLabel("Message iR Agent", { exact: true }),
   ).toBeVisible();

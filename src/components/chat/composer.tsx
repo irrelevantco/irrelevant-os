@@ -8,6 +8,8 @@ import { useExpressiveInput } from "@/components/interaction/preferences";
 import { Tooltip } from "@/components/interaction/tooltip";
 import { useAgent } from "./provider";
 import { AgentSettings } from "./settings";
+import { DirectivePanel } from "@/components/agent/directive-panel";
+import "@/components/agent/directive.css";
 export function AgentComposer({ dock = false }: { dock?: boolean }) {
   const agent = useAgent();
   const [focused, setFocused] = useState(false);
@@ -159,6 +161,7 @@ export function AgentDock() {
   const pathname = usePathname();
   const agent = useAgent();
   const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const [chat, setChat] = useState(false);
   const open = openedOn === pathname;
   const panelId = useId();
   const launcher = useRef<HTMLButtonElement>(null);
@@ -166,9 +169,13 @@ export function AgentDock() {
   useEffect(() => {
     if (open)
       panel.current
-        ?.querySelector<HTMLInputElement>('[aria-label="Message iR Agent"]')
+        ?.querySelector<HTMLInputElement>(
+          chat
+            ? '[aria-label="Message iR Agent"]'
+            : '[aria-label="Directive goal"]',
+        )
         ?.focus({ preventScroll: true });
-  }, [open]);
+  }, [open, chat]);
   if (pathname === "/dashboard/agents") return null;
   const close = () => {
     setOpenedOn(null);
@@ -176,7 +183,7 @@ export function AgentDock() {
   };
   return (
     <aside
-      className="ir-agent-dock"
+      className="ir-agent-dock directive-dock"
       data-expanded={open}
       aria-label="Persistent iR Agent"
     >
@@ -184,7 +191,7 @@ export function AgentDock() {
         <div
           id={panelId}
           ref={panel}
-          className="ir-agent-popover"
+          className="ir-agent-popover directive-guide-popover"
           role="region"
           aria-label="Quick Agent message"
           onKeyDown={(e) => {
@@ -209,7 +216,23 @@ export function AgentDock() {
               <X size={16} />
             </button>
           </div>
-          <AgentComposer dock />
+          <div className="directive-dock-mode" aria-label="Agent mode">
+            <button
+              type="button"
+              aria-pressed={!chat}
+              onClick={() => setChat(false)}
+            >
+              Native guide
+            </button>
+            <button
+              type="button"
+              aria-pressed={chat}
+              onClick={() => setChat(true)}
+            >
+              Open chat composer
+            </button>
+          </div>
+          {chat ? <AgentComposer dock /> : <DirectivePanel />}
         </div>
       )}
       <button

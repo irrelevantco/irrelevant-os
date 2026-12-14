@@ -27,12 +27,16 @@ export async function getLeads({
   page = 1,
   limit = 25,
   due = false,
+  industry = "",
+  location = "",
 }: {
   search?: string;
   status?: string;
   page?: number;
   limit?: number;
   due?: boolean;
+  industry?: string;
+  location?: string;
 } = {}) {
   const { db, organization, role } = await requireContext();
   const offset = (Math.max(1, page) - 1) * limit;
@@ -47,6 +51,20 @@ export async function getLeads({
     );
   const parsedStatus = statusSchema.safeParse(status);
   if (parsedStatus.success) query = query.eq("status", parsedStatus.data);
+  if (industry)
+    query = query.ilike(
+      "business.industry",
+      `%${industry.replace(/[\\%_]/g, "\\$&").slice(0, 80)}%`,
+    );
+  if (location)
+    query = query.ilike(
+      "business.location",
+      `%${location
+        .slice(0, 80)
+        .split(/[^a-zA-Z0-9]+/)
+        .filter(Boolean)
+        .join("%")}%`,
+    );
   if (due)
     query = query
       .lte(

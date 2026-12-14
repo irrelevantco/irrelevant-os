@@ -1,6 +1,6 @@
 {
   "name": "irrelevant-os",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",
@@ -38,7 +38,8 @@
     "test:company": "node --env-file=.env.local --import tsx tests/integration/company-blueprints.ts",
     "test:google-health": "node --env-file=.env.local --import tsx tests/integration/google-health.ts",
     "test:outreach": "node --env-file=.env.local --import tsx tests/integration/outreach-dispatch.ts",
-    "test:playbook": "node --env-file=.env.local --import tsx tests/integration/playbook.ts"
+    "test:playbook": "node --env-file=.env.local --import tsx tests/integration/playbook.ts",
+    "test:directives": "node --env-file=.env.local --import tsx tests/integration/directives.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "4.0.121",

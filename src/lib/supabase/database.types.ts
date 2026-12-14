@@ -9,6 +9,7 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      agent_memory: {Row:{organization_id:string;asset:Json;revision:number;updated_by:string|null;updated_at:string};Insert:never;Update:never;Relationships:[]};
       suppressions: { Row: {id:string;organization_id:string;to_email:string;reason:string;created_by:string;created_at:string};Insert:{id?:string;organization_id:string;to_email:string;reason?:string;created_by?:string;created_at?:string};Update:never;Relationships:[] };
       outreach_logs: { Row: {id:string;organization_id:string;lead_id:string;attempt_id:string;phase:string;provider_message_id:string|null;thread_id:string|null;approved_payload_hash:string;approved_by:string;status:string;created_at:string};Insert:never;Update:never;Relationships:[] };
 
@@ -1035,6 +1036,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      directive_control: { Args: { org: string; payload?: Json }; Returns: Json };
       playbook_control: { Args: {org:string;payload?:Json}; Returns: Json };
       company_admission: {Args:{payload:Json};Returns:Json};
       agent_chat_control: { Args: { org: string; payload?: Json }; Returns: Json }
