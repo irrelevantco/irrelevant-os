@@ -44,7 +44,7 @@ $timer=[Diagnostics.Stopwatch]::StartNew()
 $result=Invoke-RestMethod "$base/api/chat" -Method Post -ContentType 'application/json' -TimeoutSec 180 -Body (@{
   model=$selected.model;stream=$false;think=$false;keep_alive='2m';
   messages=@(@{role='user';content='State that you are ready to help prepare evidence-backed drafts. Do not claim you researched any business. Answer in one sentence.'});
-  options=@{num_ctx=4096;num_predict=96;num_ctx=$selected.context}
+  options=@{num_predict=96;num_ctx=$selected.context}
 }|ConvertTo-Json -Depth 6)
 $timer.Stop()
 if (-not $result.done -or [string]::IsNullOrWhiteSpace($result.message.content)) {throw 'The local model did not complete the connectivity test.'}
