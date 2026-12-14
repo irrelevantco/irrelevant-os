@@ -1,3 +1,4 @@
+import { WindowsUpdates } from "@/components/windows-updates";
 import { Sessions } from "@/components/models/sessions";
 import { workspaceExperience, creatorProfile } from "@/lib/creator/data";
 import { WorkspaceExperienceForm } from "@/components/creator/forms";
@@ -57,6 +58,7 @@ export default async function Settings() {
         ))}
       </nav>
       <div className="grid max-w-5xl gap-3">
+        <WindowsUpdates />
         <Sessions />
         <details className="workspace-disclosure">
           <summary>

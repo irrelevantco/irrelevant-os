@@ -474,6 +474,25 @@ if (!app.requestSingleInstanceLock()) {
           updateTimer.unref();
         }
       }
+      function requireUpdateWindow(event) {
+        if (
+          process.platform !== "win32" ||
+          !activeOrigin ||
+          !event.senderFrame ||
+          event.senderFrame !== windowRef?.webContents.mainFrame ||
+          new URL(event.senderFrame.url).origin !== activeOrigin
+        )
+          throw Error("Open the Windows workspace to check for updates.");
+      }
+      ipcMain.handle("app-update-info", (event) => {
+        requireUpdateWindow(event);
+        return { version: app.getVersion(), supported: Boolean(appUpdater) };
+      });
+      ipcMain.handle("app-update-check", async (event) => {
+        requireUpdateWindow(event);
+        if (!appUpdater) throw Error("Windows Setup edition required.");
+        return (await appUpdater.check(true)) === "busy" ? "busy" : "done";
+      });
       Menu.setApplicationMenu(
         Menu.buildFromTemplate([
           {
@@ -481,6 +500,7 @@ if (!app.requestSingleInstanceLock()) {
             submenu: [
               {
                 label: "Check for app updates…",
+                accelerator: "Ctrl+Alt+U",
                 click: () =>
                   appUpdater
                     ? appUpdater.check(true)

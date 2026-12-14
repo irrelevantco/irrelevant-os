@@ -167,6 +167,13 @@ try {
     window.getByRole("heading", { name: "Welcome back." }),
   ).toBeVisible({ timeout: 60000 });
   if (process.platform === "win32") {
+    const installed = await window.evaluate(() =>
+      window.irrelevantUpdates.info(),
+    );
+    expect(installed.version).toBe(
+      await electronApp.evaluate(({ app }) => app.getVersion()),
+    );
+    expect(typeof installed.supported).toBe("boolean");
     const encryption = await electronApp.evaluate(
       ({ safeStorage }) =>
         safeStorage.isEncryptionAvailable() &&
@@ -188,6 +195,23 @@ try {
     await expect(
       window.getByRole("heading", { name: "Command center" }),
     ).toBeVisible();
+    if (process.platform === "win32") {
+      const home = window.url();
+      await window.goto(new URL("/dashboard/settings", home).href);
+      const info = await window.evaluate(() => window.irrelevantUpdates.info());
+      await expect(
+        window.getByText("Installed version " + info.version, { exact: true }),
+      ).toBeVisible();
+      await expect(
+        info.supported
+          ? window.getByRole("button", {
+              name: "Check for updates",
+              exact: true,
+            })
+          : window.getByRole("link", { name: "View Windows releases" }),
+      ).toBeVisible();
+      await window.goto(home);
+    }
     const automation = await electronApp.evaluate(async ({ BrowserWindow }) => {
       return BrowserWindow.getAllWindows()[0].webContents.executeJavaScript(
         'fetch("/api/automation/tick", { method: "POST", credentials: "same-origin", cache: "no-store" }).then(async response => ({status:response.status,body:await response.json()}))',

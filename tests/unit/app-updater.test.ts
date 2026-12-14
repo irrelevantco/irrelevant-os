@@ -32,6 +32,23 @@ describe("approved desktop updates", () => {
     expect(updater.autoInstallOnAppQuit).toBe(false);
     expect(updater.allowDowngrade).toBe(false);
   });
+  it("reports a concurrent Settings check without running a second download", async () => {
+    const { updater, control } = fixture([1]);
+    const background = control.check();
+    expect(await control.check(true)).toBe("busy");
+    await background;
+    expect(updater.checkForUpdates).toHaveBeenCalledOnce();
+    expect(updater.downloadUpdate).not.toHaveBeenCalled();
+  });
+  it("does not report a skipped check as up to date", async () => {
+    const { updater, control, showDialog } = fixture();
+    updater.checkForUpdates.mockResolvedValue(null);
+    await control.check(true);
+    expect(showDialog).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "error" }),
+    );
+    expect(updater.downloadUpdate).not.toHaveBeenCalled();
+  });
   it("leaves a declined update untouched", async () => {
     const { updater, control } = fixture([1]);
     await control.check();

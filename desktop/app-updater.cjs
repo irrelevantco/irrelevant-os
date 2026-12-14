@@ -28,13 +28,14 @@ function createAppUpdater({
   // Errors may contain signed URLs or local paths. Never log or display them.
   updater.on("error", () => {});
   async function check(manual = false) {
-    if (busy) return;
+    if (busy) return "busy";
     busy = true;
     let userAction = manual;
     try {
       const result = await updater.checkForUpdates();
       const next = result?.updateInfo?.version;
-      if (!next || !newerVersion(next, version)) {
+      if (!next) throw Error("No release metadata available.");
+      if (!newerVersion(next, version)) {
         if (manual)
           await showDialog({
             type: "info",
