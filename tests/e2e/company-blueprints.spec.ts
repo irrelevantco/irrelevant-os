@@ -37,15 +37,13 @@ test("manufacturing setup, customization, real records and restore after reload"
     page.getByRole("heading", { name: "Build your position.", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Continue →", exact: true }).click();
-  await expect(page.locator(".step-transition")).toHaveAttribute(
-    "data-direction",
-    "forward",
-  );
+  await expect(
+    page.locator(".setup-layout > .step-transition"),
+  ).toHaveAttribute("data-direction", "forward");
   await page.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(page.locator(".step-transition")).toHaveAttribute(
-    "data-direction",
-    "backward",
-  );
+  await expect(
+    page.locator(".setup-layout > .step-transition"),
+  ).toHaveAttribute("data-direction", "backward");
   await page.getByRole("button", { name: "Continue →", exact: true }).click();
   await page.getByRole("radio", { name: /Manufacturing/ }).check();
   await expect(page.locator(".setup-preview")).toContainText(

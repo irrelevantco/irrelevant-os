@@ -229,7 +229,7 @@ test("focus, reduced motion, letter-pop opt-in, dialogs and toast pause keep inp
   expect(after!.height).toBeCloseTo(before!.height, 0);
   expect(after!.y).toBeCloseTo(before!.y, 0);
   expect(await input.evaluate((e) => getComputedStyle(e).borderTopColor)).toBe(
-    "rgb(190, 242, 100)",
+    "rgb(217, 249, 157)",
   );
   let dialog = await settings(page);
   await dialog.getByRole("button", { name: "motion", exact: true }).click();
