@@ -1,0 +1,91 @@
+import { z } from "zod";
+const fees = {
+  launch: [737, 247],
+  transfer: [1470, 247],
+  operator: [3580, 397],
+  portfolio: [7530, 697],
+} as const;
+const answers = z.strictObject({
+  work: z.enum(["multi", "service", "storefront", "creator"]).optional(),
+  structure: z
+    .array(z.enum(["website", "content", "followup", "payments", "oneoff"]))
+    .max(5)
+    .refine((a) => new Set(a).size === a.length),
+  process: z.enum(["inperson", "handoff", "ongoing", "remote"]).optional(),
+  route: z.enum(["demo", "spotlight"]).optional(),
+});
+export function quote(a: z.infer<typeof answers>) {
+  const n =
+    a.structure.length +
+    Number(a.structure.includes("content")) +
+    Number(a.process === "ongoing" || a.process === "inperson");
+  const tier =
+    a.work === "multi"
+      ? "portfolio"
+      : n >= 5 || (a.process === "ongoing" && n >= 3)
+        ? "operator"
+        : n >= 3 || (a.process === "inperson" && n >= 2)
+          ? "transfer"
+          : "launch";
+  const [setup, monthly] = fees[tier];
+  return { tier, setup, monthly };
+}
+const field = z
+  .string()
+  .trim()
+  .max(160)
+  .regex(/^[^\p{Cc}]*$/u);
+export const intake = z
+  .strictObject({
+    claim: z.enum([
+      "Free Spotlight visit",
+      "Consult call",
+      "iRRELEVANT OS demo walkthrough",
+      "Payment / statement review",
+      "One-off project",
+      "Something else",
+    ]),
+    business: field,
+    name: field.min(1),
+    contact: field.refine(
+      (s) =>
+        z.email().safeParse(s).success ||
+        (/^\+?[0-9 ().-]+$/.test(s) && /^\d{7,15}$/.test(s.replace(/\D/g, ""))),
+    ),
+    town: field,
+    preferred: field,
+    notes: z
+      .string()
+      .trim()
+      .max(2000)
+      .refine((s) => !s.includes("\0")),
+    fax: z.literal(""),
+    answers,
+    recommendation: z.strictObject({
+      tier: z.enum(["launch", "transfer", "operator", "portfolio"]),
+      setup: z.number(),
+      monthly: z.number(),
+    }),
+  })
+  .refine(
+    ({ claim, answers: a }) =>
+      claim !== "Free Spotlight visit" ||
+      !!(a.work && a.process && a.structure.length),
+  )
+  .refine(({ answers, recommendation: r }) => {
+    const q = quote(answers);
+    return q.tier === r.tier && q.setup === r.setup && q.monthly === r.monthly;
+  })
+  .transform(
+    ({ claim, business, name, contact, town, preferred, notes, answers }) => ({
+      claim,
+      business,
+      name,
+      contact,
+      town,
+      preferred,
+      notes,
+      answers,
+      recommendation: quote(answers),
+    }),
+  );

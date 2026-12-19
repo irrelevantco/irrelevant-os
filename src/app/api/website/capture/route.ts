@@ -1,0 +1,80 @@
+import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
+import { z } from "zod";
+import { intake } from "@/lib/website/intake";
+import { bodyOf, previewDB } from "@/lib/website/preview";
+function cors(req: Request) {
+  const origin = req.headers.get("origin");
+  if (!origin || origin === "null" || origin !== process.env.WEBSITE_ORIGIN)
+    return null;
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Idempotency-Key",
+    "Cache-Control": "no-store",
+    Vary: "Origin",
+  };
+}
+export function OPTIONS(req: Request) {
+  const headers = cors(req);
+  return new Response(
+    null,
+    headers ? { status: 204, headers } : { status: 403 },
+  );
+}
+export async function POST(req: Request) {
+  const headers = cors(req);
+  if (!headers) return new Response(null, { status: 403 });
+  const reply = (status: number, id?: string) =>
+    Response.json(id ? { id } : { error: "Request unavailable" }, {
+      headers,
+      status,
+    });
+  const db = previewDB(),
+    salt = process.env.WEBSITE_RATE_SECRET,
+    mail = process.env.RESEND_API_KEY,
+    to = process.env.WEBSITE_NOTIFY_TO,
+    from = process.env.WEBSITE_MAIL_FROM;
+  if (!db || !salt || !mail || !to || !from) return reply(503);
+  const key = z.uuid().safeParse(req.headers.get("idempotency-key"));
+  const result = intake.safeParse(await bodyOf(req, 16384));
+  if (!key.success || !result.success) return reply(400);
+  const ip = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  const digest = (s: string) =>
+    createHmac("sha256", salt).update(s).digest("hex");
+  const record = result.data;
+  try {
+    const { data, error } = await db.rpc("website_capture", {
+      request_id: key.data,
+      source_hash: digest(ip && isIP(ip) ? ip : "unknown"),
+      submission: record,
+    });
+    if (error) return reply(503);
+    if (data?.limited) return reply(429);
+    if (data?.conflict) return reply(409);
+    const id = z.uuid().parse(data.id);
+    if (!data.notified) {
+      const sent = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + mail,
+          "Content-Type": "application/json",
+          "Idempotency-Key": "website-" + id,
+        },
+        body: JSON.stringify({
+          from,
+          to: [to],
+          subject: "Website request · " + record.claim,
+          text: JSON.stringify({ id, ...record }, null, 2),
+        }),
+        signal: AbortSignal.timeout(7500),
+      });
+      if (!sent.ok) return reply(503);
+      const ack = await db.rpc("website_notified", { capture_id: id });
+      if (ack.error) return reply(503);
+    }
+    return reply(200, id);
+  } catch {
+    return reply(503);
+  }
+}
