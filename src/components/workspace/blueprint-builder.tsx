@@ -1,7 +1,6 @@
 "use client";
-import { useActionState, useState, useEffect } from "react";
+import { useRef, useActionState, useState, useEffect } from "react";
 import { Bumper } from "../interaction/bumper";
-import { useRef } from "react";
 
 import {
   generateNavigation,
@@ -37,7 +36,6 @@ export function BlueprintBuilder({
   revision: number;
   workflow: "agency" | "company" | "creator";
 }) {
-
   const preset =
     initial?.preset ?? (workflow === "company" ? "service" : workflow);
   const [draft, setDraft] = useState<Blueprint>(() => {
@@ -167,6 +165,12 @@ export function BlueprintBuilder({
   const blocked = reading || pending;
   const go = (n: number) => {
     if (blocked || n < 0 || n > 5 || manual) return;
+    const root = document.getElementById("customize");
+    if (root && root.getBoundingClientRect().top < 76)
+      window.scrollBy({
+        top: root.getBoundingClientRect().top - 80,
+        behavior: "instant",
+      });
     setStep(!draft.goals.length && n > 1 ? 1 : n);
   };
   const tabs = configuredNavigation(draft.navigation)
@@ -189,14 +193,16 @@ export function BlueprintBuilder({
         <input type="hidden" name="blueprint" value={JSON.stringify(draft)} />
         <input type="hidden" name="revision" value={revision} />
         {!manual && (
-          <Bumper
-            label="Setup step"
-            options={steps}
-            index={step}
-            onChange={go}
-            disabled={blocked}
-            disableNext={!draft.goals.length && step === 1}
-          />
+          <div className="sticky top-20 z-10 rounded-3xl bg-background py-1">
+            <Bumper
+              label="Setup step"
+              options={steps}
+              index={step}
+              onChange={go}
+              disabled={blocked}
+              disableNext={!draft.goals.length && step === 1}
+            />
+          </div>
         )}
         <div
           className="surface-glass rounded-3xl p-4 sm:p-7"

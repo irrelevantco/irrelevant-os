@@ -1,3 +1,5 @@
+import { workspaceBlueprint } from "@/lib/workspace/data";
+import { ShiftForm } from "@/components/studio/company-forms";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
@@ -18,11 +20,59 @@ export const metadata = { title: "Calls and meetings" };
 export default async function Schedule({
   searchParams,
 }: {
-  searchParams: Promise<{ prospect?: string }>;
+  searchParams: Promise<{ prospect?: string; view?: string }>;
 }) {
   const query = await searchParams;
-  const requested = z.uuid().safeParse(query.prospect);
   const { db, organization, role } = await requireContext();
+  const { blueprint } = await workspaceBlueprint();
+  if (
+    blueprint?.navigation.generated &&
+    blueprint.navigation.items.some((i) => i.id === "shifts" && i.visible) &&
+    !query.prospect &&
+    query.view !== "calls"
+  ) {
+    const result = await db
+      .from("company_employees")
+      .select("*")
+      .eq("organization_id", organization.id)
+      .eq("status", "active")
+      .order("name")
+      .limit(200);
+    if (result.error) throw Error("Could not load team members.");
+    return (
+      <>
+        <PageHeading
+          eyebrow="Team / Schedule"
+          title="Plan a shift"
+          description="Choose a team member, day and shift in Eastern time."
+          action={
+            <Link
+              href="/dashboard/schedule?view=calls"
+              className="workflow-bubble"
+            >
+              Calls and meetings ↗
+            </Link>
+          }
+        />
+        <Card className="mx-auto max-w-3xl space-y-5 p-6">
+          {result.data.length ? (
+            <ShiftForm employees={result.data} />
+          ) : (
+            <Link className="workflow-bubble" href="/dashboard/company#people">
+              Add your first employee ↗
+            </Link>
+          )}
+          <Link
+            className="min-h-12 inline-flex items-center underline"
+            href="/dashboard/company#shift-list"
+          >
+            Review scheduled shifts
+          </Link>
+        </Card>
+      </>
+    );
+  }
+  const requested = z.uuid().safeParse(query.prospect);
   const [result, leads, focused] = await Promise.all([
     db.rpc("acquisition_state", { org: organization.id }),
     (async () => {

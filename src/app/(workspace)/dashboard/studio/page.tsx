@@ -1,3 +1,5 @@
+import { workspaceBlueprint } from "@/lib/workspace/data";
+import { StudioPicks } from "@/components/workspace/studio-picks";
 import { ReferenceLibrary } from "@/components/studio/reference-library";
 import { NativeStudio } from "@/components/studio/native-entry";
 import { headers } from "next/headers";
@@ -13,6 +15,7 @@ export default async function StudioPage() {
   const { db, organization, role } = await requireContext();
   if (role !== "owner")
     return <p>Studio is available to the workspace owner.</p>;
+  const { blueprint } = await workspaceBlueprint();
   const h = await headers();
   const host = new URL(`http://${h.get("host") ?? "invalid"}`).hostname;
   const local = localStudioEnabled(host);
@@ -53,6 +56,11 @@ export default async function StudioPage() {
           eyebrow="Studio / Powered by iRRELEVANT CUT"
           title="Make work that moves people."
           description="Edit clips, captions and audio with your PC. Project names sync to this workspace; media stays on the device."
+        />
+      )}
+      {blueprint?.navigation.generated && (
+        <StudioPicks
+          assets={refs.data.map(({ id, name, kind }) => ({ id, name, kind }))}
         />
       )}
       <StudioWalkthrough local={local} />

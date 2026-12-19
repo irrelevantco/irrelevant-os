@@ -1,3 +1,8 @@
+import { workspaceBlueprint } from "@/lib/workspace/data";
+import { PlaybookWorkspace } from "@/components/playbook/workspace";
+import { requireContext } from "@/lib/context";
+import { playbookState } from "@/lib/playbook/server";
+import "../playbook/playbook.css";
 import Link from "next/link";
 import { Columns3, Plus, Search, Trash2 } from "lucide-react";
 import { getLeads } from "@/lib/data";
@@ -12,6 +17,7 @@ export default async function Leads({
   searchParams,
 }: {
   searchParams: Promise<{
+    tab?: string;
     q?: string;
     status?: string;
     page?: string;
@@ -22,6 +28,27 @@ export default async function Leads({
   }>;
 }) {
   const p = await searchParams;
+  const { blueprint } = await workspaceBlueprint();
+  if (
+    blueprint?.navigation.generated &&
+    (Object.keys(p).length === 0 || p.tab === "drafts" || p.tab === "calls")
+  ) {
+    const context = await requireContext();
+    return (
+      <>
+        <Link
+          href="/dashboard/leads?tab=list"
+          className="inline-flex items-center min-h-12 text-primary underline"
+        >
+          All lead records ↗
+        </Link>
+        <PlaybookWorkspace
+          key={context.organization.id}
+          initial={await playbookState(context)}
+        />
+      </>
+    );
+  }
   const page = Math.max(
     1,
     Math.min(100000, Number.parseInt(p.page || "1") || 1),
@@ -52,6 +79,14 @@ export default async function Leads({
         description="Review contacts and track each opportunity."
         action={
           <div className="flex flex-wrap gap-2">
+            {blueprint?.navigation.generated && (
+              <Link
+                href="/dashboard/leads?tab=drafts"
+                className="min-h-11 inline-flex items-center underline"
+              >
+                Drafts and calls
+              </Link>
+            )}
             {canDelete && (
               <Button asChild variant="outline">
                 <Link href="/dashboard/leads/trash">
@@ -154,11 +189,7 @@ export default async function Leads({
             )}
           </form>
         </details>
-        <LeadsTable
-          leads={leads}
-          canDelete={canDelete}
-          filtered={filtered}
-        />
+        <LeadsTable leads={leads} canDelete={canDelete} filtered={filtered} />
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4 text-xs text-muted-foreground">
           <span>
             {count

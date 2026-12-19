@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { configuredNavigation } from "@/lib/workspace-navigation";
-import { PRESETS, type Blueprint } from "@/lib/workspace/blueprint";
+import { INDUSTRIES, PRESETS, type Blueprint } from "@/lib/workspace/blueprint";
 import { focusLabels, morning } from "@/lib/workspace/generate";
 export function GeneratedCommand({
   blueprint: b,
@@ -22,20 +22,23 @@ export function GeneratedCommand({
       <h1 className="text-4xl font-semibold tracking-tight">
         {b.identity.brand?.name || name}
       </h1>
+      {b.preset === "service" && <p>{INDUSTRIES[b.industry]}</p>}
       <p>
         Organizing {b.goals.map((g) => focusLabels[g].toLowerCase()).join(", ")}{" "}
         · {b.team_size === "solo" ? "Just you" : b.team_size + " people"}
       </p>
-      <div className="space-y-3">
-        <h2 className="text-xl font-semibold">Morning 25</h2>
-        <p>{morning[b.preset]}</p>
-        <Link
-          href="/dashboard/playbook"
-          className="inline-flex min-h-14 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground"
-        >
-          Open Morning 25 ↗
-        </Link>
-      </div>
+      {tabs.some((t) => t.href === "/dashboard/playbook") && (
+        <div className="space-y-3">
+          <h2 className="text-xl font-semibold">Morning 25</h2>
+          <p>{morning[b.preset]}</p>
+          <Link
+            href="/dashboard/playbook"
+            className="inline-flex min-h-14 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground"
+          >
+            Open Morning 25
+          </Link>
+        </div>
+      )}
       <h2 className="font-semibold">Your tabs</h2>
       <div className="flex flex-wrap gap-2">
         {tabs.map((t) => (

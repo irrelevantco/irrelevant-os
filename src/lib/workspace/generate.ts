@@ -51,11 +51,8 @@ export function generateNavigation({
 }: Pick<Blueprint, "preset" | "goals" | "team_size">): NavigationConfig {
   const ids = new Set<ToolId>(["overview", "playbook", ...base[preset]]);
   for (const goal of Object.keys(extend) as (keyof typeof extend)[])
-    if (goals.includes(goal)) for (const id of extend[goal]) ids.add(id);
-  if (team_size !== "solo") {
-    ids.add("people");
-    ids.add("shifts");
-  }
+    if (goals.includes(goal) || (goal === "team" && team_size !== "solo"))
+      for (const id of extend[goal]) ids.add(id);
   ids.add("connections");
   const labels: Partial<Record<ToolId, string>> = {
     overview: "Command",
