@@ -33,6 +33,7 @@ export default async function Leads({
   const due = p.due === "1";
   const industry = (p.industry || "").slice(0, 80),
     location = (p.location || "").slice(0, 80);
+  const filtered = Boolean(q || status || due || industry || location);
   const { leads, count, canDelete } = await getLeads({
     search: q,
     status,
@@ -46,30 +47,9 @@ export default async function Leads({
   return (
     <>
       <PageHeading
-        chapters={[
-          {
-            label: "Leads",
-            count,
-            detail: "Businesses matching your filters",
-            action: "Search leads",
-            href: "#lead-search",
-          },
-          {
-            label: "Add",
-            detail: "Record a new business",
-            action: "Start a record",
-            href: "/dashboard/leads/new",
-          },
-          {
-            label: "Pipeline",
-            detail: "See progress by stage",
-            action: "Open board",
-            href: "/dashboard/pipeline",
-          },
-        ]}
         eyebrow="Acquisition / Relationships"
-        title="Good fits. Real potential."
-        description="Build a considered pipeline, with the context to move each opportunity forward."
+        title="Leads"
+        description="Review contacts and track each opportunity."
         action={
           <div className="flex flex-wrap gap-2">
             {canDelete && (
@@ -104,75 +84,80 @@ export default async function Leads({
         </p>
       )}
       <Card>
-        <form className="flex flex-wrap items-end gap-3 border-b border-border p-4">
-          <label className="text-base">
-            Industry
-            <Input
-              name="industry"
-              defaultValue={industry}
-              maxLength={80}
-              className="min-h-12 text-base"
-            />
-          </label>
-          <label className="text-base">
-            Area
-            <Input
-              name="location"
-              defaultValue={location}
-              maxLength={80}
-              className="min-h-12 text-base"
-            />
-          </label>
-          <div className="min-w-44 flex-1">
-            <label htmlFor="lead-search" className="sr-only">
-              Business name
+        <details open={filtered}>
+          <summary className="cursor-pointer p-3 text-sm">
+            Search and filter · {count} businesses · 25 per page
+          </summary>
+          <form className="flex flex-wrap items-end gap-3 border-b border-border p-4">
+            <label className="text-base">
+              Industry
+              <Input
+                name="industry"
+                defaultValue={industry}
+                maxLength={80}
+                className="min-h-12 text-base"
+              />
             </label>
-            <Input
-              id="lead-search"
-              name="q"
-              defaultValue={q}
-              placeholder="Search by business name…"
-              maxLength={160}
-            />
-          </div>
-          <div className="w-48">
-            <label htmlFor="status-filter" className="sr-only">
-              Pipeline status
+            <label className="text-base">
+              Area
+              <Input
+                name="location"
+                defaultValue={location}
+                maxLength={80}
+                className="min-h-12 text-base"
+              />
             </label>
-            <Select id="status-filter" name="status" defaultValue={status}>
-              <option value="">All stages</option>
-              {STATUSES.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </Select>
-          </div>
-          <label className="flex h-11 items-center gap-2 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
-              name="due"
-              value="1"
-              defaultChecked={due}
-              className="accent-primary"
-            />
-            Follow-ups due
-          </label>
-          <Button type="submit" variant="outline">
-            <Search />
-            Filter
-          </Button>
-          {(q || status || due) && (
-            <Link
-              className="py-3 text-xs text-muted-foreground underline"
-              href="/dashboard/leads"
-            >
-              Clear
-            </Link>
-          )}
-        </form>
+            <div className="min-w-44 flex-1">
+              <label htmlFor="lead-search" className="sr-only">
+                Business name
+              </label>
+              <Input
+                id="lead-search"
+                name="q"
+                defaultValue={q}
+                placeholder="Search by business name…"
+                maxLength={160}
+              />
+            </div>
+            <div className="w-48">
+              <label htmlFor="status-filter" className="sr-only">
+                Pipeline status
+              </label>
+              <Select id="status-filter" name="status" defaultValue={status}>
+                <option value="">All stages</option>
+                {STATUSES.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </Select>
+            </div>
+            <label className="flex h-11 items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                name="due"
+                value="1"
+                defaultChecked={due}
+                className="accent-primary"
+              />
+              Follow-ups due
+            </label>
+            <Button type="submit" variant="outline">
+              <Search />
+              Filter
+            </Button>
+            {filtered && (
+              <Link
+                className="py-3 text-xs text-muted-foreground underline"
+                href="/dashboard/leads"
+              >
+                Clear
+              </Link>
+            )}
+          </form>
+        </details>
         <LeadsTable
           leads={leads}
           canDelete={canDelete}
-          filtered={Boolean(q || status || due)}
+          filtered={filtered}
         />
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4 text-xs text-muted-foreground">
           <span>

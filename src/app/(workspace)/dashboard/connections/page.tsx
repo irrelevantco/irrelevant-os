@@ -64,7 +64,13 @@ export default async function Connections({
           },
         ]}
         eyebrow="Operations / Connections"
-        title="Connected, with your approval."
+        title={
+          connected
+            ? "Google connected"
+            : google?.state === "disconnected"
+              ? "Google disconnected"
+              : "Connections"
+        }
         description="Company Gmail, Calendar and bounded hourly discovery. External sends and invitations require a separate explicit approval."
       />
       <div className="grid gap-6 xl:grid-cols-2">

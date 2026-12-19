@@ -61,7 +61,7 @@ export function LeadsTable({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
+        <tbody className="lead-rows divide-y divide-border">
           {leads.map((lead) => (
             <LeadItem
               key={lead.id}

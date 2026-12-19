@@ -1,3 +1,4 @@
+import { cleanLegacyDraft } from "@/lib/acquisition/draft-validation";
 import { randomUUID } from "node:crypto";
 import { SendEmailForm } from "@/components/acquisition/forms";
 import { messageBody, encodeApprovalBody } from "@/lib/acquisition/contracts";
@@ -79,7 +80,9 @@ export default async function Preparation({
       sendingEnabled: sendingSettings.settings?.sending_enabled ?? false,
       agentsPaused: settings.data?.paused ?? true,
       reviewApproved: Boolean(review.approved_at),
-      savedDraft: result.data.email_draft,
+      savedDraft: result.data.email_draft.trim()
+        ? result.data.email_draft + "\n" + result.data.call_script
+        : "",
       recipient: lead.business.email,
       senderName: settings.data?.sender_name ?? "",
       senderEmail: settings.data?.sender_email ?? "",
@@ -90,7 +93,7 @@ export default async function Preparation({
   );
   const canSend = blockers.length === 0;
   const draft = result.data.email_draft
-    ? result.data
+    ? cleanLegacyDraft(result.data)
     : {
         ...result.data,
         ...initialOutreach(
@@ -200,7 +203,7 @@ export default async function Preparation({
             verifiedDetails={verifiedDetails}
           />
           {role === "owner" && (
-            <details className="workspace-disclosure mt-6" open={canSend}>
+            <details className="workspace-disclosure mt-6" open>
               <summary>
                 Delivery review{" "}
                 <span className="mr-auto text-xs font-normal text-muted-foreground">
@@ -215,8 +218,9 @@ export default async function Preparation({
                   Save your draft above first. This approval uses the saved
                   version shown below. Google sending permission, enabled
                   controls, sender identity, a public recipient and an approved
-                  sourced review are required. Maximum five attempts per day.
-                  Replies and opt-outs currently need manual logging.
+                  sourced review are required. Up to 25 attempts per day,
+                  subject to workspace limits. Replies and opt-outs currently
+                  need manual logging.
                 </p>
                 {blockers.length > 0 ? (
                   <div
@@ -262,10 +266,20 @@ export default async function Preparation({
                     enabled={canSend}
                   />
                 ) : (
-                  <p className="text-xs text-muted-foreground">
-                    Save a draft, public contact email and sender/postal details
-                    to prepare an approval.
-                  </p>
+                  <div>
+                    <button
+                      type="button"
+                      className="rounded-xl p-3"
+                      aria-describedby="email-send-blockers"
+                      disabled
+                    >
+                      Approve and send this email
+                    </button>
+                    <p className="text-xs text-muted-foreground">
+                      Save a draft, public contact email and sender/postal
+                      details to prepare an approval.
+                    </p>
+                  </div>
                 )}
                 <Link
                   href="/dashboard/connections"

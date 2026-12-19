@@ -7,16 +7,7 @@ import { LayoutGroup, motion } from "motion/react";
 import { useReducedMotion } from "@/components/interaction/preferences";
 import { useDialogMotion } from "./interaction/controls";
 import { ShellEntrance } from "./studio/motion/primitives";
-import {
-  Menu,
-  Search,
-  X,
-  Inbox,
-  Sparkles,
-  Mail,
-  Clapperboard,
-  Building2,
-} from "lucide-react";
+import { Menu, Search, X, Inbox } from "lucide-react";
 import { APP_VERSION } from "@/lib/version";
 import type { NavigationConfig } from "@/lib/workspace/blueprint";
 import type { StudioWorkflow } from "@/lib/studio/contracts";
@@ -103,31 +94,8 @@ function SidebarContents({
       label: "Replies & Warm Leads",
       icon: Inbox,
     });
-    if (!navigation) {
-      main.push(
-        ...tools.filter((t) => t.href === "/dashboard/leads"),
-        {
-          href: "/dashboard/workflows?flow=drafts",
-          label: "Drafts",
-          icon: Mail,
-        },
-        {
-          href: "/dashboard/workflows?flow=studio",
-          label: "Content",
-          icon: Clapperboard,
-        },
-        {
-          href: "/dashboard/workflows?flow=review",
-          label: "Growth",
-          icon: Sparkles,
-        },
-        {
-          href: "/dashboard/workflows#services",
-          label: "Company & Services",
-          icon: Building2,
-        },
-      );
-    }
+    if (!navigation)
+      main.push(...tools.filter((t) => t.href === "/dashboard/leads"));
     for (const g of groups) g.items = g.items.filter((t) => !main.includes(t));
     groups.unshift({ title: "Quick access", items: main });
   }
@@ -186,6 +154,7 @@ function SidebarContents({
                       key={href}
                       href={href}
                       aria-label={label}
+                      title={label}
                       aria-current={
                         active
                           ? href.includes("#")
@@ -241,21 +210,9 @@ function SidebarContents({
                 })}
               </div>
             );
-            const activeGroup = group.items.some(
-              (item) =>
-                path === item.href.split("#")[0] ||
-                path.startsWith(item.href.split("#")[0] + "/"),
-            );
-            return ["Automation", "Workspace tools"].includes(group.title) ? (
-              <details
-                key={`${path}:${group.title}`}
-                data-nav-group={group.title}
-                open={activeGroup}
-                className="workspace-sidebar-group"
-              >
-                <summary className="eyebrow mb-2 flex min-h-11 items-center justify-between px-3 text-muted-foreground">
-                  {group.title}
-                </summary>
+            return /^(Automation|Workspace tools)$/i.test(group.title) ? (
+              <details key={group.title} open className="ir-group">
+                <summary>{group.title}</summary>
                 {links}
               </details>
             ) : (
@@ -267,6 +224,9 @@ function SidebarContents({
               </div>
             );
           })}
+          <span className="ir-nav-cue" aria-hidden>
+            ↕ Scroll for more
+          </span>
         </nav>
       </LayoutGroup>
       {creatorOwner && (

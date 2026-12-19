@@ -25,13 +25,27 @@ export default async function Schedule({
   const { db, organization, role } = await requireContext();
   const [result, leads, focused] = await Promise.all([
     db.rpc("acquisition_state", { org: organization.id }),
-    db
-      .from("leads")
-      .select("id,business:businesses!inner(name)")
-      .eq("organization_id", organization.id)
-      .not("status", "in", "(Won,Lost,Suppressed)")
-      .order("created_at", { ascending: false })
-      .limit(500),
+    (async () => {
+      const page = (offset: number) =>
+        db
+          .from("leads")
+          .select("id,business:businesses!inner(name)")
+          .eq("organization_id", organization.id)
+          .not("status", "in", "(Won,Lost,Suppressed)")
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(offset, offset + 499);
+      const first = await page(0);
+      if (first.error) return first;
+      let length = first.data.length;
+      while (length === 500) {
+        const more = await page(first.data.length);
+        if (more.error) return more;
+        length = more.data.length;
+        first.data.push(...more.data);
+      }
+      return first;
+    })(),
     requested.success
       ? db
           .from("leads")

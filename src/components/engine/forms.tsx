@@ -393,19 +393,30 @@ export function CampaignForm({
     </form>
   );
 }
-export function EngineButtons() {
+export function EngineButtons({
+  paused,
+  active,
+}: {
+  paused: boolean;
+  active: boolean;
+}) {
   const [run, runAction] = useActionState(runEngine, {}),
     [pause, pauseAction] = useActionState(pauseCampaign, {});
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-3">
         <form action={runAction}>
-          <Submit>Run one engine cycle</Submit>
+          <Submit disabled={paused}>Run one engine cycle</Submit>
         </form>
         <form action={pauseAction}>
-          <Submit>Pause automatic campaign</Submit>
+          <Submit disabled={!active}>Pause automatic campaign</Submit>
         </form>
       </div>
+      {paused && (
+        <p role="status">
+          Preparation paused. Resume in Agent controls before running a cycle.
+        </p>
+      )}
       <Feedback state={run} />
       <Feedback state={pause} />
     </div>

@@ -3,6 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useStudioNotice } from "@/components/studio/motion/provider";
+import { WorkerStatus } from "@/components/models/worker-status";
+import {
+  cleanLegacyDraft,
+  resolvedText,
+  placeholderError,
+} from "@/lib/acquisition/draft-validation";
+import { SENDER_EMAIL } from "@/lib/acquisition/contracts";
 import { Recap } from "@/components/workspace/recap";
 import { IrTransitionLoader } from "@/components/ui/IrTransitionLoader";
 import { useReducedMotion } from "@/components/interaction/preferences";
@@ -75,7 +82,7 @@ export function PlaybookCallCard({
           <Link href={`/dashboard/leads/${call.lead_id}`}>Open lead</Link>
         </p>
       )}
-      {call.call_script && (
+      {call.call_script && resolvedText(call.call_script) && (
         <details>
           <summary>Call notes</summary>
           <p className="pb-pre">{call.call_script}</p>
@@ -122,6 +129,7 @@ export function PlaybookDraftCard({
   day,
   identity,
   sender,
+  setupBlock,
   index,
   total,
   locked,
@@ -133,6 +141,7 @@ export function PlaybookDraftCard({
   day: string;
   identity: PlaybookState["identity"];
   sender: PlaybookState["sender"];
+  setupBlock?: string;
   index: number;
   total: number;
   locked: boolean;
@@ -140,8 +149,9 @@ export function PlaybookDraftCard({
   onSend: (card: PlaybookCard) => Promise<boolean>;
   onSkip: () => Promise<void>;
 }) {
-  const [edit, setEdit] = useState(card),
-    [dirty, setDirty] = useState(card.proposal),
+  const initialEdit = cleanLegacyDraft(card);
+  const [edit, setEdit] = useState(initialEdit),
+    [dirty, setDirty] = useState(card.proposal || initialEdit !== card),
     [busy, setBusy] = useState(false),
     [confirmed, setConfirmed] = useState(false),
     [message, setMessage] = useState<ActionState>({});
@@ -169,6 +179,18 @@ export function PlaybookDraftCard({
       setBusy(false);
     }
   }
+  const unresolved = ![
+    edit.email_subject,
+    edit.email_draft,
+    edit.call_script,
+  ].every(resolvedText);
+  const blocked =
+    setupBlock ||
+    (unresolved
+      ? placeholderError
+      : sender.state !== "connected"
+        ? "Connect Gmail before approval."
+        : "");
   const verified = edit.points.every(
     (p) =>
       p.verification_status === "verified" &&
@@ -208,7 +230,8 @@ export function PlaybookDraftCard({
       )}
       <p>
         To:{" "}
-        {card.email || "No email saved — add a verified contact on the lead."}
+        {card.email ||
+          "Missing recipient email. Add a verified address on the lead."}
       </p>
       <h3>3-Point Site Audit</h3>
       <p>
@@ -357,6 +380,8 @@ export function PlaybookDraftCard({
         <p className="pb-pre">
           {edit.email_draft.trim() &&
           identity.sender_name.trim() &&
+          resolvedText(identity.sender_name) &&
+          resolvedText(identity.postal_address) &&
           identity.postal_address.trim()
             ? messageBody(
                 edit.email_draft,
@@ -365,14 +390,16 @@ export function PlaybookDraftCard({
               )
                 .slice(edit.email_draft.length)
                 .trim()
-            : "Save your email draft, sender name and real business postal address before approving."}
+            : "Missing draft or signature. Save a draft, sender name and business postal address before approval."}
         </p>
       </div>
       <label className="pb-check">
         <input
           type="checkbox"
           checked={confirmed}
-          disabled={dirty || busy || !verified || locked}
+          disabled={
+            !!blocked || !card.email || dirty || busy || !verified || locked
+          }
           onChange={(e) => setConfirmed(e.target.checked)}
         />
         I reviewed the saved audit, recipient, subject, full email and sender. I
@@ -384,12 +411,8 @@ export function PlaybookDraftCard({
           its previous approval.
         </p>
       )}
-      {sender.state !== "connected" && (
-        <p>
-          Connect Gmail and complete sender identity in{" "}
-          <Link href="/dashboard/connections">Connections</Link> before sending.
-        </p>
-      )}
+      {blocked && <p role="status">{blocked}</p>}
+      {unresolved && blocked !== placeholderError && <p>{placeholderError}</p>}
       {message.error && (
         <p role="alert" className="pb-error">
           {message.error}
@@ -405,7 +428,7 @@ export function PlaybookDraftCard({
       <div className="pb-actions">
         <button
           className="pb-button"
-          disabled={busy || !dirty}
+          disabled={busy || !dirty || unresolved}
           onClick={() =>
             act(async () => {
               const saved = await onSave(edit);
@@ -436,7 +459,7 @@ export function PlaybookDraftCard({
             !verified ||
             !confirmed ||
             !card.email ||
-            sender.state !== "connected" ||
+            !!blocked ||
             locked
           }
           onClick={() =>
@@ -460,6 +483,7 @@ export function PlaybookDraftCard({
   );
 }
 export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
+  const [online, setOnline] = useState(false);
   const toast = useStudioNotice();
   const reduce = useReducedMotion();
   const deck = useRef<HTMLElement>(null);
@@ -707,12 +731,79 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
       setPendingCall(null);
     }
   }
+  const connected =
+    state.sender.state === "connected" &&
+    state.sender.sender_email?.toLowerCase() === SENDER_EMAIL;
+  const named =
+    !!state.identity.sender_name.trim() &&
+    resolvedText(state.identity.sender_name);
+  const signed =
+    named &&
+    !!state.identity.postal_address.trim() &&
+    resolvedText(state.identity.postal_address);
+  const setupBlock =
+    !named || !signed || !connected
+      ? "Approval locked until Gmail, sender identity and signature are verified."
+      : state.paused
+        ? "Preparation paused. Resume to approve."
+        : !state.sending_enabled
+          ? "Enable sending in Connections before approval."
+          : "";
   return (
     <div className="walkthrough">
       <header className="walkthrough-heading">
-        <p className="eyebrow">Playbook · {state.day} · New York</p>
+        <p className="eyebrow">
+          Playbook ·{" "}
+          {new Date(state.day + "T12:00:00Z").toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            timeZone: "America/New_York",
+          })}{" "}
+          · New York
+        </p>
         <h1>One conversation at a time.</h1>
       </header>
+      <section aria-label="Sending setup" className="sending-setup">
+        <h2>Sending setup</h2>
+        <ol>
+          <li>
+            <Link href="/dashboard/connections">
+              1. Gmail ·{" "}
+              {connected
+                ? "Connected"
+                : state.sender.state === "missing_sender_identity"
+                  ? "Verify sender"
+                  : state.sender.state === "disconnected"
+                    ? "Disconnected"
+                    : "Reconnect to verify"}
+            </Link>
+          </li>
+          <li>
+            <Link href="/dashboard/agents/advanced#sender-identity">
+              2. Sender identity ·{" "}
+              {named ? state.identity.sender_name : "Add name"}
+            </Link>
+          </li>
+          <li>
+            <Link href="/dashboard/agents/advanced#sender-identity">
+              3. Signature ·{" "}
+              {signed ? "Saved" : "Check name and postal address"}
+            </Link>
+          </li>
+        </ol>
+        <WorkerStatus onStatus={setOnline} />
+        {state.paused && (
+          <Link href="/dashboard/agents">
+            Preparation paused · Open controls
+          </Link>
+        )}
+        {!state.sending_enabled && (
+          <Link href="/dashboard/connections">
+            Sending disabled · Open connections
+          </Link>
+        )}
+        {setupBlock && <p>{setupBlock}</p>}
+      </section>
       <Recap
         mode="playbook"
         chapters={[
@@ -721,7 +812,7 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
             title: "Morning 25",
             label: "Morning 25",
             count: state.cards.length,
-            detail: "Drafts ready for your review",
+            detail: "Drafts to review · up to 25",
             href: state.cards.length ? "#pb-panel-drafts" : "#pb-prepare",
             action: state.cards.length ? "Review drafts" : "Open preparation",
           },
@@ -737,27 +828,6 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
         ]}
       />
       <div className="playbook">
-        <section className="pb-brief" aria-label="Morning Brief">
-          <div>
-            <h2>Drafts Ready (up to 25)</h2>
-            <strong>{state.cards.length}</strong>
-          </div>
-          <div>
-            <h2>Follow-Up Calls Due Today</h2>
-            <strong>{state.calls_due}</strong>
-          </div>
-          <div>
-            <h2>Gmail Connected</h2>
-            <p role="status">
-              {state.sender.state === "connected"
-                ? state.sender.sender_email
-                : state.sender.state === "unavailable"
-                  ? "Status unavailable"
-                  : "Not connected"}
-            </p>
-            <Link href="/dashboard/connections">Manage connection</Link>
-          </div>
-        </section>
         <section
           id="pb-prepare"
           tabIndex={-1}
@@ -774,7 +844,7 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
           </p>
           {state.paused && (
             <p>
-              Preparation is paused.{" "}
+              Preparation paused.{" "}
               <Link href="/dashboard/agents">
                 Open Agent control to resume it.
               </Link>
@@ -808,11 +878,16 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
             <button
               className="pb-button"
               disabled={
-                preparing || state.paused || state.provider !== "ollama"
+                preparing ||
+                state.paused ||
+                state.provider !== "ollama" ||
+                (!state.local_runtime && !online)
               }
               onClick={() => runPreparation(true)}
             >
-              Prepare Today&apos;s 25 Drafts
+              {state.local_runtime || online
+                ? "Prepare Today’s 25 Drafts"
+                : "Connect your PC in Settings to prepare with Ollama"}
             </button>
             {state.jobs.queued > 0 && !preparing && (
               <button
@@ -868,6 +943,7 @@ export function PlaybookWorkspace({ initial }: { initial: PlaybookState }) {
               day={state.day}
               identity={state.identity}
               sender={state.sender}
+              setupBlock={setupBlock}
               index={index}
               total={cards.length}
               locked={locked.has(cards[index].lead_id)}

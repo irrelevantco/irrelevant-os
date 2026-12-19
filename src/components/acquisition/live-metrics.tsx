@@ -71,9 +71,9 @@ export function LiveMetrics({ initial }: { initial: Live }) {
     },
     {
       label: "Open opportunity value",
-      value: current.sales.meeting_value_cents,
+      value: current.crm.open_value_cents,
       kind: "money" as const,
-      hint: `Agreed calls / meetings · estimates, not revenue${current.sales.meetings_without_estimate ? ` · ${current.sales.meetings_without_estimate} without an estimate` : ""}`,
+      hint: "Open lead estimates, excluding closed leads",
     },
     {
       label: "Follow-ups due",
@@ -88,7 +88,7 @@ export function LiveMetrics({ initial }: { initial: Live }) {
         aria-label="Pipeline metrics"
         className="mb-3 grid grid-cols-2 gap-3 xl:grid-cols-4"
       >
-        {metrics.map((m, i) => (
+        {metrics.map((m) => (
           <Card
             key={`${initial.organization_id}:${m.label}`}
             className="min-w-0 p-4 sm:p-5"
@@ -102,7 +102,6 @@ export function LiveMetrics({ initial }: { initial: Live }) {
               <AnimatedNumber value={m.value} kind={m.kind} />
             </p>
             <p className="mt-3 text-[10px] text-muted-foreground">{m.hint}</p>
-            <span className="sr-only">Metric {i + 1}</span>
           </Card>
         ))}
       </section>
@@ -110,7 +109,8 @@ export function LiveMetrics({ initial }: { initial: Live }) {
         {stale
           ? "Refresh interrupted; displayed figures may be stale."
           : "Refreshes every 10 seconds while visible."}{" "}
-        All open lead estimates: {money(current.crm.open_value_cents)}. Each
+        Agreed meeting estimates {money(current.sales.meeting_value_cents)} (
+        {current.sales.meetings_without_estimate} without an estimate). Each
         lead is counted once in meeting-backed value.
       </p>
     </>

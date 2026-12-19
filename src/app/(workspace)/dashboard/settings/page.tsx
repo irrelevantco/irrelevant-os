@@ -10,13 +10,6 @@ import { InstallApp } from "@/components/install-app";
 import Link from "next/link";
 import { PCSetupGuide } from "@/components/pc-setup-guide";
 export const metadata = { title: "Settings" };
-const categories = [
-  ["settings-pc", "PC & models"],
-  ["settings-workspace", "Workspace identity"],
-  ["settings-account", "Account & access"],
-  ["settings-phone", "Phone access"],
-  ["another-workspace", "Add a workspace"],
-];
 export default async function Settings() {
   const { organization, user, role } = await requireContext();
   const experience = await workspaceExperience();
@@ -31,32 +24,10 @@ export default async function Settings() {
   return (
     <>
       <PageHeading
-        chapters={categories.map(([id, label], i) => ({
-          label,
-          detail: [
-            "Connect your desktop tools",
-            "Choose how your team works",
-            "Manage access to your account",
-            "Set up your mobile device",
-            "Create another company space",
-          ][i],
-          href: "#" + id,
-          action: "Open settings",
-        }))}
         eyebrow="Workspace / Settings"
-        title="A solid foundation."
+        title="Settings"
         description="Choose what to change. Your workspace, sign-in, PC and connected services each have a clear place."
       />
-      <nav
-        aria-label="Settings categories"
-        className="mb-6 flex max-w-5xl flex-wrap gap-2"
-      >
-        {categories.map(([id, label]) => (
-          <a className="workflow-bubble" key={id} href={`#${id}`}>
-            {label}
-          </a>
-        ))}
-      </nav>
       <div className="grid max-w-5xl gap-3">
         <WindowsUpdates />
         <Sessions />

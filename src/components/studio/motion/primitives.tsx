@@ -41,10 +41,11 @@ export function PageTransition({ children }: { children: ReactNode }) {
     const control = animate(
       scope.current,
       {
-        opacity: reduce ? [1, 1] : [0, 1],
+        opacity: [0, 1],
+        scale: reduce ? [1, 1] : [0.985, 1],
         x: reduce ? [0, 0] : [reverseStep || reverse ? -18 : 18, 0],
       },
-      { duration: reduce ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] },
+      { duration: reduce ? 0.18 : 0.22, ease: [0.22, 1, 0.36, 1] },
     );
     let active = true;
     const settle = () => {

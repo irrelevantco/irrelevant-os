@@ -1,5 +1,9 @@
 "use client";
-import { useActionState } from "react";
+import {
+  resolvedText,
+  placeholderError,
+} from "@/lib/acquisition/draft-validation";
+import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   saveAutomation,
@@ -38,6 +42,11 @@ export function AutomationForm({
   googleConnected: boolean;
 }) {
   const [state, action] = useActionState(saveAutomation, {});
+  const [selected, setSelected] = useState(() =>
+    Object.keys(FREE_CATEGORIES).filter(
+      (k) => settings?.categories.includes(k) ?? true,
+    ),
+  );
   return (
     <form action={action} className="space-y-5">
       <label className="flex gap-3 text-sm">
@@ -49,11 +58,11 @@ export function AutomationForm({
         Enable hourly discovery during weekdays, 7 a.m.–3 p.m. Eastern
       </label>
       <p className="text-xs leading-6 text-muted-foreground">
-        Target up to 5 new map candidates per selected category per hour. Seven
-        categories means at most 56 searches / 280 candidate targets per
-        workday. Coverage and duplicates can produce fewer results. Enabling
-        sets the total daily job ceiling to 100 and resumes preparation; no API
-        credits are purchased.
+        {selected.length} categories selected. Up to {selected.length} searches
+        per hour, with up to {selected.length * 5} candidates. The 100-job daily
+        limit still applies. Coverage and duplicates can produce fewer results.
+        Enabling sets the total daily job ceiling to 100 and resumes
+        preparation; no API credits are purchased.
       </p>
       <fieldset className="grid gap-3 sm:grid-cols-2">
         <legend className="mb-3 text-sm">Business fields</legend>
@@ -63,7 +72,14 @@ export function AutomationForm({
               name="categories"
               value={key}
               type="checkbox"
-              defaultChecked={settings?.categories.includes(key) ?? true}
+              checked={selected.includes(key)}
+              onChange={(e) =>
+                setSelected(
+                  e.target.checked
+                    ? [...selected, key]
+                    : selected.filter((k) => k !== key),
+                )
+              }
             />
             {label}
           </label>
@@ -118,13 +134,49 @@ export function MeetingForm({
   initialLeadId?: string;
 }) {
   const [state, action] = useActionState(saveMeeting, {});
+  const [search, setSearch] = useState("");
+  const [limit, setLimit] = useState(40);
+  const [chosen, setChosen] = useState(initialLeadId ?? "");
+  const visible = leads.filter((l) =>
+    l.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="request_key" value={requestKey} />
+      <Field label="Find an appointment prospect">
+        <Input
+          type="search"
+          value={search}
+          placeholder="Type a business name…"
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setLimit(40);
+            setChosen("");
+          }}
+        />
+      </Field>
+      <p role="status">
+        {visible.length} matching businesses
+        {visible.length > limit ? " · refine your search to see more" : ""}
+      </p>
+      {visible.length > limit && (
+        <button
+          className="min-h-11 text-primary underline"
+          type="button"
+          onClick={() => setLimit((n) => n + 40)}
+        >
+          Show 40 more matches
+        </button>
+      )}
       <Field label="Appointment prospect">
-        <Select name="lead_id" required defaultValue={initialLeadId ?? ""}>
+        <Select
+          name="lead_id"
+          required
+          value={chosen}
+          onChange={(e) => setChosen(e.target.value)}
+        >
           <option value="">Choose a business</option>
-          {leads.map((l) => (
+          {visible.slice(0, limit).map((l) => (
             <option key={l.id} value={l.id}>
               {l.name}
             </option>
@@ -255,6 +307,11 @@ export function SendEmailForm({
   senderEmail: string;
   enabled: boolean;
 }) {
+  const [subject, setSubject] = useState(
+    "A brief growth review for your business",
+  );
+  const [confirmed, setConfirmed] = useState(false);
+  const valid = !!subject.trim() && resolvedText(subject);
   const router = useRouter();
   const [state, action] = useActionState(
     async (_: ActionState, form: FormData): Promise<ActionState> => {
@@ -319,7 +376,11 @@ export function SendEmailForm({
           name="subject"
           required
           maxLength={160}
-          defaultValue="A brief growth review for your business"
+          value={subject}
+          onChange={(e) => {
+            setSubject(e.target.value);
+            setConfirmed(false);
+          }}
         />
       </Field>
       <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words border border-border p-4 text-xs leading-7">
@@ -330,14 +391,23 @@ export function SendEmailForm({
           type="checkbox"
           name="confirmed"
           required
-          disabled={!enabled}
+          checked={confirmed}
+          onChange={(e) => setConfirmed(e.target.checked)}
+          disabled={!enabled || !valid}
           aria-describedby={!enabled ? "email-send-blockers" : undefined}
         />
         I reviewed the recipient, subject and full message above, including the
         sender and postal address. I approve sending this exact email now.
       </label>
       <Feedback state={state} />
-      <Submit disabled={!enabled}>Approve and send this email</Submit>
+      {!valid && (
+        <p role="status">
+          {subject.trim() ? placeholderError : "Enter a subject."}
+        </p>
+      )}
+      <Submit disabled={!enabled || !valid || !confirmed}>
+        Approve and send this email
+      </Submit>
     </form>
   );
 }

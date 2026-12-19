@@ -137,12 +137,26 @@ test("Playbook cards save inline, progress one by one, and provide large tap-to-
     page.getByRole("status").filter({ hasText: "Card 2 of 25" }),
   ).toBeVisible();
   const card = page.getByRole("article", { name: "Morning draft card" });
+  await expect(
+    page.getByRole("region", { name: "Sending setup" }),
+  ).toContainText("Gmail · Disconnected");
+  const approve = card.getByRole("button", { name: "Approve & Send in Gmail" });
+  await expect(approve).toBeDisabled();
+  await expect(approve).toHaveCSS("background-color", "rgb(38, 41, 38)");
+  await expect(card).toContainText("Approval locked");
   const oldBody = await card
     .getByRole("textbox", { name: "Email draft", exact: true })
     .inputValue();
+  expect(oldBody).not.toContain("[Your name]");
   const oldSubject = await card
     .getByRole("textbox", { name: "Email subject", exact: true })
     .inputValue();
+  await card
+    .getByRole("textbox", { name: "Email subject", exact: true })
+    .fill("Hello [Company]");
+  await expect(
+    card.getByRole("button", { name: "Save Edit", exact: true }),
+  ).toBeDisabled();
   const currentName = await card
     .getByRole("heading", { level: 2 })
     .textContent();

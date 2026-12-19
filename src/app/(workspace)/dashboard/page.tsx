@@ -51,10 +51,7 @@ export default async function Dashboard() {
     .parse(sales.data);
   return (
     <>
-      <PageHeading
-        eyebrow={`Your workspace / ${day}`}
-        title="Command center"
-      />
+      <PageHeading eyebrow={`Your workspace / ${day}`} title="Command center" />
       <Recap
         chapters={[
           {
@@ -135,7 +132,9 @@ export default async function Dashboard() {
               <p className="eyebrow text-muted-foreground">
                 Keep things moving
               </p>
-              <h2 className="mt-1.5 text-base font-medium">Your follow-ups</h2>
+              <h2 className="mt-1.5 text-base font-medium">
+                Your follow-ups · up to 4
+              </h2>
             </div>
             <CalendarDays className="size-4 text-primary" strokeWidth={1.5} />
           </div>
@@ -195,7 +194,9 @@ export default async function Dashboard() {
             <p className="eyebrow text-muted-foreground">
               Relationships in motion
             </p>
-            <h2 className="mt-1.5 text-base font-medium">Recently updated</h2>
+            <h2 className="mt-1.5 text-base font-medium">
+              Recently updated · up to 5
+            </h2>
           </div>
           <Link
             href="/dashboard/leads"

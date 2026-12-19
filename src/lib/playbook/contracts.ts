@@ -1,3 +1,7 @@
+import {
+  resolvedText,
+  placeholderError,
+} from "@/lib/acquisition/draft-validation";
 import { z } from "zod";
 import { pointSchema, reviewSchema } from "../reviews";
 export const playbookPointSchema = pointSchema;
@@ -43,6 +47,7 @@ export const stateSchema = z.object({
   model: z.string(),
   provider: z.string(),
   paused: z.boolean(),
+  sending_enabled: z.boolean().default(false),
   local_runtime: z.boolean(),
   sender: z.object({ state: z.string(), sender_email: z.string().nullable() }),
   identity: z.object({ sender_name: z.string(), postal_address: z.string() }),
@@ -60,9 +65,20 @@ export const saveSchema = z
       .trim()
       .min(1)
       .max(160)
+      .refine(resolvedText, placeholderError)
       .refine((s) => !/[\r\n]/.test(s)),
-    email_draft: z.string().trim().min(1).max(12000),
-    call_script: z.string().trim().min(1).max(6000),
+    email_draft: z
+      .string()
+      .trim()
+      .min(1)
+      .max(12000)
+      .refine(resolvedText, placeholderError),
+    call_script: z
+      .string()
+      .trim()
+      .min(1)
+      .max(6000)
+      .refine(resolvedText, placeholderError),
   })
   .strict();
 export const OUTCOMES = [

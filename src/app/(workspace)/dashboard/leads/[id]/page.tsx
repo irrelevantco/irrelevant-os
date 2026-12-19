@@ -1,3 +1,4 @@
+import { WorkflowRail } from "@/components/workflow-rail";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -50,6 +51,34 @@ export default async function LeadDetail({
   const notes = notesResult.data ?? [];
   return (
     <>
+      <PageHeading
+        eyebrow={`${b.industry} / ${b.location}`}
+        title={b.name}
+        description={`Added ${dateTime(lead.created_at)} · Source: ${b.source_type}`}
+        action={
+          <LeadItem
+            lead={{ id: lead.id, name: b.name, updatedAt: lead.updated_at }}
+            canDelete={role === "owner"}
+            returnTo="/dashboard/leads"
+            className="flex items-center gap-2"
+          >
+            <StatusBadge status={lead.status} />
+            <LeadMenuButton />
+          </LeadItem>
+        }
+      />
+      <div className="mb-4 flex flex-wrap gap-4 text-sm">
+        {b.email && <a href={"mailto:" + b.email}>{b.email}</a>}
+        {b.phone && <a href={"tel:" + b.phone}>{b.phone}</a>}
+        <a href="#next-move" className="underline">
+          Next move ·{" "}
+          {lead.next_follow_up
+            ? new Date(lead.next_follow_up + "T12:00:00").toLocaleDateString(
+                "en-US",
+              )
+            : "Set follow-up"}
+        </a>
+      </div>
       <div className="mb-5 flex flex-wrap gap-5 text-xs text-primary">
         <Link className="underline" href={`/dashboard/research/${id}`}>
           Growth Review
@@ -81,36 +110,6 @@ export default async function LeadDetail({
         <ArrowLeft className="size-3.5" />
         All leads
       </Link>
-      <PageHeading
-        chapters={[
-          {
-            label: "Business",
-            detail: "Review the record and next action",
-            action: "Open record",
-            href: "#page-tools",
-          },
-          {
-            label: "Pipeline",
-            detail: "Check the wider pipeline",
-            action: "Open Pipeline",
-            href: "/dashboard/pipeline",
-          },
-        ]}
-        eyebrow={`${b.industry} / ${b.location}`}
-        title={b.name}
-        description={`Added ${dateTime(lead.created_at)} · Source: ${b.source_type}`}
-        action={
-          <LeadItem
-            lead={{ id: lead.id, name: b.name, updatedAt: lead.updated_at }}
-            canDelete={role === "owner"}
-            returnTo="/dashboard/leads"
-            className="flex items-center gap-2"
-          >
-            <StatusBadge status={lead.status} />
-            <LeadMenuButton />
-          </LeadItem>
-        }
-      />
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6">
           <Card className="p-6">
@@ -159,6 +158,7 @@ export default async function LeadDetail({
               })}
             </dl>
           </Card>
+          <WorkflowRail />
           <Card className="p-6">
             <h2 className="mb-2 text-base font-medium">
               Research & conversation
@@ -213,7 +213,9 @@ export default async function LeadDetail({
         </div>
         <aside className="space-y-6">
           <Card className="p-6">
-            <h2 className="mb-5 text-base font-medium">Next move</h2>
+            <h2 className="mb-5 text-base font-medium" id="next-move">
+              Next move
+            </h2>
             <LeadForm lead={lead} />
             <p className="mt-5 border-t border-border pt-4 text-[11px] leading-5 text-muted-foreground">
               Pipeline updates record your progress. They do not send outreach,

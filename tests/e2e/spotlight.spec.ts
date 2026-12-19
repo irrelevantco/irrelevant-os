@@ -81,10 +81,10 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
     workflow.getByRole("link", { name: /Studio/ }).locator(".tabular-nums"),
   ).toHaveText("0");
   await page
-    .getByText("Local Presence Offer ($500 + $250 = $750)", { exact: true })
+    .getByText("Spotlight packages after delivery", { exact: true })
     .click();
   await expect(page.getByLabel("Spotlight reference material")).toContainText(
-    "Member access is not OS access:",
+    "Launch — $737 + $247/mo",
   );
   await workflow.getByRole("link", { name: /Research/ }).click();
   await expect(page).toHaveURL(/dashboard\/research$/);

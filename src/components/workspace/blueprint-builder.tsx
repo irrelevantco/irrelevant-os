@@ -136,11 +136,42 @@ export function BlueprintBuilder({
         ),
       },
     });
+  const advance = async () => {
+    if (step === 0 && verifiedWebsite && !draft.identity.brand) {
+      setReading(true);
+      setBrandError("");
+      try {
+        const imported = await previewCompanyBrand(verifiedWebsite);
+        update({
+          identity: {
+            ...draft.identity,
+            website: verifiedWebsite,
+            brand: imported.brand,
+            socials: imported.socials,
+            reviewed: false,
+          },
+        });
+      } catch (error) {
+        setBrandError(
+          error instanceof Error
+            ? error.message
+            : "Website suggestions unavailable. Enter branding manually in Brand & Launch.",
+        );
+      } finally {
+        setReading(false);
+      }
+    }
+    setStep((s) => s + 1);
+  };
   return (
     <>
       <Recap
         active={step}
-        onSelect={setStep}
+        disableNext={step === 1 && !draft.goals.length}
+        onSelect={(next) => {
+          if (next === step + 1) void advance();
+          else setStep(next);
+        }}
         disabled={reading}
         chapters={[
           {
@@ -191,11 +222,7 @@ export function BlueprintBuilder({
           <StepTransition step={step} tab>
             {step === 0 ? (
               <section className="setup-hero space-y-5">
-                <Brand />
-                <p className="eyebrow text-primary">
-                  Your business. Your workspace.
-                </p>
-                <h2 className="setup-title">Build your position.</h2>
+                <h2 className="text-xl font-semibold">Build your position.</h2>
                 <p className="text-sm text-muted-foreground">
                   Signed in as {email}. This setup belongs to{" "}
                   <strong>{organization}</strong>.
@@ -207,9 +234,9 @@ export function BlueprintBuilder({
                 </p>
                 {verifiedWebsite && (
                   <p className="text-xs text-muted-foreground">
-                    Continue reads your verified public website to suggest
-                    company details and an accent color. Review or edit them in
-                    Brand &amp; Launch.
+                    Next or Continue reads your verified public website to
+                    suggest company details and an accent color. Review or edit
+                    them in Brand &amp; Launch.
                   </p>
                 )}
                 <p className="setup-note">One company. The tools that fit.</p>
@@ -779,39 +806,13 @@ export function BlueprintBuilder({
             disabled={reading || step === 0}
             onClick={() => setStep((s) => s - 1)}
           >
-            Back
+            Back to previous step
           </Button>
           {step < 3 && (
             <Button
               type="button"
               disabled={reading || (step === 1 && !draft.goals.length)}
-              onClick={async () => {
-                if (step === 0 && verifiedWebsite && !draft.identity.brand) {
-                  setReading(true);
-                  setBrandError("");
-                  try {
-                    const imported = await previewCompanyBrand(verifiedWebsite);
-                    update({
-                      identity: {
-                        ...draft.identity,
-                        website: verifiedWebsite,
-                        brand: imported.brand,
-                        socials: imported.socials,
-                        reviewed: false,
-                      },
-                    });
-                  } catch (error) {
-                    setBrandError(
-                      error instanceof Error
-                        ? error.message
-                        : "Website suggestions unavailable. Enter branding manually in Brand & Launch.",
-                    );
-                  } finally {
-                    setReading(false);
-                  }
-                }
-                setStep((s) => s + 1);
-              }}
+              onClick={advance}
             >
               Continue →
             </Button>
