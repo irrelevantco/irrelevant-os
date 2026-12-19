@@ -1,3 +1,4 @@
+import { GeneratedCommand } from "@/components/workspace/generated-command";
 import { Recap } from "@/components/workspace/recap";
 import { workspaceBlueprint } from "@/lib/workspace/data";
 import { CompanyHome } from "@/components/workspace/company-home";
@@ -22,6 +23,8 @@ export const metadata = { title: "Command center" };
 export default async function Dashboard() {
   const { db, organization, role } = await requireContext();
   const { blueprint } = await workspaceBlueprint();
+  if (blueprint?.navigation.generated)
+    return <GeneratedCommand blueprint={blueprint} name={organization.name} />;
   if (blueprint && blueprint.preset !== "agency")
     return <CompanyHome blueprint={blueprint} />;
   const [setup, summary, recent, due, sales] = await Promise.all([

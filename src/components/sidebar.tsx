@@ -84,7 +84,7 @@ function SidebarContents({
     workflow,
     navigation,
   ).map((g) => ({ ...g, items: [...g.items] }));
-  if (creatorOwner && workflow === "agency") {
+  if (!navigation?.generated && creatorOwner && workflow === "agency") {
     const tools = groups.flatMap((g) => g.items);
     const main = tools.filter((t) =>
       ["/dashboard/workflows", "/dashboard/playbook"].includes(t.href),

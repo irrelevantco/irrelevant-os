@@ -48,6 +48,7 @@ export const TOOL_IDS = [
   "pipeline",
   "grow",
   "playbook",
+  "replies",
   "audits",
   "demand",
   "research",
@@ -87,6 +88,7 @@ const label = z
   .max(40)
   .refine((s) => !/[\p{Cc}\p{Cf}]/u.test(s), "Use a plain display name.");
 export const navigationSchema = z.object({
+  generated: z.literal(2).optional(),
   items: z
     .array(
       z.object({

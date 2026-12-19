@@ -36,6 +36,7 @@ export default async function WorkspaceSetup({
         <div>
           {role === "owner" ? (
             <BlueprintBuilder
+              key={profile.revision}
               afterHero={
                 <Link
                   href={
@@ -74,81 +75,83 @@ export default async function WorkspaceSetup({
             </>
           )}
         </div>
-        {!welcome && (
-          <Card id="payroll" className="space-y-4 p-6">
-            <h2 className="text-lg font-semibold">Payroll preparation</h2>
-            {role === "owner" && (
-              <details>
-                <summary className="min-h-11 cursor-pointer text-sm text-primary">
-                  Provider and pay cadence
-                </summary>
-                <StudioSetup
-                  settings={settings}
-                  locked={Boolean(profile.blueprint)}
-                />
-              </details>
-            )}
-            <p className="text-sm text-muted-foreground">
-              Keep your payroll provider while you organize work records here.
-            </p>
-            <ol className="list-inside list-decimal space-y-3 text-sm">
-              <li>Add employee work names and codes.</li>
-              <li>Plan shifts and review schedule conflicts.</li>
-              <li>Export planned shifts for reconciliation.</li>
-              <li>
-                Confirm actual attendance, pay rates and tax setup with your
-                payroll provider.
-              </li>
-            </ol>
-            <p className="text-xs text-muted-foreground">
-              Payroll calculation, tax filing, direct deposit and ADP/Kronos
-              integrations are not implemented. Schedule exports are not payroll
-              submissions.
-            </p>
-            <Link
-              className="inline-block text-primary underline"
-              href="/dashboard/company"
-            >
-              Open company operations →
-            </Link>
-          </Card>
-        )}
+        {!welcome &&
+          profile.blueprint &&
+          !profile.blueprint.navigation.generated && (
+            <Card id="payroll" className="space-y-4 p-6">
+              <h2 className="text-lg font-semibold">Payroll preparation</h2>
+              {role === "owner" && (
+                <details>
+                  <summary className="min-h-11 cursor-pointer text-sm text-primary">
+                    Provider and pay cadence
+                  </summary>
+                  <StudioSetup
+                    settings={settings}
+                    locked={Boolean(profile.blueprint)}
+                  />
+                </details>
+              )}
+              <p className="text-sm text-muted-foreground">
+                Keep your payroll provider while you organize work records here.
+              </p>
+              <ol className="list-inside list-decimal space-y-3 text-sm">
+                <li>Add employee work names and codes.</li>
+                <li>Plan shifts and review schedule conflicts.</li>
+                <li>Export planned shifts for reconciliation.</li>
+                <li>
+                  Confirm actual attendance, pay rates and tax setup with your
+                  payroll provider.
+                </li>
+              </ol>
+              <p className="text-xs text-muted-foreground">
+                Payroll calculation, tax filing, direct deposit and ADP/Kronos
+                integrations are not implemented. Schedule exports are not
+                payroll submissions.
+              </p>
+              <Link
+                className="inline-block text-primary underline"
+                href="/dashboard/company"
+              >
+                Open company operations →
+              </Link>
+            </Card>
+          )}
       </div>
       {!welcome && (
-        <Card id="client-websites" className="mt-6 space-y-4 p-6">
-          <h2 className="text-lg font-semibold">
-            Company website or company workspace?
-          </h2>
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-            A website such as atyourrequestcleaning.online stays your public
-            website. Switch companies with the workspace switcher inside OS.
-            Change connection in the Windows menu selects the OS app server, not
-            a client website.
-          </p>
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-            A Client login button on a website can open a shared client portal
-            once client permissions are built. Client sharing and invitations
-            are not available yet; creating a workspace does not publish a
-            portal or share your internal records.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              className="workflow-bubble"
-              href="/dashboard/settings#another-workspace"
-            >
-              Create a separate company workspace
-            </Link>
-            <a
-              className="workflow-bubble"
-              href="https://github.com/irrelevantco/irrelevant-os/blob/main/docs/FRAMER_CLIENT_PORTAL_PROMPT.md"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open the Framer handoff prompt ↗
-            </a>
-          </div>
-        </Card>
-      )}
+          <Card id="client-websites" className="mt-6 space-y-4 p-6">
+            <h2 className="text-lg font-semibold">
+              Company website or company workspace?
+            </h2>
+            <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
+              A website such as atyourrequestcleaning.online stays your public
+              website. Switch companies with the workspace switcher inside OS.
+              Change connection in the Windows menu selects the OS app server,
+              not a client website.
+            </p>
+            <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
+              A Client login button on a website can open a shared client portal
+              once client permissions are built. Client sharing and invitations
+              are not available yet; creating a workspace does not publish a
+              portal or share your internal records.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                className="workflow-bubble"
+                href="/dashboard/settings#another-workspace"
+              >
+                Create a separate company workspace
+              </Link>
+              <a
+                className="workflow-bubble"
+                href="https://github.com/irrelevantco/irrelevant-os/blob/main/docs/FRAMER_CLIENT_PORTAL_PROMPT.md"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open the Framer handoff prompt ↗
+              </a>
+            </div>
+          </Card>
+        )}
       <div className="mt-6 flex flex-wrap gap-4 text-sm text-primary">
         <Link href="/dashboard/imports">Import contacts</Link>
         <Link href="/dashboard/converter">Convert CSV / XLSX</Link>
