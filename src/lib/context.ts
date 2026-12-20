@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient, isConfigured } from "./supabase/server";
+import { portalAccess } from "@/lib/website/access";
 import { operatorAllowed } from "./operator-access";
 export const requireUser = cache(async () => {
   if (!isConfigured()) redirect("/setup");
@@ -19,7 +20,13 @@ export const requireUser = cache(async () => {
     await db.auth.signOut({ scope: "local" });
     redirect("/login?error=session");
   }
+  const portal = await portalAccess(db, user);
+  if (portal === false) {
+    await db.auth.signOut({ scope: "local" });
+    redirect("/login?error=session");
+  }
   if (
+    portal === null &&
     !operatorAllowed(
       user.email,
       process.env.OPERATOR_EMAIL_ALLOWLIST,

@@ -1376,6 +1376,7 @@ export type Database = {
       operator_sessions: { Args: { payload?: Json }; Returns: Json }
       directive_control: { Args: { org: string; payload?: Json }; Returns: Json };
       playbook_control: { Args: {org:string;payload?:Json}; Returns: Json };
+      portal_access: { Args: Record<PropertyKey, never>; Returns: boolean };
       company_admission: {Args:{payload:Json};Returns:Json};
       agent_chat_control: { Args: { org: string; payload?: Json }; Returns: Json }
       configure_workspace_experience: {Args: {org: string;kind: string;expected_revision:number};Returns:Json};

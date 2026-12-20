@@ -1,0 +1,17 @@
+{
+  "claim": "Free Spotlight visit",
+  "business": "Test Company",
+  "name": "Test Person",
+  "contact": "tester@example.test",
+  "town": "Test Town",
+  "preferred": "Friday",
+  "notes": "Synthetic only",
+  "fax": "",
+  "answers": {
+    "work": "service",
+    "structure": ["website"],
+    "process": "handoff",
+    "route": "spotlight"
+  },
+  "recommendation": { "tier": "launch", "setup": 737, "monthly": 247 }
+}

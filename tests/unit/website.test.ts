@@ -1,0 +1,65 @@
+import { it, expect } from "vitest";
+import { intake, quote } from "../../src/lib/website/intake";
+import { provisionInput } from "../../scripts/provision-portal";
+import claim from "../website/claim.json";
+import { readFileSync } from "node:fs";
+it("matches the public Muse recommendation boundaries", () => {
+  expect(intake.parse(claim).recommendation).toEqual({
+    tier: "launch",
+    setup: 737,
+    monthly: 247,
+  });
+  expect(quote({ structure: ["website"], process: "inperson" })).toEqual({
+    tier: "transfer",
+    setup: 1470,
+    monthly: 247,
+  });
+  expect(quote({ structure: ["content"], process: "ongoing" })).toEqual({
+    tier: "operator",
+    setup: 3580,
+    monthly: 397,
+  });
+  expect(quote({ work: "multi", structure: [] })).toEqual({
+    tier: "portfolio",
+    setup: 7530,
+    monthly: 697,
+  });
+});
+it("rejects mismatched pricing, incomplete claims, trap fields and privileged plans", () => {
+  for (const patch of [
+    { answers: { structure: [] } },
+    { answers: { ...claim.answers, structure: ["website", "website"] } },
+    { recommendation: { ...claim.recommendation, monthly: 0 } },
+    { fax: "bot" },
+    { claim: "License request" },
+    { contact: "bad" },
+    { notes: "x".repeat(2001) },
+    { plan: "license" },
+  ])
+    expect(intake.safeParse({ ...claim, ...patch }).success).toBe(false);
+  expect(
+    intake.safeParse({ ...claim, contact: "+1 (555) 010-1234" }).success,
+  ).toBe(true);
+  expect(
+    provisionInput.safeParse({
+      email: "test@example.test",
+      company: "Example",
+      plan: "license",
+    }).success,
+  ).toBe(false);
+});
+it("keeps the pricing gate and portal destination in the export", () => {
+  const site = readFileSync("website/index.html", "utf8");
+  expect(site).not.toMatch(/license|\$(500|750|250)\b/i);
+  expect(site).toContain("__PORTAL__/login");
+  for (const price of [
+    "$737",
+    "$1,470",
+    "$3,580",
+    "$7,530",
+    "$247/mo",
+    "$397/mo",
+    "$697/mo",
+  ])
+    expect(site).toContain(price);
+});

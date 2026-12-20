@@ -19,6 +19,7 @@ import {
 
 import { workspaceKindSchema } from "@/lib/creator/contracts";
 import { missingDatabaseMigration } from "@/lib/database-failure";
+import { portalAccess } from "@/lib/website/access";
 import { operatorAllowed } from "@/lib/operator-access";
 function databaseMessage(code?: string) {
   if (code === "23505")
@@ -43,13 +44,19 @@ export async function signIn(
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: validationMessage(parsed.error) };
   const db = await createClient();
-  const { error } = await db.auth.signInWithPassword(parsed.data);
+  const { data, error } = await db.auth.signInWithPassword(parsed.data);
   if (error)
     return {
       error:
         "Unable to sign in. Check your email and password, confirm your email if required, or try again later.",
     };
+  const portal = await portalAccess(db, data.user);
+  if (portal === false) {
+    await db.auth.signOut({ scope: "local" });
+    return { error: "Workspace access expired or unavailable." };
+  }
   if (
+    portal === null &&
     !operatorAllowed(
       parsed.data.email,
       process.env.OPERATOR_EMAIL_ALLOWLIST,

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/forms";
 import { AuthShell } from "@/components/auth-shell";
 import { createClient, isConfigured } from "@/lib/supabase/server";
+import { portalAccess } from "@/lib/website/access";
 import { operatorAllowed } from "@/lib/operator-access";
 import { signOut } from "@/app/actions";
 // Desktop builds intentionally contain no backend credentials; read configuration per request.
@@ -32,7 +33,8 @@ export default async function Login({
     !Array.isArray(admission.data) &&
     admission.data.enabled === true,
   );
-  if (current && (allowed || companyEnabled))
+  const portal = await portalAccess(db, current);
+  if (current && (portal ?? (allowed || companyEnabled)))
     redirect(
       safeNext(next || (entry === "operator" ? "/operator" : "/dashboard")),
     );
@@ -76,9 +78,7 @@ export default async function Login({
       <footer className="auth-footer">
         <Link href="/signup">Create an account</Link>
         <Link href={entry === "operator" ? "/login" : "/login?entry=operator"}>
-          {entry === "operator"
-            ? "Company sign in"
-            : "Operator portal"}
+          {entry === "operator" ? "Company sign in" : "Operator portal"}
         </Link>
       </footer>
     </AuthShell>

@@ -2315,7 +2315,7 @@
 </div></div></section>
       <section id="spotlight" aria-label="Claim your free Spotlight" style="padding-top:14px" data-hand="spotlight" data-hand-name="Claim Spotlight" data-page="spotlight" data-page-name="Claim Spotlight">
         <div class="wrap" style="max-width:880px">
-          <form class="panel card qform locked" id="requestForm" novalidate data-qform>
+          <form class="panel card qform locked" id="requestForm" method="post" novalidate data-qform>
             <input type="text" id="faxNumber" tabindex="-1" aria-hidden="true" autocomplete="off" style="position:absolute;left:-10000px;width:1px" />
             <div class="form-clip"><video class="os-clip" data-clip="05-grow" src="assets/os/05-grow.mp4" poster="assets/os/05-grow.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Research"></video><span class="clip-cap">iR / OS · Spotlight</span></div>
             <div class="app-card-head">
@@ -3139,7 +3139,7 @@
   document.querySelectorAll("video.os-clip").forEach(setupClip);
   var AVAILABLE_CLIPS = ["01-landing", "02-workspace-clean", "03-leads-new", "05-grow", "05-playbook-clean", "06-replies", "06-schedule", "08-company", "08-operations-clean", "irrelevant-animation-bump"];
   function setClip(video, name, cap){
-    if (!AVAILABLE_CLIPS.includes(name)) return;
+    if (!AVAILABLE_CLIPS.includes(name)) {name = "05-playbook-clean";cap = "Morning 25";}
     if (!video || !name || video.dataset.clip === name) return;
     video.dataset.clip = name;
     var token = (video.dataset.token = String((Number(video.dataset.token)||0) + 1));
@@ -3658,7 +3658,7 @@
       sub:"One more card — then you pick how this starts.",
       options:[] },
     { key:"route", tag:"Your route", word:"Choose", clip:["01-landing","Build your position"], route:true,
-      question:"Claim your free Spotlight, or try the demo?",
+      question:"Claim your free Spotlight or try the demo?",
       sub:"Your build is done — here is your package price. Claim the Spotlight and both ride along, or try the demo first.",
       options:[
         { label:"Claim my free Spotlight", value:"spotlight", free:true,
@@ -3804,8 +3804,7 @@
       cta.textContent = "Fill out the short build →";
     }
   }
-  /* claim copied -> land on the approved page (the one-shot rundown),
-     with the paste-and-send step spelled out so nothing is lost */
+  /* Show the rundown only after capture succeeds. */
   function markSpotlightClaimed(){
     var badge = document.getElementById("approvedBadge");
     var title = document.getElementById("approvedTitle");
