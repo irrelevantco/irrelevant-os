@@ -1,0 +1,17 @@
+// Only these four service operations can be reached by public preview handlers.
+export type Query = (sql:string, params:string[])=> Promise<Record<string,unknown>[]>;
+export function websiteRPC(query:Query){
+  return {async rpc(name:string,a:Record<string,unknown>){
+    const statements:Record<string,[string,string[]]>={
+      website_capture:["select public.website_capture($1,$2,$3::jsonb) as result",[String(a.request_id),String(a.source_hash),JSON.stringify(a.submission)]],
+      website_demo_update:["select public.website_demo_update($1,$2::jsonb) as result",[String(a.claim_key),JSON.stringify(a.setup)]],
+      website_notified:["select public.website_notified($1) as result",[String(a.capture_id)]],
+      website_paypal_event:["select public.website_paypal_event($1,$2) as result",[String(a.event_id),String(a.event_kind)]]
+    };
+    try{
+      const [sql,params]=statements[name];
+      const [row]=await query(sql,params);
+      return {data:row.result as {limited?:boolean;conflict?:boolean;id?:string;notified?:boolean}|string|null,error:false};
+    }catch{return {data:null,error:true}}
+  }};
+}

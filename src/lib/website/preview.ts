@@ -1,25 +1,11 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
-import { supabaseConfig } from "@/lib/supabase/config";
-export function previewDB() {
-  const { url } = supabaseConfig();
-  const key = process.env.WEBSITE_STAGING_SECRET_KEY;
-  if (
-    process.env.WEBSITE_STAGE !== "preview" ||
-    !url ||
-    !key ||
-    url !== process.env.WEBSITE_STAGING_SUPABASE_URL ||
-    process.env.IRRELEVANT_DESKTOP === "true" ||
-    (process.env.RENDER && process.env.IS_PULL_REQUEST !== "true")
-  )
-    return null;
-  return createClient(url, key, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-    },
-  });
+import {database} from "../neon/database";
+import {websiteRPC} from "./rpc";
+export function previewDB(){
+ try{
+ const db=database();
+ return websiteRPC((sql,values)=>db.unsafe(sql,values));
+ }catch{return null}
 }
 export async function bodyOf(request: Request, limit: number) {
   if (
