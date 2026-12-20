@@ -8,7 +8,7 @@ export function websiteRPC(query: Query) {
     async rpc(name: string, a: Record<string, unknown>) {
       const statements: Record<string, [string, string[]]> = {
         website_capture: [
-          "select public.website_capture($1,$2,$3::jsonb) as result",
+          "select public.website_capture($1,$2,$3::text::jsonb) as result",
           [
             String(a.request_id),
             String(a.source_hash),
@@ -16,7 +16,7 @@ export function websiteRPC(query: Query) {
           ],
         ],
         website_demo_update: [
-          "select public.website_demo_update($1,$2::jsonb) as result",
+          "select public.website_demo_update($1,$2::text::jsonb) as result",
           [String(a.claim_key), JSON.stringify(a.setup)],
         ],
         website_notified: [
