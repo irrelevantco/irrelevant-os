@@ -15,6 +15,7 @@ export default async function Login({
 }: {
   searchParams: Promise<{ error?: string; entry?: string; next?: string }>;
 }) {
+  if (process.env.WEBSITE_STAGE==="preview" && process.env.NEON_DATABASE_URL && !isConfigured()) redirect("/neon");
   if (!isConfigured()) redirect("/setup");
   const db = await createClient();
   const current = (await db.auth.getUser()).data.user;

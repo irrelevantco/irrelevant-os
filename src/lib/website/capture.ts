@@ -22,7 +22,7 @@ export function OPTIONS(req: Request) {
     headers ? { status: 204, headers } : { status: 403 },
   );
 }
-export async function capture(req:Request,db:ReturnType<typeof previewDB>){
+export async function capture(req: Request, db: ReturnType<typeof previewDB>) {
   const headers = cors(req);
   if (!headers) return new Response(null, { status: 403 });
   const reply = (status: number, id?: string) =>
@@ -30,8 +30,7 @@ export async function capture(req:Request,db:ReturnType<typeof previewDB>){
       headers,
       status,
     });
-  const 
-    salt = process.env.WEBSITE_RATE_SECRET,
+  const salt = process.env.WEBSITE_RATE_SECRET,
     mail = process.env.RESEND_API_KEY,
     to = process.env.WEBSITE_NOTIFY_TO,
     from = process.env.WEBSITE_MAIL_FROM;
@@ -45,7 +44,7 @@ export async function capture(req:Request,db:ReturnType<typeof previewDB>){
       claim_key: key.data,
       setup: update.data.profile,
     });
-    if (error || typeof data!=="string") return reply(error?503:409);
+    if (error || typeof data !== "string") return reply(error ? 503 : 409);
     return data ? reply(200, data) : reply(409);
   }
   const result = intake.safeParse(body);
@@ -60,7 +59,7 @@ export async function capture(req:Request,db:ReturnType<typeof previewDB>){
       source_hash: digest(ip && isIP(ip) ? ip : "unknown"),
       submission: record,
     });
-    if (error || !data || typeof data==="string") return reply(503);
+    if (error || !data || typeof data === "string") return reply(503);
     if (data?.limited) return reply(429);
     if (data?.conflict) return reply(409);
     const id = z.uuid().parse(data.id);

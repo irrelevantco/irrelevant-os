@@ -5,8 +5,10 @@ const eventSchema = z.object({
   id: z.string().min(1).max(128),
   event_type: z.string().min(1).max(128),
 });
-export async function paypal(request:Request,db:ReturnType<typeof previewDB>){
-
+export async function paypal(
+  request: Request,
+  db: ReturnType<typeof previewDB>,
+) {
   const {
     PAYPAL_SANDBOX_ID: id,
     PAYPAL_SANDBOX_SECRET: secret,

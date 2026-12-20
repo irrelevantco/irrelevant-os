@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { intake, quote } from "../../src/lib/website/intake";
-import { provisionInput } from "../../scripts/provision-portal";
+import { provisionInput } from "../../src/lib/neon/invite";
 import claim from "../website/claim.json";
 import { readFileSync } from "node:fs";
 it("matches the public Muse recommendation boundaries", () => {

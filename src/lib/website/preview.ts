@@ -1,11 +1,13 @@
 import "server-only";
-import {database} from "../neon/database";
-import {websiteRPC} from "./rpc";
-export function previewDB(){
- try{
- const db=database();
- return websiteRPC((sql,values)=>db.unsafe(sql,values));
- }catch{return null}
+import { database } from "../neon/database";
+import { websiteRPC } from "./rpc";
+export function previewDB() {
+  try {
+    const db = database();
+    return websiteRPC((sql, values) => db.unsafe(sql, values));
+  } catch {
+    return null;
+  }
 }
 export async function bodyOf(request: Request, limit: number) {
   if (
