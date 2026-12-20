@@ -1,3 +1,4 @@
+import { slice3 } from "../tests/website/slice3.mjs";
 import { database } from "../src/lib/neon/database.ts";
 import { verify } from "../tests/website/verify.mjs";
 const prefix = "ir-smoke-" + crypto.randomUUID();
@@ -11,6 +12,7 @@ async function test() {
           await tx`select count(*)::int as n from auth.preview_history`;
         if (meta.n !== 38) throw Error();
         await verify((sql, params) => tx.unsafe(sql, params), prefix);
+        await slice3(tx, prefix);
         throw rollback;
       });
     } catch (e) {
