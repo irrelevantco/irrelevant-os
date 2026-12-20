@@ -19,7 +19,7 @@ export async function verify(query, prefix) {
   let sent = 0,
     status = "FAILURE";
   const json = (value) => Response.json(value);
-  globalThis.fetch = async (endpoint, opts) => {
+  globalThis.fetch = async (endpoint) => {
     const u = new URL(endpoint);
     if (u.hostname === "api.resend.com") {
       sent++;
