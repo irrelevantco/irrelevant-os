@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import { z } from "zod";
-import { intake } from "@/lib/website/intake";
+import { intake, demoUpdate } from "@/lib/website/intake";
 import { bodyOf, previewDB } from "@/lib/website/preview";
 function cors(req: Request) {
   const origin = req.headers.get("origin");
@@ -37,7 +37,18 @@ export async function POST(req: Request) {
     from = process.env.WEBSITE_MAIL_FROM;
   if (!db || !salt || !mail || !to || !from) return reply(503);
   const key = z.uuid().safeParse(req.headers.get("idempotency-key"));
-  const result = intake.safeParse(await bodyOf(req, 16384));
+  const body = await bodyOf(req, 16384);
+  const update = demoUpdate.safeParse(body);
+  if (key.success && update.success) {
+    // The high-entropy claim key stays in page memory and is never emailed.
+    const { data, error } = await db.rpc("website_demo_update", {
+      claim_key: key.data,
+      setup: update.data.profile,
+    });
+    if (error) return reply(503);
+    return data ? reply(200, data) : reply(409);
+  }
+  const result = intake.safeParse(body);
   if (!key.success || !result.success) return reply(400);
   const ip = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
   const digest = (s: string) =>

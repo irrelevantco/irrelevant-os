@@ -1,5 +1,6 @@
 import { z } from "zod";
 const fees = {
+  license: [14980, 997],
   launch: [737, 247],
   transfer: [1470, 247],
   operator: [3580, 397],
@@ -12,7 +13,7 @@ const answers = z.strictObject({
     .max(5)
     .refine((a) => new Set(a).size === a.length),
   process: z.enum(["inperson", "handoff", "ongoing", "remote"]).optional(),
-  route: z.enum(["demo", "spotlight"]).optional(),
+  route: z.enum(["demo", "spotlight", "license"]).optional(),
 });
 export function quote(a: z.infer<typeof answers>) {
   const n =
@@ -20,13 +21,15 @@ export function quote(a: z.infer<typeof answers>) {
     Number(a.structure.includes("content")) +
     Number(a.process === "ongoing" || a.process === "inperson");
   const tier =
-    a.work === "multi"
-      ? "portfolio"
-      : n >= 5 || (a.process === "ongoing" && n >= 3)
-        ? "operator"
-        : n >= 3 || (a.process === "inperson" && n >= 2)
-          ? "transfer"
-          : "launch";
+    a.route === "license"
+      ? "license"
+      : a.work === "multi"
+        ? "portfolio"
+        : n >= 5 || (a.process === "ongoing" && n >= 3)
+          ? "operator"
+          : n >= 3 || (a.process === "inperson" && n >= 2)
+            ? "transfer"
+            : "launch";
   const [setup, monthly] = fees[tier];
   return { tier, setup, monthly };
 }
@@ -40,6 +43,7 @@ export const intake = z
     claim: z.enum([
       "Free Spotlight visit",
       "Consult call",
+      "License request",
       "iRRELEVANT OS demo walkthrough",
       "Payment / statement review",
       "One-off project",
@@ -62,15 +66,19 @@ export const intake = z
     fax: z.literal(""),
     answers,
     recommendation: z.strictObject({
-      tier: z.enum(["launch", "transfer", "operator", "portfolio"]),
+      tier: z.enum(["launch", "transfer", "operator", "portfolio", "license"]),
       setup: z.number(),
       monthly: z.number(),
     }),
   })
   .refine(
-    ({ claim, answers: a }) =>
+    ({ claim, answers }) =>
+      (claim === "License request") === (answers.route === "license"),
+  )
+  .refine(
+    ({ claim, preferred, answers: a }) =>
       claim !== "Free Spotlight visit" ||
-      !!(a.work && a.process && a.structure.length),
+      !!(preferred && a.work && a.process && a.structure.length),
   )
   .refine(({ answers, recommendation: r }) => {
     const q = quote(answers);
@@ -89,3 +97,26 @@ export const intake = z
       recommendation: quote(answers),
     }),
   );
+
+export const demoUpdate = z.strictObject({
+  profile: z.strictObject({
+    workspace: field.min(1),
+    modules: z
+      .array(
+        z.enum([
+          "Follow-ups",
+          "Leads",
+          "Drafts",
+          "Schedule",
+          "Content",
+          "Payments",
+          "Website & presence",
+          "Social & posting",
+        ]),
+      )
+      .min(1)
+      .max(8)
+      .refine((a) => new Set(a).size === a.length),
+    stage: z.enum(["built", "ranked", "plan", "free"]),
+  }),
+});

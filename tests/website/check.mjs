@@ -32,6 +32,13 @@ globalThis.fetch = async (endpoint, opts) => {
   assert.equal(u.origin, url);
   const name = u.pathname.split("/").at(-1);
   const a = JSON.parse(opts.body);
+  if (name === "website_demo_update")
+    return json(
+      await first("select public.website_demo_update($1,$2::jsonb)", [
+        a.claim_key,
+        JSON.stringify(a.setup),
+      ]),
+    );
   if (name === "website_capture")
     return json(
       await first("select public.website_capture($1,$2,$3::jsonb)", [
@@ -82,11 +89,35 @@ const capture = (payload = fixture, id = key) =>
       body: JSON.stringify(payload),
     }),
   );
+assert.equal((await capture({ ...fixture, preferred: " " })).status, 400);
 const receipt = await capture();
 assert.equal(receipt.status, 200);
 const row = await receipt.json();
 assert.deepEqual(await (await capture()).json(), row);
 assert.equal(sent, 1);
+const update = (stage, id = key) =>
+  capture(
+    {
+      profile: {
+        stage,
+        workspace: "Custom Test",
+        modules: ["Drafts", "Schedule"],
+      },
+    },
+    id,
+  );
+assert.equal((await update("built", crypto.randomUUID())).status, 409);
+assert.equal((await update("plan")).status, 409);
+for (const step of ["built", "ranked", "free", "free"])
+  assert.deepEqual(await (await update(step)).json(), row);
+assert.equal(
+  await first(
+    "select stage from private.website_demo_profiles where capture_id=$1",
+    [row.id],
+  ),
+  "free",
+);
+console.log("Profile stored, wrong key rejected, free choice idempotent");
 assert.equal(
   await first(
     "select count(*)::int from private.website_requests where id=$1 and notified_at is not null",
@@ -106,7 +137,14 @@ assert.equal(
   ).status,
   400,
 );
-for (let i = 0; i < 3; i++)
+const second = crypto.randomUUID();
+assert.equal((await capture(fixture, second)).status, 200);
+assert.equal((await update("built", second)).status, 200);
+assert.equal((await update("plan", second)).status, 409);
+assert.equal((await update("ranked", second)).status, 200);
+assert.equal((await update("plan", second)).status, 200);
+console.log("Plan choice required rank and did not provision");
+for (let i = 1; i < 3; i++)
   assert.equal(
     (await capture(fixture, crypto.randomUUID())).status,
     i === 2 ? 429 : 200,
@@ -172,16 +210,22 @@ for (const plan of ["launch", "demo"]) {
     rpc: async (name, a) => {
       assert.equal(name, "portal_provision");
       return {
-        data: await first("select public.portal_provision($1,$2,$3)", [
+        data: await first("select public.portal_provision($1,$2,$3,$4)", [
           a.account,
           a.company,
           a.chosen_plan,
+          a.capture_id,
         ]),
       };
     },
   };
   const invite = await provision(
-    { email: plan + "@example.test", company: "Synthetic Test", plan },
+    {
+      email: plan === "launch" ? fixture.contact : plan + "@example.test",
+      captureId: plan === "launch" ? row.id : undefined,
+      company: "Synthetic Test",
+      plan,
+    },
     admin,
     portal,
     async (email, link) => {
@@ -208,15 +252,28 @@ for (const plan of ["launch", "demo"]) {
 }
 assert.equal(invitations, 2);
 const [[owner, real], [demo, org]] = accounts;
+assert.equal(
+  await first("select name from public.organizations where id=$1", [real]),
+  "Custom Test",
+);
+assert.equal(
+  await first(
+    "select capture_id from private.portal_plans where organization_id=$1",
+    [real],
+  ),
+  row.id,
+);
+console.log("Matching invite imported saved workspace");
 await db.query("select set_config('request.jwt.claim.sub',$1,false)", [demo]);
 await db.exec("set role authenticated");
 assert.equal(await first("select public.portal_access()"), true);
+assert.equal(await first("select public.portal_setup($1)", [real]), null);
 assert.equal(await first("select count(*)::int from public.leads"), 3);
 assert.equal(await first("select private.is_member($1)", [real]), false);
 assert.equal(await first("select private.is_owner($1)", [org]), false);
 assert.equal(
   await first(
-    "select has_function_privilege('authenticated','public.portal_provision(uuid,text,text)','EXECUTE')",
+    "select has_function_privilege('authenticated','public.portal_provision(uuid,text,text,uuid)','EXECUTE')",
   ),
   false,
 );
@@ -227,6 +284,11 @@ assert.equal(await first("select public.portal_access()"), false);
 assert.equal(await first("select count(*)::int from public.leads"), 0);
 await db.query("select set_config('request.jwt.claim.sub',$1,false)", [owner]);
 assert.equal(await first("select private.is_owner($1)", [real]), true);
+assert.deepEqual(await first("select public.portal_setup($1)", [real]), {
+  workspace: "Custom Test",
+  modules: ["Drafts", "Schedule"],
+  plan: "launch",
+});
 assert.equal(await first("select count(*)::int from public.leads"), 0);
 console.log(
   "2 mock invites. RLS isolation, owner access and demo expiry (3 → 0 leads) passed",

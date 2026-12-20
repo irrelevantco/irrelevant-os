@@ -35,7 +35,39 @@ revoke all on function public.website_capture(uuid,text,jsonb),public.website_no
 grant execute on function public.website_capture(uuid,text,jsonb),public.website_notified(uuid),public.website_paypal_event(text,text) to service_role;
 
 -- This record is an operator assignment only. No key or billing automation.
+-- A profile is an expression of interest. It never grants access.
+create table private.website_demo_profiles(
+ capture_id uuid primary key references private.website_requests(id) on delete cascade,
+ workspace text not null, modules jsonb not null,
+ stage text not null check(stage in ('built','ranked','plan','free')),
+ updated_at timestamptz not null default now()
+);
+revoke all on private.website_demo_profiles from public,anon,authenticated;
+create function public.website_demo_update(claim_key uuid,setup jsonb) returns uuid
+language plpgsql security definer set search_path='' as $$
+declare target uuid; step text := setup->>'stage';
+begin
+ select id into target from private.website_requests where request_id=claim_key
+ and submission->>'claim'='Free Spotlight visit' and length(submission->>'preferred')>0
+ and created_at>now()-interval '24 hours' for update;
+ if not found then return null; end if;
+ if step='built' then
+   insert into private.website_demo_profiles(capture_id,workspace,modules,stage)
+   values(target,setup->>'workspace',setup->'modules',step) on conflict do nothing;
+ else
+   update private.website_demo_profiles set stage=step,updated_at=now()
+   where capture_id=target and workspace=setup->>'workspace' and modules=setup->'modules'
+   and ((stage='built' and step='ranked') or (stage='ranked' and step in ('plan','free')));
+ end if;
+ if exists(select 1 from private.website_demo_profiles where capture_id=target and stage=step
+ and workspace=setup->>'workspace' and modules=setup->'modules') then return target; end if;
+ return null;
+end $$;
+revoke all on function public.website_demo_update(uuid,jsonb) from public,anon,authenticated;
+grant execute on function public.website_demo_update(uuid,jsonb) to service_role;
+
 create table private.portal_plans(
+ capture_id uuid unique references private.website_demo_profiles(capture_id),
  organization_id uuid primary key references public.organizations(id) on delete cascade,
  user_id uuid not null unique references auth.users(id),
  plan text not null check(plan in ('launch','transfer','operator','portfolio','demo')),
@@ -43,7 +75,7 @@ create table private.portal_plans(
  check ((plan='demo')=(expires_at is not null))
 );
 revoke all on private.portal_plans from public,anon,authenticated;
-create function public.portal_provision(account uuid,company text,chosen_plan text) returns uuid
+create function public.portal_provision(account uuid,company text,chosen_plan text,capture_id uuid default null) returns uuid
 language plpgsql security definer set search_path='' as $$
 declare org uuid; b uuid; label text;
 begin
@@ -54,9 +86,16 @@ begin
  or exists(select 1 from public.organization_members where user_id=account) then
   raise exception 'Expected a new invited account';
  end if;
+ if capture_id is not null then
+  select d.workspace into company from private.website_demo_profiles d
+  join private.website_requests r on r.id=d.capture_id
+  join auth.users u on u.id=account and lower(u.email)=lower(r.submission->>'contact')
+  where d.capture_id=$4 and chosen_plan<>'demo';
+  if not found then raise exception 'Profile and invite must match'; end if;
+ end if;
  insert into public.organizations(name) values(case when chosen_plan='demo' then 'Spotlight Demo' else trim(company) end) returning id into org;
- insert into private.portal_plans(organization_id,user_id,plan,expires_at)
- values(org,account,chosen_plan,case when chosen_plan='demo' then now()+interval '24 hours' end);
+ insert into private.portal_plans(capture_id,organization_id,user_id,plan,expires_at)
+ values($4,org,account,chosen_plan,case when chosen_plan='demo' then now()+interval '24 hours' end);
  insert into public.organization_members(organization_id,user_id,role) values(org,account,case when chosen_plan='demo' then 'member' else 'owner' end);
  if chosen_plan='demo' then
   foreach label in array array['Sample Printworks','Sample Garden Studio','Sample Ceramics'] loop
@@ -67,8 +106,8 @@ begin
  end if;
  return org;
 end $$;
-revoke all on function public.portal_provision(uuid,text,text) from public,anon,authenticated;
-grant execute on function public.portal_provision(uuid,text,text) to service_role;
+revoke all on function public.portal_provision(uuid,text,text,uuid) from public,anon,authenticated;
+grant execute on function public.portal_provision(uuid,text,text,uuid) to service_role;
 
 -- Preserve the existing member, owner, and company verification checks.
 -- Expired demo sessions cannot read through the optimized CRM policies either.
@@ -88,5 +127,12 @@ create function public.portal_access() returns boolean language sql stable secur
 $$;
 revoke all on function public.portal_access() from public,anon;
 grant execute on function public.portal_access() to authenticated;
+create function public.portal_setup(org uuid) returns jsonb language sql stable security definer set search_path='' as $$
+ select jsonb_build_object('workspace',d.workspace,'modules',d.modules,'plan',p.plan)
+ from private.portal_plans p join private.website_demo_profiles d using(capture_id)
+ where p.organization_id=org and p.user_id=auth.uid() and private.is_owner(org);
+$$;
+revoke all on function public.portal_setup(uuid) from public,anon;
+grant execute on function public.portal_setup(uuid) to authenticated;
 notify pgrst,'reload schema';
 commit;

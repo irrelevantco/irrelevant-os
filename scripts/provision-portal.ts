@@ -3,6 +3,7 @@ import { z } from "zod";
 import { pathToFileURL } from "node:url";
 export const provisionInput = z.strictObject({
   email: z.email(),
+  captureId: z.uuid().optional(),
   company: z.string().trim().min(2).max(100),
   plan: z.enum(["launch", "transfer", "operator", "portfolio", "demo"]),
 });
@@ -28,6 +29,7 @@ export async function provision(
     account,
     company,
     chosen_plan: plan,
+    capture_id: input.captureId ?? null,
   });
   if (result.error || !result.data)
     throw Error(
@@ -63,6 +65,7 @@ async function main() {
   const input = provisionInput.parse({
     email: process.env.PORTAL_INVITE_EMAIL,
     company: process.env.PORTAL_COMPANY,
+    captureId: process.env.PORTAL_CAPTURE_ID,
     plan: process.env.PORTAL_PLAN,
   });
   if (

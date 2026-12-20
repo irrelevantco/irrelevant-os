@@ -32,6 +32,7 @@ it("rejects mismatched pricing, incomplete claims, trap fields and privileged pl
     { recommendation: { ...claim.recommendation, monthly: 0 } },
     { fax: "bot" },
     { claim: "License request" },
+    { preferred: "   " },
     { contact: "bad" },
     { notes: "x".repeat(2001) },
     { plan: "license" },
@@ -50,7 +51,9 @@ it("rejects mismatched pricing, incomplete claims, trap fields and privileged pl
 });
 it("keeps the pricing gate and portal destination in the export", () => {
   const site = readFileSync("website/index.html", "utf8");
-  expect(site).not.toMatch(/license|\$(500|750|250)\b/i);
+  expect(site).toContain("$14,980+");
+  expect(site).toContain("$997/mo+");
+  expect(site).not.toMatch(/\$(500|750|250)\b/i);
   expect(site).toContain("__PORTAL__/login");
   for (const price of [
     "$737",

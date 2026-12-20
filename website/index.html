@@ -13,7 +13,7 @@
 <meta property="og:image" content="assets/os/5ea56ecb34.webp" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="iRRELEVANT CO. — Enterprise systems, small-town scale" />
-<meta name="twitter:description" content="Start with a free Spotlight video. Build your package card by card and try the iRRELEVANT OS demo." />
+<meta name="twitter:description" content="Build your package, claim and schedule your free Spotlight — that unlocks the OS demo. Build your custom OS, clear the tasks, reveal your tier rank." />
 <meta name="twitter:image" content="assets/os/5ea56ecb34.webp" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D7FF5F'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='800' text-anchor='middle' fill='%23141614'%3EiR%3C/text%3E%3C/svg%3E" />
 <script type="application/ld+json">
@@ -588,14 +588,14 @@
     position:relative;overflow:hidden;border:1px solid var(--border);border-radius:28px;
     background:
       linear-gradient(180deg,rgba(13,14,13,.82),rgba(13,14,13,.94) 62%,rgba(13,14,13,.97)),
-      url("assets/os/a81f4a49fd.webp") center 18%/cover no-repeat,
+      url("assets/os/f3ad590375.webp") center 18%/cover no-repeat,
       var(--bg);
     padding:22px clamp(18px,4vw,44px) 30px;text-align:center;
   }
   .flow-panel .app-card{
     background:
       linear-gradient(180deg,rgba(13,14,13,.8),rgba(13,14,13,.94) 58%,rgba(13,14,13,.97)),
-      url("assets/os/5ea56ecb34.webp") center 22%/cover no-repeat,
+      url("assets/os/e02c4b9b3b.webp") center 22%/cover no-repeat,
       var(--bg);
     text-align:left;
   }
@@ -1787,26 +1787,48 @@
   }
 
   /* ================= liquid splash behind everything =================
-     The two liquid designs from the old model, barely visible:
-     the splash wave (droplets, curling crest) fixed in from the
-     right and bottom, and the swirling slime fading in from the
-     left. Sharp enough that the splash shapes and droplets read
-     as a design, faint enough to sit behind every page; outer
-     panels and inner surfaces go slightly glassy so it threads
-     through the cards' frames and gutters, while copy surfaces
-     stay dark enough to read clean. */
+     The two liquid designs from the old model, clean and
+     detailed: the splash wave (droplets, curling crest) fixed
+     in from the right and bottom, and the swirling slime
+     fading in from the left. The split: this whole-site
+     background stays sharp, and both layers drift slowly in
+     opposite directions at different speeds so it flows with
+     liquid motion; only the card interiors (feature clips and
+     card liquid) go blurry and soft. Faint enough to sit
+     behind every page; outer panels and inner surfaces go
+     slightly glassy so it threads through the cards' frames
+     and gutters, while copy surfaces stay dark enough to read
+     clean. Layers overshoot the viewport so the drift never
+     shows an edge. */
   html{background:var(--bg)}
   body::before{
-    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    content:"";position:fixed;inset:-9vmax;z-index:0;pointer-events:none;
     background:url("assets/os/5ea56ecb34.webp") right bottom/cover no-repeat;
-    opacity:.3;filter:blur(.6px) brightness(.88) saturate(1.12) contrast(1.05);
+    opacity:.3;filter:brightness(.88) saturate(1.12) contrast(1.05);
+    animation:liquid-drift-a 34s ease-in-out infinite alternate;
+    will-change:transform;
   }
   body::after{
-    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    content:"";position:fixed;inset:-9vmax;z-index:0;pointer-events:none;
     background:url("assets/os/a81f4a49fd.webp") left center/cover no-repeat;
-    opacity:.13;filter:blur(.6px) brightness(.9) saturate(1.1);
+    opacity:.13;filter:brightness(.9) saturate(1.1);
     -webkit-mask-image:linear-gradient(102deg,#000 0%,rgba(0,0,0,.55) 34%,transparent 62%);
             mask-image:linear-gradient(102deg,#000 0%,rgba(0,0,0,.55) 34%,transparent 62%);
+    animation:liquid-drift-b 46s ease-in-out infinite alternate;
+    will-change:transform;
+  }
+  @keyframes liquid-drift-a{
+    from{transform:translate3d(2%,1.4%,0) scale(1.02) rotate(.5deg)}
+    50%{transform:translate3d(-1%,-.8%,0) scale(1.08) rotate(-.4deg)}
+    to{transform:translate3d(-2.6%,2.2%,0) scale(1.04) rotate(.3deg)}
+  }
+  @keyframes liquid-drift-b{
+    from{transform:translate3d(-2.2%,-1.2%,0) scale(1.06) rotate(-.6deg)}
+    50%{transform:translate3d(1.1%,1.7%,0) scale(1.01) rotate(.4deg)}
+    to{transform:translate3d(2.8%,-1%,0) scale(1.09) rotate(-.3deg)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    body::before,body::after{animation:none}
   }
   .main{position:relative;z-index:1}
   .panel{background:rgba(20,22,20,.74)}
@@ -1834,7 +1856,7 @@
   }
 
   /* ================= approved page: every tier, one shot =================
-     The page after a Spotlight approval: all four tiers side by side
+     The page after a Spotlight approval: all five tiers side by side
      with everything included, the build's recommendation lit up,
      and the one-off pieces underneath. No sliding deck here — the
      whole rundown is visible in one shot, stacked on a phone. */
@@ -1953,6 +1975,244 @@
   }
   .middle-next:hover{background:var(--olive-2);color:#fff}
   .hand-back{white-space:normal;line-height:1.15}
+
+  /* ================= one backdrop, one geometry, every card =================
+     The asset behind every card is the background graphic itself —
+     the same liquid splash that runs clean and detailed behind the
+     whole site (hero-liquid), softened to its pre-blurred version
+     inside the cards and drifting slowly so it keeps liquid motion
+     without competing with the copy. No feature clip sits behind a
+     card anywhere: deck, demo, build/selection, steps, forms,
+     approved, and final cards all share this one backdrop, cropped
+     identically, so clicking Next never swaps or shifts it. The
+     bump frame is a foreground showpiece, so it stays sharp.
+
+     Geometry is locked the same way: every hand starts its card at
+     the same spot, every card head is the same height, and the
+     01/04 pill, arrows, title, big word, subtitle, CTA, and pill
+     tabs sit in fixed slots — Next changes the words, not the
+     formatting. */
+  :root{
+    --card-x:clamp(18px,4vw,44px);
+    --card-top:16px;
+    --card-min-h:clamp(460px,calc(100dvh - 356px),620px);
+  }
+  /* the feature clips no longer render behind cards at all */
+  .card-bg-video,.merged-card>.card-cap,.form-clip{display:none!important}
+  html.pager .clip-phone{display:none!important}
+  .card-shade{display:none!important}
+
+  .app-card,form.qform{
+    position:relative;isolation:isolate;overflow:hidden;background:#070907;
+  }
+  .app-card::before,form.qform::before{
+    content:"";position:absolute;inset:-7%;z-index:0;pointer-events:none;
+    background:url("assets/os/e02c4b9b3b.webp") 50% 58%/cover no-repeat;
+    opacity:.92;filter:brightness(.74) saturate(1.16);
+    animation:card-liquid-drift 38s ease-in-out infinite alternate;
+    will-change:transform;
+  }
+  .app-card::after,form.qform::after{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:
+      linear-gradient(180deg,rgba(9,11,9,.66) 0%,rgba(9,11,9,.42) 36%,rgba(9,11,9,.56) 70%,rgba(9,11,9,.86) 100%),
+      radial-gradient(115% 72% at 50% 42%,transparent 34%,rgba(9,11,9,.44) 100%);
+  }
+  @keyframes card-liquid-drift{
+    from{transform:translate3d(1.4%,1%,0) scale(1.02) rotate(.4deg)}
+    50%{transform:translate3d(-.8%,-.7%,0) scale(1.07) rotate(-.3deg)}
+    to{transform:translate3d(-1.8%,1.6%,0) scale(1.04) rotate(.25deg)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .app-card::before,form.qform::before{animation:none}
+  }
+  .app-card>*,form.qform>*{position:relative;z-index:1}
+
+  /* every hand's card starts at the same spot: no section head or
+     status strip pushing some cards down, no one-off paddings */
+  section[data-hand]{padding:12px 0 22px!important}
+  html.pager .sec-head.compact{display:none}
+  .deck-shell,.demo-shell,.flow-panel,.final-cta{
+    padding:14px;border-radius:42px;
+  }
+  .demo-shell{display:flex;flex-direction:column}
+  .demo-shell>.app-card{order:1}
+  .demo-shell>.status-row{order:2;padding:12px 4px 2px}
+  .demo-shell>.stat-cards{order:3}
+  .demo-shell>.demo-body{order:4}
+  #spotlight .wrap,#pay .wrap{max-width:1240px!important}
+  form.qform{
+    margin-inline:14px;border-radius:28px;
+    padding:var(--card-top) var(--card-x) 22px;
+  }
+
+  /* one card box for decks, demo, build, steps, and final */
+  .merged-card,#flowStage .app-card,
+  #spotlight-steps .merged-card,#pay-intro .merged-card{
+    min-height:var(--card-min-h);
+    padding:var(--card-top) var(--card-x) 28px;
+  }
+  .approved-card{padding:var(--card-top) var(--card-x) 30px}
+
+  /* the head row never moves: fixed height, pill and arrows pinned
+     to the same corners on every card */
+  .app-card-head,form.qform .app-card-head,.merged-card .app-card-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    height:44px;min-height:44px;margin:0 0 10px;flex:none;width:100%;
+  }
+  .badge-pill{
+    display:inline-flex;align-items:center;min-height:36px;flex:none;
+    font-variant-numeric:tabular-nums;
+  }
+  .demo-badge{text-transform:none;letter-spacing:.08em;font-size:.78rem}
+  .demo-shell .merged-card .wide-cta{margin-bottom:40px}
+  .app-arrows{display:flex;gap:8px;flex:none;margin-left:auto}
+  .arrow-btn{width:44px;height:44px;flex:none}
+
+  /* fixed copy slots inside the card */
+  .merged-card .app-title,.demo-shell .merged-card .app-title{
+    margin-top:0;min-height:1.3em;display:flex;align-items:center;justify-content:center;
+  }
+  .approved-card .app-title{justify-content:flex-start}
+  .merged-card .big-word{
+    min-height:1.04em;display:flex;align-items:center;justify-content:center;
+    margin:6px 0 10px;
+  }
+  .merged-card .app-sub{min-height:4.65em;margin-bottom:16px}
+  .merged-card .deck-slide.active{justify-content:flex-start;padding-bottom:40px}
+  .merged-card .deck-slide .wide-cta{margin-top:auto}
+  /* the secondary link rides in the reserved slot under the CTA,
+     so slides with and without one keep the CTA in the same spot */
+  .merged-card .deck-slide .deck-secondary{
+    min-height:26px;margin:14px 0 -40px;display:flex;align-items:center;justify-content:center;
+  }
+  .merged-card .pill-tabs{margin-top:12px}
+  .pill-tab{min-height:46px;display:inline-flex;align-items:center;justify-content:center}
+
+  @media (max-width:760px){
+    :root{--card-x:16px;--card-top:16px}
+    section[data-hand]{padding:10px 0 14px!important}
+    .deck-shell,.demo-shell,.flow-panel,.final-cta{
+      padding:0;border-radius:0;
+    }
+    form.qform{margin-inline:0;border-radius:22px;padding:var(--card-top) var(--card-x) 16px}
+    .merged-card,#flowStage .app-card,
+    #spotlight-steps .merged-card,#pay-intro .merged-card{
+      min-height:0;padding:var(--card-top) var(--card-x) 18px;
+    }
+    .approved-card{padding:var(--card-top) var(--card-x) 20px}
+    .app-card-head,form.qform .app-card-head,.merged-card .app-card-head{
+      height:38px;min-height:38px;margin-bottom:14px;
+    }
+    .badge-pill{min-height:32px}
+    .arrow-btn{width:38px;height:38px}
+    .merged-card .app-sub{min-height:4.4em;margin-bottom:18px}
+    .merged-card .deck-slide.active{padding-bottom:0}
+    .merged-card .deck-slide .deck-secondary{margin-bottom:0}
+    .merged-card .deck-slide .wide-cta,
+    .demo-shell .merged-card .wide-cta,
+    #flowStage .merged-card .wide-cta{margin-top:18px}
+    .demo-shell .merged-card .wide-cta{margin-bottom:0}
+    .pill-tab{height:44px;min-height:44px}
+    .app-card::before,form.qform::before{background-position:64% 58%}
+  }
+
+  /* ================= Try the OS lock: claim + schedule first ================= */
+  .os-gate-toast{
+    position:fixed;left:50%;transform:translateX(-50%);z-index:95;
+    bottom:calc(96px + var(--bottom-pad));
+    width:max-content;max-width:min(580px,calc(100vw - 24px));
+    background:rgba(24,32,17,.97);border:1px solid var(--olive-2);border-radius:20px;
+    color:var(--ink);font-weight:600;font-size:.95rem;line-height:1.4;text-align:center;
+    padding:13px 18px;box-shadow:0 18px 44px rgba(0,0,0,.5);
+  }
+  .os-gate-toast[hidden]{display:none}
+  .choice-card.locked{opacity:.62;cursor:not-allowed}
+  .choice-card.locked:hover{border-color:var(--border)}
+  .choice-card.locked .opt-state{color:var(--accent)}
+  .approved-os{margin:22px 0 0}
+  .approved-os-lock{
+    margin:0;background:rgba(24,32,17,.9);border:1px solid var(--olive-2);border-radius:20px;
+    color:#DCE8C4;padding:16px 18px;font-weight:600;
+  }
+  .approved-os-lock b{color:#fff}
+  .approved-os-lock[hidden],.approved-os .wide-cta[hidden]{display:none!important}
+
+  /* ================= demo challenge: build your OS, tasks, tier rank =================
+     Scheduling the Spotlight unlocks this. Step 1 builds the custom OS
+     from the build + claim answers (the demo profile); step 2 is four
+     tasks in the workspace below; finishing reveals the tier rank. */
+  .demo-challenge{
+    position:relative;overflow:hidden;border:1px solid var(--olive-2);border-radius:28px;
+    background:rgba(18,24,14,.92);padding:24px clamp(18px,4vw,36px) 26px;margin-bottom:14px;text-align:left;
+  }
+  .demo-challenge .label{color:var(--accent);margin:0 0 10px}
+  .demo-challenge h3{margin:0 0 8px;font-size:clamp(1.6rem,3.6vw,2.3rem);font-weight:800;letter-spacing:-.02em;line-height:1.08}
+  .demo-challenge .challenge-sub{color:#DCE8C4;margin:0 0 20px;max-width:68ch}
+  .demo-challenge .challenge-sub b{color:#fff}
+  .challenge-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin-bottom:20px}
+  .challenge-field label{display:block;font-weight:700;margin-bottom:7px}
+  .challenge-field input{
+    width:100%;background:rgba(13,14,13,.85);border:1px solid var(--olive-2);border-radius:16px;
+    padding:14px 16px;min-height:54px;color:var(--ink);font-size:1.05rem;font-weight:600;
+  }
+  .challenge-field input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .challenge-profile{margin:0;color:var(--muted);font-size:.95rem;line-height:1.55}
+  .challenge-profile b{color:var(--ink)}
+  .module-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+  .module-chip{
+    min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid var(--border);
+    background:rgba(13,14,13,.8);color:var(--muted);font-weight:700;font-size:.92rem;
+  }
+  .module-chip[aria-pressed="true"]{background:var(--olive);border-color:var(--olive-2);color:var(--accent)}
+  .challenge-stage[hidden]{display:none!important}
+  .challenge-progress{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+  .challenge-progress .progress{flex:1;min-width:160px}
+  .challenge-progress .mono{color:var(--accent);font-size:.88rem}
+  .challenge-tasks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .challenge-task{
+    display:flex;gap:13px;align-items:center;text-align:left;width:100%;min-height:64px;
+    background:rgba(13,14,13,.82);border:1px solid var(--border);border-radius:18px;padding:14px 16px;
+  }
+  .challenge-task:hover{border-color:var(--olive-2)}
+  .challenge-task .box{
+    width:27px;height:27px;flex:none;border-radius:50%;border:1.5px solid var(--muted);
+    display:grid;place-items:center;color:var(--accent-ink);font-weight:800;
+  }
+  .challenge-task.done{border-color:var(--olive-2);background:var(--olive)}
+  .challenge-task.done .box{background:var(--accent);border-color:var(--accent)}
+  .challenge-task b{display:block;font-size:1rem;line-height:1.25}
+  .challenge-task span{display:block;color:var(--muted);font-size:.88rem;margin-top:2px}
+  .challenge-task.done span{color:#C9CFC0}
+  .rank-reveal{text-align:center;padding:8px 0 2px}
+  .rank-reveal .label{text-align:center}
+  .rank-name{
+    color:var(--tile);font-weight:800;letter-spacing:-.03em;line-height:1.02;
+    font-size:clamp(2.6rem,8vw,4.8rem);margin:8px 0 10px;text-wrap:balance;
+  }
+  .rank-price{font-size:1.25rem;font-weight:800;color:var(--accent);margin:0 0 12px}
+  .rank-detail{color:#DCE8C4;max-width:62ch;margin:0 auto 22px}
+  .rank-detail b{color:#fff}
+  .rank-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin:0 auto}
+  .rank-choices .btn{min-height:58px;font-size:1.02rem}
+  .challenge-msg{color:var(--accent);font-weight:600;margin:16px 0 0;text-align:center;min-height:1.4em}
+  .challenge-msg:empty{margin:0;min-height:0}
+  .spotlight-confirmed{
+    margin-top:18px;background:rgba(13,14,13,.85);border:1px solid var(--olive-2);
+    border-radius:18px;padding:18px;text-align:left;
+  }
+  .spotlight-confirmed[hidden]{display:none!important}
+  .spotlight-confirmed b{color:var(--accent)}
+  .spotlight-confirmed p{margin:6px 0 0;color:#DCE8C4}
+  /* the workspace stays parked until the custom OS is built */
+  body:not(.os-demo-built) .demo-shell .demo-body,
+  body:not(.os-demo-built) .demo-shell .stat-cards{opacity:.42;pointer-events:none}
+  @media (max-width:760px){
+    .demo-challenge{border-radius:24px;padding:20px 16px 20px}
+    .challenge-grid,.challenge-tasks,.rank-choices{grid-template-columns:1fr}
+    .module-chip{min-height:44px;padding:9px 14px}
+  }
+  @media (prefers-reduced-motion:reduce){.demo-challenge .progress i{transition:none}}
 </style>
 <noscript><style>.deck-slide{display:block!important;margin-bottom:28px}.deck-tab{display:none}</style></noscript>
 </head>
@@ -1961,14 +2221,13 @@
 
 <!-- ============ MAIN (no sidebar: top bar + pill tabs + card flow) ============ -->
   <div class="main" id="top">
-<style>form[data-qform] input,form[data-qform] textarea{font-size: max(16px,1em)}.tier-grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))!important}</style>
     <header class="topbar">
       <div class="topbar-in">
         <a class="brand-mini" href="#top" aria-label="iRRELEVANT OS — back to top">
           <span class="brand-tile" aria-hidden="true">iR</span>
           <span><b>iRRELEVANT <span>OS</span></b><small>iRRELEVANT CO.</small></span>
         </a>
-        <a class="btn" style="margin-left:auto;min-height:44px" href="__PORTAL__/login">Sign in ↗</a>
+        <a class="btn" style="margin-left:auto;min-height:44px" href="__PORTAL__/login">Sign in</a>
       </div>
     </header>
 
@@ -1994,26 +2253,26 @@
               <div data-clip="05-playbook-clean" class="deck-slide active">
                 <p class="label" style="color:var(--accent);text-align:center;margin:0 0 14px"><span class="dot" aria-hidden="true"></span>Corry · Erie · Meadville — Northwestern PA</p>
                 <h1 style="text-align:center;margin-inline:auto">Enterprise systems. <em>Small-town</em> scale.</h1>
-                <p class="app-sub" style="margin-top:18px">A website that gets found, follow-up that doesn't drop leads, content that shows the work, payments that don't eat the margin — <b>built with you, in person.</b> Tap <b>Next card</b> to click through your options, then the button at the bottom to take that route — or use the page menu above to jump anywhere.</p>
+                <p class="app-sub" style="margin-top:18px">A website that gets found, follow-up that doesn't drop leads, content that shows the work, payments that don't eat the margin — <b>built with you, in person.</b> Tap <b>Next card</b> to click through your options, then <b>Next page</b> to walk the chain: what we build, clients, tiers, then build your package, claim your free Spotlight, and schedule it. <b>Scheduling unlocks Try the OS.</b></p>
                 <a class="wide-cta" href="#spotlight">Claim your free Spotlight <span aria-hidden="true">→</span></a>
               </div>
               <div data-clip="06-schedule" class="deck-slide">
                 <h2 class="app-title">Start free</h2>
                 <div class="big-word">Spotlight</div>
-                <p class="app-sub">Fill out the short build first, then claim it: we come to you, film the business, and leave you the finished video plus your package price. <b>Free either way.</b></p>
+                <p class="app-sub">Build your package first, then claim and schedule it: we come to you, film the business, and leave you the finished video. <b>Scheduling unlocks the OS demo. Free either way.</b></p>
                 <a class="wide-cta" href="#spotlight-steps">Claim your free Spotlight <span aria-hidden="true">→</span></a>
               </div>
               <div data-clip="03-leads-new" class="deck-slide">
                 <h2 class="app-title">Card by card</h2>
                 <div class="big-word">Build</div>
-                <p class="app-sub">Answer the short build — your work, structure, process — and we recommend your tier <b>and your package price</b>. That's how you claim the free Spotlight.</p>
+                <p class="app-sub">Answer the short build — your work, structure, process. That's how you claim the free Spotlight, and your answers become <b>your custom OS in the demo</b>.</p>
                 <a class="wide-cta" href="#build">Fill out the short build <span aria-hidden="true">→</span></a>
               </div>
               <div data-clip="06-pipeline" class="deck-slide">
-                <h2 class="app-title">Live demo</h2>
+                <h2 class="app-title" data-os-label="Live demo">Live demo · Locked</h2>
                 <div class="big-word">Try the OS</div>
-                <p class="app-sub">iRRELEVANT OS with a sample business loaded — clear the day, move leads, approve drafts. <b>Every path ends at the free Spotlight.</b></p>
-                <a class="wide-cta" href="#demo">Open the demo <span aria-hidden="true">→</span></a>
+                <p class="app-sub">Build your custom OS from your answers, clear four tasks in it, and <b>unlock your tier rank</b>. It opens once you claim and schedule your free Spotlight.</p>
+                <a class="wide-cta" href="#build">Build, claim + schedule to unlock <span aria-hidden="true">→</span></a>
               </div>
             </div>
             <figure class="clip-phone deck-clip"><video class="os-clip" data-clip="05-playbook-clean" src="assets/os/05-playbook-clean.mp4" poster="assets/os/05-playbook-clean.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Morning 25"></video><figcaption class="clip-cap">iR / OS · Morning 25</figcaption></figure>
@@ -2021,7 +2280,7 @@
               <button class="pill-tab deck-tab active" type="button" role="tab" aria-selected="true">Start</button>
               <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Claim Spotlight</button>
               <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Build</button>
-              <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Demo</button>
+              <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false" data-os-label="Demo">Demo · Locked</button>
             </div>
             <div class="stat-cards">
               <div class="mini-stat"><p class="label">Start</p><b>Free Spotlight video</b><span>We come to you and film the business.</span></div>
@@ -2083,12 +2342,74 @@
           <div class="sec-head compact">
             <p class="label"><span class="dot" aria-hidden="true"></span>iRRELEVANT OS — live demo</p>
             <h2>Command center</h2>
-            <p>You're already in it — the same card flow as the phone web app and the PC experience. A sample business is loaded: clear the day, move leads, approve drafts, run the payment math. Tap <b>Next card</b> in the card to browse the demo, the button at the bottom to work it — then switch pages with the menu above whenever you're ready.</p>
+            <p>Unlocked — Spotlight claimed and scheduled. Build your custom OS from your answers, clear four tasks in it, and your tier rank unlocks.</p>
+          </div>
+
+          <div class="demo-challenge" id="demoChallenge">
+            <div class="challenge-stage" id="demoBuildStage">
+              <p class="label"><span class="dot" aria-hidden="true"></span>Demo challenge · Step 1 of 2</p>
+              <h3>Build your custom OS</h3>
+              <p class="challenge-sub">Your build and claim already filled this in — this is <b>your</b> version of the OS, not a sample. Name the workspace, pick the pieces that belong in it, and build it. Your setup is kept with your claim, so if you come back for the license it ports straight into the portal — no rebuilding.</p>
+              <div class="challenge-grid">
+                <div class="challenge-field">
+                  <label for="demoWorkspace">Workspace name</label>
+                  <input id="demoWorkspace" name="demoWorkspace" maxlength="160" type="text" autocomplete="organization" autocapitalize="words" placeholder="Your business" />
+                </div>
+                <p class="challenge-profile" id="demoProfileSummary">Your build answers land here once your Spotlight is claimed and scheduled.</p>
+              </div>
+              <div class="module-chips" id="demoModules" role="group" aria-label="Pieces in your OS"></div>
+              <button class="wide-cta" type="button" id="demoBuildBtn">Build my OS <span aria-hidden="true">→</span></button>
+            </div>
+
+            <div class="challenge-stage" id="demoTasksStage" hidden>
+              <p class="label"><span class="dot" aria-hidden="true"></span>Demo challenge · Step 2 of 2</p>
+              <h3>Clear 4 tasks, unlock your tier rank</h3>
+              <p class="challenge-sub">Run your OS the way you would on a real day. Tap a task to jump to it — finish all four and your <b>tier rank</b> reveals.</p>
+              <div class="challenge-progress">
+                <div class="progress"><i id="challengeBar"></i></div>
+                <span class="mono" id="challengeCount">0 of 4 tasks</span>
+              </div>
+              <div class="challenge-tasks">
+                <button class="challenge-task" type="button" data-challenge-task="schedule">
+                  <span class="box" aria-hidden="true"></span>
+                  <span><b>Confirm your Spotlight in the schedule</b><span data-task-meta>Your scheduled visit, on your OS calendar.</span></span>
+                </button>
+                <button class="challenge-task" type="button" data-challenge-task="followup">
+                  <span class="box" aria-hidden="true"></span>
+                  <span><b>Clear a follow-up</b><span>Check one off today's list below.</span></span>
+                </button>
+                <button class="challenge-task" type="button" data-challenge-task="lead">
+                  <span class="box" aria-hidden="true"></span>
+                  <span><b>Move a lead forward</b><span>Start a conversation or mark one booked.</span></span>
+                </button>
+                <button class="challenge-task" type="button" data-challenge-task="draft">
+                  <span class="box" aria-hidden="true"></span>
+                  <span><b>Approve a draft</b><span>One tap sends a follow-up written for you.</span></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="challenge-stage rank-reveal" id="demoReveal" hidden>
+              <p class="label"><span class="dot" aria-hidden="true"></span>Demo complete · Tier rank unlocked</p>
+              <div class="rank-name" id="rankName">Your tier</div>
+              <p class="rank-price" id="rankPrice"></p>
+              <p class="rank-detail" id="rankDetail"></p>
+              <div class="rank-choices">
+                <a class="btn btn-accent" href="#approved" id="choosePlanBtn">Choose my plan →</a>
+                <button class="btn btn-ghost" type="button" id="confirmSpotlightBtn">No — confirm my free Spotlight</button>
+              </div>
+              <p class="deck-secondary"><button class="flow-restart" type="button" id="copyProfileBtn">Copy my OS profile →</button></p>
+              <div class="spotlight-confirmed" id="spotlightConfirmed" hidden>
+                <b>✓ Free Spotlight confirmed.</b>
+                <p id="spotlightConfirmedText">No plan, no pressure — your Spotlight visit stands, and your OS setup stays with your claim if you ever come back for it.</p>
+              </div>
+            </div>
+            <p class="challenge-msg" id="demoChoiceMsg" role="status" aria-live="polite"></p>
           </div>
 
           <div class="panel demo-shell">
             <div class="status-row" aria-label="Demo workspace status">
-              <span class="workspace-name">Miller's Heating — demo workspace</span>
+              <span class="workspace-name">Your business — your OS demo</span>
               <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>Gmail</span>
               <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>PC</span>
             </div>
@@ -2163,7 +2484,7 @@
           </div>
           <div class="panel demo-shell">
             <div class="status-row" aria-label="Demo workspace status">
-              <span class="workspace-name">Miller's Heating — demo workspace</span>
+              <span class="workspace-name">Your business — your OS demo</span>
               <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>Gmail</span>
               <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>PC</span>
             </div>
@@ -2227,7 +2548,7 @@
             </div>
           </div>
           <div class="path-end">
-            <p class="deck-secondary">Claiming the Spotlight? <a href="#build">Fill out the short build first — your package price rides along →</a></p>
+            <p class="deck-secondary">Finished the demo tasks? <a href="#approved">Choose your plan →</a> · <a href="#demo">Back to your tier rank</a></p>
           </div>
         </div>
       </section>
@@ -2238,7 +2559,7 @@
           <div class="sec-head compact">
             <p class="label"><span class="dot" aria-hidden="true"></span>Finding your build — the questionnaire</p>
             <h2>Claim it: fill out the short build.</h2>
-            <p>To claim your free Spotlight, fill out this short build first — your work, structure, process. You get your recommended tier and package price, then the claim form unlocks with both attached. Or try the demo first.</p>
+            <p>Build your package first — your work, structure, process. That unlocks the claim: claim your free Spotlight, schedule the visit, and <b>scheduling unlocks Try the OS</b>, where your answers build your custom OS.</p>
           </div>
 
           <div class="panel flow-panel" id="packageFlow">
@@ -2286,7 +2607,7 @@
 <div data-clip="06-schedule" class="deck-slide active ">
 <h2 class="app-title">Pick a time</h2>
 <div class="big-word ">01</div>
-<p class="app-sub">Fill out the short build, then claim. We confirm a day that works around your jobs, <b>within about an hour of Corry</b>.</p>
+<p class="app-sub">Build your package, claim, then schedule a day that works around your jobs, <b>within about an hour of Corry</b> — scheduling unlocks the OS demo.</p>
 <a class="wide-cta" href="#requestForm" >Claim your free Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="09-studio-clean" class="deck-slide ">
@@ -2315,8 +2636,8 @@
 </div></div></section>
       <section id="spotlight" aria-label="Claim your free Spotlight" style="padding-top:14px" data-hand="spotlight" data-hand-name="Claim Spotlight" data-page="spotlight" data-page-name="Claim Spotlight">
         <div class="wrap" style="max-width:880px">
-          <form class="panel card qform locked" id="requestForm" method="post" novalidate data-qform>
-            <input type="text" id="faxNumber" tabindex="-1" aria-hidden="true" autocomplete="off" style="position:absolute;left:-10000px;width:1px" />
+          <form class="panel card qform locked" id="requestForm" novalidate data-qform autocomplete="on">
+            <input type="text" id="faxNumber" tabindex="-1" aria-hidden="true" autocomplete="off" hidden />
             <div class="form-clip"><video class="os-clip" data-clip="05-grow" src="assets/os/05-grow.mp4" poster="assets/os/05-grow.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Research"></video><span class="clip-cap">iR / OS · Spotlight</span></div>
             <div class="app-card-head">
               <span class="badge-pill">iR / Apply</span>
@@ -2324,22 +2645,22 @@
             </div>
             <h3 class="app-title" id="requestTitle">Claim your free Spotlight</h3>
             <div class="big-word form-big" id="requestBig">Start free.</div>
-            <p class="app-sub">One question at a time — type your answer, slide to the next. Your build, package, tier, and price attach automatically at the end.</p>
+            <p class="app-sub">One question at a time — type your answer, slide to the next. Claim and schedule here, and the OS demo unlocks with your build already loaded into it.</p>
 
 
             <div class="build-gate" id="buildGate">
               <div class="gate-card">
                 <p class="q-kicker">Locked · Short build first</p>
                 <h4>Fill out the short build to claim your free Spotlight.</h4>
-                <p>Four cards — your work, structure, process, route. You get your <b>recommended tier and package price</b>, then this claim form unlocks with your build attached, so we get both every time. Plans start at <b>Launch $737 + $247/mo</b>; the Spotlight video itself is free.</p>
+                <p>Four cards — your work, structure, process, route. Then this claim form unlocks with your build attached: claim, schedule your visit, and <b>the OS demo opens</b>. Plans start at <b>Launch $737 + $247/mo</b>; the Spotlight video itself is free.</p>
                 <div class="gate-actions">
                   <a class="wide-cta" href="#build">Fill out the short build →</a>
                   <div class="gate-alt">
-                    <a class="btn btn-olive" href="#demo">Try the demo first</a>
+                    <a class="btn btn-olive" href="#clients">See client work</a>
                     <a class="btn btn-ghost" href="#tiers">See pricing plans</a>
                   </div>
                 </div>
-                <button class="gate-bypass" type="button" id="gateBypass">Not claiming a Spotlight? Consult, demo walkthrough, one-off, or payment review →</button>
+                <button class="gate-bypass" type="button" id="gateBypass">Not claiming a Spotlight? Consult, demo walkthrough, license, one-off, or payment review →</button>
               </div>
             </div>
 
@@ -2355,6 +2676,7 @@
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="Free Spotlight visit" aria-pressed="true"><span class="opt-check" aria-hidden="true">✓</span>Free Spotlight visit<span class="choice-lock">Build first</span></button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="Consult call" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>Consult call</button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="iRRELEVANT OS demo walkthrough" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>iRRELEVANT OS demo walkthrough</button>
+                      <button class="q-choice" type="button" data-q-choice="reqType" data-value="License request" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>License request</button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="Payment / statement review" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>Payment / statement review</button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="One-off project" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>One-off project — website, video, posting, audit…</button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="Something else" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>Something else</button>
@@ -2391,7 +2713,7 @@
                   <div class="field">
                     <label for="contactInfo">Phone or email</label>
                     <p class="q-hint">Whichever you actually check — that's where the confirmation lands.</p>
-                    <input id="contactInfo" name="contactInfo" maxlength="160" type="text" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Best way to reach you" />
+                    <input id="contactInfo" name="contactInfo" maxlength="160" type="text" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Best way to reach you" />
                   </div>
                 </div>
               </div>
@@ -2407,12 +2729,12 @@
                 </div>
               </div>
 
-              <div class="q-step" data-q-step data-q-label="Preferred time" data-q-field="when" data-q-fallback="Flexible">
+              <div class="q-step" data-q-step data-q-label="Spotlight schedule" data-q-field="when" data-q-required-field="when" data-q-required-msg="Schedule your Spotlight — a day and rough time, or write Flexible. Scheduling unlocks the OS demo.">
                 <div class="q-card">
                   <p class="q-kicker">Question 6</p>
                   <div class="field">
-                    <label for="when">When works for your Spotlight? <span>(or write “Flexible”)</span></label>
-                    <p class="q-hint">A day and rough time is plenty — we confirm around your jobs.</p>
+                    <label for="when">Schedule your Spotlight <span>(or write “Flexible”)</span></label>
+                    <p class="q-hint">A day and rough time is plenty — we confirm around your jobs. Scheduling is what unlocks Try the OS.</p>
                     <input id="when" name="when" maxlength="160" type="text" enterkeyhint="next" placeholder="e.g. Tuesday after 2 PM" />
                   </div>
                 </div>
@@ -2441,8 +2763,8 @@
                   <div class="form-actions">
                     <button class="wide-cta" type="button" id="requestSubmit">Send my Spotlight claim →</button>
                   </div>
-                  <p class="deck-secondary">Approved for the Spotlight? <a href="#approved">See every tier + what's recommended for you, one shot →</a></p>
-                  <p class="form-foot">Send your answers and contact details to iRRELEVANT CO. for follow-up. No payment or booking is made.</p>
+                  <p class="deck-secondary">Send your claim + schedule and <b>Try the OS unlocks</b> — build your custom OS, clear 4 tasks, reveal your tier rank.</p>
+                  <p class="form-foot">We’ll save your answers and OS setup with your request and follow up to confirm the visit time.</p>
                 </div>
               </div>
             </div>
@@ -2463,7 +2785,7 @@
       </section>
 
       <!-- APPROVED: every tier + what's recommended, one shot -->
-      <section id="approved" aria-label="Approved for the Spotlight — all tiers and what's recommended" data-hand="approved" data-hand-name="Approved · Your tiers" data-page="approved" data-page-name="Approved · Your tiers">
+      <section id="approved" aria-label="Approved for the Spotlight — all tiers and what's recommended" data-hand="approved" data-hand-name="Choose your plan" data-page="approved" data-page-name="Choose your plan">
         <div class="wrap">
           <div class="panel deck-shell approved-shell">
             <div class="app-card approved-card">
@@ -2471,9 +2793,9 @@
                 <span class="badge-pill">iR / Approved</span>
                 <span class="badge-pill" id="approvedBadge">After approval</span>
               </div>
-              <h2 class="app-title" id="approvedTitle">You're approved for the Spotlight — here's the full rundown</h2>
+              <h2 class="app-title" id="approvedTitle">Tier rank unlocked — choose your plan</h2>
               <div class="big-word" id="approvedBig">Your tiers.</div>
-              <p class="app-sub" id="approvedSub">Every tier, everything included, <b>in one shot</b> — and the one recommended from your build, lit up. No sliding through cards to compare: this is the whole menu, with your package price attached.</p>
+              <p class="app-sub" id="approvedSub">You built your OS and cleared the demo — here's every tier <b>in one shot</b>, with your tier rank lit up. Pick your plan, or head back and confirm just the free Spotlight.</p>
 
               <div class="rec-banner" aria-live="polite">
                 <div class="rec-main">
@@ -2558,6 +2880,23 @@
                   <a class="tier-cta" href="#spotlight" data-apply-context="Approved page — picked Tier 4 · Portfolio ($7,530 + $697/mo)">Start with Portfolio →</a>
                 </article>
 
+                <article class="tier-card" data-tier="license">
+                  <span class="rec-badge">★ Recommended</span>
+                  <p class="tier-kicker">Tier 5</p>
+                  <h3>License</h3>
+                  <p class="tier-for">Larger teams and custom software interest.</p>
+                  <p class="tier-price">$14,980+<small> + $997/mo+</small></p>
+                  <p class="tier-days">Up to 30 days · gated on proof</p>
+                  <ul class="tier-feats">
+                    <li><span>Scope set with sales directly, <b>gated on proof</b></span></li>
+                    <li><span>Custom iRRELEVANT OS scope matched to the operation</span></li>
+                    <li><span>Built for larger teams, not a public package</span></li>
+                    <li><span>Up to 30 days of setup and rollout</span></li>
+
+                    <li><span>Terms agreed before anything gets built</span></li>
+                  </ul>
+                  <a class="tier-cta" href="#spotlight" data-contact-sales="1">Talk to sales →</a>
+                </article>
               </div>
 
               <div class="included-strip">
@@ -2584,7 +2923,11 @@
                 <a class="oneoff-card" href="#build" data-oneoff="PC work ($150 floor / $197 full job)"><b>PC work</b><span>$150 floor, $197 for the full job.</span><span class="oneoff-price">$150–$197</span></a>
               </div>
 
-              <p class="approved-foot"><b>Not sure, or want a different tier than the one lit up?</b> Pick any card above — it attaches to your claim — or call or text <a href="tel:+18145047100">(814) 504-7100</a> and we'll walk the rundown with you. The Spotlight video is free either way, and nothing is signed at the visit.</p>
+              <p class="approved-foot"><b>Not sure, or want a different tier than your rank?</b> Pick any card above — it attaches to your claim — or call or text <a href="tel:+18145047100">(814) 504-7100</a>. Don't want a plan at all? Head back to the demo and tap <b>“No — confirm my free Spotlight.”</b> The video is free either way, and nothing is signed at the visit.</p>
+              <div class="approved-os">
+                <p class="approved-os-lock" id="approvedOsLock"><b>Your tier rank is still locked.</b> Build your package, claim and schedule your free Spotlight, then clear the demo tasks to reveal it.</p>
+                <a class="wide-cta" id="approvedDemoCta" href="#demo" hidden>Back to the demo <span aria-hidden="true">→</span></a>
+              </div>
             </div>
           </div>
         </div>
@@ -2692,10 +3035,20 @@
 <p class="deck-meta"><span class="tier-meta">1 week in person</span></p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="Pricing plans — Tier 4 · Portfolio ($7,530 + $697/mo)">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 </div>
+<div data-clip="04-audits" class="deck-slide">
+<h2 class="app-title">Pricing plans — Tier 5 · License</h2>
+<div class="big-word">License</div>
+<p class="price-line">$14,980+<small> + $997/mo+</small></p>
+<p class="app-sub">Larger teams and custom software interest. <b>Gated on proof</b> — scope is set with sales directly, so what gets built matches the operation.</p>
+<p class="deck-meta"><span class="tier-meta">Up to 30 days · gated on proof</span></p>
+<a class="wide-cta" href="#spotlight"  data-apply-context="Pricing plans — Tier 5 · License ($14,980+ + $997/mo+)">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<p class="deck-secondary">Bigger scope? <a href="#spotlight" data-contact-sales="1">Contact sales instead →</a></p>
+</div>
 </div>
 <figure class="clip-phone deck-clip"><video class="os-clip" data-clip="08-company" src="assets/os/08-company.mp4" poster="assets/os/08-company.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Records"></video><figcaption class="clip-cap">iR / OS · Records</figcaption></figure>
 <div class="pill-tabs" role="tablist" aria-label="Tiers cards">
 <button class="pill-tab deck-tab active" type="button" role="tab" aria-selected="true">Portfolio</button>
+<button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">License</button>
 </div>
 <p class="tiers-note" style="text-align:center;margin-inline:auto"><b>Not sure which one you are?</b> <a href="#build">Fill out the short build</a> — it recommends your tier and package price, then unlocks your free Spotlight claim. One-off pieces are on the next cards.</p></div></div></section>
 
@@ -2766,13 +3119,13 @@
 <div data-clip="05-playbook-clean" class="deck-slide">
 <h2 class="app-title faq-q">Do I have to buy anything after?</h2>
 <div class="big-word ">No.</div>
-<p class="app-sub">You get the video and the rundown with what the full package would cost, and you decide from there. <b>No contract is signed at a Spotlight visit.</b></p>
+<p class="app-sub">You get the video and the rundown with what the full package would cost, and you decide from there. <b>No contract is signed at a Spotlight visit.</b> After the demo you can pick a plan — or tap “No — confirm my free Spotlight” and just keep the video.</p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="Do I have to buy anything after? — No.">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="05-playbook-clean" class="deck-slide">
 <h2 class="app-title faq-q">What does it cost after the free Spotlight?</h2>
 <div class="big-word long">From $737</div>
-<p class="app-sub">Plans run <b>Launch $737 + $247/mo</b> to <b>Operator $3,580 + $397/mo</b>, with Portfolio above that — plus one-offs like a <b>$494 website</b> or <b>$243 videos</b>. Fill out the short build and your package price is custom to your answers.</p>
+<p class="app-sub">Plans run <b>Launch $737 + $247/mo</b> to <b>Operator $3,580 + $397/mo</b>, with Portfolio and License above that — plus one-offs like a <b>$494 website</b> or <b>$243 videos</b>. Fill out the short build and your package price is custom to your answers.</p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="What does it cost after the free Spotlight? — From $737">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="05-playbook-clean" class="deck-slide">
@@ -2856,7 +3209,7 @@
 <div data-clip="02-workflows" class="deck-slide">
 <h2 class="app-title">How we work</h2>
 <div class="big-word long">Prove it first</div>
-<p class="app-sub">Start with the <b>free Spotlight video</b>, build your package card by card, then run the routine week after week. Real work first — the pitch comes after you've seen it.</p>
+<p class="app-sub">Look over the work, clients, and tiers, build your package card by card, claim and schedule the <b>free Spotlight</b> — that unlocks <b>Try the OS</b>: build your custom OS, clear the tasks, reveal your tier rank. Real work first — the pitch comes after you've seen it.</p>
 <a class="wide-cta" href="#build">Build your package <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="01-landing" class="deck-slide">
@@ -2982,12 +3335,12 @@
                   <div class="form-actions">
                     <button class="wide-cta" type="button" id="payBtn">Copy payment details →</button>
                   </div>
-                  __PAYPAL_LINK__
                   <p class="form-foot">Not a client yet? <a href="#spotlight">Claim your free Spotlight first — short build, then claim →</a><br />Copy puts the recipient (<a href="mailto:contact.irrelevantcollective@gmail.com">contact.irrelevantcollective@gmail.com</a>), your amount, and your reference on your clipboard — paste them into PayPal to pay.</p>
                 </div>
               </div>
             </div>
 
+            __PAYPAL_LINK__
             <p class="form-msg" id="payMsg" role="status" aria-live="polite"></p>
             <div class="q-nav">
               <button class="q-back" type="button" data-q-back disabled>← Back</button>
@@ -3062,10 +3415,10 @@
       <div class="wrap foot-in">
         <span><strong style="color:var(--ink)">iRRELEVANT CO.</strong> · Business infrastructure for small-town businesses &amp; independent creators · © <span id="footYear">2026</span></span>
         <span>
-          <a href="#demo">Demo</a>
+          <a href="#demo" data-os-label="Demo">Demo · Locked</a>
           <a href="#build">Build a package</a>
           <a href="#spotlight">Claim Spotlight</a>
-          <a href="#approved">Approved · Your tiers</a>
+          <a href="#approved">Choose your plan</a>
           <a href="#clients">Clients</a>
           <a href="#tiers">Pricing</a>
           <a href="#faq">Questions</a>
@@ -3076,6 +3429,7 @@
       </div>
     </footer>
     </main>
+    <div class="os-gate-toast" id="osGateToast" role="status" aria-live="polite" hidden></div>
     <nav class="hand-nav" id="handNav" aria-label="Back and route navigation">
       <button class="hand-btn hand-back" id="handBack" type="button">← Back</button>
       <button class="hand-btn hand-next" id="handNext" type="button">Claim your free Spotlight →</button>
@@ -3089,18 +3443,54 @@
   /* ============================================================
      CONFIG — one email does both jobs: it's the contact inbox
      and the payment recipient named in the copied payment
-     details. The payment form stays copy-only. No payment data is
+     details. Forms are copy-only: nothing is submitted or
      stored anywhere by this page.
      ============================================================ */
   var CONTACT_EMAIL = "contact.irrelevantcollective@gmail.com";
   var PAYMENT_RECIPIENT = CONTACT_EMAIL;
 
+  /* Try the OS lock: building the package gets you to the claim;
+     claiming AND scheduling the free Spotlight unlocks the demo.
+     The demo builds the client's custom OS from their build + claim
+     answers (their OS profile — kept with the claim, ready to port
+     into the portal if they return for the license), then four
+     tasks reveal their tier rank, and only then does Choose your
+     plan open — or they confirm just the free Spotlight.
+     Chain: Home -> Services -> Clients -> Tiers -> Questions ->
+     About -> Build -> Claim + schedule -> Try the OS -> Choose
+     your plan -> Pay -> Contact. */
+  var osGate = { claimed:false, scheduled:false, unlocked:false,
+    demoBuilt:false, rankRevealed:false, spotlightConfirmed:false };
+  var claimKey, claimTier, rankSave;
+  function resetClaim(){
+    if (!claimKey) return;
+    claimKey=claimTier=rankSave=null;
+    Object.keys(osGate).forEach(k=>osGate[k]=false);
+    demoProfile={workspace:"",modules:[],scheduleConfirmed:false,seeded:false};
+    document.getElementById("demoWorkspace").value="";
+    document.getElementById("spotlightConfirmed").hidden=true;
+    document.getElementById("confirmSpotlightBtn").disabled=false;
+    document.getElementById("choosePlanBtn").hidden=false;
+    tasks.forEach(t=>t.done=false);
+    drafts.forEach(d=>d.approved=false);
+    leads.forEach((l,i)=>l.stage=[0,0,1,1,2][i]);
+    renderTasks();renderDrafts();renderPipeline();updateChallenge();
+    if(window.__refreshOsGate)window.__refreshOsGate();
+  }
+  var demoProfile = { workspace:"", modules:[], scheduleConfirmed:false, seeded:false };
+  function osNextStep(){
+    if (!buildDone()) return ["build", "build"];
+    if (!osGate.unlocked) return ["spotlight", "spotlight"];
+    return ["demo", "demo"];
+  }
+
   /* the Apply form's heading + big CTA always match the chosen route:
-     demo reads demo, Spotlight reads Spotlight */
+     license reads license, demo reads demo, Spotlight reads Spotlight */
   var REQUEST_COPY = {
-    "Free Spotlight visit": ["Claim your free Spotlight", "Start free.", "Send my Spotlight claim →"],
+    "Free Spotlight visit": ["Claim + schedule your free Spotlight", "Start free.", "Send my claim + schedule →"],
     "Consult call": ["Book a consult call", "Talk it through.", "Send my consult request →"],
     "iRRELEVANT OS demo walkthrough": ["Request a demo walkthrough", "See it running.", "Send my demo request →"],
+    "License request": ["Request a license", "License it.", "Send my license request →"],
     "Payment / statement review": ["Payment / statement review", "Check the fees.", "Send my statement review request →"],
     "One-off project": ["Start a one-off project", "One piece.", "Send my one-off request →"],
     "Something else": ["Tell us what you need", "Your call.", "Send my request →"]
@@ -3140,7 +3530,14 @@
   var AVAILABLE_CLIPS = ["01-landing", "02-workspace-clean", "03-leads-new", "05-grow", "05-playbook-clean", "06-replies", "06-schedule", "08-company", "08-operations-clean", "irrelevant-animation-bump"];
   function setClip(video, name, cap){
     if (!AVAILABLE_CLIPS.includes(name)) {name = "05-playbook-clean";cap = "Morning 25";}
+
     if (!video || !name || video.dataset.clip === name) return;
+    /* card backdrops are the blurred liquid graphic now — the
+       feature clip behind a card never loads or plays */
+    if (video.classList.contains("card-bg-video")){
+      video.dataset.clip = name;
+      return;
+    }
     video.dataset.clip = name;
     var token = (video.dataset.token = String((Number(video.dataset.token)||0) + 1));
     video.classList.add("clip-fading");
@@ -3322,7 +3719,7 @@
       title = "Lead pipeline";
       big = open ? open + " open" : "All booked";
       sub = "Every inquiry tracked with a next step attached — no lead sits untouched for a week.";
-      cta = open ? "Work the next lead →" : "Claim your free Spotlight →";
+      cta = open ? "Work the next lead →" : "Reveal my tier rank →";
       s1 = ["Talking now", String(talking), "Conversations already moving."];
       s2 = ["Booked", String(booked), "On the schedule, confirmed by text."];
     } else if (id === "panel-drafts"){
@@ -3330,7 +3727,7 @@
       title = "Drafts ready";
       big = ready ? ready + " drafts" : "Inbox zero";
       sub = "Follow-ups written for you, in your voice. Approve one and it goes out.";
-      cta = ready ? "Approve the next draft →" : "Claim your free Spotlight →";
+      cta = ready ? "Approve the next draft →" : "Reveal my tier rank →";
       s1 = ["Ready to send", String(ready), "Written and waiting on your tap."];
       s2 = ["Approved", String(drafts.length - ready), "Sent without you typing a word."];
     } else if (id === "panel-content" && typeof week !== "undefined"){
@@ -3339,7 +3736,7 @@
       title = "This week's content";
       big = live + " live";
       sub = "Planned ahead, approved by you, posted on schedule — proof over hype.";
-      cta = live < total ? "Mark the next post live →" : "Claim your free Spotlight →";
+      cta = live < total ? "Mark the next post live →" : "Reveal my tier rank →";
       s1 = ["Live this week", live + " of " + total, "Already working for the business."];
       s2 = ["Scheduled", String(total - live), "Written, approved, and queued."];
     } else if (id === "panel-payments"){
@@ -3356,7 +3753,7 @@
       title = "Today's follow-ups";
       big = done === all ? "Day cleared" : (all - done) + " to clear";
       sub = "Every lead, quote, and reply in one short list — nothing lives in someone's memory.";
-      cta = done === all ? "Claim your free Spotlight →" : "Check off the next one →";
+      cta = done === all ? "Reveal my tier rank →" : "Check off the next one →";
       s1 = ["Cleared today", done + " of " + all, "Tap a task below to clear it."];
       s2 = ["Still open", String(all - done), "The whole day, in one list."];
     }
@@ -3421,14 +3818,22 @@
       else document.getElementById("spotlight").scrollIntoView({ behavior:"smooth" });
       return;
     }
-    /* claiming from the demo still goes through the short build first */
-    if (!buildDone()){
-      if (window.__goToHand) window.__goToHand("build", "build");
-      else document.getElementById("build").scrollIntoView({ behavior:"smooth" });
+    /* finished card: rank revealed -> choose your plan; otherwise
+       back up to the challenge card to finish the tasks */
+    if (osGate.rankRevealed){
+      if (window.__goToHand) window.__goToHand("approved", "approved");
+      else document.getElementById("approved").scrollIntoView({ behavior:"smooth" });
       return;
     }
-    if (window.__goToHand) window.__goToHand("spotlight", "spotlight");
-    else document.getElementById("spotlight").scrollIntoView({ behavior:"smooth" });
+    if (osGate.unlocked){
+      var challenge = document.getElementById("demoChallenge");
+      if (challenge) challenge.scrollIntoView({ behavior:"smooth", block:"start" });
+      if (window.__updateChallenge) window.__updateChallenge();
+      return;
+    }
+    var step = osNextStep();
+    if (window.__goToHand) window.__goToHand(step[0], step[1]);
+    else document.getElementById(step[1]).scrollIntoView({ behavior:"smooth" });
   });
   });
   function renderDrafts(){
@@ -3457,6 +3862,7 @@
       ? ready + " draft" + (ready === 1 ? "" : "s") + " waiting on your approval. Nothing sends without your tap."
       : "All drafts sent. Tomorrow's follow-ups will be written and waiting here.";
     updateDemoHero();
+    if (window.__updateChallenge) window.__updateChallenge();
   }
 
   /* ---------- demo: today checklist ---------- */
@@ -3488,6 +3894,7 @@
     document.getElementById("todayCount").textContent =
       done === tasks.length ? "Day cleared ✓" : done + " of " + tasks.length + " done";
     updateDemoHero();
+    if (window.__updateChallenge) window.__updateChallenge();
   }
   renderTasks();
 
@@ -3536,6 +3943,7 @@
       pipeline.appendChild(col);
     });
     updateDemoHero();
+    if (window.__updateChallenge) window.__updateChallenge();
   }
   renderPipeline();
 
@@ -3607,7 +4015,10 @@
   /* ---------- questionnaire: finding your build, card by card ----------
      Slides like the OS clips (Morning 25 -> follow-up -> leads):
      work -> structure -> process -> iR bump -> route.
-     The package recommendation follows the visitor into the request form. */
+     Ends with the claim route, Try the OS shown locked until the
+     Spotlight is claimed + scheduled, or a license (request path only —
+     no license terms or public prices). Picks and the tier
+     recommendation carry into the request form. */
   var TIERS = {
     launch:    { name:"Tier 1 · Launch", price:"$737", per:"+ $247/mo", days:"1 day in person",
       scope:"A local start: free Spotlight or consult, website or social basics, and a follow-up routine." },
@@ -3617,6 +4028,9 @@
       scope:"Deeper in-person setup and training across website, social, content, follow-up, and payments — run with you, not just handed to you." },
     portfolio: { name:"Tier 4 · Portfolio", price:"$7,530", per:"+ $697/mo", days:"1 week in person",
       scope:"Multiple businesses or locations brought under one iRRELEVANT OS routine." },
+    license:   { name:"Tier 5 · License", price:"$14,980+", per:"+ $997/mo+",
+      days:"Up to 30 days · gated on proof",
+      scope:"License interest is gated on proof: scope and terms are set with sales directly." }
   };
   function tierPrice(tier){ return tier.price + " " + tier.per + " · " + tier.days; }
   /* the claim is locked to the build: work + structure + process answered */
@@ -3651,20 +4065,22 @@
         { label:"Set it up with me, in person", value:"inperson", desc:"Setup days in your business plus training until the routine sticks with the crew.", adds:["In-person setup & training"] },
         { label:"Build it and hand it over", value:"handoff", desc:"We build the pieces, connect them, and hand the system over running.", adds:[] },
         { label:"Run it with me, ongoing", value:"ongoing", desc:"The routine run with you week after week — leads, content, and follow-up handled.", adds:["Ongoing operator support"] },
-        { label:"Start remote — demo first", value:"remote", desc:"See iRRELEVANT OS running first, then decide what to build. No site days yet.", adds:[] }
+        { label:"Start remote", value:"remote", desc:"Build, claim, and schedule first — scheduling unlocks Try the OS. No site days yet.", adds:[] }
       ]},
     { key:"bump", tag:"iRRELEVANT OS", word:"iR", clip:["irrelevant-animation-bump","iR"], bump:true,
       question:"Building your route…",
       sub:"One more card — then you pick how this starts.",
       options:[] },
     { key:"route", tag:"Your route", word:"Choose", clip:["01-landing","Build your position"], route:true,
-      question:"Claim your free Spotlight or try the demo?",
-      sub:"Your build is done — here is your package price. Claim the Spotlight and both ride along, or try the demo first.",
+      question:"Claim your free Spotlight, or license?",
+      sub:"Your build is done. Claim your free Spotlight and schedule the visit — scheduling unlocks the demo, where this build becomes your custom OS.",
       options:[
-        { label:"Claim my free Spotlight", value:"spotlight", free:true,
-          desc:"Build done, price attached. We come to you, film the business, and leave the finished video plus the rundown. Free either way.", adds:["Free Spotlight video"] },
-        { label:"Try the demo first", value:"demo",
-          desc:"See iRRELEVANT OS running like the phone web app and PC experience, walked through with your build and price in mind. Claim after.", adds:["iRRELEVANT OS demo walkthrough"] },
+        { label:"Claim + schedule my free Spotlight", value:"spotlight", free:true,
+          desc:"Build done. We come to you, film the business, and leave the finished video plus the rundown. Scheduling unlocks the demo. Free either way.", adds:["Free Spotlight video"] },
+        { label:"Try the OS", value:"demo", locked:true,
+          desc:"Locked for now — claim and schedule your free Spotlight and the demo opens: build your custom OS, clear 4 tasks, reveal your tier rank.", adds:[] },
+        { label:"Choose a license", value:"license",
+          desc:"Tier 5 starts at $14,980+ + $997/mo+, gated on proof. Scope and terms are set with sales directly.", adds:["License request"] }
       ]}
   ];
   var flowStep = 0;
@@ -3692,10 +4108,11 @@
     return pieces;
   }
   function recommendTier(selected){
+    if (flowAnswers.route && flowAnswers.route.value === "license") return TIERS.license;
     if (flowAnswers.work && flowAnswers.work.value === "multi") return TIERS.portfolio;
     var process = flowAnswers.process && flowAnswers.process.value;
     var core = selected.filter(function(s){
-      return ["Free Spotlight video","iRRELEVANT OS demo walkthrough"].indexOf(s) === -1;
+      return ["Free Spotlight video","iRRELEVANT OS demo walkthrough","License request"].indexOf(s) === -1;
     });
     if (core.length >= 5 || (process === "ongoing" && core.length >= 3)) return TIERS.operator;
     if (core.length >= 3 || (process === "inperson" && core.length >= 2)) return TIERS.transfer;
@@ -3795,29 +4212,41 @@
       pieces.textContent = selected.length
         ? "In your build: " + selected.join(" · ") + "."
         : "";
-      cta.textContent = "Change your build →";
+      if (osGate.rankRevealed){
+        cta.textContent = "Back to your tier rank →";
+        cta.setAttribute("href", "#demo");
+      } else if (osGate.unlocked){
+        cta.textContent = "Finish the demo tasks →";
+        cta.setAttribute("href", "#demo");
+      } else {
+        cta.textContent = "Claim + schedule to unlock the demo →";
+        cta.setAttribute("href", "#spotlight");
+      }
     } else {
       label.textContent = "Your recommendation";
       name.textContent = "Fill out the short build first";
       detail.textContent = "Answer your work, structure, and process — the tier that fits lights up below with your package price, so this page reads as your rundown, not a price list.";
       pieces.textContent = "";
       cta.textContent = "Fill out the short build →";
+      cta.setAttribute("href", "#build");
     }
   }
-  /* Show the rundown only after capture succeeds. */
+  /* Only unlock after the scheduled claim has a server receipt. */
   function markSpotlightClaimed(){
+    osGate.claimed = true;
+    osGate.scheduled = true;
+    osGate.unlocked = true;
     var badge = document.getElementById("approvedBadge");
-    var title = document.getElementById("approvedTitle");
-    var big = document.getElementById("approvedBig");
-    var sub = document.getElementById("approvedSub");
-    if (badge) badge.textContent = "Claim received ✓";
-    if (title) title.textContent = "Spotlight claim in — here's your full rundown";
-    if (big) big.textContent = "Your tiers.";
-    if (sub) sub.textContent = "Your request was received. We’ll contact you to confirm availability. Review your recommended package below.";
+    if (badge) badge.textContent = "Schedule requested ✓";
     renderPackage();
+    if (window.__seedDemoProfile) window.__seedDemoProfile();
+    if (window.__refreshOsGate) window.__refreshOsGate();
+    if (window.__updateChallenge) window.__updateChallenge();
     window.setTimeout(function(){
-      if (window.__goToHand) window.__goToHand("approved", "approved");
-      else document.getElementById("approved").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      if (window.__goToHand) window.__goToHand("demo", "demo");
+      else document.getElementById("demo").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      var msg = document.getElementById("demoChoiceMsg");
+      if (msg) msg.textContent = "Schedule request received. Build your custom OS below.";
     }, reduceMotion ? 60 : 700);
   }
   function goToRequest(type, message){
@@ -3903,7 +4332,11 @@
       goToRequest("Free Spotlight visit",
         "Build done ✓ " + pkg.tier.name + " — " + tierPrice(pkg.tier) + " attached.");
     } else if (route.value === "demo"){
-      goToRequest("iRRELEVANT OS demo walkthrough",
+      /* locked card: build first, claim + schedule second, demo third */
+      goToRequest("Free Spotlight visit",
+        "Try the OS unlocks once you claim and schedule your free Spotlight — your build rides along.");
+    } else {
+      goToRequest("License request",
         "Build done ✓ " + pkg.tier.name + " — " + tierPrice(pkg.tier) + " attached.");
     }
   }
@@ -3947,7 +4380,7 @@
       var bump = document.createElement("video");
       bump.className = "bump-video";
       bump.src = "assets/os/irrelevant-animation-bump.mp4";
-      bump.poster = "assets/os/irrelevant-animation-bump.webp";
+      bump.poster = "assets/os/4e7451440c.webp";
       bump.muted = true; bump.setAttribute("muted","");
       bump.playsInline = true; bump.setAttribute("playsinline","");
       bump.setAttribute("autoplay","");
@@ -4016,7 +4449,7 @@
       var rp = document.createElement("p");
       rp.textContent = pkg.selected.length ? pkg.selected.join(" · ") : "Start free and we'll recommend from there.";
       var rs = document.createElement("span");
-      rs.textContent = " " + pkg.tier.days + ". Claim the free Spotlight and this build + price attach to your claim.";
+      rs.textContent = " " + pkg.tier.days + ". Claim and schedule the free Spotlight — this build becomes your custom OS in the demo.";
       rp.appendChild(rs);
       readout.appendChild(rl); readout.appendChild(rprice); readout.appendChild(rp);
       card.appendChild(readout);
@@ -4029,8 +4462,9 @@
       var chosen = step.multi ? !!(a && a.indexOf(opt) !== -1) : a === opt;
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "choice-card" + (step.route ? " entry" : "");
+      btn.className = "choice-card" + (step.route ? " entry" : "") + (opt.locked ? " locked" : "");
       btn.setAttribute("aria-pressed", chosen ? "true" : "false");
+      if (opt.locked){ btn.disabled = true; btn.setAttribute("aria-disabled", "true"); }
       var top = document.createElement("span");
       top.className = "opt-top";
       var optTag = document.createElement("span");
@@ -4053,10 +4487,12 @@
       desc.textContent = opt.desc;
       var state = document.createElement("span");
       state.className = "opt-state";
-      state.textContent = chosen ? (step.multi ? "In your package" : "Selected") : "Tap to pick";
+      state.textContent = opt.locked ? "Locked · Claim + schedule first"
+        : chosen ? (step.multi ? "In your package" : "Selected") : "Tap to pick";
       btn.appendChild(top); btn.appendChild(optTitle);
       btn.appendChild(desc); btn.appendChild(state);
       btn.addEventListener("click", function(){
+        resetClaim();
         if (step.multi){
           var cur = flowAnswers[step.key] || [];
           flowAnswers[step.key] = cur.indexOf(opt) !== -1
@@ -4077,7 +4513,7 @@
       var route = flowAnswers.route;
       cta.textContent = !route ? "Pick your route to continue"
         : route.value === "spotlight" ? "Claim my free Spotlight →"
-        : "Request my demo walkthrough →";
+        : route.value === "demo" ? "Claim + schedule to unlock Try the OS →" : "Request a license →";
       cta.disabled = !route;
       cta.addEventListener("click", finishRoute);
     } else {
@@ -4091,8 +4527,7 @@
     if (step.route){
       var demoAlt = document.createElement("p");
       demoAlt.className = "deck-secondary";
-      demoAlt.innerHTML = 'Want to see it running first? <a href="#demo">Try the live demo — your build and price stay attached →</a><br />' +
-        'Approved for the Spotlight? <a href="#approved">See every tier + what\'s recommended, one shot →</a>';
+      demoAlt.innerHTML = '<b>Try the OS is locked</b> until you claim and schedule your free Spotlight — then you build your custom OS and reveal your tier rank.';
       card.appendChild(demoAlt);
     }
     flowStage.appendChild(card);
@@ -4110,12 +4545,271 @@
   attachSwipe(flowStage, flowGoNext, flowGoBack);
   document.getElementById("flowRestart").addEventListener("click", function(){
     flowStep = 0;
+    resetClaim();
     flowAnswers = {};
     flowDirection = "left";
     renderFlow();
     flowScrollIfNeeded();
   });
   renderFlow();
+
+  /* ---------- demo challenge: build your OS, 4 tasks, tier rank ----------
+     The demo profile is the data table for this client: build
+     answers + claim + schedule + chosen OS pieces + tasks cleared +
+     tier rank. It rides in the copied claim/profile text, so when
+     they send it we keep their setup on file — a returning license
+     customer ports straight into the portal, no rebuilding. */
+  var DEMO_MODULES = ["Follow-ups", "Leads", "Drafts", "Schedule",
+    "Content", "Payments", "Website & presence", "Social & posting"];
+  function fieldVal(id){
+    var el = document.getElementById(id);
+    return el ? String(el.value || "").trim() : "";
+  }
+  function seedDemoProfile(){
+    if (!demoProfile.seeded){
+      demoProfile.seeded = true;
+      var biz = fieldVal("bizName");
+      var name = fieldVal("yourName");
+      demoProfile.workspace = biz || (name ? name.split(" ")[0] + "'s business" : "My business");
+      var mods = ["Follow-ups", "Leads", "Drafts", "Schedule"];
+      var structure = flowAnswers.structure || [];
+      structure.forEach(function(opt){
+        if (opt.value === "content"){ if (mods.indexOf("Content") === -1) mods.push("Content"); if (mods.indexOf("Social & posting") === -1) mods.push("Social & posting"); }
+        if (opt.value === "payments" && mods.indexOf("Payments") === -1) mods.push("Payments");
+        if (opt.value === "website" && mods.indexOf("Website & presence") === -1) mods.push("Website & presence");
+      });
+      demoProfile.modules = mods;
+    }
+    var ws = document.getElementById("demoWorkspace");
+    if (ws && !ws.value) ws.value = demoProfile.workspace;
+    renderDemoModules();
+    renderDemoProfileSummary();
+    syncWorkspaceNames();
+  }
+  window.__seedDemoProfile = seedDemoProfile;
+  function syncWorkspaceNames(){
+    var label = (demoProfile.workspace || "Your business") + " — your OS demo";
+    document.querySelectorAll(".workspace-name").forEach(function(el){ el.textContent = label; });
+  }
+  function renderDemoProfileSummary(){
+    var el = document.getElementById("demoProfileSummary");
+    if (!el) return;
+    var work = flowAnswers.work ? flowAnswers.work.label : "";
+    var town = fieldVal("town");
+    var when = fieldVal("when");
+    var pkg = renderPackage();
+    el.innerHTML = "";
+    var lines = [];
+    if (work) lines.push(work);
+    if (town) lines.push(town);
+    if (when) lines.push("Spotlight: " + when);
+    if (pkg.selected.length) lines.push("In your build: " + pkg.selected.join(" · "));
+    if (!lines.length){
+      el.textContent = "Your build answers land here once your Spotlight is claimed and scheduled.";
+      return;
+    }
+    lines.forEach(function(line, i){
+      if (i) el.appendChild(document.createElement("br"));
+      var span = document.createElement("span");
+      if (i === 0 || line.indexOf("Spotlight:") === 0) span.innerHTML = "<b></b>";
+      span.textContent = line;
+      el.appendChild(span);
+    });
+  }
+  function renderDemoModules(){
+    var wrap = document.getElementById("demoModules");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    DEMO_MODULES.forEach(function(mod){
+      var on = demoProfile.modules.indexOf(mod) !== -1;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "module-chip";
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.textContent = (on ? "✓ " : "") + mod;
+      btn.addEventListener("click", function(){
+        var i = demoProfile.modules.indexOf(mod);
+        if (i === -1) demoProfile.modules.push(mod);
+        else demoProfile.modules.splice(i, 1);
+        renderDemoModules();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+  function challengeState(){
+    return {
+      schedule: demoProfile.scheduleConfirmed,
+      followup: tasks.some(function(t){ return t.done; }),
+      lead: leads.some(function(l, i){ return l.stage > [0,0,1,1,2][i]; }),
+      draft: drafts.some(function(d){ return d.approved; })
+    };
+  }
+  function challengeDoneCount(){
+    var st = challengeState();
+    return ["schedule","followup","lead","draft"].filter(function(k){ return st[k]; }).length;
+  }
+  function updateChallenge(){
+    var buildStage = document.getElementById("demoBuildStage");
+    if (!buildStage) return;
+    document.body.classList.toggle("os-demo-built", osGate.demoBuilt);
+    document.querySelectorAll(".demo-hero-cta").forEach(function(btn){
+      btn.disabled = !osGate.demoBuilt;
+    });
+    document.querySelectorAll(".demo-tab[data-panel]").forEach(function(btn){
+      btn.disabled = !osGate.demoBuilt;
+    });
+    var tasksStage = document.getElementById("demoTasksStage");
+    var reveal = document.getElementById("demoReveal");
+    buildStage.hidden = osGate.demoBuilt;
+    var st = challengeState();
+    var done = challengeDoneCount();
+    if (osGate.demoBuilt && done >= 4 && !osGate.rankRevealed){
+      osGate.rankRevealed = true;
+      rankSave=saveProfile("ranked");
+      renderRank();
+      if (window.__refreshOsGate) window.__refreshOsGate();
+      renderPackage();
+      var msg = document.getElementById("demoChoiceMsg");
+      if (msg) msg.textContent = "All 4 tasks cleared — your tier rank is unlocked.";
+      var challenge = document.getElementById("demoChallenge");
+      if (challenge && challenge.offsetParent !== null){
+        window.setTimeout(function(){
+          challenge.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block:"start" });
+        }, reduceMotion ? 60 : 450);
+      }
+    }
+    tasksStage.hidden = !osGate.demoBuilt || osGate.rankRevealed;
+    reveal.hidden = !osGate.rankRevealed;
+    var bar = document.getElementById("challengeBar");
+    if (bar) bar.style.width = (done / 4 * 100) + "%";
+    var count = document.getElementById("challengeCount");
+    if (count) count.textContent = done + " of 4 tasks";
+    document.querySelectorAll("[data-challenge-task]").forEach(function(btn){
+      var key = btn.getAttribute("data-challenge-task");
+      var isDone = !!st[key];
+      btn.classList.toggle("done", isDone);
+      btn.setAttribute("aria-pressed", isDone ? "true" : "false");
+      var box = btn.querySelector(".box");
+      if (box) box.textContent = isDone ? "✓" : "";
+      if (key === "schedule"){
+        var meta = btn.querySelector("[data-task-meta]");
+        var when = fieldVal("when");
+        if (meta) meta.textContent = isDone
+          ? "On your calendar: " + (when || "Flexible") + "."
+          : "Tap to put " + (when || "your visit") + " on your OS calendar.";
+      }
+    });
+    if (window.__updateNav) window.__updateNav();
+  }
+  window.__updateChallenge = updateChallenge;
+  function renderRank(){
+    var pkg = {tier:claimTier};
+    var name = document.getElementById("rankName");
+    var price = document.getElementById("rankPrice");
+    var detail = document.getElementById("rankDetail");
+    if (name) name.textContent = pkg.tier.name;
+    if (price) price.textContent = pkg.tier.price + " " + pkg.tier.per + " · " + pkg.tier.days;
+    if (detail) detail.innerHTML = "That's your tier rank — the tier your build earned. <b>" +
+      pkg.tier.scope + "</b> Your OS setup (" +
+      (demoProfile.modules.join(", ") || "core pieces") +
+      ") is kept with your claim: come back for the license and it ports into the portal as-is. Choose your plan, or confirm just the free Spotlight.";
+  }
+  function demoProfileText(decision){
+    var pkg = renderPackage();
+    var st = challengeState();
+    var lines = [
+      "iRRELEVANT OS demo profile",
+      "Decision: " + decision,
+      "Workspace: " + (demoProfile.workspace || fieldVal("bizName") || "—"),
+      "OS pieces: " + (demoProfile.modules.length ? demoProfile.modules.join(", ") : "Core pieces"),
+      "Demo tasks cleared: " + challengeDoneCount() + " of 4" +
+        " (schedule " + (st.schedule ? "✓" : "—") + ", follow-up " + (st.followup ? "✓" : "—") +
+        ", lead " + (st.lead ? "✓" : "—") + ", draft " + (st.draft ? "✓" : "—") + ")",
+      "Tier rank: " + (osGate.rankRevealed ? pkg.tier.name + " — " + tierPrice(pkg.tier) : "Locked — demo not finished"),
+      "Keep this setup on file — port it into the OS portal if I return for the license.",
+      "",
+      requestText()
+    ];
+    return lines.join("\n");
+  }
+  var demoBuildBtn = document.getElementById("demoBuildBtn");
+  if (demoBuildBtn) demoBuildBtn.addEventListener("click", async function(){
+    if (!claimKey || this.disabled) return;
+    var ws = document.getElementById("demoWorkspace");
+    var msg = document.getElementById("demoChoiceMsg");
+    if (ws && ws.value.trim()) demoProfile.workspace = ws.value.trim();
+    if (!demoProfile.modules.length){
+      if (msg) msg.textContent = "Pick at least one piece for your OS, then build it.";
+      return;
+    }
+    this.disabled=true;
+    var saved=await saveProfile("built");
+    this.disabled=false;
+    if(!saved)return;
+    osGate.demoBuilt = true;
+    syncWorkspaceNames();
+    if (msg) msg.textContent = demoProfile.workspace + " is live in the demo — clear the 4 tasks to unlock your tier rank.";
+    updateChallenge();
+  });
+  document.querySelectorAll("[data-challenge-task]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var key = btn.getAttribute("data-challenge-task");
+      if (key === "schedule"){
+        demoProfile.scheduleConfirmed = true;
+        updateChallenge();
+        return;
+      }
+      var panel = key === "followup" ? "panel-today" : key === "lead" ? "panel-leads" : "panel-drafts";
+      setDemoPanel(panel);
+      var body = document.querySelector("#demo .demo-body");
+      if (body) body.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block:"start" });
+    });
+  });
+  async function saveProfile(stage){
+    var msg=document.getElementById("demoChoiceMsg");
+    if(!claimKey)return false;
+    try {
+      var response=await fetch("__PORTAL__/api/website/capture",{
+        method:"POST", credentials:"omit", headers:{"Content-Type":"application/json","Idempotency-Key":claimKey},
+        body:JSON.stringify({profile:{workspace:demoProfile.workspace,modules:demoProfile.modules,stage}}),
+        signal:AbortSignal.timeout(15000)
+      });
+      if(!response.ok)throw Error();
+      return true;
+    }catch{
+      msg.textContent="Couldn’t save this step. Please retry.";
+      return false;
+    }
+  }
+  var deciding=false;
+  async function decide(stage){
+    if(deciding || !osGate.rankRevealed)return;
+    deciding=true;
+    if(!await rankSave)rankSave=saveProfile("ranked");
+    var saved=(await rankSave) && await saveProfile(stage);
+    deciding=false;
+    if(!saved)return;
+    document.getElementById("confirmSpotlightBtn").disabled=true;
+    document.getElementById("choosePlanBtn").hidden=stage==="free";
+    if(stage==="plan"){window.__goToHand("approved","approved");return;}
+    osGate.spotlightConfirmed=true;
+    window.__updateNav();
+    document.getElementById("spotlightConfirmed").hidden=false;
+    document.getElementById("spotlightConfirmedText").textContent="Free Spotlight only. We’ll follow up to confirm "+fieldVal("when")+". Your OS setup is saved.";
+  }
+  document.getElementById("confirmSpotlightBtn").addEventListener("click",()=>decide("free"));
+  document.getElementById("choosePlanBtn").addEventListener("click",function(e){
+    e.preventDefault();e.stopImmediatePropagation();decide("plan");
+  },true);
+  var copyProfileBtn = document.getElementById("copyProfileBtn");
+  if (copyProfileBtn) copyProfileBtn.addEventListener("click", function(){
+    copyText(demoProfileText("Keep my OS profile on file for the portal / license"),
+      document.getElementById("demoChoiceMsg"),
+      "OS profile copied — paste it into a text to (814) 504-7100 or an email to " + CONTACT_EMAIL +
+      " and send, and your setup is kept on file for the portal.");
+  });
+  renderDemoModules();
+  updateChallenge();
 
 
   /* ---------- one-question bump forms ----------
@@ -4234,7 +4928,9 @@
       if (count) count.textContent = label;
       if (badge) badge.textContent = form.classList.contains("locked") ? "Build first" : label;
       if (bar) bar.style.width = ((idx + 1) / steps.length * 100) + "%";
-      if (backBtn) backBtn.disabled = idx === 0;
+      /* Back on the first question leaves the form, back to the
+         exact card the form was entered from */
+      if (backBtn) backBtn.disabled = false;
       if (nextBtn){
         nextBtn.hidden = last;
         nextBtn.textContent = idx === steps.length - 2 ? "Review →" : "Next →";
@@ -4255,6 +4951,10 @@
     function stepValid(step){
       var fieldId = step.getAttribute("data-q-required-field");
       if (!fieldId) return true;
+      /* scheduling is the demo unlock, so it is required for a
+         Spotlight claim; consult/license/one-off routes can slide on */
+      if (fieldId === "when" && form.id === "requestForm" &&
+          document.getElementById("reqType").value !== "Free Spotlight visit") return true;
       var field = document.getElementById(fieldId);
       var value = field ? String(field.value || "").trim() : "";
       var ok = step.getAttribute("data-q-validate") === "amount"
@@ -4289,6 +4989,7 @@
     function goBack(){
       if (choiceTimer){ window.clearTimeout(choiceTimer); choiceTimer = null; }
       if (idx > 0) show(idx - 1, "left");
+      else if (window.__goBack) window.__goBack();
     }
     if (nextBtn) nextBtn.addEventListener("click", function(){ goNext(true); });
     if (backBtn) backBtn.addEventListener("click", goBack);
@@ -4422,7 +5123,7 @@
   /* ---------- claim lock: build first, then claim ----------
      Every Claim CTA routes to the short build until it's filled out;
      then the claim form unlocks with build + package price attached.
-     Consult / one-off / payment requests bypass via the gate. */
+     Consult / license / one-off / payment requests bypass via the gate. */
   var requestFormEl = document.getElementById("requestForm");
   window.__updateBuildGate = function(){
     if (!requestFormEl) return;
@@ -4468,11 +5169,39 @@
   window.__updateBuildGate();
 
   /* ---------- request form (Spotlight / consult) ---------- */
+  function requestText(){
+    var get = function(id){ return document.getElementById(id).value.trim(); };
+    var pkg = renderPackage();
+    var lines = [
+      "Request: " + get("reqType"),
+      "Recommended tier: " + pkg.tier.name + " — " + tierPrice(pkg.tier),
+      "Selected package: " + (pkg.selected.length ? pkg.selected.join(", ") : "None selected yet"),
+      "Questionnaire answers: " + (answersSummary() || "Not completed"),
+      "Business: " + (get("bizName") || "—"),
+      "Name: " + (get("yourName") || "—"),
+      "Phone/email: " + (get("contactInfo") || "—"),
+      "Town: " + (get("town") || "—"),
+      "Spotlight schedule: " + (get("when") || "Flexible"),
+      "OS demo profile: workspace " + (demoProfile.workspace || get("bizName") || "—") +
+        "; pieces " + (demoProfile.modules.length ? demoProfile.modules.join(", ") : "set in the demo") +
+        "; tier rank " + (osGate.rankRevealed ? pkg.tier.name : "unlocks after the demo tasks"),
+      "Notes: " + (get("notes") || "—")
+    ];
+    return lines.join("\n");
+  }
   function validateRequest(msgEl){
     if (document.getElementById("reqType").value === "Free Spotlight visit" && !buildDone()){
       msgEl.textContent = "Fill out the short build first — then your free Spotlight claim unlocks with your package price attached.";
       msgEl.classList.add("err");
       if (window.__relockClaim) window.__relockClaim();
+      return false;
+    }
+    if (document.getElementById("reqType").value === "Free Spotlight visit" &&
+        !document.getElementById("when").value.trim()){
+      msgEl.textContent = "Schedule your Spotlight — a day and rough time, or write Flexible. Scheduling unlocks the OS demo.";
+      msgEl.classList.add("err");
+      var schedForm = document.getElementById("requestForm");
+      if (schedForm && schedForm.__qGoToField) schedForm.__qGoToField("when");
       return false;
     }
     var contactEl = document.getElementById("contactInfo");
@@ -4498,14 +5227,15 @@
     var msg = document.getElementById("requestMsg");
     if (this.disabled || !validateRequest(msg)) return;
     var read = id => document.getElementById(id).value.trim();
-    var tier = renderPackage().tier;
+    if(read("reqType")!=="License request" && flowAnswers.route?.value==="license") delete flowAnswers.route;
+    var tier = read("reqType")==="License request" ? TIERS.license : renderPackage().tier;
     var body = JSON.stringify({
       claim:read("reqType"), business:read("bizName"), name:read("yourName"),
       contact:read("contactInfo"), town:read("town"), preferred:read("when"),
       notes:read("notes"), fax:read("faxNumber"),
       answers:{
         work:flowAnswers.work?.value, structure:(flowAnswers.structure||[]).map(item=>item.value),
-        process:flowAnswers.process?.value, route:flowAnswers.route?.value
+        process:flowAnswers.process?.value, route:read("reqType")==="License request" ? "license" : flowAnswers.route?.value
       },
       recommendation:{tier:Object.keys(TIERS).find(key=>TIERS[key]===tier),
         setup:Number(tier.price.replace(/\D/g,"")), monthly:Number(tier.per.replace(/\D/g,""))}
@@ -4526,7 +5256,12 @@
       var receipt=await result.json();
       if(!receipt.id)throw Error();
       msg.textContent="Request received. We’ll follow up with you.";
-      if(JSON.parse(body).claim==="Free Spotlight visit")markSpotlightClaimed();
+      if(JSON.parse(body).claim==="Free Spotlight visit"){
+        if(claimKey!==submission.id)resetClaim();
+        claimKey=submission.id;
+        claimTier=tier;
+        markSpotlightClaimed();
+      }
     } catch {
       msg.textContent="We couldn’t confirm receipt. Retry here or email "+CONTACT_EMAIL+".";
     } finally {this.disabled=false;}
@@ -4720,8 +5455,12 @@
      Routes branch from the choices someone makes, and Back retraces
      that branch — it never falls back to "the tab before this one".
      Click Claim on Home and land in the short build: Back returns to
-     that Home card, not to the demo page that sits before Build in
-     the menu. Every jump (bottom route button, in-page link, page
+     that Home card. Pages run in chain order — Home, Services,
+     Clients, Tiers, Questions, About, Build, Claim + schedule,
+     Try the OS (locked until scheduled), Choose your plan (locked
+     until the tier rank reveals) —
+     whatever order the sections sit in the source. Every jump
+     (bottom route button, in-page link, page
      menu, Next page) pushes where you were — hand, card, question —
      onto the branch stack; Back pops it.
 
@@ -4742,6 +5481,17 @@
         hands.push(byKey[key]);
       }
       byKey[key].els.push(el);
+    });
+    /* the chain: look it over first, build your package, claim +
+       schedule the Spotlight, Try the OS (build your OS, tasks,
+       tier rank), then choose your plan */
+    var PAGE_CHAIN = ["home", "services", "clients", "tiers", "questions",
+      "about", "build", "spotlight", "demo", "approved", "pay", "contact"];
+    hands.forEach(function(hand, i){ hand.order = i; });
+    hands.sort(function(a, b){
+      var ai = PAGE_CHAIN.indexOf(a.page), bi = PAGE_CHAIN.indexOf(b.page);
+      if (ai !== bi) return ai - bi;
+      return a.order - b.order;
     });
     var current = 0;
     var branch = []; /* stack of snapshots: where each choice was made */
@@ -4765,8 +5515,53 @@
       var opt = document.createElement("option");
       opt.value = String(i);
       opt.textContent = page.name;
+      page.opt = opt;
       setJump.appendChild(opt);
     });
+    /* Try the OS lock UI: dropdown entry, locked labels, approved
+       CTA, and the toast that explains a locked attempt */
+    var osToastTimer = null;
+    function showOsToast(msg){
+      var toast = document.getElementById("osGateToast");
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.hidden = false;
+      if (osToastTimer) window.clearTimeout(osToastTimer);
+      osToastTimer = window.setTimeout(function(){ toast.hidden = true; }, 4200);
+    }
+    function refreshOsGate(){
+      var demoPage = pageByKey.demo;
+      if (demoPage && demoPage.opt){
+        demoPage.opt.disabled = !osGate.unlocked;
+        demoPage.opt.textContent = osGate.unlocked ? demoPage.name
+          : demoPage.name + " · Locked";
+      }
+      var planPage = pageByKey.approved;
+      if (planPage && planPage.opt){
+        planPage.opt.disabled = !osGate.rankRevealed;
+        planPage.opt.textContent = osGate.rankRevealed ? planPage.name
+          : planPage.name + " · Locked";
+      }
+      document.querySelectorAll("[data-os-label]").forEach(function(el){
+        var base = el.getAttribute("data-os-label");
+        el.textContent = osGate.unlocked ? base : base + " · Locked";
+      });
+      var cta = document.getElementById("approvedDemoCta");
+      if (cta){
+        cta.hidden = !osGate.unlocked;
+        cta.textContent = osGate.rankRevealed
+          ? "Back to your tier rank →" : "Finish the demo tasks →";
+      }
+      var lock = document.getElementById("approvedOsLock");
+      if (lock){
+        lock.hidden = osGate.rankRevealed;
+        lock.innerHTML = osGate.unlocked
+          ? "<b>Your tier rank is still locked.</b> Clear the 4 demo tasks to reveal it — or confirm just the free Spotlight from the demo."
+          : "<b>Your tier rank is still locked.</b> Build your package, claim and schedule your free Spotlight, then clear the demo tasks to reveal it.";
+      }
+      document.body.classList.toggle("os-unlocked", osGate.unlocked);
+    }
+    window.__refreshOsGate = refreshOsGate;
     function pageOf(handIdx){ return pageByKey[hands[handIdx].page]; }
     function pageIndex(handIdx){ return pages.indexOf(pageOf(handIdx)); }
 
@@ -4875,7 +5670,10 @@
       if (current < hands.length - 1){
         var nextHand = hands[current + 1];
         var samePage = nextHand.page === hand.page;
-        return { label:(samePage ? "Next: " + nextHand.name : "Next page: " + nextHand.pageName) + " →",
+        var lockedNext = (nextHand.page === "demo" && !osGate.unlocked) ||
+          (nextHand.page === "approved" && !osGate.rankRevealed);
+        return { label:(samePage ? "Next: " + nextHand.name : "Next page: " + nextHand.pageName) +
+          (lockedNext ? " · Locked" : "") + " →",
           run:function(){ showHand(current + 1, "right"); } };
       }
       return { label:"Last card", run:null };
@@ -4885,11 +5683,33 @@
       if (step.run) step.run();
     }
 
-    /* ----- branch stack: snapshot / restore exact position ----- */
+    /* ----- branch stack: snapshot / restore exact position -----
+       A snapshot is the exact card and spot a choice was made from:
+       hand, deck card, demo panel, build step, every form's question
+       (answers live in the DOM and are never reset), and scroll. */
+    var journeyOrigin = null; /* where the build/form journey began */
+    function isFormHand(hand){ return hand.key === "spotlight" || hand.key === "pay"; }
+    function isJourneyHand(hand){ return isFormHand(hand) || hand.key === "build"; }
+    function formSection(hand){
+      var found = null;
+      hand.els.forEach(function(el){
+        if (!found && el.querySelector && el.querySelector("form[data-qform]")) found = el;
+      });
+      return found;
+    }
+    /* the form part of a stacked hand is on screen (not the steps
+       deck above it) */
+    function formInView(hand){
+      if (!isFormHand(hand)) return false;
+      var sec = formSection(hand);
+      if (!sec) return false;
+      var r = sec.getBoundingClientRect();
+      return r.top < window.innerHeight * 0.55 && r.bottom > 140;
+    }
     function snapshot(){
       var hand = hands[current];
       var snap = { hand:current, targetId:hand.els[0].id || null,
-        name:hand.name, pageName:hand.pageName };
+        name:hand.name, pageName:hand.pageName, scrollY:window.scrollY };
       /* stacked hands (steps + form, deck + final): remember which
          part of the hand the choice was made from */
       hand.els.forEach(function(el){
@@ -4902,9 +5722,9 @@
       }
       if (hand.key === "demo" || hand.key === "demo-more") snap.demoPanel = activePanel();
       if (hand.key === "build") snap.flowStep = flowStep;
-      hand.els.forEach(function(el){
-        var form = el.querySelector ? el.querySelector("form[data-qform]") : null;
-        if (form && form.__qIndex) snap.qIdx = form.__qIndex();
+      snap.q = {};
+      document.querySelectorAll("form[data-qform]").forEach(function(form){
+        if (form.id && form.__qIndex) snap.q[form.id] = form.__qIndex();
       });
       return snap;
     }
@@ -4914,7 +5734,7 @@
       var top = branch[branch.length - 1];
       if (top && top.hand === snap.hand && top.deckIdx === snap.deckIdx &&
           top.demoPanel === snap.demoPanel && top.flowStep === snap.flowStep &&
-          top.qIdx === snap.qIdx && top.targetId === snap.targetId) return;
+          top.targetId === snap.targetId) return;
       branch.push(snap);
       if (branch.length > 60) branch.shift();
     }
@@ -4931,11 +5751,15 @@
         flowStep = snap.flowStep;
         renderFlow();
       }
-      if (typeof snap.qIdx === "number"){
-        hand.els.forEach(function(el){
-          var form = el.querySelector ? el.querySelector("form[data-qform]") : null;
-          if (form && form.__qShow) form.__qShow(snap.qIdx, "left", false);
-        });
+      /* a form's question is restored only when returning to that
+         form — leaving a form must not rewind it, answers and
+         question stay exactly where they were left */
+      if (snap.q && isFormHand(hand)){
+        var sec = formSection(hand);
+        var form = sec ? sec.querySelector("form[data-qform]") : null;
+        if (form && form.id && typeof snap.q[form.id] === "number" && form.__qShow){
+          form.__qShow(snap.q[form.id], "left", false);
+        }
       }
     }
 
@@ -4950,10 +5774,22 @@
       var narrow = window.matchMedia("(max-width: 760px)").matches;
       setNextBtn.textContent = lastPage ? (narrow ? "Last" : "Last page")
         : (narrow ? "Next →" : "Next page →");
+      var nextPage = pages[pIdx + 1];
+      if (nextPage && nextPage.key === "demo" && !osGate.unlocked){
+        setNextBtn.textContent = narrow ? "Locked →" : "Try the OS · Locked →";
+      }
+      if (nextPage && nextPage.key === "approved" && !osGate.rankRevealed){
+        setNextBtn.textContent = narrow ? "Locked →" : "Choose your plan · Locked →";
+      }
       /* Back: a card back inside the hand first, then back along
-         the branch to wherever this route was chosen from */
-      var origin = branch[branch.length - 1];
-      var canBackCard = !!(card && card.idx > 1) &&
+         the branch to wherever this route was chosen from. On a
+         form, Back goes straight to the exact card the build/form
+         journey started from — never the prior page in sequence,
+         and never the steps deck stacked above the form. */
+      var onForm = formInView(hand);
+      var origin = (onForm && journeyOrigin && journeyOrigin.hand !== current)
+        ? journeyOrigin : branch[branch.length - 1];
+      var canBackCard = !onForm && !!(card && card.idx > 1) &&
         !(origin && origin.sameHandJump && origin.hand === current);
       backBtn.disabled = !canBackCard && !origin;
       backBtn.textContent = canBackCard ? "← Back a card"
@@ -4966,7 +5802,13 @@
       }
       /* bottom lime button = this card's route */
       var route = routeSource();
-      if (route){
+      if ((hand.key === "demo" || hand.key === "demo-more") && !osGate.demoBuilt){
+        routeBtn.disabled = false;
+        routeBtn.textContent = "Build my OS ↑";
+      } else if ((hand.key === "demo" || hand.key === "demo-more") && osGate.rankRevealed){
+        routeBtn.disabled = osGate.spotlightConfirmed;
+        routeBtn.textContent = osGate.spotlightConfirmed ? "Free Spotlight requested" : "Choose my plan →";
+      } else if (route){
         routeBtn.disabled = !!route.disabled;
         routeBtn.textContent = routeLabel(route) || "Claim your free Spotlight →";
       } else if (!buildDone()){
@@ -4992,10 +5834,42 @@
       if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") &&
           ae.closest && ae.closest("form[data-qform]")) ae.blur();
       i = Math.max(0, Math.min(hands.length - 1, i));
+      /* Try the OS stays locked until the Spotlight is claimed and
+         scheduled — any route into it lands on the next unlocking
+         step instead. Choose your plan stays locked until the demo
+         tasks reveal the tier rank. */
+      if ((hands[i].key === "demo" || hands[i].key === "demo-more") && !osGate.unlocked){
+        var step = osNextStep();
+        var dest = byKey[step[0]];
+        showOsToast("Try the OS is locked — build your package, then claim and schedule your free Spotlight to unlock it.");
+        if (dest) showHand(hands.indexOf(dest), dir, step[1], opts);
+        return;
+      }
+      if (hands[i].key === "approved" && !osGate.rankRevealed){
+        var step2 = osNextStep();
+        var dest2 = byKey[step2[0]];
+        showOsToast(osGate.unlocked
+          ? "Choose your plan is locked — clear the 4 demo tasks to reveal your tier rank, or confirm just the free Spotlight."
+          : "Choose your plan is locked — build your package, claim and schedule your Spotlight, and clear the demo tasks first.");
+        if (dest2) showHand(hands.indexOf(dest2), dir, step2[1], opts);
+        return;
+      }
       if (!dir) dir = i >= current ? "right" : "left";
       /* any route jump remembers where it was chosen from;
          Back (opts.push === false) and first load don't */
       if (opts.push !== false && (i !== current || targetId)){
+        /* entering the build/form journey from an ordinary card
+           pins that card as the place Back from the form returns
+           to, however many gated steps sit in between; moving
+           build -> form keeps the original pin */
+        if (isJourneyHand(hands[i]) && !isJourneyHand(hands[current])){
+          journeyOrigin = snapshot();
+        } else if (isFormHand(hands[i]) && hands[current].key === "build" &&
+                   !journeyOrigin){
+          journeyOrigin = snapshot();
+        } else if (!isJourneyHand(hands[i]) && !isJourneyHand(hands[current])){
+          journeyOrigin = null;
+        }
         pushBranch(i === current && targetId &&
           targetId !== hands[current].els[0].id);
       }
@@ -5020,11 +5894,17 @@
       updateNav();
       var target = targetId ? document.getElementById(targetId) : null;
       window.requestAnimationFrame(function(){
-        if (target && targetId !== hands[current].els[0].id){
+        /* Back lands on the exact spot the choice was made from;
+           a near-top spot snaps to the top so the card head sits
+           in its usual place */
+        if (opts.restore && typeof opts.restore.scrollY === "number"){
+          window.scrollTo(0, opts.restore.scrollY < 140 ? 0 : opts.restore.scrollY);
+        } else if (target && targetId !== hands[current].els[0].id){
           target.scrollIntoView({ behavior:"auto", block:"start" });
         } else {
           window.scrollTo(0, 0);
         }
+        updateNav();
       });
       try {
         history.replaceState(null, "", "#" + (targetId || hands[current].els[0].id || "top"));
@@ -5035,6 +5915,33 @@
       if (hand) showHand(hands.indexOf(hand), null, targetId);
     };
     function goBack(){
+      /* on a form, Back returns to the exact card/position the
+         build/form journey was entered from — skipping the gated
+         build step and the steps deck, never landing on the prior
+         page in sequence. Form answers and question stay put. */
+      if (formInView(hands[current])){
+        var dest = (journeyOrigin && journeyOrigin.hand !== current)
+          ? journeyOrigin : null;
+        if (dest){
+          /* unwind every branch entry the journey stacked up */
+          while (branch.length &&
+                 (isJourneyHand(hands[branch[branch.length - 1].hand]) ||
+                  branch[branch.length - 1].hand === dest.hand)){
+            branch.pop();
+          }
+          journeyOrigin = null;
+          showHand(dest.hand, "left", dest.targetId,
+            { push:false, restore:dest });
+          return;
+        }
+        var formOrigin = branch.pop();
+        if (formOrigin && formOrigin.hand !== current){
+          showHand(formOrigin.hand, "left", formOrigin.targetId,
+            { push:false, restore:formOrigin });
+          return;
+        }
+        if (formOrigin) branch.push(formOrigin);
+      }
       var card = cardState();
       var top = branch[branch.length - 1];
       /* a jump down to the form/final card in this same hand
@@ -5051,9 +5958,24 @@
       showHand(origin.hand, "left", origin.targetId,
         { push:false, restore:origin });
     }
+    window.__goBack = goBack;
+    window.__updateNav = updateNav;
     backBtn.addEventListener("click", goBack);
     if (setBackBtn) setBackBtn.addEventListener("click", goBack);
     routeBtn.addEventListener("click", function(){
+      var hand = hands[current];
+      if ((hand.key === "demo" || hand.key === "demo-more") && !osGate.demoBuilt){
+        if (hand.key !== "demo") showHand(hands.indexOf(byKey.demo), "left", "demo");
+        var challenge = document.getElementById("demoChallenge");
+        if (challenge) window.setTimeout(function(){
+          challenge.scrollIntoView({ behavior:"auto", block:"start" });
+        }, 60);
+        return;
+      }
+      if ((hand.key === "demo" || hand.key === "demo-more") && osGate.rankRevealed){
+        decide("plan");
+        return;
+      }
       var route = routeSource();
       if (route && !route.disabled){ route.click(); return; }
       if (!route){
@@ -5066,6 +5988,17 @@
       if (pIdx < pages.length - 1) showHand(pages[pIdx + 1].hands[0], "right");
     });
     window.addEventListener("resize", updateNav);
+    /* scrolling down to a form (or back up to its steps deck)
+       changes what Back means, so keep its label honest */
+    var navScrollQueued = false;
+    window.addEventListener("scroll", function(){
+      if (navScrollQueued) return;
+      navScrollQueued = true;
+      window.requestAnimationFrame(function(){
+        navScrollQueued = false;
+        updateNav();
+      });
+    }, { passive:true });
     setJump.addEventListener("change", function(){
       var page = pages[Number(setJump.value)];
       if (page && page.hands[0] !== current) showHand(page.hands[0]);
@@ -5111,6 +6044,7 @@
     var recCta = document.getElementById("recCta");
     if (recCta) new MutationObserver(updateNav).observe(recCta,
       { childList:true, characterData:true, subtree:true });
+    refreshOsGate();
     /* land on the hand the link asked for, else the first hand;
        a deep link still branches back to Home */
     var startIdx = 0, startTarget = null;
@@ -5127,7 +6061,8 @@
     showHand(startIdx, "right", startTarget, { push:false });
     if (startIdx !== 0){
       branch.push({ hand:0, targetId:hands[0].els[0].id || null,
-        name:hands[0].name, pageName:hands[0].pageName, deckIdx:0 });
+        name:hands[0].name, pageName:hands[0].pageName, deckIdx:0, scrollY:0 });
+      if (isJourneyHand(hands[startIdx])) journeyOrigin = branch[0];
       updateNav();
     }
   })();

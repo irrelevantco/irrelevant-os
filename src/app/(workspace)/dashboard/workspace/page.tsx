@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { admissionStateSchema } from "@/lib/admission/contracts";
 import { workspaceBlueprint } from "@/lib/workspace/data";
 import { BlueprintBuilder } from "@/components/workspace/blueprint-builder";
@@ -17,6 +18,16 @@ export default async function WorkspaceSetup({
   const { db, role, organization, user } = await requireContext();
   const settings = await studioPreferences();
   const profile = await workspaceBlueprint();
+  const savedSetup =
+    role === "owner" && user.app_metadata?.portal_invited === true
+      ? z
+          .object({
+            workspace: z.string(),
+            modules: z.array(z.string()),
+            plan: z.string(),
+          })
+          .safeParse((await db.rpc("portal_setup", { org: organization.id })).data)
+      : null;
   const admission = admissionStateSchema.safeParse(
     (await db.rpc("company_admission", { payload: { op: "state" } })).data,
   );
@@ -32,6 +43,21 @@ export default async function WorkspaceSetup({
         eyebrow="Workspace / Guided setup"
         title="Make this your studio."
       />
+      {savedSetup?.success && !profile.blueprint && (
+        <Card className="mb-6 space-y-2 p-5">
+          <h2 className="font-semibold">
+            {savedSetup.data.workspace} · {savedSetup.data.plan}
+          </h2>
+          <p>From your Spotlight demo</p>
+          <ul className="flex flex-wrap gap-2">
+            {savedSetup.data.modules.map((module) => (
+              <li key={module} className="rounded-full border px-3 py-1">
+                {module}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       <div className={welcome ? "mx-auto grid max-w-6xl gap-6" : "grid gap-6"}>
         <div>
           {role === "owner" ? (
