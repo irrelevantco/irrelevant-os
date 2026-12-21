@@ -1,18 +1,25 @@
 # Neon staging handoff
 
-## Account setup for Nate
+## Staging target
 
-1. In the Neon console create **irrelevant-os-staging** with Postgres 16 or later and AWS US East (N. Virginia, us-east-1). Use an empty project. Keep the Data API disabled so this preview owns its compatibility roles and schema.
-2. In the branch picker create an isolated branch called **portal-preview** from the empty default branch. Create an empty database named **irrelevant_os_staging** on that branch. Select that database, the branch and the default project owner role under **Connect**. Turn connection pooling on.
-3. In the Render portal PR preview only, open **Environment** and add **NEON_DATABASE_URL** as a secret. Paste the connection string directly from Connect. Never paste it into chat, a command, a build log, a blueprint, a shared environment group or the static website. Check the database name and pooled hostname in the console. Remove inherited production and Supabase settings from the isolated preview before starting it.
-4. Enable Managed Better Auth on the same branch. Under Settings → Better Auth enable Magic Link. Add only the HTTPS portal preview origin to trusted domains. Use a controlled inbox and disable public signup for this test. Create the test user with the same email through the Auth console. Keep Magic Link new-user registration off. Do not copy users or sessions from production.
-5. Configure the remaining preview-only settings in WEBSITE_PORTAL_PREVIEW.md. The database owner must be able to create NOLOGIN roles and pgcrypto. Stop if setup is denied. Never grant BYPASSRLS to an application role.
+Use the existing **irrelevant-os-staging** project and **neondb** database. The branch named **production** belongs to this isolated staging project. Check the project and branch in Neon before selecting a connection. The hostname format alone cannot confirm project identity.
+
+- Use **NEON_DATABASE_URL** only for pooled runtime traffic, including invitations and application smoke checks.
+- Reserve **NEON_DIRECT_DATABASE_URL** for the migration runner with pooling disabled. It has no pooled fallback. Use the same branch and database for both endpoints.
+- Keep credentials in the isolated preview environment. Never expose them to the static site, logs, chat or source control. See [preview settings](WEBSITE_PORTAL_PREVIEW.md).
+- Hosted migrations require separate approval. The migration role needs permission to create NOLOGIN roles and pgcrypto. Never grant BYPASSRLS to the application role.
 
 ## Authentication decision
 
 Use [Neon Managed Better Auth](https://neon.com/docs/auth/guides/plugins/magic-link) on the staging branch. Its magic links verify mailbox control. Branch-specific sessions avoid a shared Supabase identity store. The app still needs an explicit identity bridge because a pooled SQL connection has no automatic Supabase JWT context. Only the server may associate a verified identity with a manually approved email and a matching capture. PostgreSQL enforces membership inside a transaction with a restricted local role.
 
 Supabase Auth already implements the existing invites, JWT claims and PostgREST access. Keeping it for staging would require a separate isolated tenant and JWT verification before every Neon transaction. Reusing a production tenant would mix identities and break isolation. Production stays unchanged.
+
+## Sign-in roadmap
+
+The staging portal offers invite-only magic links. Keep provider sign-in disabled. Email verification is required and registration through email and Magic Link must remain disabled. A future preview needs its exact HTTPS app origin trusted before login testing. Never trust wildcard origins or the production Render domain in staging.
+
+After staging verification, consider Google and Microsoft business sign-in first, Apple second and GitHub later for a developer lane. [Shared Google keys](https://neon.com/docs/auth/guides/setup-oauth#development-mode) are for development only. Use our own credentials for all providers before production. Register each exact callback as `{NEON_AUTH_BASE_URL}/callback/{provider}` and trust only exact app origins. No provider setup is part of this correction.
 
 ## Future clients
 
