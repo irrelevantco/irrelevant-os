@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
-import { database } from "../src/lib/neon/database";
+import {
+  migrationDatabase,
+  NeonConfigurationError,
+} from "../src/lib/neon/database";
 const dir = "supabase/migrations/";
 const files = readdirSync(dir)
   .filter((n) => n.endsWith(".sql"))
@@ -8,7 +11,7 @@ const files = readdirSync(dir)
 let step = "preflight";
 async function migrate() {
   if (files.length !== 37 || process.argv[2] !== "--apply") throw Error();
-  const db = database();
+  const db = migrationDatabase();
   try {
     for (const name of ["compat.sql", ...files]) {
       await db.begin(async (tx) => {
@@ -53,7 +56,11 @@ migrate().catch((e) => {
   console.error(
     "Neon migration stopped at",
     step,
-    /^[A-Z0-9]{5}$/.test(e.code) ? e.code : "Preflight or SQL failure",
+    e instanceof NeonConfigurationError
+      ? e.message
+      : /^[A-Z0-9]{5}$/.test(e.code)
+        ? e.code
+        : "Preflight or SQL failure",
   );
   process.exitCode = 1;
 });
