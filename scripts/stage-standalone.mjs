@@ -62,7 +62,7 @@ if (
   } else {
     execFileSync(
       process.execPath,
-      ["--import", "tsx", "scripts/provision-portal.ts", "--invite"],
+      ["--import", "tsx", "scripts/provision-portal.ts", "--notify"],
       {
         stdio: "inherit",
       },

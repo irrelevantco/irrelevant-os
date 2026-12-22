@@ -72,7 +72,10 @@ async function main() {
       }),
       signal: AbortSignal.timeout(10000),
     });
-    if (!response.ok) throw Error();
+    if (!response.ok) {
+      console.error("Mail status", response.status);
+      throw Error();
+    }
     console.log(
       "Invitation accepted for delivery. Confirm receipt with the recipient.",
     );
