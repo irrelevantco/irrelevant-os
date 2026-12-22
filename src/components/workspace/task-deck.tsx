@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { Arrows, useSwipe } from "../interaction/sequence";
 import { Bumper } from "../interaction/bumper";
 import { StepTransition } from "../ui/StepTransition";
 import { WorkerStatus } from "../models/worker-status";
@@ -63,6 +64,10 @@ export function TaskDeck({
   const temporary = fallback !== null;
   const index = Math.min(i, Math.max(0, tasks.length - 1));
   const task = tasks[index];
+  const move = (d: number) => {
+    if (tasks[index + d]) setIndex(index + d);
+  };
+  const swipe = useSwipe(move);
   const cta =
     "inline-flex items-center justify-center rounded-full min-h-14 px-6 bg-primary text-primary-foreground font-semibold";
   return (
@@ -72,7 +77,8 @@ export function TaskDeck({
       <p>{title}</p>
       {creator && <WorkerStatus onStatus={setOnline} />}
       {offline && (
-        <div className="surface-glass space-y-3 rounded-3xl p-5">
+        <details className="ir-status">
+          <summary>Sending setup · Connect Gmail</summary>
           <h2 className="text-xl font-semibold">
             Gmail disconnected or needs verification
           </h2>
@@ -82,7 +88,7 @@ export function TaskDeck({
           <Link className={cta} href="/dashboard/connections#google-account">
             Connect Gmail
           </Link>
-        </div>
+        </details>
       )}
       {failed ? (
         <p role="alert">Could not load work. Reload to try again.</p>
@@ -91,17 +97,24 @@ export function TaskDeck({
           Connect your PC
         </Link>
       ) : task ? (
-        <>
-          <Bumper
-            options={tasks.map((_, n) => `Task ${n + 1} of ${tasks.length}`)}
-            label="Daily task"
-            index={index}
-            onChange={setIndex}
-          />
+        <div className="ir-morning" {...swipe}>
+          <div className="ir-deck-tools">
+            <Bumper
+              options={tasks.map((_, n) => `Card ${n + 1} of ${tasks.length}`)}
+              label="Daily task"
+              index={index}
+              onChange={setIndex}
+            />
+            <Arrows
+              move={move}
+              back={index > 0}
+              next={index < tasks.length - 1}
+            />
+          </div>{" "}
           <StepTransition step={index} tab>
             <article className="surface-glass space-y-5 rounded-3xl p-6 sm:p-10">
               <p className="text-primary">{task.detail}</p>
-              <h2 className="text-3xl font-semibold break-words">
+              <h2 className="ir-card-name text-3xl font-semibold break-words">
                 {task.title}
               </h2>
               <Link className={cta} href={task.href}>
@@ -129,7 +142,7 @@ export function TaskDeck({
               </label>
             </article>
           </StepTransition>
-        </>
+        </div>
       ) : (
         <div className="space-y-4">
           <p>No other records to review.</p>

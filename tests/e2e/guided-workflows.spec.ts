@@ -1,3 +1,4 @@
+import { question } from "./card-steps";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -45,8 +46,11 @@ test("guided branches preserve the selected prospect, approvals and return paths
   await page.goto("/dashboard/leads/new");
   const business = `Synthetic guided bakery ${run}`;
   await page.getByLabel("Business name", { exact: true }).fill(business);
+  await question(page, 2);
   await page.getByLabel("Industry", { exact: true }).fill("Bakery");
+  await question(page, 3);
   await page.getByLabel("Location", { exact: true }).fill("Corry PA");
+  await question(page, 12);
   await page
     .getByRole("button", { name: "Add to pipeline", exact: true })
     .click();

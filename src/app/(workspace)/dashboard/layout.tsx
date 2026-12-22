@@ -1,3 +1,4 @@
+import "../../workspace-cards.css";
 import { Tide } from "@/components/workspace/tide";
 import { WorkerStatus } from "@/components/models/worker-status";
 import { PRESETS } from "@/lib/workspace/blueprint";
@@ -124,7 +125,10 @@ export default async function WorkspaceLayout({
           <Sidebar
             counts={{
               playbook: brief?.cards
-                ? brief.cards.length + " drafts · " + brief.calls_due + " calls"
+                ? brief.cards.length +
+                  " drafts · " +
+                  brief.calls_due +
+                  (brief.calls_due === 1 ? " call" : " calls")
                 : undefined,
               replies: counts?.[1].count ?? undefined,
               booked: counts?.[2].count ?? undefined,
@@ -164,7 +168,10 @@ export default async function WorkspaceLayout({
                 workspace
               </span>
             </span>
-            <strong>{organization.name}</strong>
+            <strong>
+              <span className="hidden sm:inline">{organization.name}</span>
+              <span className="sm:hidden">Account</span>
+            </strong>
             <ChevronDown size={16} aria-hidden />
           </button>
           <div

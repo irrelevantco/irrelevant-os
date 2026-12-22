@@ -24,25 +24,31 @@ test("Overview links stay accessible with keys and reduced motion", async ({
   await expect(page).toHaveURL(/\/dashboard$/);
   if (info.project.name === "mobile")
     await page.setViewportSize({ width: 390, height: 844 });
-  const overview = page.getByRole("navigation", {
+  const overview = page.getByRole("group", {
     name: "Workspace highlights",
   });
   await expect(
     page.getByRole("region", { name: "Pipeline metrics" }),
   ).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const links = overview.getByRole("link");
+  const links = overview.getByRole("button");
   await links.first().focus();
   await page.keyboard.press("Tab");
   await expect(links.nth(1)).toBeFocused();
+  const action = page.locator(".ir-metric a");
+  const y = (await action.boundingBox())!.y;
+  await overview.getByRole("button", { name: "Content" }).click();
   await expect(
-    overview.getByRole("link", { name: "Open Studio" }),
+    page.getByRole("link", { name: "Open Studio", exact: true }).first(),
   ).toHaveAttribute("href", "/dashboard/studio");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await overview.getByRole("link", { name: "Open Playbook" }).click();
+  await overview.getByRole("button", { name: "Drafts" }).click();
+  await expect(action).toHaveText("Open Playbook");
+  expect((await action.boundingBox())!.y).toBeCloseTo(y, 0);
+  await action.click();
   await expect(page).toHaveURL(/dashboard\/playbook$/);
 });

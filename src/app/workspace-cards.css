@@ -1,0 +1,727 @@
+/* Keep the canvas sharp at the edges and soften the same artwork behind copy. */
+.workspace-shell.surface-canvas {
+  isolation: isolate;
+  --muted-foreground: #bdc5b9;
+  --border: #384035;
+  --tone: var(--primary);
+}
+.workspace-shell.surface-canvas::before,
+.workspace-shell.surface-canvas::after {
+  content: "";
+  position: fixed;
+  inset: -8vmax;
+  pointer-events: none;
+  z-index: -1;
+  background: url("/art/liquid.webp") right bottom/cover no-repeat;
+  opacity: 0.28;
+}
+.workspace-shell.surface-canvas::after {
+  background-image: url("/art/liquid-edge.webp");
+  background-position: left center;
+  opacity: 0.16;
+  mask-image: linear-gradient(105deg, black, transparent 70%);
+}
+@keyframes ir-liquid {
+  from {
+    transform: scale(1.02) translate(2%, 1%);
+  }
+  to {
+    transform: scale(1.09) translate(-2%, -1%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-shell.surface-canvas::before {
+    animation: ir-liquid 34s ease-in-out infinite alternate;
+  }
+  .workspace-shell.surface-canvas::after {
+    animation: ir-liquid 46s ease-in-out infinite alternate-reverse;
+  }
+  .ir-slide:not([hidden]),
+  .ir-metric,
+  .ir-morning > div:not([hidden]) > article {
+    animation: ir-fade 180ms ease-out;
+  }
+}
+.workspace-shell
+  main
+  :is(
+    [data-slot="card"],
+    .ir-stage-frame,
+    .surface-glass,
+    .pb-panel,
+    .workspace-disclosure,
+    .ir-sequence[data-questions="true"]
+  ) {
+  background: linear-gradient(120deg, #171d16d9, #101310eb 65%, #1d2519ce);
+  backdrop-filter: blur(20px);
+  border: 1px solid #ffffff29;
+  border-radius: 26px;
+  box-shadow:
+    inset 0 1px #ffffff0d,
+    0 10px 36px #0002;
+  min-width: 0;
+}
+.workspace-shell
+  main
+  :is(
+    button,
+    [data-slot="button"],
+    summary,
+    .rounded-full:not(span):not(div),
+    label:has(input[type="checkbox"])
+  ) {
+  min-height: 44px;
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: normal;
+  line-height: 1.3;
+}
+.workspace-shell main :is(button:disabled, [aria-disabled="true"]) {
+  opacity: 1;
+  color: #bdc5b9;
+  background: #262e24;
+  border-color: #51594c;
+  cursor: not-allowed;
+}
+.workspace-shell main :is(.text-xs, .text-\[11px\], .text-\[10px\]) {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.workspace-shell
+  main
+  :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  font-size: 16px;
+  scroll-margin-block: 8rem;
+}
+.workspace-shell main .text-muted-foreground {
+  color: var(--muted-foreground);
+}
+.workspace-shell .workspace-sidebar .nav-inner .workspace-nav-link {
+  min-height: 44px;
+  font-size: 14px;
+  align-items: center;
+}
+.workspace-shell .workspace-sidebar .nav-inner .nav-caption {
+  white-space: normal;
+  overflow-wrap: normal;
+  line-height: 1.3;
+  transition: none;
+}
+.workspace-shell .workspace-sidebar .nav-inner nav p {
+  visibility: visible;
+  min-height: 24px;
+}
+.workspace-shell .workspace-sidebar .nav-inner nav {
+  overflow-anchor: none;
+}
+.workspace-shell .shell-tools :is(.shell-status, .workspace-identity) {
+  min-height: 44px;
+  font-size: 14px;
+}
+.workspace-shell details::details-content {
+  transition: opacity 0.18s;
+}
+.workspace-shell
+  :is(
+    .ir-stage-window,
+    [role="tabpanel"],
+    [role="alert"],
+    .pb-card-enter,
+    .shell-popover:popover-open
+  ) {
+  animation-name: ir-fade;
+}
+.ir-command .recap-panel {
+  background:
+    linear-gradient(#080d0888, #10161094),
+    url("/art/liquid.webp") center/cover;
+  padding: 72px 12px 38px;
+  min-height: clamp(370px, 51svh, 530px);
+}
+.ir-command .recap-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  backdrop-filter: blur(8px);
+  background: radial-gradient(ellipse, #101510e0, transparent 76%);
+}
+.ir-command .ir-metric {
+  display: grid;
+  place-items: center;
+  grid-template-rows: clamp(52px, 6cqw, 74px) clamp(118px, 17svh, 166px) 74px;
+  max-width: 100%;
+}
+.workspace-shell .ir-command .recap-panel h2 {
+  font-size: clamp(36px, 6cqw, 60px);
+  color: white;
+  overflow-wrap: normal;
+}
+.ir-command .recap-panel strong {
+  letter-spacing: -0.04em;
+  -webkit-text-stroke: 0;
+  font-weight: 850;
+  font-size: clamp(62px, min(21cqw, 15svh), 136px);
+  margin: 0;
+}
+.ir-command .recap-panel strong.long-number {
+  font-size: clamp(40px, 12cqw, 88px);
+}
+.ir-command .recap-panel a {
+  margin: 0;
+  min-width: 206px;
+  min-height: 54px;
+}
+.ir-command .recap-panel p {
+  margin: 0;
+  color: #eff5e9;
+}
+.workspace-shell .recap-tabs {
+  position: relative;
+  mask-image: none;
+  padding: 5px;
+  max-width: 100%;
+  align-items: center;
+}
+.workspace-shell .recap-tabs button {
+  white-space: nowrap;
+  font-size: 15px;
+}
+.workspace-shell .recap-tabs [aria-pressed="true"],
+.ir-week [aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--background);
+}
+.ir-arrows {
+  display: flex;
+  gap: 6px;
+}
+.ir-arrows button,
+.ir-calendar-tools > button,
+.ir-date button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #77806c;
+  border-radius: 999px;
+  color: var(--primary);
+  background: #101410;
+}
+.ir-sequence,
+.ir-morning,
+.ir-calendar {
+  min-width: 0;
+  grid-column: 1/-1;
+  scroll-margin-top: 80px;
+  touch-action: pan-y pinch-zoom;
+}
+.ir-sequence-head {
+  padding: 8px 0 12px;
+  position: relative;
+}
+.ir-sequence[data-questions="true"] {
+  padding: clamp(10px, 2vw, 24px);
+}
+.ir-sequence[data-questions="true"] > .ir-sequence-head {
+  position: sticky;
+  top: 68px;
+  z-index: 3;
+  background: #121712fa;
+  border-radius: 24px;
+}
+.ir-slide {
+  min-width: 0;
+}
+.ir-sequence[data-questions="true"] > .ir-slide {
+  padding: clamp(14px, 2vw, 24px);
+  background: #0e120ec7;
+  border-radius: 20px;
+  border: 1px solid #3a4536;
+  min-height: 185px;
+}
+.ir-slide-title {
+  font-size: clamp(21px, 3vw, 28px);
+  font-weight: 650;
+  line-height: 1.2;
+}
+.ir-slide > div > label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+.ir-dots {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  margin-top: 10px;
+}
+.ir-dots i {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: #61705d;
+}
+.ir-dots [data-current="true"] {
+  background: var(--primary);
+}
+.ir-bumper {
+  grid-template-columns: minmax(68px, 1fr) minmax(0, 2.25fr) minmax(68px, 1fr);
+  max-width: 650px;
+  width: 100%;
+  gap: 6px;
+}
+.workspace-shell .ir-bumper button {
+  padding-inline: 4px;
+  white-space: nowrap;
+  min-height: 48px;
+}
+.ir-choice {
+  display: grid;
+  position: relative;
+  place-items: center;
+  text-align: center;
+  border-radius: 26px;
+  background: #111610;
+  border: 1px solid #637358;
+  color: var(--primary);
+  min-height: 48px;
+  padding: 6px;
+  font-size: clamp(14px, 1.2vw, 17px);
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.ir-choice select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.ir-choice:focus-within {
+  outline: 2px solid var(--primary);
+}
+.ir-deck-tools,
+.ir-calendar-tools,
+.ir-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ir-deck-tools > .ir-bumper {
+  margin: 0;
+}
+.ir-morning {
+  max-width: 860px;
+  margin: auto;
+  container-type: inline-size;
+}
+.ir-card-name {
+  height: 2.5em;
+  line-height: 1.2;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+.ir-morning .pb-progress {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.ir-morning .pb-actions {
+  position: sticky;
+  bottom: 8px;
+  background: #101410f7;
+  padding: 8px;
+  border-radius: 24px;
+  z-index: 2;
+}
+.ir-morning .pb-actions button {
+  min-height: 52px;
+  border-radius: 32px;
+}
+.ir-morning .pb-actions button[hidden] {
+  display: none;
+}
+.ir-morning .pb-website span {
+  display: none;
+}
+.ir-status {
+  margin: 6px 0 10px;
+}
+.ir-status > summary {
+  cursor: pointer;
+  width: fit-content;
+  border: 1px solid #505d47;
+  border-radius: 32px;
+  padding: 11px 18px;
+  font-weight: 600;
+  background: #141914;
+  color: var(--primary);
+  font-size: 15px;
+}
+.workspace-shell .ir-status .sending-setup a {
+  min-height: 44px;
+}
+.walkthrough .workspace-brief[data-mode="playbook"] {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+}
+.walkthrough .brief-summary {
+  font-size: 14px;
+}
+.walkthrough .playbook {
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+.walkthrough-heading h1 {
+  font-size: clamp(28px, 3vw, 38px);
+}
+.ir-calendar-tools .recap-tabs {
+  margin: 0;
+}
+.ir-calendar-tools button {
+  padding: 0 14px;
+}
+.ir-date h2 {
+  font-weight: 650;
+  text-align: center;
+  font-size: clamp(17px, 2vw, 23px);
+}
+.ir-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0d120d;
+}
+.ir-week button {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  font-size: 14px;
+  place-items: center;
+  border-radius: 16px;
+}
+.ir-week b {
+  font-size: 20px;
+}
+.ir-week small {
+  font-size: 14px;
+}
+@container (width < 540px) {
+  .ir-deck-tools {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .ir-deck-tools .ir-arrows {
+    justify-self: end;
+    grid-row: 1;
+  }
+}
+@media (max-width: 767px) {
+  .workspace-shell main :is([data-slot="card"], .pb-panel) {
+    padding: 14px;
+  }
+  .workspace-shell .shell-tools .workspace-identity strong {
+    font-size: 14px;
+  }
+  .workspace-shell main .ir-bumper button {
+    font-size: 14px;
+    gap: 0;
+  }
+  .ir-bumper button svg {
+    width: 15px;
+  }
+  .ir-sequence[data-questions="true"] > .ir-sequence-head {
+    top: 56px;
+  }
+  .ir-calendar-tools button {
+    padding: 0 11px;
+  }
+  .ir-command .recap-tabs {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 28px;
+  }
+  .ir-command .recap-tabs button {
+    width: calc(33.33% - 3px);
+    padding: 0 2px;
+    font-size: 14px;
+  }
+  .workspace-shell .ir-morning .pb-actions {
+    bottom: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html
+    body
+    .workspace-shell
+    :is(
+      .ir-stage-window,
+      [role="tabpanel"],
+      [role="alert"],
+      .pb-card-enter,
+      .ir-slide,
+      .ir-metric,
+      .ir-agent-popover,
+      .shell-popover
+    ) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .workspace-shell.surface-canvas::before,
+  .workspace-shell.surface-canvas::after {
+    display: none;
+  }
+  .workspace-shell
+    main
+    :is(
+      [data-slot="card"],
+      .surface-glass,
+      .pb-panel,
+      .ir-stage-frame,
+      .recap-panel
+    ) {
+    background: var(--card);
+  }
+}
+.walkthrough:has(.ir-morning) > .walkthrough-heading {
+  display: inline-block;
+  vertical-align: middle;
+}
+.walkthrough:has(.ir-morning) > .ir-status {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 12px;
+}
+.walkthrough .workspace-brief[data-mode="playbook"] {
+  margin: 8px 0 12px;
+}
+.walkthrough .playbook .ir-morning .pb-panel {
+  margin: 0;
+}
+.playbook .ir-morning .ir-slide-title {
+  margin: 0;
+  font-size: 20px;
+}
+.playbook .ir-morning .ir-slide p {
+  overflow-wrap: anywhere;
+}
+.workspace-shell main .playbook button {
+  min-height: 48px;
+  font-size: 16px;
+}
+.ir-morning .pb-actions {
+  margin-top: 10px;
+}
+.workspace-shell .ir-status > summary {
+  display: list-item;
+}
+@media (max-width: 767px) {
+  .workspace-shell .walkthrough:has(.ir-morning) > .ir-status {
+    display: block;
+    margin: 6px 0;
+  }
+  .walkthrough:has(.ir-morning) .walkthrough-heading h1 {
+    font-size: 23px;
+    line-height: 48px;
+  }
+  .walkthrough:has(.ir-morning) > .ir-status > summary {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .ir-morning .ir-bumper button svg {
+    display: none;
+  }
+  .workspace-shell .workspace-links > * {
+    padding-inline: 12px;
+  }
+  .ir-leads {
+    display: block;
+    min-width: 0;
+  }
+  .ir-leads thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
+  }
+  .ir-leads tbody {
+    display: grid;
+    gap: 10px;
+  }
+  .ir-leads .lead-rows tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    border: 1px solid #40493b;
+    border-radius: 18px;
+    background: #0e140ecc;
+  }
+  .ir-leads .lead-rows td:first-child {
+    grid-column: 1/-1;
+    height: auto;
+    padding-block: 12px;
+  }
+  .ir-leads .lead-rows td:last-child {
+    text-align: right;
+  }
+  .ir-leads .lead-rows td:nth-child(3)::before {
+    content: "Estimate ";
+    font-size: 14px;
+    color: var(--muted-foreground);
+  }
+  .workspace-shell .ir-leads .lead-rows td a {
+    min-height: 44px;
+  }
+  .ir-leads .lead-rows td:last-child a {
+    min-width: 44px;
+    justify-content: center;
+    align-items: center;
+  }
+}
+.workspace-shell main .ir-slide [data-slot="button"] {
+  min-height: 50px;
+  border-radius: 99px;
+  padding-inline: 20px;
+  height: auto;
+}
+.workspace-shell .playbook .ir-bumper button {
+  font-size: 16px;
+}
+.ir-slide :is(input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+.ir-slide :is(.grid, .flex) > * {
+  min-width: 0;
+}
+.ir-slide .ir-slide-title {
+  overflow-wrap: normal;
+}
+.ir-deck-tools .ir-bumper,
+.ir-sequence-head .ir-bumper {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 540px) {
+  .ir-morning .ir-deck-tools {
+    display: flex;
+    gap: 4px;
+  }
+  .ir-morning .ir-deck-tools .ir-arrows {
+    gap: 3px;
+  }
+  .ir-morning .ir-deck-tools .ir-bumper {
+    grid-template-columns: 56px minmax(0, 1fr) 56px;
+    gap: 4px;
+  }
+  .ir-morning .ir-deck-tools .ir-choice {
+    font-size: 14px;
+    padding: 3px;
+  }
+  .workspace-shell main .ir-morning .ir-deck-tools button {
+    font-size: 15px;
+  }
+  .workspace-shell main .ir-sequence .ir-bumper {
+    grid-template-columns: 60px minmax(0, 1fr) 60px;
+    gap: 3px;
+  }
+  .ir-sequence .ir-bumper button svg {
+    display: none;
+  }
+  .workspace-shell main .ir-morning .ir-deck-tools .ir-arrows button {
+    min-width: 44px;
+  }
+}
+@media (max-width: 540px) {
+  .workspace-shell .walkthrough:has(.ir-morning) > .ir-status:not([open]) {
+    position: static;
+    margin: 0 0 0 8px;
+    display: inline-block;
+  }
+  .workspace-shell .walkthrough:has(.ir-morning) > .ir-status > summary {
+    white-space: nowrap;
+    min-height: 44px;
+    display: list-item;
+    line-height: 20px;
+  }
+  .workspace-shell .shell-tools .workspace-identity strong {
+    white-space: normal;
+    text-overflow: clip;
+    max-width: none;
+  }
+  .workspace-shell .shell-tools .workspace-identity {
+    min-width: 76px;
+    gap: 0;
+  }
+  .workspace-shell .shell-tools {
+    padding-inline: 4px;
+    gap: 2px;
+  }
+  .workspace-shell .shell-tools .shell-status {
+    min-width: 44px;
+    padding-inline: 0;
+  }
+  .workspace-shell .shell-tools .workspace-identity svg {
+    width: 12px;
+  }
+}
+
+.ir-command[data-custom="true"] .recap-tabs {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.workspace-shell .ir-command[data-custom="true"] .recap-tabs button {
+  width: auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  padding-inline: 12px;
+}
+.workspace-shell .ir-command[data-custom="true"] .ir-metric {
+  grid-template-rows: minmax(94px, auto) minmax(78px, auto) minmax(70px, auto);
+}
+.workspace-shell .ir-command[data-custom="true"] h2 {
+  font-size: clamp(24px, 6cqw, 40px);
+  overflow-wrap: anywhere;
+}
+.ir-command[data-custom="true"] .ir-metric a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ir-morning .step-transition article > p:first-child {
+  min-height: 3em;
+}
+.ir-morning .step-transition article > a {
+  min-width: min(100%, 230px);
+}
+.workspace-shell .ir-stage-frame .ir-choice {
+  min-height: 68px;
+}
+.workspace-shell #customize .ir-choice {
+  min-height: 54px;
+}
+.workspace-shell #customize h2 {
+  min-height: 2.5em;
+}
+.workspace-shell .ir-sequence .ir-slide-title {
+  min-height: 1.4em;
+}
+.ir-week button:focus-visible {
+  outline-offset: -3px;
+}
+.workspace-shell .workspace-sidebar .nav-inner nav summary {
+  min-height: 44px;
+}

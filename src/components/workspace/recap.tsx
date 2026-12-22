@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useId } from "react";
+import { CommandCards } from "./command-cards";
 import { Bumper } from "../interaction/bumper";
 import Link from "next/link";
 
@@ -18,12 +19,16 @@ export type Chapter = {
 };
 export function Recap({
   chapters,
+  featured = false,
+  navigationLabel,
   mode = "overview",
   active,
   onSelect,
   disableNext,
   disabled = false,
 }: {
+  featured?: boolean;
+  navigationLabel?: string;
   active?: number;
   onSelect?: (index: number) => void;
   disableNext?: boolean;
@@ -71,7 +76,14 @@ export function Recap({
     const tab = tabs.current?.querySelectorAll("button")[next];
     if (focus) tab?.focus({ preventScroll: true });
   }
-  const value = current.count?.toLocaleString("en-US");
+  if (mode === "overview" && !onSelect && featured)
+    return (
+      <>
+        <CommandCards chapters={chapters} index={index} choose={choose} />
+        <WorkflowRail />
+      </>
+    );
+
   return (
     <>
       <section
@@ -92,14 +104,6 @@ export function Recap({
           }
         }}
       >
-        {mode === "playbook" && (
-          <div className="brief-summary">
-            <p>
-              <strong>{value}</strong> {current.detail}
-            </p>
-            <Link href={current.href}>{current.action}</Link>
-          </div>
-        )}
         {mode === "overview" && onSelect ? (
           <Bumper
             disableNext={disableNext}
@@ -110,7 +114,10 @@ export function Recap({
             onChange={choose}
           />
         ) : mode === "overview" ? (
-          <nav aria-label={label} className="workspace-links">
+          <nav
+            aria-label={navigationLabel ?? label}
+            className="workspace-links"
+          >
             {chapters.map((c) => (
               <Link
                 key={c.label}
@@ -151,12 +158,16 @@ export function Recap({
                   key={c.label}
                   id={mode === "playbook" ? "pb-tab-" + c.key : id + i}
                   role="tab"
+                  aria-label={c.label}
                   aria-controls={mode === "playbook" ? "pb-panel-" + c.key : id}
                   aria-selected={index === i}
                   tabIndex={index === i ? 0 : -1}
                   onClick={() => choose(i)}
                 >
                   {c.label}
+                  {mode === "playbook" &&
+                    c.key === "calls" &&
+                    c.count != null && <span className="ml-2">{c.count}</span>}
                 </button>
               ))}
             </div>
@@ -176,9 +187,10 @@ export function Recap({
           </>
         )}
       </section>
-      {(query.has("flow") || !(mode === "overview" && onSelect)) && (
-        <WorkflowRail />
-      )}
+      {!navigationLabel &&
+        (query.has("flow") || !(mode === "overview" && onSelect)) && (
+          <WorkflowRail />
+        )}
     </>
   );
 }

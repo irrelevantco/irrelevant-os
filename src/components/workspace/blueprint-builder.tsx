@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useActionState, useState, useEffect } from "react";
+import { Progress } from "../interaction/sequence";
 import { Bumper } from "../interaction/bumper";
 
 import {
@@ -163,10 +164,16 @@ export function BlueprintBuilder({
     "Ready to build?",
   ];
   const blocked = reading || pending;
+  const positions = useRef<number[]>([]);
   const go = (n: number) => {
     if (blocked || n < 0 || n > 5 || manual) return;
     const root = document.getElementById("customize");
-    if (root && root.getBoundingClientRect().top < 76)
+    positions.current[step] = window.scrollY;
+    if (positions.current[n] !== undefined)
+      requestAnimationFrame(() =>
+        window.scrollTo({ top: positions.current[n], behavior: "instant" }),
+      );
+    else if (root && root.getBoundingClientRect().top < 76)
       window.scrollBy({
         top: root.getBoundingClientRect().top - 80,
         behavior: "instant",
@@ -194,6 +201,10 @@ export function BlueprintBuilder({
         <input type="hidden" name="revision" value={revision} />
         {!manual && (
           <div className="sticky top-20 z-10 rounded-3xl bg-background py-1">
+            <p className="text-center font-semibold">
+              Question {step + 1} of {steps.length}
+            </p>
+            <Progress index={step} total={steps.length} />
             <Bumper
               label="Setup step"
               options={steps}
@@ -202,6 +213,11 @@ export function BlueprintBuilder({
               disabled={blocked}
               disableNext={!draft.goals.length && step === 1}
             />
+            {step === 1 && !draft.goals.length && (
+              <p className="text-center text-sm text-primary">
+                Choose at least one item to continue.
+              </p>
+            )}
           </div>
         )}
         <div
@@ -230,9 +246,7 @@ export function BlueprintBuilder({
           <StepTransition step={step} tab>
             <section className="space-y-4">
               <p className="eyebrow text-primary" aria-live="polite">
-                {manual
-                  ? "Customize"
-                  : `Step ${step + 1} of 6 · ${steps[step]}`}
+                {manual ? "Customize" : `${steps[step]}`}
               </p>
               <h2 className="text-2xl font-semibold tracking-tight">
                 {manual ? "Your workspace" : labels[step]}

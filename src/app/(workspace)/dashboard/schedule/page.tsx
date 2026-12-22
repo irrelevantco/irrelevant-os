@@ -1,3 +1,4 @@
+import { Calendar } from "@/components/workspace/calendar";
 import { workspaceBlueprint } from "@/lib/workspace/data";
 import { ShiftForm } from "@/components/studio/company-forms";
 import { z } from "zod";
@@ -22,6 +23,14 @@ export default async function Schedule({
 }: {
   searchParams: Promise<{ prospect?: string; view?: string }>;
 }) {
+  const eastern = (date: Date) =>
+    date.toLocaleDateString("sv-SE", { timeZone: "America/New_York" });
+  const format = (value: string) =>
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(value));
   const query = await searchParams;
   const { db, organization, role } = await requireContext();
   const { blueprint } = await workspaceBlueprint();
@@ -31,13 +40,21 @@ export default async function Schedule({
     !query.prospect &&
     query.view !== "calls"
   ) {
-    const result = await db
-      .from("company_employees")
-      .select("*")
-      .eq("organization_id", organization.id)
-      .eq("status", "active")
-      .order("name")
-      .limit(200);
+    const [result, shifts] = await Promise.all([
+      db
+        .from("company_employees")
+        .select("*")
+        .eq("organization_id", organization.id)
+        .eq("status", "active")
+        .order("name")
+        .limit(200),
+      db
+        .from("company_shifts")
+        .select("id,starts_at,ends_at,employee_id,status")
+        .eq("organization_id", organization.id)
+        .order("starts_at", { ascending: false })
+        .limit(100),
+    ]);
     if (result.error) throw Error("Could not load team members.");
     return (
       <>
@@ -54,21 +71,50 @@ export default async function Schedule({
             </Link>
           }
         />
-        <Card className="mx-auto max-w-3xl space-y-5 p-6">
-          {result.data.length ? (
-            <ShiftForm employees={result.data} />
-          ) : (
-            <Link className="workflow-bubble" href="/dashboard/company#people">
-              Add your first employee ↗
+        <div className="grid gap-5 xl:grid-cols-2 items-start">
+          <Card className="min-w-0 p-5">
+            {shifts.error ? (
+              <p role="alert">Could not load shifts.</p>
+            ) : (
+              <Calendar
+                kind="shifts"
+                today={eastern(new Date())}
+                dates={shifts.data.map((t) => eastern(new Date(t.starts_at)))}
+              >
+                {shifts.data.map((t) => (
+                  <Card key={t.id} className="p-4">
+                    <h3>
+                      {result.data.find((e) => e.id === t.employee_id)?.name ??
+                        "Team shift"}
+                    </h3>
+                    <p>
+                      {format(t.starts_at)} – {format(t.ends_at)} ET
+                    </p>
+                    <p>{t.status}</p>
+                  </Card>
+                ))}
+              </Calendar>
+            )}
+          </Card>
+          <Card className="min-w-0 space-y-5 p-6">
+            {result.data.length ? (
+              <ShiftForm employees={result.data} />
+            ) : (
+              <Link
+                className="workflow-bubble"
+                href="/dashboard/company#people"
+              >
+                Add your first employee ↗
+              </Link>
+            )}
+            <Link
+              className="min-h-12 inline-flex items-center underline"
+              href="/dashboard/company#shift-list"
+            >
+              Review scheduled shifts
             </Link>
-          )}
-          <Link
-            className="min-h-12 inline-flex items-center underline"
-            href="/dashboard/company#shift-list"
-          >
-            Review scheduled shifts
-          </Link>
-        </Card>
+          </Card>
+        </div>
       </>
     );
   }
@@ -120,34 +166,80 @@ export default async function Schedule({
       "https://www.googleapis.com/auth/calendar.events.owned",
     ),
   );
-  const format = (value: string) =>
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/New_York",
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(new Date(value));
   return (
     <>
       <PageHeading
-        chapters={[
-          {
-            label: "Meetings",
-            detail: "Record a conversation or visit",
-            action: "Open schedule",
-            href: "#page-tools",
-          },
-          {
-            label: "Pipeline",
-            detail: "Check lead progress",
-            action: "Open Pipeline",
-            href: "/dashboard/pipeline",
-          },
-        ]}
+        action={
+          <Link href="/dashboard/pipeline" className="workflow-bubble">
+            Open Pipeline
+          </Link>
+        }
         eyebrow="Sales / Agreed next steps"
-        title="Make time for the right conversation."
-        description="Monday–Friday, 7 a.m.–3 p.m. Eastern. Record an actual agreement before scheduling. Values are manual estimates, counted once per open lead."
+        title="Schedule"
+        description="Book agreed times only · Mon–Fri, 7 am–3 pm Eastern."
       />
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-start">
+        <Card className="min-w-0 p-3 sm:p-6">
+          <Calendar
+            today={eastern(new Date())}
+            dates={data.meetings.map((m) => eastern(new Date(m.starts_at)))}
+          >
+            {data.meetings.map((m) => (
+              <Card key={m.id} className="min-w-0 p-6">
+                <h2 className="text-lg">
+                  {m.business_name} / {m.kind}
+                </h2>
+                <p className="mt-3 text-sm">
+                  {format(m.starts_at)} — {format(m.ends_at)} ET
+                </p>
+                <p className="mt-2 text-xs text-primary">{m.status}</p>
+                <p className="mt-4 whitespace-pre-wrap text-xs leading-6">
+                  Agreement: {m.agreement_note}
+                </p>
+                {m.calendar_url && (
+                  <a
+                    className="mt-4 block text-sm text-primary underline"
+                    href={m.calendar_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open Google event
+                  </a>
+                )}
+                {role === "owner" && m.status !== "cancelled" && (
+                  <>
+                    <CalendarForm
+                      id={m.id}
+                      email={m.public_email}
+                      connected={connected}
+                    />
+                    {["scheduled", "unknown"].includes(m.status) && (
+                      <CancelGoogleMeetingForm
+                        id={m.id}
+                        connected={connected}
+                      />
+                    )}
+                    {!["syncing", "scheduled", "unknown"].includes(
+                      m.status,
+                    ) && <CancelMeetingForm id={m.id} />}
+                  </>
+                )}
+              </Card>
+            ))}
+          </Calendar>{" "}
+          <div className="space-y-5">
+            <p className="text-xs text-muted-foreground">
+              Estimates count once per open lead. Local records do not create a
+              Google event until you explicitly approve it.{" "}
+              <Link
+                href="/dashboard/connections"
+                className="text-primary underline"
+              >
+                Google connection
+              </Link>
+            </p>
+          </div>
+        </Card>{" "}
         {role === "owner" && (
           <Card className="min-w-0 p-6">
             <h2 className="mb-5 text-lg">Record an agreed call or meeting</h2>
@@ -162,60 +254,6 @@ export default async function Schedule({
             />
           </Card>
         )}
-        <div className="space-y-5">
-          <p className="text-xs text-muted-foreground">
-            Latest 100 appointments. Local records do not create a Google event
-            until you explicitly approve it.{" "}
-            <Link
-              href="/dashboard/connections"
-              className="text-primary underline"
-            >
-              Google connection
-            </Link>
-          </p>
-          {!data.meetings.length && (
-            <Card className="p-6">No agreed appointments recorded yet.</Card>
-          )}
-          {data.meetings.map((m) => (
-            <Card key={m.id} className="min-w-0 p-6">
-              <h2 className="text-lg">
-                {m.business_name} / {m.kind}
-              </h2>
-              <p className="mt-3 text-sm">
-                {format(m.starts_at)} — {format(m.ends_at)} ET
-              </p>
-              <p className="mt-2 text-xs text-primary">{m.status}</p>
-              <p className="mt-4 whitespace-pre-wrap text-xs leading-6">
-                Agreement: {m.agreement_note}
-              </p>
-              {m.calendar_url && (
-                <a
-                  className="mt-4 block text-sm text-primary underline"
-                  href={m.calendar_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open Google event
-                </a>
-              )}
-              {role === "owner" && m.status !== "cancelled" && (
-                <>
-                  <CalendarForm
-                    id={m.id}
-                    email={m.public_email}
-                    connected={connected}
-                  />
-                  {["scheduled", "unknown"].includes(m.status) && (
-                    <CancelGoogleMeetingForm id={m.id} connected={connected} />
-                  )}
-                  {!["syncing", "scheduled", "unknown"].includes(m.status) && (
-                    <CancelMeetingForm id={m.id} />
-                  )}
-                </>
-              )}
-            </Card>
-          ))}
-        </div>
       </div>
     </>
   );

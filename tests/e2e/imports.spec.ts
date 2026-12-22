@@ -1,3 +1,4 @@
+import { question } from "./card-steps";
 import { navigateWorkspace } from "./navigation";
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
@@ -129,13 +130,19 @@ test("CSV preview, mapping, import, research approval and draft preparation", as
     page.getByText("Draft status enforced", { exact: true }),
   ).toBeVisible();
   await page
+    .getByRole("combobox", { name: "Outreach steps" })
+    .selectOption("1");
+  await question(page, 2, "Question");
+  await page
     .getByLabel("Personalized email draft", { exact: true })
     .fill(`Synthetic draft for ${name}. Never sent.`);
+  await question(page, 3, "Question");
   await page
     .getByLabel("Call opening script", { exact: true })
     .fill(
       "Synthetic call preparation for this test business. No call was placed or scheduled.",
     );
+  await question(page, 4, "Question");
   await page.getByLabel("Follow-up date", { exact: true }).fill("2026-12-01");
   await page.getByRole("button", { name: "Save draft preparation" }).click();
   await expect(
@@ -238,10 +245,8 @@ test("CSV preview, mapping, import, research approval and draft preparation", as
     page.getByLabel("Personalized email draft", { exact: true }),
   ).toHaveValue(/123 Synthetic Test Street/);
   await page
-    .locator("details")
-    .filter({ has: page.locator("#email-send-blockers") })
-    .locator(":scope > summary")
-    .click();
+    .getByRole("combobox", { name: "Outreach steps" })
+    .selectOption("2");
   const blockers = page.locator("#email-send-blockers");
   await expect(
     blockers.getByRole("heading", { name: "Why email approval is locked" }),
@@ -256,6 +261,7 @@ test("CSV preview, mapping, import, research approval and draft preparation", as
   await expect(
     blockers.getByRole("link", { name: "Connect Google", exact: true }),
   ).toHaveAttribute("href", "/dashboard/connections");
+  await question(page, 2, "Question");
   const approval = page.getByRole("checkbox", {
     name: /I reviewed the recipient, subject and full message/,
   });

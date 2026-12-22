@@ -1,3 +1,4 @@
+import { Recap } from "@/components/workspace/recap";
 import { WindowsUpdates } from "@/components/windows-updates";
 import { Sessions } from "@/components/models/sessions";
 import { workspaceExperience, creatorProfile } from "@/lib/creator/data";
@@ -29,32 +30,27 @@ export default async function Settings() {
         description="Choose what to change. Your workspace, sign-in, PC and connected services each have a clear place."
       />
       <div className="grid max-w-5xl gap-3">
-        <WindowsUpdates />
-        <Sessions />
-        <details className="workspace-disclosure">
-          <summary>
-            PC & models{" "}
-            <span className="settings-summary-hint">
-              Desktop connection, Studio and Agent
-            </span>
-          </summary>
-          <div className="disclosure-body" id="settings-pc">
-            {role === "owner" ? (
-              <PCSetupGuide />
-            ) : (
-              <p>
-                Ask the workspace owner to configure the PC connection and
-                production runtime.
-              </p>
-            )}
-            <Link
-              href="/dashboard/agents?panel=settings&flow=setup"
-              className="mt-4 inline-flex min-h-11 items-center text-sm text-primary underline"
-            >
-              Open iR Agent settings and memory
-            </Link>
-          </div>
-        </details>
+        <Link
+          href="/dashboard/workspace#customize"
+          className="surface-glass rounded-3xl p-5 text-primary font-semibold"
+        >
+          Workspace setup and recovery →
+        </Link>
+        <Recap
+          navigationLabel="Settings categories"
+          chapters={[
+            ["Workspace identity", "settings-workspace"],
+            ["Account & access", "settings-account"],
+            ["Add a workspace", "another-workspace"],
+            ["PC & models", "settings-pc"],
+            ["Phone access", "settings-phone"],
+          ].map(([label, id]) => ({
+            label,
+            detail: label,
+            href: "#" + id,
+            action: "Open settings",
+          }))}
+        />
         <details className="workspace-disclosure">
           <summary>
             Workspace identity{" "}
@@ -145,6 +141,32 @@ export default async function Settings() {
                 Plan a client website login
               </Link>
             </div>
+          </div>
+        </details>
+        <WindowsUpdates />
+        <Sessions />
+        <details className="workspace-disclosure">
+          <summary>
+            PC & models{" "}
+            <span className="settings-summary-hint">
+              Desktop connection, Studio and Agent
+            </span>
+          </summary>
+          <div className="disclosure-body" id="settings-pc">
+            {role === "owner" ? (
+              <PCSetupGuide />
+            ) : (
+              <p>
+                Ask the workspace owner to configure the PC connection and
+                production runtime.
+              </p>
+            )}
+            <Link
+              href="/dashboard/agents?panel=settings&flow=setup"
+              className="mt-4 inline-flex min-h-11 items-center text-sm text-primary underline"
+            >
+              Open iR Agent settings and memory
+            </Link>
           </div>
         </details>
         <details className="workspace-disclosure">

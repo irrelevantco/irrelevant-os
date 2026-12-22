@@ -56,6 +56,7 @@ export default async function Dashboard() {
     <>
       <PageHeading eyebrow={`Your workspace / ${day}`} title="Command center" />
       <Recap
+        featured
         chapters={[
           {
             label: "Leads",
@@ -107,6 +108,13 @@ export default async function Dashboard() {
           },
         ]}
       />
+      <LiveMetrics
+        initial={{
+          organization_id: organization.id,
+          crm: summary,
+          sales: salesMetrics,
+        }}
+      />
       {!blueprint && (
         <Card className="mb-6 p-5">
           <Link
@@ -120,13 +128,6 @@ export default async function Dashboard() {
           </p>
         </Card>
       )}
-      <LiveMetrics
-        initial={{
-          organization_id: organization.id,
-          crm: summary,
-          sales: salesMetrics,
-        }}
-      />
       <div className="mb-7 grid gap-5 xl:grid-cols-[1.7fr_1fr]">
         <SpotlightQueue snapshot={spotlight} />
         <Card className="flex flex-col">

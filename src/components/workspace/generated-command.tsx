@@ -1,3 +1,4 @@
+import { Recap } from "./recap";
 import Link from "next/link";
 import { configuredNavigation } from "@/lib/workspace-navigation";
 import { INDUSTRIES, PRESETS, type Blueprint } from "@/lib/workspace/blueprint";
@@ -27,17 +28,32 @@ export function GeneratedCommand({
         Organizing {b.goals.map((g) => focusLabels[g].toLowerCase()).join(", ")}{" "}
         · {b.team_size === "solo" ? "Just you" : b.team_size + " people"}
       </p>
+      {tabs.length > 0 && (
+        <Recap
+          featured
+          chapters={tabs.map((t) => ({
+            label: t.label,
+            title: t.href === "/dashboard/playbook" ? "Morning 25" : t.label,
+            key: t.href,
+            href: t.href,
+            action:
+              t.href === "/dashboard/playbook"
+                ? "Open Morning 25"
+                : "Open " + t.label,
+            detail:
+              t.href === "/dashboard/playbook"
+                ? morning[b.preset]
+                : "Open this tool in your workspace.",
+          }))}
+        />
+      )}
       {tabs.some((t) => t.href === "/dashboard/playbook") && (
-        <div className="space-y-3">
-          <h2 className="text-xl font-semibold">Morning 25</h2>
-          <p>{morning[b.preset]}</p>
-          <Link
-            href="/dashboard/playbook"
-            className="inline-flex min-h-14 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground"
-          >
-            Open Morning 25
-          </Link>
-        </div>
+        <Link
+          className="inline-flex min-h-12 items-center rounded-full border border-primary/40 px-5 text-primary"
+          href="/dashboard/playbook"
+        >
+          Morning 25 · {morning[b.preset]}
+        </Link>
       )}
       <h2 className="font-semibold">Your tabs</h2>
       <div className="flex flex-wrap gap-2">

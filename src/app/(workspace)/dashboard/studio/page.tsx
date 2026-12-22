@@ -54,7 +54,7 @@ export default async function StudioPage() {
       {!local && (
         <PageHeading
           eyebrow="Studio / Powered by iRRELEVANT CUT"
-          title="Make work that moves people."
+          title="Studio"
           description="Edit clips, captions and audio with your PC. Project names sync to this workspace; media stays on the device."
         />
       )}
@@ -66,13 +66,13 @@ export default async function StudioPage() {
       <StudioWalkthrough local={local} />
       {local && (
         <>
-          <h1 className="sr-only">Make work that moves people.</h1>
+          <h1 className="sr-only">Studio</h1>
           <div id="studio-editor">
             <NativeStudio key={organization.id} defaultRatio={ratio} />
           </div>
           <details className="mt-6 rounded-lg border border-border p-4 text-sm">
             <summary className="cursor-pointer">
-              Local runtime and media setup
+              Advanced · Local runtime and media setup
             </summary>
             <p className="mt-3 text-muted-foreground">
               An existing CUT Python runtime is detected on Windows. For a new

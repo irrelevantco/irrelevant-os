@@ -1,3 +1,4 @@
+import { Sequence } from "@/components/interaction/sequence";
 import { cleanLegacyDraft } from "@/lib/acquisition/draft-validation";
 import { randomUUID } from "node:crypto";
 import { SendEmailForm } from "@/components/acquisition/forms";
@@ -190,7 +191,106 @@ export default async function Preparation({
           )}
         </li>
       </ol>
-      <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
+      <Sequence
+        label="Outreach steps"
+        labels={["Evidence", "Write draft", "Delivery"]}
+      >
+        <div className="min-w-0 space-y-4">
+          <Card className="p-5">
+            <h2 className="mb-4 text-base">Public contact information</h2>
+            <dl className="space-y-3 text-sm">
+              {[
+                ["Email", lead.business.email],
+                ["Phone", lead.business.phone],
+                ["Website", lead.business.website],
+                ["Location", lead.business.location],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className="mt-1 break-words">
+                    {value ?? "Not recorded"}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-5 text-xs leading-6 text-muted-foreground">
+              Supplied contact information has not been independently verified.
+              Confirm the correct recipient before future outreach.
+            </p>
+          </Card>
+          <details className="workspace-disclosure">
+            <summary>
+              Three-point review{" "}
+              <span className="mr-auto text-xs font-normal text-muted-foreground">
+                {verifiedDetails.length}/3 verified
+              </span>
+            </summary>
+            <div className="disclosure-body">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base">Three-point review</h2>
+                <Link
+                  href={`/dashboard/research/${id}`}
+                  className="text-xs text-primary underline"
+                >
+                  Edit review
+                </Link>
+              </div>
+              <p className="my-4 text-xs text-muted-foreground">
+                {review.approved_at
+                  ? "Manually approved review version"
+                  : "Awaiting manual approval · version"}{" "}
+                {review.revision}
+              </p>
+              <div className="space-y-5">
+                {PILLARS.map((pillar) => {
+                  const p = points.find((point) => point.pillar === pillar)!;
+                  return (
+                    <section key={p.id} className="border-t border-border pt-4">
+                      <h3 className="text-sm font-medium">{pillar}</h3>
+                      <Badge className="mt-2">
+                        {p.verification_status} · {p.confidence} confidence
+                      </Badge>
+                      <p className="mt-3 whitespace-pre-wrap text-xs leading-6">
+                        {p.observation ||
+                          "No observation recorded. Research required."}
+                      </p>
+                      <p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-muted-foreground">
+                        Recommendation:{" "}
+                        {p.recommendation || "Not yet supported by research."}
+                      </p>
+                      {p.source_url && (
+                        <a
+                          href={p.source_url}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                          className="mt-3 block break-all text-xs text-primary underline"
+                        >
+                          {p.source_url}
+                        </a>
+                      )}
+                      <p className="mt-2 text-[10px] text-muted-foreground">
+                        Last researched:{" "}
+                        {p.last_researched_date ?? "Not researched"}
+                      </p>
+                    </section>
+                  );
+                })}
+              </div>
+              <div className="mt-5 border-t border-border pt-4">
+                <h3 className="text-xs text-muted-foreground">
+                  Suggested service offer
+                </h3>
+                <p className="mt-2 text-sm">
+                  {review.suggested_offer ||
+                    "Research and scope discussion required."}
+                </p>
+                <p className="mt-2 text-[10px] text-muted-foreground">
+                  A suggestion is not a confirmed budget or signed scope.
+                </p>
+              </div>
+            </div>
+          </details>
+        </div>
         <Card id="outreach-draft" className="min-w-0 p-5 sm:p-7">
           <div className="mb-6">
             <Badge>Draft status enforced</Badge>
@@ -202,6 +302,8 @@ export default async function Preparation({
             businessName={lead.business.name}
             verifiedDetails={verifiedDetails}
           />
+        </Card>
+        <Card className="p-5">
           {role === "owner" && (
             <details className="workspace-disclosure mt-6" open>
               <summary>
@@ -215,7 +317,7 @@ export default async function Preparation({
               <div id="delivery-approval" className="disclosure-body space-y-4">
                 <h2 className="text-lg">Send a separately approved email</h2>
                 <p className="text-xs leading-6 text-muted-foreground">
-                  Save your draft above first. This approval uses the saved
+                  Save your draft before approval. This approval uses the saved
                   version shown below. Google sending permission, enabled
                   controls, sender identity, a public recipient and an approved
                   sourced review are required. Up to 25 attempts per day,
@@ -324,103 +426,7 @@ export default async function Preparation({
             </div>
           </details>
         </Card>
-        <div className="min-w-0 space-y-4 xl:sticky xl:top-5 xl:self-start">
-          <Card className="p-5">
-            <h2 className="mb-4 text-base">Public contact information</h2>
-            <dl className="space-y-3 text-sm">
-              {[
-                ["Email", lead.business.email],
-                ["Phone", lead.business.phone],
-                ["Website", lead.business.website],
-                ["Location", lead.business.location],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-xs text-muted-foreground">{label}</dt>
-                  <dd className="mt-1 break-words">
-                    {value ?? "Not recorded"}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-5 text-xs leading-6 text-muted-foreground">
-              Supplied contact information has not been independently verified.
-              Confirm the correct recipient before future outreach.
-            </p>
-          </Card>
-          <details className="workspace-disclosure">
-            <summary>
-              Three-point review{" "}
-              <span className="mr-auto text-xs font-normal text-muted-foreground">
-                {verifiedDetails.length}/3 verified
-              </span>
-            </summary>
-            <div className="disclosure-body">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base">Three-point review</h2>
-                <Link
-                  href={`/dashboard/research/${id}`}
-                  className="text-xs text-primary underline"
-                >
-                  Edit review
-                </Link>
-              </div>
-              <p className="my-4 text-xs text-muted-foreground">
-                {review.approved_at
-                  ? "Manually approved review version"
-                  : "Awaiting manual approval · version"}{" "}
-                {review.revision}
-              </p>
-              <div className="space-y-5">
-                {PILLARS.map((pillar) => {
-                  const p = points.find((point) => point.pillar === pillar)!;
-                  return (
-                    <section key={p.id} className="border-t border-border pt-4">
-                      <h3 className="text-sm font-medium">{pillar}</h3>
-                      <Badge className="mt-2">
-                        {p.verification_status} · {p.confidence} confidence
-                      </Badge>
-                      <p className="mt-3 whitespace-pre-wrap text-xs leading-6">
-                        {p.observation ||
-                          "No observation recorded. Research required."}
-                      </p>
-                      <p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-muted-foreground">
-                        Recommendation:{" "}
-                        {p.recommendation || "Not yet supported by research."}
-                      </p>
-                      {p.source_url && (
-                        <a
-                          href={p.source_url}
-                          rel="noopener noreferrer"
-                          target="_blank"
-                          className="mt-3 block break-all text-xs text-primary underline"
-                        >
-                          {p.source_url}
-                        </a>
-                      )}
-                      <p className="mt-2 text-[10px] text-muted-foreground">
-                        Last researched:{" "}
-                        {p.last_researched_date ?? "Not researched"}
-                      </p>
-                    </section>
-                  );
-                })}
-              </div>
-              <div className="mt-5 border-t border-border pt-4">
-                <h3 className="text-xs text-muted-foreground">
-                  Suggested service offer
-                </h3>
-                <p className="mt-2 text-sm">
-                  {review.suggested_offer ||
-                    "Research and scope discussion required."}
-                </p>
-                <p className="mt-2 text-[10px] text-muted-foreground">
-                  A suggestion is not a confirmed budget or signed scope.
-                </p>
-              </div>
-            </div>
-          </details>
-        </div>
-      </div>
+      </Sequence>
     </>
   );
 }

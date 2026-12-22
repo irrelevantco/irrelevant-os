@@ -1,3 +1,4 @@
+import { question } from "./card-steps";
 import { openAgentComposer } from "./navigation";
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
@@ -52,8 +53,11 @@ async function workspace(page: Page) {
 async function addLead(page: Page, name: string) {
   await page.getByRole("link", { name: "New business", exact: true }).click();
   await page.getByLabel("Business name", { exact: true }).fill(name);
+  await question(page, 2);
   await page.getByLabel("Industry", { exact: true }).fill("Plumbing");
+  await question(page, 3);
   await page.getByLabel("Location", { exact: true }).fill("Erie PA");
+  await question(page, 12);
   await page
     .getByRole("button", { name: "Add to pipeline", exact: true })
     .click();

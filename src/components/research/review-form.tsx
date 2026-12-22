@@ -1,4 +1,5 @@
 "use client";
+import { Sequence } from "@/components/interaction/sequence";
 import { useActionState, useState, useRef } from "react";
 import {
   SpotlightSelector,
@@ -174,61 +175,89 @@ export function OutreachDraftForm({
   const [state, action] = useActionState(saveDraft, {});
   const [email, setEmail] = useState(draft.email_draft);
   const [call, setCall] = useState(draft.call_script);
+  const [question, setQuestion] = useState(0);
   const emailInput = useRef<HTMLTextAreaElement>(null);
   const callInput = useRef<HTMLTextAreaElement>(null);
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="lead_id" value={draft.lead_id} />
-      <SpotlightSelector
-        details={verifiedDetails}
-        businessName={businessName}
-        onInsert={(target, body) => {
-          if (target === "email") {
-            setEmail(body);
-            emailInput.current?.focus();
-          } else {
-            setCall(body);
-            callInput.current?.focus();
-          }
-        }}
-      />
-      <Field
-        label="Personalized email draft"
-        hint="Template-based introduction. Review facts and fill sender details before any future sending workflow."
+      <Sequence
+        questions
+        active={question}
+        onStep={setQuestion}
+        labels={[
+          "Choose a Spotlight template",
+          "Personalized email draft",
+          "Call opening script",
+          "Follow-up and save",
+        ]}
+        label="Question"
       >
-        <Textarea
-          ref={emailInput}
-          name="email_draft"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          maxLength={12000}
-          className="min-h-72"
-        />
-      </Field>
-      <Field
-        label="Call opening script"
-        hint="60–6,000 characters. Preparation only; this does not place a call."
-      >
-        <Textarea
-          ref={callInput}
-          name="call_script"
-          value={call}
-          onChange={(e) => setCall(e.target.value)}
-          minLength={60}
-          required
-          maxLength={6000}
-          className="min-h-40"
-        />
-      </Field>
-      <Field label="Follow-up date">
-        <Input
-          name="next_follow_up"
-          type="date"
-          defaultValue={followUp ?? ""}
-        />
-      </Field>
-      <Feedback state={state} />
-      <Submit>Save draft preparation</Submit>
+        <div className="space-y-4">
+          <SpotlightSelector
+            details={verifiedDetails}
+            businessName={businessName}
+            onInsert={(target, body) => {
+              if (target === "email") {
+                setEmail(body);
+                setQuestion(1);
+                requestAnimationFrame(() =>
+                  emailInput.current?.focus({ preventScroll: true }),
+                );
+              } else {
+                setCall(body);
+                setQuestion(2);
+                requestAnimationFrame(() =>
+                  callInput.current?.focus({ preventScroll: true }),
+                );
+              }
+            }}
+          />
+        </div>
+        <div className="space-y-4">
+          <Field
+            label="Personalized email draft"
+            hint="Template-based introduction. Review facts and fill sender details before any future sending workflow."
+          >
+            <Textarea
+              ref={emailInput}
+              name="email_draft"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              maxLength={12000}
+              className="min-h-72"
+            />
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <Field
+            label="Call opening script"
+            hint="60–6,000 characters. Preparation only; this does not place a call."
+          >
+            <Textarea
+              ref={callInput}
+              name="call_script"
+              value={call}
+              onChange={(e) => setCall(e.target.value)}
+              minLength={60}
+              required
+              maxLength={6000}
+              className="min-h-40"
+            />
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <Field label="Follow-up date">
+            <Input
+              name="next_follow_up"
+              type="date"
+              defaultValue={followUp ?? ""}
+            />
+          </Field>
+          <Feedback state={state} />
+          <Submit>Save draft preparation</Submit>
+        </div>
+      </Sequence>
     </form>
   );
 }

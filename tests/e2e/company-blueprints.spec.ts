@@ -1,3 +1,4 @@
+import { question } from "./card-steps";
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -74,9 +75,13 @@ test("manufacturing setup, customization, real records and restore after reload"
   await page
     .getByLabel("Work name", { exact: true })
     .fill("Synthetic assembly run");
+  await question(page, 2, "Question");
   await page.getByLabel("Work center / line").fill("Line A");
+  await question(page, 3, "Question");
   await page.getByLabel("Planned quantity").fill("12");
+  await question(page, 4, "Question");
   await page.getByLabel("Planned date").fill("2026-12-20");
+  await question(page, 5, "Question");
   await page.getByRole("button", { name: "Add record", exact: true }).click();
   await expect(page.getByText("Record saved.", { exact: true })).toBeVisible();
   await page.reload();

@@ -66,12 +66,12 @@ export function StudioWalkthrough({ local }: { local: boolean }) {
                     PC features are enabled in this session.
                   </h2>
                   <p className="text-muted-foreground">
-                    Your editor is inside the Studio tab below. A hosted
-                    Supabase database can sync project names to your phone while
-                    media stays on this PC. No second account is required.
+                    Your editor is inside the Studio tab below. You can sync
+                    project names to your phone while media stays on this PC. No
+                    second account is required.
                   </p>
                   <StudioButton onClick={() => setStep(1)}>
-                    Check my Studio runtime
+                    Check my Studio
                   </StudioButton>
                 </>
               ) : (
@@ -79,15 +79,20 @@ export function StudioWalkthrough({ local }: { local: boolean }) {
               ))}
             {step === 1 && (
               <>
-                <h2 className="font-semibold">
-                  Check the local production engine
-                </h2>
-                <p className="text-muted-foreground">
-                  An existing CUT runtime can be reused. A fresh PC needs Python
-                  3.12, the locked CUT dependencies and FFmpeg. Speech
-                  transcription also needs a downloaded Whisper model; caption
-                  import and manual editing do not transcribe audio.
+                <h2 className="font-semibold">Check your editing tools</h2>
+                <p>
+                  Check whether this PC can open the editor. Your files stay on
+                  your PC.
                 </p>
+                <details>
+                  <summary>Advanced · Editing requirements</summary>
+                  <p className="text-muted-foreground">
+                    An existing CUT runtime can be reused. A fresh PC needs
+                    Python 3.12, the locked CUT dependencies and FFmpeg. Speech
+                    transcription also needs a downloaded Whisper model; caption
+                    import and manual editing do not transcribe audio.
+                  </p>
+                </details>
                 <StudioButton
                   disabled={!local}
                   busy={checking}
@@ -129,18 +134,21 @@ export function StudioWalkthrough({ local }: { local: boolean }) {
                   </p>
                 )}
                 {result && <p role="status">{result}</p>}
-                <a
-                  className="inline-flex min-h-11 items-center text-primary underline"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  href="https://github.com/irrelevantco/irrelevant-os/blob/main/docs/STUDIO.md#windows-runtime"
-                >
-                  Open Windows runtime setup ↗
-                </a>
-                <p className="text-xs text-muted-foreground">
-                  Runtime setup is a separate, reviewed installation. No paid
-                  service or background install is activated here.
-                </p>
+                <details>
+                  <summary>Advanced · Windows installation</summary>
+                  <a
+                    className="inline-flex min-h-11 items-center text-primary underline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href="https://github.com/irrelevantco/irrelevant-os/blob/main/docs/STUDIO.md#windows-runtime"
+                  >
+                    Open Windows runtime setup ↗
+                  </a>
+                  <p className="text-xs text-muted-foreground">
+                    Runtime setup is a separate, reviewed installation. No paid
+                    service or background install is activated here.
+                  </p>
+                </details>
                 <StudioButton variant="ghost" onClick={() => setStep(2)}>
                   Show the editing steps
                 </StudioButton>

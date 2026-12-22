@@ -11,6 +11,7 @@ import {
 } from "@/lib/pipeline";
 import { money } from "@/lib/utils";
 import { Button } from "./ui/button";
+import { useSwipe } from "./interaction/sequence";
 import { Bumper } from "./interaction/bumper";
 import { Input } from "./ui/input";
 import { LeadItem, LeadMenuButton } from "./lead-actions";
@@ -99,6 +100,11 @@ export function PipelineBoard({
   useEffect(() => () => pending.current?.abort(), []);
   const groups = data.groups;
   const group = groups[index];
+  const scrolls = useRef(new Map<string, number>());
+  const key = JSON.stringify([group.status, group.page, data.query]);
+  const swipe = useSwipe((d) => {
+    if (groups[index + d]) choose(index + d);
+  });
   return (
     <div role="region" aria-label="Pipeline board" className="ir-board">
       <div className="ir-board-tools">
@@ -113,7 +119,7 @@ export function PipelineBoard({
         />
         {tools}
       </div>
-      <div className="ir-stage-frame">
+      <div className="ir-stage-frame" {...swipe}>
         <Bumper
           options={groups.map((g) => g.status + " (" + g.count + ")")}
           index={index}
@@ -141,7 +147,11 @@ export function PipelineBoard({
         )}
         <div
           className="ir-stage-window"
-          key={group.status + ":" + group.page + ":" + data.query}
+          key={key}
+          ref={(el) => {
+            if (el) el.scrollTop = scrolls.current.get(key) ?? 0;
+          }}
+          onScroll={(e) => scrolls.current.set(key, e.currentTarget.scrollTop)}
           data-direction={direction}
           tabIndex={0}
           aria-label={group.status + " leads"}

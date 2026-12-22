@@ -178,7 +178,8 @@ function SidebarContents({
                         <motion.span
                           aria-hidden="true"
                           className="studio-active-pill"
-                          layoutId="active-sidebar-pill"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
                           transition={
                             reduce
                               ? { duration: 0 }

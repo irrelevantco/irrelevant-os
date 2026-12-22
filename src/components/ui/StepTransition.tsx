@@ -29,27 +29,13 @@ export function StepTransition({
     const heading = el.querySelector("h2");
     if (!tab && !slide && heading) {
       heading.tabIndex = -1;
-      heading.focus();
+      heading.focus({ preventScroll: true });
     }
-    if (reduce) {
-      const fade = el.animate([{ opacity: 0.65 }, { opacity: 1 }], {
-        duration: 180,
-      });
-      return () => fade.cancel();
-    }
-    const animation = el.animate(
-      [
-        {
-          opacity: 0,
-          transform:
-            direction === "forward"
-              ? "translateX(18px) scale(.985)"
-              : "translateX(-18px) scale(.985)",
-        },
-        { opacity: 1, transform: "none" },
-      ],
-      { duration: 220, easing: "cubic-bezier(.22,1,.36,1)" },
-    );
+    if (reduce) return;
+    const animation = el.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 180,
+      easing: "ease-out",
+    });
     return () => animation.cancel();
   }, [step, reduce, tab, slide]);
   return (
@@ -64,7 +50,8 @@ export function ActiveTab() {
     <motion.span
       aria-hidden
       className="active-tab-line"
-      layoutId="active-tab-pill"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={{ duration: reduce ? 0 : 0.22, ease: stepEase }}
     />
   );

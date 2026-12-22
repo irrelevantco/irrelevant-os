@@ -1,4 +1,5 @@
 "use client";
+import { Sequence } from "@/components/interaction/sequence";
 import {
   resolvedText,
   placeholderError,
@@ -49,78 +50,89 @@ export function AutomationForm({
   );
   return (
     <form action={action} className="space-y-5">
-      <label className="flex gap-3 text-sm">
-        <input
-          name="enabled"
-          type="checkbox"
-          defaultChecked={settings?.enabled ?? false}
-        />
-        Enable hourly discovery during weekdays, 7 a.m.–3 p.m. Eastern
-      </label>
-      <p className="text-xs leading-6 text-muted-foreground">
-        {selected.length} categories selected. Up to {selected.length} searches
-        per hour, with up to {selected.length * 5} candidates. The 100-job daily
-        limit still applies. Coverage and duplicates can produce fewer results.
-        Enabling sets the total daily job ceiling to 100 and resumes
-        preparation; no API credits are purchased.
-      </p>
-      <fieldset className="grid gap-3 sm:grid-cols-2">
-        <legend className="mb-3 text-sm">Business fields</legend>
-        {Object.entries(FREE_CATEGORIES).map(([key, label]) => (
-          <label key={key} className="flex gap-3 text-sm">
+      <Sequence questions label="Question">
+        <div className="space-y-4">
+          <label className="flex gap-3 text-sm">
             <input
-              name="categories"
-              value={key}
+              name="enabled"
               type="checkbox"
-              checked={selected.includes(key)}
-              onChange={(e) =>
-                setSelected(
-                  e.target.checked
-                    ? [...selected, key]
-                    : selected.filter((k) => k !== key),
-                )
+              defaultChecked={settings?.enabled ?? false}
+            />
+            Enable hourly discovery during weekdays, 7 a.m.–3 p.m. Eastern
+          </label>
+          <p className="text-xs leading-6 text-muted-foreground">
+            {selected.length} categories selected. Up to {selected.length}{" "}
+            searches per hour, with up to {selected.length * 5} candidates. The
+            100-job daily limit still applies. Coverage and duplicates can
+            produce fewer results. Enabling sets the total daily job ceiling to
+            100 and resumes preparation; no API credits are purchased.
+          </p>
+        </div>
+        <div className="space-y-4">
+          <fieldset className="grid gap-3 sm:grid-cols-2">
+            <legend className="mb-3 text-sm">Business fields</legend>
+            {Object.entries(FREE_CATEGORIES).map(([key, label]) => (
+              <label key={key} className="flex gap-3 text-sm">
+                <input
+                  name="categories"
+                  value={key}
+                  type="checkbox"
+                  checked={selected.includes(key)}
+                  onChange={(e) =>
+                    setSelected(
+                      e.target.checked
+                        ? [...selected, key]
+                        : selected.filter((k) => k !== key),
+                    )
+                  }
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+        </div>
+        <div className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Discovery city">
+              <Input
+                name="city"
+                required
+                maxLength={80}
+                defaultValue={settings?.city ?? "Erie"}
+              />
+            </Field>
+            <Field label="Discovery state">
+              <Select name="state" defaultValue={settings?.state ?? "PA"}>
+                {US_STATES.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+        </div>
+        <div className="space-y-4">
+          <label className="flex gap-3 text-sm">
+            <input
+              name="sending_enabled"
+              type="checkbox"
+              disabled={!googleConnected}
+              defaultChecked={
+                googleConnected && (settings?.sending_enabled ?? false)
               }
             />
-            {label}
+            Allow separately approved Gmail sends (maximum 5 per day)
           </label>
-        ))}
-      </fieldset>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Discovery city">
-          <Input
-            name="city"
-            required
-            maxLength={80}
-            defaultValue={settings?.city ?? "Erie"}
-          />
-        </Field>
-        <Field label="Discovery state">
-          <Select name="state" defaultValue={settings?.state ?? "PA"}>
-            {US_STATES.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </Select>
-        </Field>
-      </div>
-      <label className="flex gap-3 text-sm">
-        <input
-          name="sending_enabled"
-          type="checkbox"
-          disabled={!googleConnected}
-          defaultChecked={
-            googleConnected && (settings?.sending_enabled ?? false)
-          }
-        />
-        Allow separately approved Gmail sends (maximum 5 per day)
-      </label>
-      <p className="text-xs leading-6 text-muted-foreground">
-        Discovery and preparation never send email. A sender name, postal
-        address, approved sourced review and explicit approval of the exact
-        saved message are still required. Replies and opt-outs must currently be
-        logged manually; mailbox synchronization is not enabled.
-      </p>
-      <Feedback state={state} />
-      <Submit>Save acquisition controls</Submit>
+          <p className="text-xs leading-6 text-muted-foreground">
+            Discovery and preparation never send email. A sender name, postal
+            address, approved sourced review and explicit approval of the exact
+            saved message are still required. Replies and opt-outs must
+            currently be logged manually; mailbox synchronization is not
+            enabled.
+          </p>
+          <Feedback state={state} />
+          <Submit>Save acquisition controls</Submit>
+        </div>
+      </Sequence>
     </form>
   );
 }
@@ -143,100 +155,114 @@ export function MeetingForm({
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="request_key" value={requestKey} />
-      <Field label="Find an appointment prospect">
-        <Input
-          type="search"
-          value={search}
-          placeholder="Type a business name…"
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setLimit(40);
-            setChosen("");
-          }}
-        />
-      </Field>
-      <p role="status">
-        {visible.length} matching businesses
-        {visible.length > limit ? " · refine your search to see more" : ""}
-      </p>
-      {visible.length > limit && (
-        <button
-          className="min-h-11 text-primary underline"
-          type="button"
-          onClick={() => setLimit((n) => n + 40)}
-        >
-          Show 40 more matches
-        </button>
-      )}
-      <Field label="Appointment prospect">
-        <Select
-          name="lead_id"
-          required
-          value={chosen}
-          onChange={(e) => setChosen(e.target.value)}
-        >
-          <option value="">Choose a business</option>
-          {visible.slice(0, limit).map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Appointment type">
-          <Select name="kind">
-            <option value="call">Call</option>
-            <option value="meeting">Meeting</option>
-          </Select>
-        </Field>
-        <Field label="Duration in minutes">
-          <Input
-            name="duration"
-            type="number"
-            min={15}
-            max={120}
-            defaultValue={30}
-            required
-          />
-        </Field>
-      </div>
-      <Field
-        label="Agreed start · Eastern Time"
-        hint="Monday–Friday. The entire appointment must fit between 7 a.m. and 3 p.m. Eastern, including daylight saving time."
-      >
-        <Input name="local_start" type="datetime-local" required />
-      </Field>
-      <Field
-        label="Potential scope value (USD)"
-        hint="Optional manual estimate, not a confirmed budget, signed contract or revenue. Blank preserves the existing estimate."
-      >
-        <Input
-          name="estimated_value"
-          type="number"
-          min={0}
-          max={1000000}
-          step="0.01"
-        />
-      </Field>
-      <Field
-        label="How was this time agreed?"
-        hint="Record the actual call/reply and agreement. Do not treat a proposed slot as accepted."
-      >
-        <Textarea
-          name="agreement_note"
-          required
-          minLength={10}
-          maxLength={2000}
-        />
-      </Field>
-      <label className="flex gap-3 text-sm">
-        <input name="confirmed" type="checkbox" required />
-        The business agreed to this date and time. I approve recording this
-        appointment.
-      </label>
-      <Feedback state={state} />
-      <Submit>Record agreed appointment</Submit>
+      <Sequence questions label="Question">
+        <div className="space-y-4">
+          <Field label="Find an appointment prospect">
+            <Input
+              type="search"
+              value={search}
+              placeholder="Type a business name…"
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setLimit(40);
+                setChosen("");
+              }}
+            />
+          </Field>
+          <p role="status">
+            {visible.length} matching businesses
+            {visible.length > limit ? " · refine your search to see more" : ""}
+          </p>
+          {visible.length > limit && (
+            <button
+              className="min-h-11 text-primary underline"
+              type="button"
+              onClick={() => setLimit((n) => n + 40)}
+            >
+              Show 40 more matches
+            </button>
+          )}
+          <Field label="Appointment prospect">
+            <Select
+              name="lead_id"
+              required
+              value={chosen}
+              onChange={(e) => setChosen(e.target.value)}
+            >
+              <option value="">Choose a business</option>
+              {visible.slice(0, limit).map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Appointment type">
+              <Select name="kind">
+                <option value="call">Call</option>
+                <option value="meeting">Meeting</option>
+              </Select>
+            </Field>
+            <Field label="Duration in minutes">
+              <Input
+                name="duration"
+                type="number"
+                min={15}
+                max={120}
+                defaultValue={30}
+                required
+              />
+            </Field>
+          </div>
+        </div>
+        <div className="space-y-4">
+          <Field
+            label="Agreed start · Eastern Time"
+            hint="Monday–Friday. The entire appointment must fit between 7 a.m. and 3 p.m. Eastern, including daylight saving time."
+          >
+            <Input name="local_start" type="datetime-local" required />
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <Field
+            label="Potential scope value (USD)"
+            hint="Optional manual estimate, not a confirmed budget, signed contract or revenue. Blank preserves the existing estimate."
+          >
+            <Input
+              name="estimated_value"
+              type="number"
+              min={0}
+              max={1000000}
+              step="0.01"
+            />
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <Field
+            label="How was this time agreed?"
+            hint="Record the actual call/reply and agreement. Do not treat a proposed slot as accepted."
+          >
+            <Textarea
+              name="agreement_note"
+              required
+              minLength={10}
+              maxLength={2000}
+            />
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <label className="flex gap-3 text-sm">
+            <input name="confirmed" type="checkbox" required />
+            The business agreed to this date and time. I approve recording this
+            appointment.
+          </label>
+          <Feedback state={state} />
+          <Submit>Record agreed appointment</Submit>
+        </div>
+      </Sequence>
     </form>
   );
 }
@@ -367,47 +393,56 @@ export function SendEmailForm({
       <input type="hidden" name="expected_body_base64" value={bodySnapshot} />
       <input type="hidden" name="draft_updated_at" value={draftAt} />
       <input type="hidden" name="request_key" value={requestKey} />
-      <p className="break-all text-sm">To: {recipient}</p>
-      <p className="break-all text-xs text-muted-foreground">
-        From: {senderEmail || "Mailbox not verified"}
-      </p>
-      <Field label="Approved email subject">
-        <Input
-          name="subject"
-          required
-          maxLength={160}
-          value={subject}
-          onChange={(e) => {
-            setSubject(e.target.value);
-            setConfirmed(false);
-          }}
-        />
-      </Field>
-      <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words border border-border p-4 text-xs leading-7">
-        {body}
-      </pre>
-      <label className="flex gap-3 text-xs leading-6">
-        <input
-          type="checkbox"
-          name="confirmed"
-          required
-          checked={confirmed}
-          onChange={(e) => setConfirmed(e.target.checked)}
-          disabled={!enabled || !valid}
-          aria-describedby={!enabled ? "email-send-blockers" : undefined}
-        />
-        I reviewed the recipient, subject and full message above, including the
-        sender and postal address. I approve sending this exact email now.
-      </label>
-      <Feedback state={state} />
-      {!valid && (
-        <p role="status">
-          {subject.trim() ? placeholderError : "Enter a subject."}
-        </p>
-      )}
-      <Submit disabled={!enabled || !valid || !confirmed}>
-        Approve and send this email
-      </Submit>
+      <Sequence questions label="Question">
+        <div className="space-y-4">
+          <p className="break-all text-sm">To: {recipient}</p>
+          <p className="break-all text-xs text-muted-foreground">
+            From: {senderEmail || "Mailbox not verified"}
+          </p>
+          <Field label="Approved email subject">
+            <Input
+              name="subject"
+              required
+              maxLength={160}
+              value={subject}
+              onChange={(e) => {
+                setSubject(e.target.value);
+                setConfirmed(false);
+              }}
+            />
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <p>To: {recipient}</p>
+          <p>Subject: {subject}</p>
+          <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words border border-border p-4 text-xs leading-7">
+            {body}
+          </pre>
+          <label className="flex gap-3 text-xs leading-6">
+            <input
+              type="checkbox"
+              name="confirmed"
+              required
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+              disabled={!enabled || !valid}
+              aria-describedby={!enabled ? "email-send-blockers" : undefined}
+            />
+            I reviewed the recipient, subject and full message above, including
+            the sender and postal address. I approve sending this exact email
+            now.
+          </label>
+          <Feedback state={state} />
+          {!valid && (
+            <p role="status">
+              {subject.trim() ? placeholderError : "Enter a subject."}
+            </p>
+          )}
+          <Submit disabled={!enabled || !valid || !confirmed}>
+            Approve and send this email
+          </Submit>
+        </div>
+      </Sequence>
     </form>
   );
 }
