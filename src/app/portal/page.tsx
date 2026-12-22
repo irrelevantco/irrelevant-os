@@ -187,7 +187,7 @@ export default async function Preview({
     <div className="workspace-shell surface-canvas portal-shell">
       <Tide />
       <div className="portal-top">
-        <Rail current={view} org={org} counts={counts} signOut={signOut} />
+        <Rail current={view} org={org} counts={counts} />
         <WorkspacePicker org={org} save={back} />
         <form action="/portal" className="portal-search">
           <input type="hidden" name="view" value="leads" />

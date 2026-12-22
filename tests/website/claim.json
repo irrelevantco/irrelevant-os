@@ -13,5 +13,5 @@
     "process": "handoff",
     "route": "spotlight"
   },
-  "recommendation": { "tier": "launch", "setup": 737, "monthly": 247 }
+  "recommendation": { "tier": "launch", "setup": 494, "monthly": 247 }
 }

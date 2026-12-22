@@ -6,23 +6,23 @@ import { readFileSync } from "node:fs";
 it("matches the public Muse recommendation boundaries", () => {
   expect(intake.parse(claim).recommendation).toEqual({
     tier: "launch",
-    setup: 737,
+    setup: 494,
     monthly: 247,
   });
-  expect(quote({ structure: ["website"], process: "inperson" })).toEqual({
+  expect(quote({ structure: ["os"], process: "inperson" })).toEqual({
     tier: "transfer",
     setup: 1470,
     monthly: 247,
   });
-  expect(quote({ structure: ["content"], process: "ongoing" })).toEqual({
+  expect(quote({ structure: ["website", "os"], process: "ongoing" })).toEqual({
     tier: "operator",
     setup: 3580,
     monthly: 397,
   });
-  expect(quote({ work: "multi", structure: [] })).toEqual({
-    tier: "portfolio",
-    setup: 7530,
-    monthly: 697,
+  expect(quote({ work: "multi", structure: ["website"] })).toEqual({
+    tier: "launch",
+    setup: 494,
+    monthly: 247,
   });
 });
 it("rejects mismatched pricing, incomplete claims, trap fields and privileged plans", () => {
@@ -32,6 +32,10 @@ it("rejects mismatched pricing, incomplete claims, trap fields and privileged pl
     { recommendation: { ...claim.recommendation, monthly: 0 } },
     { fax: "bot" },
     { claim: "License request" },
+    {
+      claim: "License request",
+      answers: { ...claim.answers, route: "license" },
+    },
     { preferred: "   " },
     { contact: "bad" },
     { notes: "x".repeat(2001) },
@@ -52,11 +56,9 @@ it("rejects mismatched pricing, incomplete claims, trap fields and privileged pl
 it("keeps the pricing gate and portal destination in the export", () => {
   const site = readFileSync("website/index.html", "utf8");
   expect(fees).toEqual({
-    launch: [737, 247],
+    launch: [494, 247],
     transfer: [1470, 247],
     operator: [3580, 397],
-    portfolio: [7530, 697],
-    license: [14980, 997],
   });
   expect(
     intake.parse({ ...claim, recommendation: undefined }).recommendation,
@@ -73,11 +75,16 @@ it("keeps the pricing gate and portal destination in the export", () => {
       completed: { schedule: true, followup: true, lead: true, draft: true },
     }).success,
   ).toBe(true);
+  expect(site).not.toMatch(
+    /data-tier="(portfolio|license)"|Tier [45]\b|License request/,
+  );
   expect(site).not.toContain("$14,980+");
   expect(site).not.toContain("$997/mo+");
   expect(site).not.toMatch(/\$(500|750|250)\b/i);
   expect(site).toContain("__PORTAL__/portal");
   for (const price of [
+    "$494",
+    "$243",
     "$737",
     "$1,470",
     "$3,580",

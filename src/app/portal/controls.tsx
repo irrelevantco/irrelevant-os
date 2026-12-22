@@ -1,7 +1,38 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { PanelLeft, X } from "lucide-react";
+import {
+  PanelLeft,
+  X,
+  PinOff,
+  Pin,
+  Building2,
+  Activity,
+  Trash2,
+  Cpu,
+  Send,
+  HandCoins,
+  Phone,
+  Map,
+  Folder,
+  Cable,
+  Monitor,
+  FileInput,
+  Video,
+  Megaphone,
+  Briefcase,
+  ArrowLeftRight,
+  Bell,
+  Wallet,
+  Factory,
+  Contact,
+  Handshake,
+  ListChecks,
+  Shield,
+  Inbox,
+  SlidersHorizontal,
+  PanelsTopLeft,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   access,
@@ -50,20 +81,55 @@ const icons: Partial<Record<View, typeof Grid2X2>> = {
   agents: WandSparkles,
   studio: Clapperboard,
   settings: Settings,
+  company: Building2,
+  activity: Activity,
+  trash: Trash2,
+  engine: Cpu,
+  outreach: Send,
+  offer: HandCoins,
+  prep: Phone,
+  maps: Map,
+  files: Folder,
+  connections: Cable,
+  worker: Monitor,
+  imports: FileInput,
+  creator: Video,
+  demand: Megaphone,
+  operations: Briefcase,
+  converter: ArrowLeftRight,
+  notifications: Bell,
+  payroll: Wallet,
+  production: Factory,
+  applicants: Contact,
+  clients: Handshake,
+  jobs: ListChecks,
+  operator: Shield,
+  requests: Inbox,
+  onboarding: SlidersHorizontal,
+  workspace: PanelsTopLeft,
 };
 
 export function Rail({
   current,
   org,
   counts,
-  signOut,
 }: {
   current: View;
   org: Data["org"];
   counts: Data["counts"];
-  signOut: () => Promise<void>;
 }) {
-  const [closed, setClosed] = useState(true);
+  const [pinned, setPinned] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const expanded = pinned || hover || focused;
+  const opener = useRef<HTMLButtonElement>(null);
+  const pin = useRef<HTMLButtonElement>(null);
+  function collapse() {
+    pin.current?.focus({ preventScroll: true });
+    setPinned(false);
+    setHover(false);
+    setFocused(false);
+  }
   const drawer = useRef<HTMLDialogElement>(null);
   const owner = org.role === "owner";
   const hints: Partial<Record<View, string>> = {
@@ -71,30 +137,40 @@ export function Rail({
     replies: counts.review + " to review · " + counts.booked + " booked",
     leads: counts.total.toLocaleString("en-US") + " businesses",
   };
-  function contents() {
+  function contents(mobile = false) {
     return (
       <>
         <div className="rail-head">
           <strong>iRRELEVANT OS</strong>
-          <button
-            className="hidden lg:grid place-items-center size-11"
-            aria-label={
-              closed ? "Pin workspace navigation" : "Unpin workspace navigation"
-            }
-            aria-expanded={!closed}
-            onClick={() => setClosed(!closed)}
-          >
-            <PanelLeft size={20} />
-          </button>
-          <button
-            className="lg:hidden grid place-items-center size-11"
-            aria-label="Close menu"
-            onClick={() => drawer.current?.close()}
-          >
-            <X />
-          </button>
+          {!mobile && (
+            <button
+              ref={pin}
+              className="rail-pin"
+              title={pinned ? "Unpin menu" : "Pin menu open"}
+              aria-label="Pin workspace navigation"
+              aria-pressed={pinned}
+              aria-expanded={expanded}
+              aria-controls="desktop-rail-links"
+              onClick={() => (pinned ? collapse() : setPinned(true))}
+            >
+              {pinned ? <PinOff size={19} /> : <Pin size={19} />}
+            </button>
+          )}
+          {mobile && (
+            <button
+              className="lg:hidden grid place-items-center size-11"
+              aria-label="Close menu"
+              onClick={() => drawer.current?.close()}
+            >
+              <X />
+            </button>
+          )}
         </div>
-        <nav aria-label="Workspace" className="rail-links">
+        <nav
+          id={mobile ? undefined : "desktop-rail-links"}
+          aria-label="Workspace"
+          className="rail-links"
+        >
           {groups.map(([name, items]) => {
             const allowed = items.filter((v) => access(v, owner, org.operator));
             return allowed.length ? (
@@ -107,11 +183,14 @@ export function Rail({
                     <Link
                       key={v}
                       aria-label={sections[v]}
-                      title={sections[v]}
+                      title={hint ? sections[v] + " · " + hint : sections[v]}
                       prefetch={false}
                       href={"/portal?view=" + v}
                       aria-current={current === v ? "page" : undefined}
-                      onClick={() => drawer.current?.close()}
+                      onClick={() => {
+                        if (mobile) drawer.current?.close();
+                        else if (!pinned) setFocused(false);
+                      }}
                     >
                       <Icon size={18} aria-hidden />
                       <span>
@@ -132,13 +211,10 @@ export function Rail({
             href="/portal?view=workspace"
             onClick={() => drawer.current?.close()}
           >
-            <Settings size={18} />
-            <span>Customize this workspace</span>
+            <SlidersHorizontal size={18} />
+            <span>Customize workspace</span>
           </Link>
           <p>Private workspace · v{APP_VERSION}</p>
-          <form action={signOut}>
-            <button className="min-h-11 underline">Sign out</button>
-          </form>
         </footer>
       </>
     );
@@ -146,11 +222,21 @@ export function Rail({
   return (
     <>
       <aside
-        className={"portal-rail " + (closed ? "rail-closed" : "")}
+        aria-label="Workspace navigation"
+        className={"portal-rail " + (expanded ? "rail-open" : "rail-closed")}
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        onFocusCapture={(e) => {
+          if (e.target.matches(":focus-visible")) setFocused(true);
+        }}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+        }}
         onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            setClosed(true);
-            (document.activeElement as HTMLElement)?.blur();
+          if (e.key === "Escape") collapse();
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            setFocused(true);
           }
         }}
       >
@@ -158,6 +244,7 @@ export function Rail({
       </aside>
       <Button
         className="lg:hidden rounded-full"
+        ref={opener}
         aria-haspopup="dialog"
         onClick={() => drawer.current?.showModal()}
       >
@@ -166,10 +253,11 @@ export function Rail({
       </Button>
       <dialog
         ref={drawer}
+        onClose={() => opener.current?.focus({ preventScroll: true })}
         aria-label="Workspace menu"
         className="portal-drawer"
       >
-        <div className="portal-rail">{contents()}</div>
+        <div className="portal-rail">{contents(true)}</div>
       </dialog>
     </>
   );
@@ -187,6 +275,7 @@ export function WorkspacePicker({
     <>
       <button
         className="workspace-picker"
+        ref={opener}
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
@@ -274,6 +363,7 @@ export function NewBusiness({ children }: { children: React.ReactNode }) {
     <>
       <Button
         className="rounded-full"
+        ref={opener}
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >

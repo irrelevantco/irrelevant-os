@@ -88,7 +88,7 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
     .getByText("Spotlight packages after delivery", { exact: true })
     .click();
   await expect(page.getByLabel("Spotlight reference material")).toContainText(
-    "Launch — $737 + $247/mo",
+    "unlock your Tier Rank",
   );
   await workflow.getByRole("link", { name: /Research/ }).click();
   await expect(page).toHaveURL(/dashboard\/research$/);

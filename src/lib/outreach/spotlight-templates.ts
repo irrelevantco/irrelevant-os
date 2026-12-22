@@ -2,7 +2,7 @@ import { z } from "zod";
 import pack from "../../../data/spotlight/spotlight-templates.json";
 export const SPOTLIGHT_TEMPLATE_SOURCE = {
   version: pack.version,
-  sha256: "5b3b7dd3a016ec91affe13964bfee8393ad71bc94f640e6a4e7d036167f21301",
+  sha256: "412ade325e93e7105a1deddfde2e091e19b7f647ef7b061e6627bfaad442cf76",
 } as const;
 const ids = [
   "spotlight-invite-email",

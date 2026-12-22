@@ -51,7 +51,7 @@ describe("supplied Spotlight copy", () => {
       ),
     ).toThrow(/too long/);
   });
-  it("preserves every supplied body, subject and metadata and current package prices", () => {
+  it("preserves every supplied body, subject and metadata without early quotes", () => {
     expect(createHash("sha256").update(source).digest("hex")).toBe(
       SPOTLIGHT_TEMPLATE_SOURCE.sha256,
     );
@@ -71,7 +71,8 @@ describe("supplied Spotlight copy", () => {
       (t) => t.id === "local-presence-offer",
     )!;
     for (const amount of ["$737", "$247/mo", "$1,470", "$3,580", "$7,530"])
-      expect(offer.body).toContain(amount);
+      expect(offer.body).not.toContain(amount);
+    expect(offer.body).toContain("unlock your Tier Rank");
     expect(source.toString()).not.toMatch(/\$(500|750|250)\b/);
     expect(offer.body).not.toMatch(/license|founding member/i);
   });

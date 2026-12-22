@@ -1,4 +1,4 @@
-import { fees } from "../../src/lib/website/intake.ts";
+import { fees, filmAddon } from "../../src/lib/website/intake.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { capture as handle } from "../../src/lib/website/capture.ts";
@@ -85,7 +85,7 @@ export async function verify(query, prefix) {
   for (const step of ["built", "ranked", "free", "free"])
     assert.deepEqual(
       await (await update(step)).json(),
-      step === "ranked" ? { tier: "launch", fees } : row,
+      step === "ranked" ? { tier: "launch", fees, filmAddon } : row,
     );
   assert.equal(
     await first(

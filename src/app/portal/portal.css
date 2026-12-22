@@ -236,16 +236,7 @@ aside.portal-rail {
 }
 @media (min-width: 1024px) {
   .portal-shell {
-    --rail: 76px;
-  }
-
-  aside.portal-rail {
-    display: flex;
-    position: fixed;
-    z-index: 20;
-    inset: 0 auto 0 0;
-    width: var(--rail);
-    border-right: 1px solid var(--border);
+    --rail: 88px;
   }
 }
 @media (max-width: 1099px) {
@@ -324,58 +315,132 @@ aside.portal-rail {
     display: none;
   }
 }
-/* Keep the same row positions when the labels slide over the workspace. */
+/* Only the visible frame changes width. The rail contents keep their grid. */
+.portal-rail {
+  background: linear-gradient(150deg, #263125eb, #0a100ef7 46%, #111814f5);
+  backdrop-filter: blur(24px) saturate(125%);
+}
+.rail-head {
+  flex: none;
+  padding: 8px 12px;
+}
+.rail-links {
+  flex: 1;
+  padding: 4px 8px 10px;
+  scrollbar-color: #687565 transparent;
+}
+.rail-links h2 {
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.11em;
+  color: #c2d5b8;
+}
+.rail-links section + section {
+  margin-top: 8px;
+}
+.portal-rail a {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 8px;
+  padding: 7px 8px 7px 0;
+  border-radius: 15px;
+  min-height: 46px;
+  font-weight: 550;
+  margin: 2px 0;
+  color: #f0f5eb;
+}
+.portal-rail a svg {
+  justify-self: center;
+  width: 20px;
+  height: 20px;
+}
+.portal-rail a[aria-current] {
+  background: #d7ff89;
+  color: #142006;
+}
+.portal-rail footer {
+  background: #111913;
+  padding: 6px 8px max(6px, env(safe-area-inset-bottom));
+}
+.portal-rail footer p {
+  font-size: 12px;
+}
+.portal-rail .rail-pin {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border-radius: 14px;
+  background: #ffffff0e;
+  color: #defea3;
+  border: 1px solid #d7ff892e;
+}
+.portal-rail .rail-pin:hover,
+.portal-rail .rail-pin[aria-pressed="true"] {
+  background: #394c27;
+}
 @media (min-width: 1024px) {
   aside.portal-rail {
-    width: 292px;
-    clip-path: inset(0 216px 0 0);
-    transition: clip-path 0.24s ease;
+    display: flex;
+    position: fixed;
+    inset: 14px auto 44px 12px;
+    height: auto;
+    width: 66px;
     z-index: 35;
+    border: 1px solid #dcffc32e;
+    border-radius: 26px;
+    box-shadow:
+      0 14px 36px #0006,
+      inset 0 1px #ffffff0d;
+    overflow: clip;
+    transition: width 230ms cubic-bezier(0.2, 0.7, 0.24, 1);
   }
-  aside.portal-rail:is(:hover, :focus-within, :not(.rail-closed)) {
-    clip-path: inset(0);
+  aside.portal-rail.rail-open {
+    width: 320px;
   }
-  aside.portal-rail:not(.rail-closed) {
-    clip-path: none;
-  }
-  .portal-shell:has(aside:not(.rail-closed)) {
-    padding-left: 292px;
+  aside.portal-rail > * {
+    width: 318px;
   }
   aside.portal-rail .rail-head {
     flex-direction: row-reverse;
     justify-content: flex-end;
-    gap: 16px;
+    padding-left: 10px;
+    gap: 13px;
   }
-  aside.portal-rail a {
-    display: grid;
-    grid-template-columns: 36px 1fr;
-    gap: 14px;
-    align-items: center;
-    padding: 8px 12px;
-  }
-  aside.portal-rail a svg {
-    justify-self: center;
+  aside.portal-rail .rail-links {
+    overflow-x: hidden;
   }
   aside.portal-rail h2,
-  aside.portal-rail footer :is(form, p) {
-    padding-left: 62px;
+  aside.portal-rail footer p {
+    padding-left: 56px;
   }
-  aside.portal-rail.rail-closed:not(:hover, :focus-within)
-    :is(h2, footer p, footer form) {
+  aside.portal-rail.rail-closed :is(a span, h2, footer p, .rail-head strong) {
     visibility: hidden;
   }
-  aside.portal-rail.rail-closed:not(:hover, :focus-within)
-    a:not([aria-current]) {
-    background: transparent;
+  aside.portal-rail.rail-closed h2 {
+    position: relative;
   }
-  aside.portal-rail.rail-closed:not(:hover, :focus-within) a span {
-    visibility: hidden;
-  }
-  aside.portal-rail.rail-closed:not(:hover, :focus-within) footer form {
+  aside.portal-rail.rail-closed h2::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 24px;
+    height: 1px;
+    background: #abbda440;
     visibility: visible;
   }
-  aside.portal-rail.rail-closed:not(:hover, :focus-within) footer form button {
-    margin-left: 14px;
+  aside.portal-rail.rail-closed a {
+    width: 48px;
+    padding-right: 0;
+  }
+  aside.portal-rail.rail-closed a {
+    grid-template-columns: 48px 240px;
+  }
+}
+@media (max-height: 440px) {
+  .portal-rail .rail-head,
+  .portal-rail footer {
+    padding-block: 2px;
   }
 }
 .portal-shell > main {

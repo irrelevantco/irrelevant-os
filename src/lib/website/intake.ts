@@ -1,35 +1,27 @@
 import { z } from "zod";
+export const filmAddon = 243;
 export const fees = {
-  license: [14980, 997],
-  launch: [737, 247],
+  launch: [494, 247],
   transfer: [1470, 247],
   operator: [3580, 397],
-  portfolio: [7530, 697],
 } as const;
 const answers = z.strictObject({
   work: z.enum(["multi", "service", "storefront", "creator"]).optional(),
   structure: z
-    .array(z.enum(["website", "content", "followup", "payments", "oneoff"]))
-    .max(5)
+    .array(
+      z.enum(["website", "content", "followup", "payments", "oneoff", "os"]),
+    )
+    .max(6)
     .refine((a) => new Set(a).size === a.length),
   process: z.enum(["inperson", "handoff", "ongoing", "remote"]).optional(),
-  route: z.enum(["demo", "spotlight", "license"]).optional(),
+  route: z.enum(["demo", "spotlight"]).optional(),
 });
 export function quote(a: z.infer<typeof answers>) {
-  const n =
-    a.structure.length +
-    Number(a.structure.includes("content")) +
-    Number(a.process === "ongoing" || a.process === "inperson");
-  const tier =
-    a.route === "license"
-      ? "license"
-      : a.work === "multi"
-        ? "portfolio"
-        : n >= 5 || (a.process === "ongoing" && n >= 3)
-          ? "operator"
-          : n >= 3 || (a.process === "inperson" && n >= 2)
-            ? "transfer"
-            : "launch";
+  const website = a.structure.includes("website");
+  const os = a.structure.some((piece) =>
+    ["os", "followup", "payments"].includes(piece),
+  );
+  const tier = website ? (os ? "operator" : "launch") : "transfer";
   const [setup, monthly] = fees[tier];
   return { tier, setup, monthly };
 }
@@ -43,7 +35,6 @@ export const intake = z
     claim: z.enum([
       "Free Spotlight visit",
       "Consult call",
-      "License request",
       "iRRELEVANT OS demo walkthrough",
       "Payment / statement review",
       "One-off project",
@@ -67,22 +58,12 @@ export const intake = z
     answers,
     recommendation: z
       .strictObject({
-        tier: z.enum([
-          "launch",
-          "transfer",
-          "operator",
-          "portfolio",
-          "license",
-        ]),
+        tier: z.enum(["launch", "transfer", "operator"]),
         setup: z.number(),
         monthly: z.number(),
       })
       .optional(),
   })
-  .refine(
-    ({ claim, answers }) =>
-      (claim === "License request") === (answers.route === "license"),
-  )
   .refine(
     ({ claim, preferred, answers: a }) =>
       claim !== "Free Spotlight visit" ||

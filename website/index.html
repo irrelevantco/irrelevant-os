@@ -1880,7 +1880,7 @@
   .rec-banner p{margin:6px 0 0;color:#DCE8C4;font-size:.95rem;max-width:72ch}
   .rec-banner .rec-pieces{color:var(--accent);font-weight:600}
   .rec-banner .btn{flex:none}
-  .tier-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:stretch}
+  .tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
   .tier-card{
     position:relative;display:flex;flex-direction:column;
     background:rgba(13,14,13,.84);border:1px solid var(--border);border-radius:22px;
@@ -1908,6 +1908,11 @@
     margin:0;color:var(--tile);font-weight:800;letter-spacing:-.02em;
     font-size:1.85rem;line-height:1.05;
   }
+  .film-option{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;color:var(--accent);font-weight:700}
+  .film-option input{width:22px;height:22px;accent-color:var(--tile);flex:none}
+  .film-option[hidden]{display:none}
+  .rank-reveal .film-option{justify-content:center}
+  .tier-card .tier-price{overflow-wrap:normal}
   .tier-card .tier-price small{font-size:.46em;font-weight:700;color:var(--accent);letter-spacing:.01em}
   .tier-card .tier-days{
     margin:9px 0 14px;align-self:flex-start;
@@ -2370,7 +2375,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
             <div class="challenge-stage" id="demoBuildStage">
               <p class="label"><span class="dot" aria-hidden="true"></span>Demo challenge · Step 1 of 2</p>
               <h3>Build your custom OS</h3>
-              <p class="challenge-sub">Your build and claim already filled this in — this is <b>your</b> version of the OS, not a sample. Name the workspace, pick the pieces that belong in it, and build it. Your setup is kept with your claim, so if you come back for the license it ports straight into the portal — no rebuilding.</p>
+              <p class="challenge-sub">Name your workspace and choose what to try. Your setup stays with your Spotlight request. We can transfer it when you accept an invitation with the same email address.</p>
               <div class="challenge-grid">
                 <div class="challenge-field">
                   <label for="demoWorkspace">Workspace name</label>
@@ -2669,7 +2674,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <a class="btn btn-ghost" href="#rank">How to unlock Tier Rank</a>
                   </div>
                 </div>
-                <button class="gate-bypass" type="button" id="gateBypass">Not claiming a Spotlight? Consult, demo walkthrough, license, one-off, or payment review →</button>
+                <button class="gate-bypass" type="button" id="gateBypass">Not claiming a Spotlight? Consult, demo walkthrough, one-off, or payment review →</button>
               </div>
             </div>
 
@@ -2685,7 +2690,6 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="Free Spotlight visit" aria-pressed="true"><span class="opt-check" aria-hidden="true">✓</span>Free Spotlight visit<span class="choice-lock">Build first</span></button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="Consult call" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>Consult call</button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="iRRELEVANT OS demo walkthrough" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>iRRELEVANT OS demo walkthrough</button>
-                      <button class="q-choice" type="button" data-q-choice="reqType" data-value="License request" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>License request</button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="Payment / statement review" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>Payment / statement review</button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="One-off project" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>One-off project — website, video, posting, audit…</button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="Something else" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>Something else</button>
@@ -2800,7 +2804,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
             <div class="challenge-stage rank-reveal" id="demoReveal" hidden>
               <p class="label"><span class="dot" aria-hidden="true"></span>Demo complete · Tier rank unlocked</p>
               <div class="rank-name" id="rankName">Your tier</div>
-              <p class="rank-price" id="rankPrice"></p>
+              <p class="rank-price" aria-live="polite" id="rankPrice"></p>
+              <label id="rankFilm" hidden class="film-option"><input type="checkbox" data-film><span>Add Film <span data-film-price></span></span></label>
               <p class="rank-detail" id="rankDetail"></p>
               <div class="rank-choices">
                 <a class="btn btn-accent" href="#approved" id="choosePlanBtn">Choose your Tier →</a>
@@ -2838,100 +2843,40 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                 <article class="tier-card" data-tier="launch">
                   <span class="rec-badge">★ Recommended</span>
                   <p class="tier-kicker">Tier 1</p>
-                  <h3>Launch</h3>
-                  <p class="tier-for">One business getting found and following up.</p>
-<p class="tier-price"></p>
-                  <p class="tier-days">1 day in person</p>
-                  <ul class="tier-feats">
-                    <li><span><b>Free Spotlight video</b> or consult to start — yours to keep either way</span></li>
-                    <li><span>Website <b>or</b> social basics, set up to get found locally</span></li>
-                    <li><span>Local presence basics — profiles and search pointed the right way</span></li>
-                    <li><span>Lead follow-up routine so quotes and replies stop slipping</span></li>
-                    <li><span>Setup day in your business, with the routine walked through</span></li>
-                    <li><span>Package price locked to your build answers</span></li>
-                  </ul>
-<button type="button" class="tier-cta" data-choose>Choose this tier</button>
+                  <h3>Website</h3>
+                  <p class="tier-for">A new site for your business.</p>
+                  <p class="tier-price" aria-live="polite"></p>
+                  <ul class="tier-feats"><li><span>Website and local presence</span></li><li><span>Film is optional and separate from your free Spotlight.</span></li></ul>
+                  <label class="film-option"><input type="checkbox" data-film><span>Add Film <span data-film-price></span></span></label>
+                  <button type="button" class="tier-cta" data-choose>Choose this tier</button>
                 </article>
-
                 <article class="tier-card" data-tier="transfer">
                   <span class="rec-badge">★ Recommended</span>
                   <p class="tier-kicker">Tier 2</p>
-                  <h3>Transfer</h3>
-                  <p class="tier-for">A fuller setup, handed over running.</p>
-<p class="tier-price"></p>
-                  <p class="tier-days">2 days in person</p>
-                  <ul class="tier-feats">
-                    <li><span><b>Everything in Launch</b>, connected as one system</span></li>
-                    <li><span>Website with local SEO — found when your town searches</span></li>
-                    <li><span>Social profiles set up right, posting routine fed</span></li>
-                    <li><span>Content in the routine — Spotlight clips and posts of the real work</span></li>
-                    <li><span>Lead follow-up routine handed over running, nothing dropped</span></li>
-                    <li><span>You and the crew trained on the daily routine</span></li>
-                  </ul>
-<button type="button" class="tier-cta" data-choose>Choose this tier</button>
+                  <h3>Already have a website?</h3>
+                  <p class="tier-for">Full-price OS access for your existing site.</p>
+                  <p class="tier-price" aria-live="polite"></p>
+                  <ul class="tier-feats"><li><span>We connect your site and set up your workspace.</span></li><li><span>Use your invitation to sign in.</span></li></ul>
+                  <a class="btn btn-ghost" href="__PORTAL__/portal">Sign in to the OS →</a>
+                  <button type="button" class="tier-cta" data-choose>Choose this tier</button>
                 </article>
-
                 <article class="tier-card" data-tier="operator">
                   <span class="rec-badge">★ Recommended</span>
                   <p class="tier-kicker">Tier 3</p>
-                  <h3>Operator</h3>
-                  <p class="tier-for">The system run with you, not just installed.</p>
-<p class="tier-price"></p>
-                  <p class="tier-days">3 days in person</p>
-                  <ul class="tier-feats">
-                    <li><span><b>Everything in Transfer</b>, run alongside you</span></li>
-                    <li><span>Deeper setup across website, social, content, and follow-up</span></li>
-                    <li><span>Payments setup, starting with a line-by-line statement review</span></li>
-                    <li><span>iRRELEVANT OS routine — leads, drafts, and schedule in one place</span></li>
-                    <li><span>Ongoing operator support, week after week</span></li>
-                    <li><span>Crew training until the routine sticks</span></li>
-                  </ul>
-<button type="button" class="tier-cta" data-choose>Choose this tier</button>
-                </article>
+                  <h3>Website + Film + OS</h3>
+                  <p class="tier-for">The complete package.</p>
+                  <p class="tier-price" aria-live="polite"></p>
+                  <ul class="tier-feats"><li><span>Website and Film included</span></li><li><span>OS access, connection and service setup</span></li><li><span>Bundled OS access is discounted compared with standalone access.</span></li></ul>
 
-                <article class="tier-card" data-tier="portfolio">
-                  <span class="rec-badge">★ Recommended</span>
-                  <p class="tier-kicker">Tier 4</p>
-                  <h3>Portfolio</h3>
-                  <p class="tier-for">Multiple businesses or locations, one routine.</p>
-<p class="tier-price"></p>
-                  <p class="tier-days">1 week in person</p>
-                  <ul class="tier-feats">
-                    <li><span><b>Everything in Operator</b>, across every location</span></li>
-                    <li><span>All locations under one iRRELEVANT OS routine</span></li>
-                    <li><span>Leads, content, and payments in one place — no scramble per location</span></li>
-                    <li><span>Per-location presence and follow-up, kept in step</span></li>
-                    <li><span>A week of in-person setup across the operation</span></li>
-                    <li><span>One rundown for the whole portfolio</span></li>
-                  </ul>
-<button type="button" class="tier-cta" data-choose>Choose this tier</button>
-                </article>
-
-                <article class="tier-card" data-tier="license">
-                  <span class="rec-badge">★ Recommended</span>
-                  <p class="tier-kicker">Tier 5</p>
-                  <h3>License</h3>
-                  <p class="tier-for">Larger teams and custom software interest.</p>
-<p class="tier-price"></p>
-                  <p class="tier-days">Up to 30 days · gated on proof</p>
-                  <ul class="tier-feats">
-                    <li><span>Scope set with sales directly, <b>gated on proof</b></span></li>
-                    <li><span>Custom iRRELEVANT OS scope matched to the operation</span></li>
-                    <li><span>Built for larger teams, not a public package</span></li>
-                    <li><span>Up to 30 days of setup and rollout</span></li>
-
-                    <li><span>Terms agreed before anything gets built</span></li>
-                  </ul>
-                  <a class="tier-cta" href="#spotlight" data-contact-sales="1">Talk to sales →</a>
+                  <button type="button" class="tier-cta" data-choose>Choose this tier</button>
                 </article>
               </div>
-
               <div class="included-strip">
                 <span class="label">Every route starts with</span>
                 <span class="chip">Free Spotlight video</span>
                 <span class="chip">Plain-English rundown</span>
                 <span class="chip">Package price from your build</span>
-                <span class="chip">In-person setup days</span>
+                <span class="chip">Setup with our team</span>
                 <span class="chip">No contract signed at the visit</span>
               </div>
 
@@ -3372,7 +3317,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   var claimKey, claimTier, rankSave;
   function resetClaim(){
     if (!claimKey) return;
-    claimKey=claimTier=rankSave=null;
+    claimKey=claimTier=rankSave=priceList=filmCost=null;
+    includeFilm=false;
+    document.querySelectorAll("[data-film]").forEach(el=>{el.checked=false;el.disabled=false;});
+    document.querySelectorAll("[data-film-price]").forEach(el=>el.textContent="");
     document.getElementById("rankStatus").textContent="";
     document.getElementById("planEmail").removeAttribute("href");
     document.getElementById("rankPrice").textContent="";
@@ -3406,12 +3354,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   }
 
   /* the Apply form's heading + big CTA always match the chosen route:
-     license reads license, demo reads demo, Spotlight reads Spotlight */
+     demo reads demo, Spotlight reads Spotlight */
   var REQUEST_COPY = {
     "Free Spotlight visit": ["Claim + schedule your free Spotlight", "Start free.", "Send my claim + schedule →"],
     "Consult call": ["Book a consult call", "Talk it through.", "Send my consult request →"],
     "iRRELEVANT OS demo walkthrough": ["Request a demo walkthrough", "See it running.", "Send my demo request →"],
-    "License request": ["Request a license", "License it.", "Send my license request →"],
     "Payment / statement review": ["Payment / statement review", "Check the fees.", "Send my statement review request →"],
     "One-off project": ["Start a one-off project", "One piece.", "Send my one-off request →"],
     "Something else": ["Tell us what you need", "Your call.", "Send my request →"]
@@ -3572,23 +3519,6 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       }
     });
   });
-
-  /* ---------- contact sales links land on the consult form (secondary) ---------- */
-  document.querySelectorAll("[data-contact-sales]").forEach(function(link){
-    link.addEventListener("click", function(){
-      var req = document.getElementById("reqType");
-      if (req) req.value = "Consult call";
-      syncRequestCta();
-      var rf = document.getElementById("requestForm");
-      if (rf){ rf.classList.remove("locked"); rf.dataset.gateBypass = "1"; }
-      var msg = document.getElementById("requestMsg");
-      if (msg){
-        msg.classList.remove("err");
-        msg.textContent = "Contact sales — add your name and contact, then send. We'll scope and price it with you directly.";
-      }
-    });
-  });
-
 
   /* ---------- marquee: duplicate for seamless loop ---------- */
   var track = document.getElementById("marqueeTrack");
@@ -3935,23 +3865,36 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   /* ---------- questionnaire: finding your build, card by card ----------
      Slides like the OS clips (Morning 25 -> follow-up -> leads):
      work -> structure -> process -> iR bump -> route.
-     Ends with the claim route, Try the OS shown locked until the
-     Spotlight is claimed + scheduled, or a license (request path only —
-     no license terms or public prices). Picks and the tier
-     recommendation carry into the request form. */
+     Prices arrive only with the successful rank response. */
   var TIERS = {
-    launch:    { name:"Tier 1 · Launch",  days:"1 day in person",
-      scope:"A local start: free Spotlight or consult, website or social basics, and a follow-up routine." },
-    transfer:  { name:"Tier 2 · Transfer",  days:"2 days in person",
-      scope:"A fuller setup and handoff: connected website, social, content, and follow-up, set up for you and handed over running." },
-    operator:  { name:"Tier 3 · Operator",  days:"3 days in person",
-      scope:"Deeper in-person setup and training across website, social, content, follow-up, and payments — run with you, not just handed to you." },
-    portfolio: { name:"Tier 4 · Portfolio",  days:"1 week in person",
-      scope:"Multiple businesses or locations brought under one iRRELEVANT OS routine." },
-    license:   { name:"Tier 5 · License",
-      days:"Up to 30 days · gated on proof",
-      scope:"License interest is gated on proof: scope and terms are set with sales directly." }
+    launch: {name:"Tier 1 · Website",days:"Website setup",scope:"Start with a website. Add Film if you want it."},
+    transfer: {name:"Tier 2 · OS",days:"Standalone access",scope:"Already have a website? We connect it and set up the OS for you."},
+    operator: {name:"Tier 3 · Website + Film + OS",days:"Complete package",scope:"Your website, Film, OS access and service setup together."}
   };
+  var priceList, filmCost, includeFilm=false;
+  function paintPrices(){
+    document.querySelectorAll("[data-film]").forEach(input=>input.checked=includeFilm);
+    document.querySelectorAll("[data-film-price]").forEach(el=>el.textContent="+$"+filmCost);
+    Object.keys(TIERS).forEach(function(k){
+      var tier=TIERS[k], pair=priceList[k];
+      var total=pair[0]+(k==="launch" && includeFilm ? filmCost : 0);
+      tier.price="$"+total.toLocaleString("en-US");
+      tier.per="+ $"+pair[1].toLocaleString("en-US")+"/mo";
+      var slot=document.querySelector('[data-tier="'+k+'"] .tier-price');
+      slot.textContent=tier.price+" ";
+      var small=document.createElement("small");
+      small.textContent=tier.per;
+      slot.appendChild(small);
+    });
+    document.getElementById("rankFilm").hidden=claimTier!==TIERS.launch;
+    renderRank();
+    renderPackage();
+  }
+  document.querySelectorAll("[data-film]").forEach(input=>input.addEventListener("change",function(){
+    if(!osGate.rankRevealed || deciding)return;
+    includeFilm=this.checked;
+    paintPrices();
+  }));
   function tierPrice(tier){ return tier.price + " " + tier.per + " · " + tier.days; }
   /* the claim is locked to the build: work + structure + process answered */
   function buildDone(){
@@ -3969,10 +3912,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         { label:"Multiple locations or a team", value:"multi", desc:"More than one operation to keep in one routine, not a scramble per location.", adds:[] }
       ]},
     { key:"structure", tag:"Structure", word:"Structure", clip:["02-workflows","Workflows"], multi:true,
-      question:"What type of structure are you looking for?",
+      question:"What do you need?",
       sub:"Pick every piece that belongs in your build — tap to add or remove. Your package builds below as you go.",
       options:[
         { label:"Website & local presence", value:"website", desc:"A fast, credible website with local SEO, so your town finds you first.", adds:["Website & local presence"] },
+        { label:"OS access and setup", value:"os", desc:"Already have a website? We connect it. Select Website too for the full package with Film.", adds:["OS access and setup"] },
         { label:"Social & content", value:"content", desc:"Profiles set up right, Spotlight clips, and a posting routine that stays fed.", adds:["Social setup & posting","Content — Spotlight clips & posts"] },
         { label:"Lead follow-up routine", value:"followup", desc:"Every lead tracked with a next step — quotes chased, replies answered, nothing dropped.", adds:["Lead follow-up & CRM routine"] },
         { label:"Payments setup", value:"payments", desc:"Card processing set up properly, starting with a line-by-line statement review.", adds:["Payment processing setup"] },
@@ -3992,15 +3936,13 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       sub:"One more card — then you pick how this starts.",
       options:[] },
     { key:"route", tag:"Your route", word:"Choose", clip:["01-landing","Build your position"], route:true,
-      question:"Claim your free Spotlight, or license?",
+      question:"Ready to request your free Spotlight?",
       sub:"Your build is done. Claim your free Spotlight and schedule the visit — scheduling unlocks the demo, where this build becomes your custom OS.",
       options:[
         { label:"Claim + schedule my free Spotlight", value:"spotlight", free:true,
           desc:"Build done. We come to you, film the business, and leave the finished video plus the rundown. Scheduling unlocks the demo. Free either way.", adds:["Free Spotlight video"] },
         { label:"Try the OS", value:"demo", locked:true,
           desc:"Locked for now — claim and schedule your free Spotlight and the demo opens: build your custom OS, clear 4 tasks, reveal your tier rank.", adds:[] },
-        { label:"Choose a license", value:"license",
-          desc:"A license requires proof and a sales review. Scope and terms are set with sales directly.", adds:["License request"] }
       ]}
   ];
   var flowStep = 0;
@@ -4110,7 +4052,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (done){
       label.textContent = "★ Recommended for you · from your build";
       name.innerHTML = "";
-      name.appendChild(document.createTextNode(tier.name + " — "));
+      name.appendChild(document.createTextNode(tier.name + (includeFilm && tier===TIERS.launch ? " + Film" : "") + " — "));
       var price = document.createElement("span");
       price.className = "rec-price";
       price.textContent = tier.price + " " + tier.per;
@@ -4219,20 +4161,9 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   function finishRoute(){
     var route = flowAnswers.route;
     if (!route) return;
-    var pkg = renderPackage();
+    renderPackage();
     applyPlanToNotes();
-    var pieces = pkg.selected.join(", ") || "free Spotlight to start";
-    if (route.value === "spotlight"){
-      goToRequest("Free Spotlight visit",
-        "Build complete. Your package is attached.");
-    } else if (route.value === "demo"){
-      /* locked card: build first, claim + schedule second, demo third */
-      goToRequest("Free Spotlight visit",
-        "Try the OS unlocks once you claim and schedule your free Spotlight — your build rides along.");
-    } else {
-      goToRequest("License request",
-        "Build complete. Your package is attached.");
-    }
+    goToRequest("Free Spotlight visit","Build complete. Your package is attached.");
   }
   function renderFlow(){
     var total = FLOW_STEPS.length;
@@ -4402,8 +4333,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (step.route){
       var route = flowAnswers.route;
       cta.textContent = !route ? "Pick your route to continue"
-        : route.value === "spotlight" ? "Claim my free Spotlight →"
-        : route.value === "demo" ? "Claim + schedule to unlock Try the OS →" : "Request a license →";
+        : "Claim my free Spotlight →";
       cta.disabled = !route;
       cta.addEventListener("click", finishRoute);
     } else {
@@ -4584,7 +4514,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     var name = document.getElementById("rankName");
     var price = document.getElementById("rankPrice");
     var detail = document.getElementById("rankDetail");
-    if (name) name.textContent = pkg.tier.name;
+    if (name) name.textContent = pkg.tier.name + (includeFilm && pkg.tier===TIERS.launch ? " + Film" : "");
     if (price) price.textContent = pkg.tier.price + " " + pkg.tier.per + " · " + pkg.tier.days;
     if (detail) detail.innerHTML = "That's your tier rank — the tier your build earned. <b>" +
       pkg.tier.scope + "</b> Your OS setup (" +
@@ -4603,7 +4533,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         " (schedule " + (st.schedule ? "✓" : "—") + ", follow-up " + (st.followup ? "✓" : "—") +
         ", lead " + (st.lead ? "✓" : "—") + ", draft " + (st.draft ? "✓" : "—") + ")",
       "Tier rank: " + (osGate.rankRevealed ? pkg.tier.name + " — " + tierPrice(pkg.tier) : "Locked — demo not finished"),
-      "Keep this setup on file — port it into the OS portal if I return for the license.",
+      "Keep this setup for my workspace invitation.",
       "",
       requestText()
     ];
@@ -4653,7 +4583,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     rankSave=saveProfile("ranked");
     var result=await rankSave;
     if(key!==claimKey)return;
-    if(!result || !Object.hasOwn(TIERS,result.tier) || !Object.keys(TIERS).every(function(k){
+    if(!result || !Number.isSafeInteger(result.filmAddon) || result.filmAddon<=0 || !Object.hasOwn(TIERS,result.tier) || !Object.keys(TIERS).every(function(k){
       var pair=result.fees?.[k];
       return Array.isArray(pair)&&pair.length===2&&pair.every(n=>Number.isSafeInteger(n)&&n>0);
     })){
@@ -4662,20 +4592,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       msg.textContent="Your Tier Rank couldn’t be saved. Please retry.";
       return;
     }
-    Object.keys(TIERS).forEach(function(k){
-      var tier=TIERS[k], plus=k==="license"?"+":"";
-      tier.price="$"+result.fees[k][0].toLocaleString("en-US")+plus;
-      tier.per="+ $"+result.fees[k][1].toLocaleString("en-US")+"/mo"+plus;
-      var slot=document.querySelector('[data-tier="'+k+'"] .tier-price');
-      slot.textContent=tier.price+" ";
-      var small=document.createElement("small");
-      small.textContent=tier.per;
-      slot.appendChild(small);
-    });
+    priceList=result.fees;
+    filmCost=result.filmAddon;
     claimTier=TIERS[result.tier];
     osGate.rankRevealed=true;
-    renderRank();
-    renderPackage();
+    paintPrices();
     updateChallenge();
     window.__refreshOsGate();
     document.getElementById("viewRank").hidden=false;
@@ -4701,14 +4622,16 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   }
   var deciding=false;
   async function decide(stage,key){
-    if(deciding || !osGate.rankRevealed || (stage==="plan" && (!TIERS[key] || key==="license")))return;
+    if(deciding || !osGate.rankRevealed || (stage==="plan" && !Object.hasOwn(TIERS,key)))return;
     var original=claimKey;
     deciding=true;
+    document.querySelectorAll("[data-film]").forEach(el=>el.disabled=true);
     var saved=await saveProfile(stage);
     deciding=false;
     if(original!==claimKey)return;
     var status=document.getElementById("planStatus");
     if(!saved){
+      document.querySelectorAll("[data-film]").forEach(el=>el.disabled=false);
       status.textContent=document.getElementById("rankStatus").textContent="Couldn’t save your decision. Please retry.";
       return;
     }
@@ -4717,9 +4640,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     document.querySelectorAll("[data-choose]").forEach(b=>b.disabled=true);
     if(stage==="plan"){
       var tier=TIERS[key];
-      status.textContent="Plan interest saved. Send your selection of "+tier.name+" by email to confirm the details with us. No payment has been taken.";
+      var choice=tier.name+(key==="launch" && includeFilm?" + Film":"")+" · "+tier.price+" "+tier.per;
+      status.textContent="Plan interest saved. Send your selection of "+choice+" by email to confirm the details with us. No payment has been taken.";
       var email=document.getElementById("planEmail");
-      email.href="mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent("My tier choice · "+tier.name);
+      email.href="mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent("My tier choice · "+choice);
       email.hidden=false;
       email.scrollIntoView({block:"center"});
       return;
@@ -4737,7 +4661,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 
   var copyProfileBtn = document.getElementById("copyProfileBtn");
   if (copyProfileBtn) copyProfileBtn.addEventListener("click", function(){
-    copyText(demoProfileText("Keep my OS profile on file for the portal / license"),
+    copyText(demoProfileText("Keep my OS profile for the portal"),
       document.getElementById("demoChoiceMsg"),
       "OS profile copied — paste it into a text to (814) 504-7100 or an email to " + CONTACT_EMAIL +
       " and send, and your setup is kept on file for the portal.");
@@ -5091,7 +5015,6 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   });
   document.querySelectorAll('a[href="#spotlight"], a[href="#requestForm"], a[href="#spotlight-steps"]')
     .forEach(function(link){
-      if (link.hasAttribute("data-contact-sales")) return;
       link.addEventListener("click", function(e){
         if (buildDone()) return;
         e.preventDefault();
@@ -5161,7 +5084,6 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     var msg = document.getElementById("requestMsg");
     if (this.disabled || !validateRequest(msg)) return;
     var read = id => document.getElementById(id).value.trim();
-    if(read("reqType")!=="License request" && flowAnswers.route?.value==="license") delete flowAnswers.route;
     var packageSnapshot=JSON.stringify(flowAnswers);
     var body = JSON.stringify({
       claim:read("reqType"), business:read("bizName"), name:read("yourName"),
@@ -5169,7 +5091,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       notes:read("notes"), fax:read("faxNumber"),
       answers:{
         work:flowAnswers.work?.value, structure:(flowAnswers.structure||[]).map(item=>item.value),
-        process:flowAnswers.process?.value, route:read("reqType")==="License request" ? "license" : flowAnswers.route?.value
+        process:flowAnswers.process?.value, route:flowAnswers.route?.value
       }
 
 

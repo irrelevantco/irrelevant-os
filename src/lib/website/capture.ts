@@ -2,7 +2,7 @@ import { transactionalEmail } from "./transactional-email";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import { z } from "zod";
-import { intake, demoUpdate, fees } from "@/lib/website/intake";
+import { intake, demoUpdate, fees, filmAddon } from "@/lib/website/intake";
 import { bodyOf, type previewDB } from "@/lib/website/preview";
 function cors(req: Request) {
   const origin = req.headers.get("origin");
@@ -49,7 +49,7 @@ export async function capture(req: Request, db: ReturnType<typeof previewDB>) {
     if (error || typeof data !== "string") return reply(error ? 503 : 409);
     if (update.data.profile.stage === "ranked") {
       if (!Object.hasOwn(fees, data)) return reply(409);
-      return Response.json({ tier: data, fees }, { headers });
+      return Response.json({ tier: data, fees, filmAddon }, { headers });
     }
     return data ? reply(200, data) : reply(409);
   }
