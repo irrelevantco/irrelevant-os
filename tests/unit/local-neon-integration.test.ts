@@ -1,0 +1,214 @@
+import { it, expect, vi } from "vitest";
+import {
+  readWorkspace,
+  writeWorkspace,
+  filters,
+} from "../../src/lib/neon/workspace";
+import { database } from "../../src/lib/neon/database";
+import { invite } from "../../src/lib/neon/invite";
+import { matchesLedger } from "../../src/lib/neon/readiness";
+vi.mock("server-only", () => ({}));
+vi.mock("../../src/lib/neon/database", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../../src/lib/neon/database")>();
+  const pg = (await import("postgres")).default;
+  const host = process.env.TEST_PG_SOCKET;
+  if (!host)
+    return {
+      ...original,
+      database: () => {
+        throw Error("Socket required");
+      },
+    };
+  if (!host.startsWith("/") || host.includes(","))
+    throw Error("Disposable Unix socket required");
+  const db = pg({
+    host,
+    database: "postgres",
+    username: "postgres",
+    port: 5432,
+    onnotice: () => {},
+  });
+  return { ...original, database: () => db };
+});
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => ({ value: "local" }) }),
+}));
+vi.mock("../../src/lib/neon/callback", () => ({
+  verifiedUser: async () => user,
+}));
+vi.mock("../../src/lib/neon/readiness", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ready: async () => true,
+}));
+let user = { email: "", id: "", emailVerified: true };
+function identity() {
+  user = {
+    id: crypto.randomUUID(),
+    email: crypto.randomUUID() + "@example.invalid",
+    emailVerified: true,
+  };
+  vi.stubEnv("WEBSITE_TEST_RECIPIENT", user.email);
+}
+it.skipIf(!process.env.TEST_PG_SOCKET)(
+  "checks portal access, trash, related records and restore against disposable local PostgreSQL",
+  async () => {
+    const db = database();
+    expect(
+      (await db`select inet_server_addr() is null as local`)[0].local,
+    ).toBe(true);
+    const make = async (plan: "demo" | "launch") => {
+      identity();
+      await invite((q, p) => db.unsafe(q, p), {
+        email: user.email,
+        company: "Fixture",
+        plan,
+      });
+    };
+    const get = (view: string, opts = {}) =>
+      readWorkspace(filters.parse({ view, ...opts }));
+    const save = (fields: Record<string, string>) => {
+      const f = new FormData();
+      for (const [k, v] of Object.entries(fields)) f.set(k, v);
+      return writeWorkspace(f);
+    };
+    try {
+      expect(
+        matchesLedger(
+          await db<
+            { filename: string; digest: string }[]
+          >`select * from auth.preview_history`,
+        ),
+      ).toBe(true);
+      identity();
+      await expect(get("command")).rejects.toThrow();
+      await make("launch");
+      user.emailVerified = false;
+      await expect(get("command")).rejects.toThrow();
+      user.emailVerified = true;
+      expect((await get("command"))?.counts.total).toBe(0);
+      for (let i = 0; i < 14; i++)
+        expect(
+          await save({
+            op: "create",
+            name: "Company " + i,
+            location: "Somewhere",
+            industry: "Printing",
+            next_follow_up: "2020-01-01",
+          }),
+        ).toBe("saved");
+      expect((await get("command"))?.counts.total).toBe(14);
+      expect((await get("playbook"))?.leads).toHaveLength(14);
+      expect((await get("leads", { page: 2 }))?.leads).toHaveLength(2);
+      expect(
+        (await get("pipeline", { stage: "Discovered", page: 2 }))?.pipeline
+          ?.groups[0].leads,
+      ).toHaveLength(2);
+      expect(
+        (await get("pipeline", { query: "Company 13" }))?.pipeline?.total,
+      ).toBe(1);
+      for (const v of [
+        "studio",
+        "company",
+        "activity",
+        "schedule",
+        "outreach",
+        "trash",
+      ])
+        expect(await get(v)).toBeTruthy();
+      const owner = user;
+      const target = (await get("leads"))!.leads[1];
+      const org = (await get("leads"))!.org.id;
+      const [{ account }] =
+        await db`select account from auth.preview_invites where email=${user.email}`;
+      const edit = {
+        op: "edit",
+        id: target.id,
+        revision: target.revision,
+        businessRevision: target.businessRevision,
+        name: "Updated business",
+        industry: "Print",
+        location: "West",
+      };
+      expect(await save(edit)).toEqual("saved");
+      expect(await save(edit)).toEqual("refresh");
+      await db`insert into public.outreach_drafts(organization_id,lead_id,email_draft) values (${org},${target.id},'Retain') on conflict (organization_id,lead_id) do update set email_draft='Retain'`;
+      await db`insert into public.lead_notes(organization_id,lead_id,body,created_by) values (${org},${target.id},'Keep',${account})`;
+      const draft = async () =>
+        (await get("outreach"))!.entries!.some((row) =>
+          row.detail.includes("Retain"),
+        );
+      expect(await draft()).toBe(true);
+      const del = {
+        op: "trash",
+        business: edit.name,
+        revision: target.revision,
+        id: target.id,
+        confirmed: "yes",
+      };
+      await expect(save({ ...del, confirmed: "" })).rejects.toThrow();
+      expect(await save({ ...del, business: "Another name" })).toBe("refresh");
+      expect(await save({ ...del, revision: "stale" })).toBe("refresh");
+      await make("launch");
+      expect(await save(del)).toBe("refresh");
+      user = owner;
+      await db`update public.organization_members set role='member' where organization_id=${org}`;
+      await expect(save(del)).rejects.toThrow();
+      await expect(get("trash")).rejects.toThrow();
+      await db`update public.organization_members set role='owner' where organization_id=${org}`;
+      expect(await save(del)).toBe("deleted");
+      expect((await get("command"))!.counts).toMatchObject({
+        total: 13,
+        due: 13,
+      });
+      expect((await get("pipeline"))!.pipeline?.total).toBe(13);
+      expect((await get("playbook"))!.leads).toHaveLength(13);
+      expect(await draft()).toBe(false);
+      expect((await get("command"))!.counts.drafts).toBe(13);
+      expect(
+        await db`select id from public.lead_notes where lead_id=${target.id}`,
+      ).toHaveLength(1);
+      const trash = (await get("trash"))!.trash!;
+      expect(trash.count).toBe(1);
+      const restore = {
+        op: "restore",
+        id: target.id,
+        expected_updated_at: trash.leads[0].updated_at,
+      };
+      await make("launch");
+      await expect(save(restore)).rejects.toThrow();
+      user = owner;
+      expect(await save(restore)).toBe("restored");
+      expect((await get("command"))!.counts).toMatchObject({
+        total: 14,
+        due: 14,
+      });
+      expect(await draft()).toBe(true);
+      const lead = (await get("leads"))!.leads[0];
+      const follow = {
+        op: "follow",
+        id: lead.id,
+        revision: lead.revision,
+        next_follow_up: "2035-01-01",
+      };
+      expect((await Promise.all([save(follow), save(follow)])).sort()).toEqual([
+        "refresh",
+        "saved",
+      ]);
+      expect((await get("playbook"))?.leads).toHaveLength(13);
+      user.id = crypto.randomUUID();
+      await expect(get("command")).rejects.toThrow();
+      await make("launch");
+      expect((await get("leads"))?.leads).toHaveLength(0);
+      expect(await save(follow)).toBe("refresh");
+      await make("demo");
+      expect((await get("leads"))?.leads).toHaveLength(3);
+      await expect(save(follow)).rejects.toThrow();
+      await db`update private.portal_plans set expires_at=now()-interval '1 hour' where user_id=(select account from auth.preview_invites where email=${user.email})`;
+      await expect(get("command")).rejects.toThrow();
+    } finally {
+      await db.end();
+      vi.unstubAllEnvs();
+    }
+  },
+);

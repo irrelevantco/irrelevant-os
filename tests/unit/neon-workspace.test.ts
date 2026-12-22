@@ -42,17 +42,17 @@ it("maps only implemented views and denies operator and legacy entry points", ()
     "/onboarding",
   ])
     expect(previewPath(path)).toBe("/portal");
-  for (const view of ["playbook", "leads", "pipeline"])
-    expect(previewPath("/dashboard/" + view)).toBe("/portal?view=" + view);
-  for (const path of [
-    "/operator",
-    "/auth/callback",
-    "/dashboard/leads/new",
-    "/dashboard/settings",
-    "/dashboard/studio",
-    "/dashboard/schedule",
-    "/dashboard/connections",
+  for (const view of [
+    "playbook",
+    "leads",
+    "pipeline",
+    "settings",
+    "studio",
+    "schedule",
+    "connections",
   ])
+    expect(previewPath("/dashboard/" + view)).toBe("/portal?view=" + view);
+  for (const path of ["/operator", "/auth/callback", "/dashboard/leads/new"])
     expect(previewPath(path)).toBe("/portal?view=unavailable");
 });
 it("requires explicit isolated staging, an isolated portal and the exact PR origin", () => {
@@ -126,4 +126,36 @@ it("returns absolute PR redirects without forwarding legacy sign-in parameters",
   } finally {
     vi.unstubAllEnvs();
   }
+});
+
+it("keeps the rail complete without granting operator or Trash to members", async () => {
+  const { access, views, availability } =
+    await import("../../src/lib/neon/navigation");
+  for (const v of [
+    "command",
+    "leads",
+    "pipeline",
+    "playbook",
+    "studio",
+    "company",
+    "activity",
+    "outreach",
+    "settings",
+    "schedule",
+    "connections",
+    "onboarding",
+    "operator",
+    "requests",
+    "notifications",
+    "workspace",
+    "trash",
+  ] as const) {
+    expect(views).toContain(v);
+    expect(access(v, true, true)).toBe(true);
+  }
+  expect(access("trash", false, true)).toBe(false);
+  expect(access("operator", true, false)).toBe(false);
+  expect(access("requests", false, true)).toBe(false);
+  expect(availability("connections")).toBe("Pending");
+  expect(previewPath("/dashboard/leads/trash")).toBe("/portal?view=trash");
 });

@@ -21,9 +21,13 @@
 </script>
 <title>iRRELEVANT CO. — Enterprise systems, small-town scale</title>
 <script>document.documentElement.classList.add("pager");</script>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+@font-face{font-family:"Archivo";src:url("assets/fonts/archivo-latin-wght-italic.woff2") format("woff2");font-style:italic;font-weight:100 900;font-display:swap}
+@font-face{font-family:"Archivo";src:url("assets/fonts/archivo-latin-wght-normal.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("assets/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");font-style:normal;font-weight:600;font-display:swap}
+</style>
 <style>
   /* Palette measured from the iRRELEVANT OS app shell */
   :root{
@@ -2215,6 +2219,15 @@
   @media (prefers-reduced-motion:reduce){.demo-challenge .progress i{transition:none}}
 </style>
 <noscript><style>.deck-slide{display:block!important;margin-bottom:28px}.deck-tab{display:none}</style></noscript>
+<style>
+/* Keep the package and Spotlight controls usable on compact screens. */
+.arrow-btn {min-width:44px;min-height:44px}
+button, a.btn, .flow-restart {min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d9ff69;outline-offset:3px}
+.q-hint,.stat-note,.deck-secondary,.clip-cap{color:#c4ccbc}
+input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#spotlight">Skip to Claim your free Spotlight</a>
@@ -2227,7 +2240,7 @@
           <span class="brand-tile" aria-hidden="true">iR</span>
           <span><b>iRRELEVANT <span>OS</span></b><small>iRRELEVANT CO.</small></span>
         </a>
-        <a class="btn" style="margin-left:auto;min-height:44px" href="__PORTAL__/login">Sign in</a>
+        <a class="btn" style="margin-left:auto;min-height:44px" href="__PORTAL__/portal">Sign in</a>
       </div>
     </header>
 

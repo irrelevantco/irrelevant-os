@@ -8,6 +8,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseConfig } from "./lib/supabase/config";
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  if (path === "/") {
+    if (previewWorkspace() && process.env.RENDER_EXTERNAL_URL === previewOrigin)
+      return NextResponse.redirect(
+        new URL("/spotlight/index.html", previewOrigin),
+        307,
+      );
+    return NextResponse.next();
+  }
   if (previewWorkspace()) {
     const origin =
       process.env.RENDER_EXTERNAL_URL === previewOrigin ||
@@ -59,6 +67,7 @@ export async function proxy(request: NextRequest) {
 }
 export const config = {
   matcher: [
+    "/",
     "/setup",
     "/operator",
     "/auth/:path*",

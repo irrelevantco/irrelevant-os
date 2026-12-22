@@ -54,7 +54,7 @@ it("keeps the pricing gate and portal destination in the export", () => {
   expect(site).toContain("$14,980+");
   expect(site).toContain("$997/mo+");
   expect(site).not.toMatch(/\$(500|750|250)\b/i);
-  expect(site).toContain("__PORTAL__/login");
+  expect(site).toContain("__PORTAL__/portal");
   for (const price of [
     "$737",
     "$1,470",
@@ -65,4 +65,17 @@ it("keeps the pricing gate and portal destination in the export", () => {
     "$697/mo",
   ])
     expect(site).toContain(price);
+});
+it("ships local media and routes website sign-in and capture to the configured portal", () => {
+  const html = readFileSync("website/index.html", "utf8");
+  expect(html).not.toMatch(
+    /framerusercontent|framer\.com|fonts\.googleapis|fonts\.gstatic/i,
+  );
+  expect(html).toContain("__PORTAL__/api/website/capture");
+  const files = new Set(
+    html.match(/assets\/(?:os|fonts)\/[\w.-]+\.(?:mp4|webp|woff2)/g),
+  );
+  expect(files.size).toBeGreaterThan(20);
+  for (const file of files)
+    expect(readFileSync("website/" + file).length).toBeGreaterThan(0);
 });

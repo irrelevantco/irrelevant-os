@@ -1,6 +1,6 @@
 # PR 7 workspace audit
 
-Visual baseline `17e2872` on `feat/neon-staging`, following `a800acb`. This is a limited preview. Keep the production gate closed.
+Updated against main `61ddd28` and the founder login baseline `1d9ff37`. Visual baseline `17e2872` on `feat/neon-staging`, following `a800acb`. This is a limited preview. Keep the production gate closed.
 
 ## Entry and provisioning
 
@@ -19,20 +19,31 @@ Dashboard file paths below are relative to `src/app/(workspace)/dashboard/`. Eac
 
 | Route | Preview coverage | Remaining dependencies |
 | --- | --- | --- |
-| `/`, `/setup` | Static landing and preparation message | `src/app/page.tsx`, `src/app/setup/page.tsx`. No credentials required. |
+| `/`, `/setup` | PR #7 redirects root to the staged website. Setup routes to the portal | `src/app/page.tsx`, `src/app/setup/page.tsx`. No credentials required. |
 | `/login`, `/signup`, `/onboarding` | Invitation entry only | `src/app/{login,signup,onboarding}/page.tsx`, `src/app/actions.ts`, `src/app/auth/{callback,confirm}/route.ts` use Supabase Auth, organization creation and company admission. |
 | `/operator` | Unavailable | `src/app/operator/page.tsx`, `src/app/admission-actions.ts`, `src/lib/context.ts` require operator sessions and company admission. A plan never grants platform access. |
-| `/dashboard` | Command cards count active, qualified and due leads | `page.tsx`, `src/lib/data.ts`, `src/lib/workspace/data.ts` use CRM summary, blueprint, generated tabs and acquisition metrics. |
+| `/dashboard` | Six Command cards, active, qualified and due counts, saved drafts, Studio project count and daily review | `page.tsx`, `src/lib/data.ts`, `src/lib/workspace/data.ts` use CRM summary, blueprint, generated tabs and acquisition metrics. |
 | `/dashboard/playbook` | Up to 25 due follow-ups per page | `playbook/page.tsx`, `src/lib/playbook/server.ts` use playbook control, acquisition state, sender and local model capabilities. Full Morning 25, drafting and sending remain outside this path. |
-| `/dashboard/leads` | Search, paging, owner business creation and follow-up dates with stale-write rejection | `leads/page.tsx`, `leads/new/page.tsx`, `leads/[id]/page.tsx`, `src/app/actions.ts`, `src/lib/data.ts` retain detail, research, notes and full editing. |
+| `/dashboard/leads` | Search, paging, contact details, owner creation, edits to name, industry, location and follow-up, named Trash and restore with stale-write rejection | `leads/page.tsx`, `leads/new/page.tsx`, `leads/[id]/page.tsx`, `src/app/actions.ts`, `src/lib/data.ts` retain detail, research, notes and full editing. |
 | `/dashboard/pipeline` | Restricted `pipeline_page` RPC, stage paging and search | `pipeline/page.tsx`, `src/lib/pipeline-data.ts`, `src/components/pipeline-board.tsx` retain interactive board and stage changes. |
-| `/dashboard/schedule` | Unavailable | `schedule/page.tsx`, `src/app/studio-actions.ts` use employees, shifts, leads, acquisition state and calendar connection. |
-| `/dashboard/studio` | Unavailable | `studio/page.tsx`, `src/app/studio-reference-actions.ts` use projects, references and separate desktop engine access. |
+| `/dashboard/schedule` | Read-only week with day and week navigation, sales meetings and shifts in UTC | `schedule/page.tsx`, `src/app/studio-actions.ts` use employees, shifts, leads, acquisition state and calendar connection. |
+| `/dashboard/studio` | Read-only project list | `studio/page.tsx`, `src/app/studio-reference-actions.ts` use projects, references and separate desktop engine access. |
 | `/dashboard/connections`, `/connect/[token]` | Unavailable | `connections/page.tsx`, `src/app/connect/[token]/page.tsx`, `src/lib/acquisition/google.ts` rely on acquisition state, grants and Google runtime. |
-| `/dashboard/settings`, `/dashboard/workspace` | Unavailable | `settings/page.tsx`, `workspace/page.tsx`, `src/lib/creator/data.ts`, `src/lib/workspace/data.ts`, `src/lib/studio/data.ts` use profile, blueprint, preferences, devices and recovery. |
+| `/dashboard/settings`, `/dashboard/workspace` | Workspace name, role, recovery guidance and existing tab names only | `settings/page.tsx`, `workspace/page.tsx`, `src/lib/creator/data.ts`, `src/lib/workspace/data.ts`, `src/lib/studio/data.ts` use profile, blueprint, preferences, devices and recovery. |
 
 Website capture, demo updates and mock payments retain their existing restricted adapter in `src/lib/website/{preview,rpc}.ts`. Demo provisioning seeds three synthetic leads. Licensed accounts start without those records. Neither path demonstrates survival of the legacy dataset.
 
-## Next slice
+## Rail and remaining gaps
 
-After the hosted gates, port the existing lead detail read and versioned edits through the same restricted transaction. Exercise ownership, expiry, cross-workspace rejection and concurrent edits before connecting the full board. Schedule needs a separate shift adapter and save test. Keep operator privileges, sender connections and recovery separate from client CRM access.
+The portal uses `src/lib/neon/navigation.ts` to list available and pending tools. A founder with the operator plan and owner role sees Website requests and Operator as pending. These labels grant no additional access. Never expose the private request or account tables through generic workspace ownership.
+
+- Outreach reads draft email and call scripts through active leads. Activity reads audit summaries. Company lists active employees for owners. Workflows offers a manual daily review only.
+- Replies, Research, Imports, Agents including advanced workflows, Audits and reports, Creator, Demand, Engine, Growth, Operations and Converter still require their dashboard loaders and actions or desktop integrations. The rail marks them pending.
+- Studio has no asset or engine access. Schedule has no booking or shift mutations. Connections and Notifications have no portal management surface. Onboarding shows existing module names only. No new admin privileges, sender, provider grants or blueprint writes are enabled.
+- Prioritize a scoped lead timeline and versioned pipeline stage action next, followed by Morning 25 draft approval, calendar writes and the operator review queue. Require distinct founder authorization for cross-account work.
+
+## Trash verification
+
+Owners see Delete lead on each Leads and Playbook business card beside its details. The server checks the business name, explicit confirmation, active workspace and row revision. The existing `change_lead_trash` function verifies ownership again and blocks unsafe transitions. Running jobs, uncertain or sending email, syncing or uncertain calendar entries and future appointments must be resolved first. Trash cancels queued jobs, successful unapproved preparation and queued deliveries. It retains notes, drafts, history and follow-up dates. Restore makes the lead active without restarting cancelled work.
+
+For the opt-in integration test set `TEST_PG_SOCKET` to an absolute Unix socket directory for a **disposable local** PostgreSQL cluster with the preview schema and ledger already installed. Run `npm test`. The test writes fixtures to the local postgres database and leaves them for cluster disposal. It mocks only the session boundary and readiness, runs the application role switch and exercises real policies and functions. Never use a shared database.

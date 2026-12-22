@@ -1,3 +1,4 @@
+import { views } from "./navigation";
 // Route incomplete Render previews away from legacy sign-in even before provisioning.
 export function previewWorkspace(env = process.env) {
   return (
@@ -11,6 +12,9 @@ export function previewWorkspace(env = process.env) {
 export const previewOrigin = "https://irrelevant-os-personal-pr-7.onrender.com";
 
 export function previewPath(path: string) {
+  if (path === "/dashboard/leads/trash") return "/portal?view=trash";
+  const section = views.find((v) => path === "/dashboard/" + v);
+  if (section) return "/portal?view=" + section;
   switch (path) {
     case "/neon":
     case "/login":
@@ -19,10 +23,6 @@ export function previewPath(path: string) {
     case "/onboarding":
     case "/dashboard":
       return "/portal";
-    case "/dashboard/playbook":
-    case "/dashboard/leads":
-    case "/dashboard/pipeline":
-      return "/portal?view=" + path.split("/")[2];
     default:
       return "/portal?view=unavailable";
   }
