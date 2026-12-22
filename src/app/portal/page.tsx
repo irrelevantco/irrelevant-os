@@ -62,6 +62,20 @@ export default async function Preview({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   if (!previewWorkspace()) notFound();
+  if (process.env.RENDER_EXTERNAL_URL === previewOrigin) {
+    // Runtime settings may differ from those supplied to the build.
+    const missing = [
+      "WEBSITE_NOTIFY_TO",
+      "WEBSITE_MAIL_FROM",
+      "RESEND_API_KEY",
+      "PORTAL_INVITE_EMAIL",
+      "PORTAL_COMPANY",
+      "PORTAL_PLAN",
+    ].filter((name) => !process.env[name]?.trim());
+    if (missing.length)
+      console.info("Portal runtime missing", missing.join(", "));
+    else console.info("Portal runtime settings present");
+  }
   const params = await searchParams;
   const { view, query, page, stage } = filters.parse(params);
   if (!configured()) {
