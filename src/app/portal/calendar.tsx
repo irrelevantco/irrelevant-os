@@ -5,7 +5,8 @@ type Week = NonNullable<Awaited<ReturnType<typeof readWorkspace>>>;
 export function Calendar({
   calendar,
   start,
-}: Pick<Week, "calendar" | "start">) {
+  reviewing,
+}: Pick<Week, "calendar" | "start"> & { reviewing: boolean }) {
   function date(offset: number) {
     const d = new Date(start + "T00:00:00Z");
     d.setUTCDate(d.getUTCDate() + offset);
@@ -18,7 +19,9 @@ export function Calendar({
           <Button key={offset} asChild variant={offset ? "outline" : "default"}>
             <Link
               href={
-                "/portal?view=schedule" + (offset ? "&day=" + date(offset) : "")
+                "/portal?view=schedule" +
+                (reviewing ? "&card=workflows&step=3" : "") +
+                (offset ? "&day=" + date(offset) : "")
               }
             >
               {

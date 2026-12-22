@@ -63,7 +63,7 @@ export function Rail({
   counts: Data["counts"];
   signOut: () => Promise<void>;
 }) {
-  const [closed, setClosed] = useState(false);
+  const [closed, setClosed] = useState(true);
   const drawer = useRef<HTMLDialogElement>(null);
   const owner = org.role === "owner";
   const hints: Partial<Record<View, string>> = {
@@ -71,15 +71,15 @@ export function Rail({
     replies: counts.review + " to review · " + counts.booked + " booked",
     leads: counts.total.toLocaleString("en-US") + " businesses",
   };
-  function contents(compact: boolean) {
+  function contents() {
     return (
       <>
         <div className="rail-head">
-          {!compact && <strong>iRRELEVANT OS</strong>}
+          <strong>iRRELEVANT OS</strong>
           <button
             className="hidden lg:grid place-items-center size-11"
             aria-label={
-              closed ? "Show workspace navigation" : "Hide workspace navigation"
+              closed ? "Pin workspace navigation" : "Unpin workspace navigation"
             }
             aria-expanded={!closed}
             onClick={() => setClosed(!closed)}
@@ -99,7 +99,7 @@ export function Rail({
             const allowed = items.filter((v) => access(v, owner, org.operator));
             return allowed.length ? (
               <section key={name}>
-                {!compact && <h2>{name}</h2>}
+                <h2>{name}</h2>
                 {allowed.map((v) => {
                   const Icon = icons[v] ?? Grid2X2;
                   const hint = hints[v] || availability(v);
@@ -114,12 +114,10 @@ export function Rail({
                       onClick={() => drawer.current?.close()}
                     >
                       <Icon size={18} aria-hidden />
-                      {!compact && (
-                        <span>
-                          {sections[v]}
-                          {hint && <small>{hint}</small>}
-                        </span>
-                      )}
+                      <span>
+                        {sections[v]}
+                        {hint && <small>{hint}</small>}
+                      </span>
                     </Link>
                   );
                 })}
@@ -135,24 +133,28 @@ export function Rail({
             onClick={() => drawer.current?.close()}
           >
             <Settings size={18} />
-            {!compact && "Customize this workspace"}
+            <span>Customize this workspace</span>
           </Link>
-          {!compact && (
-            <>
-              <p>Private workspace · v{APP_VERSION}</p>
-              <form action={signOut}>
-                <button className="min-h-11 underline">Sign out</button>
-              </form>
-            </>
-          )}
+          <p>Private workspace · v{APP_VERSION}</p>
+          <form action={signOut}>
+            <button className="min-h-11 underline">Sign out</button>
+          </form>
         </footer>
       </>
     );
   }
   return (
     <>
-      <aside className={"portal-rail " + (closed ? "rail-closed" : "")}>
-        {contents(closed)}
+      <aside
+        className={"portal-rail " + (closed ? "rail-closed" : "")}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setClosed(true);
+            (document.activeElement as HTMLElement)?.blur();
+          }
+        }}
+      >
+        {contents()}
       </aside>
       <Button
         className="lg:hidden rounded-full"
@@ -167,7 +169,7 @@ export function Rail({
         aria-label="Workspace menu"
         className="portal-drawer"
       >
-        <div className="portal-rail">{contents(false)}</div>
+        <div className="portal-rail">{contents()}</div>
       </dialog>
     </>
   );

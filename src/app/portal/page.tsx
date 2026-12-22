@@ -2,6 +2,8 @@ import "../workspace-cards.css";
 import { revalidatePath } from "next/cache";
 import { sections, availability } from "@/lib/neon/navigation";
 import "./portal.css";
+import { SignInForm } from "./sign-in-form";
+import { BackToCommand } from "./trail";
 import {
   Rail,
   DeleteLead,
@@ -13,6 +15,8 @@ import { Calendar } from "./calendar";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth-shell";
+import { DailyReview } from "./review";
+import { reviewReturn } from "@/lib/neon/command";
 import { Command } from "./command";
 import { PRESETS } from "@/lib/workspace/blueprint";
 import { Sequence } from "@/components/interaction/sequence";
@@ -84,11 +88,17 @@ export default async function Preview({
       <AuthShell
         eyebrow="Workspace access"
         title="We couldn’t open your workspace."
-        description="Check your invitation or contact iRRELEVANT CO for help."
+        description="Check your invitation and try again."
       >
         <Link className="underline" href="/portal">
           Try again
         </Link>
+        <a
+          className="block underline py-3"
+          href="/spotlight/index.html#contact"
+        >
+          Contact iRRELEVANT CO.
+        </a>
         <form action={signOut}>
           <Button variant="outline">Sign out</Button>
         </form>
@@ -97,22 +107,11 @@ export default async function Preview({
   if (!result)
     return (
       <AuthShell
-        eyebrow="Invitation required"
+        eyebrow="iRRELEVANT OS"
         title="Welcome back."
         description="Use the email address on your invitation."
       >
-        <form action="/portal/sign-in" method="post" className="space-y-5">
-          <label>
-            Invited email
-            <input
-              className={field}
-              type="email"
-              name="email"
-              autoComplete="email"
-              required
-            />
-          </label>
-          <Button>Send sign-in link</Button>
+        <SignInForm>
           {(params.issue || params.signedIn) && (
             <p role="alert">
               {params.signedIn
@@ -128,8 +127,7 @@ export default async function Preview({
               link in this browser.
             </p>
           )}
-          <p>Need an invitation? Contact iRRELEVANT CO.</p>
-        </form>
+        </SignInForm>
       </AuthShell>
     );
   const {
@@ -147,11 +145,20 @@ export default async function Preview({
   // Never log the user, query, session or any workspace fields.
   if (availability(view) !== "Pending" && org.role === "owner")
     console.info("Portal owner read completed", view);
+  const step = typeof params.step === "string" ? params.step : undefined;
+  const previous = reviewReturn(view, step);
   const href = (n: number, s?: string) =>
     "/portal?" +
-    new URLSearchParams({ view, query, page: String(n), stage: s ?? "" });
+    new URLSearchParams({
+      view,
+      query,
+      page: String(n),
+      stage: s ?? "",
+      ...(previous ? { card: "workflows", step: step! } : {}),
+    });
   const back = save.bind(null, href(page));
   const owner = org.role === "owner";
+  const card = typeof params.card === "string" ? params.card : undefined;
   function pager(n: number, next: boolean, s?: string) {
     return (
       <div className="flex gap-4 items-center">
@@ -250,32 +257,30 @@ export default async function Preview({
         data-card-scroll
         key={JSON.stringify([view, page, query, stage, day])}
         id="main"
-        className="mx-auto max-w-5xl w-full space-y-4 p-4 md:px-8"
+        className="mx-auto w-full space-y-4 p-4 md:px-8"
       >
         <h1 className="sr-only">{org.name}</h1>
         <div className="portal-links">
-          <nav aria-label="Quick links" className="portal-quick">
-            {["Command", "Playbook", "Leads", "Pipeline"].map((label) => (
-              <Button
-                asChild
-                key={label}
-                variant={view === label.toLowerCase() ? "default" : "outline"}
-              >
-                <Link
-                  aria-current={
-                    view === label.toLowerCase() ? "page" : undefined
-                  }
-                  prefetch={false}
-                  href={"/portal?view=" + label.toLowerCase()}
-                >
-                  {label}
-                </Link>
-              </Button>
-            ))}
-          </nav>
+          {view === "command" ? (
+            <time>
+              {new Date().toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+                timeZone: "America/New_York",
+              })}
+            </time>
+          ) : previous ? (
+            <Link className="command-back" href={previous}>
+              ← Back to daily review
+            </Link>
+          ) : (
+            <BackToCommand org={org.id} card={card} />
+          )}
           <div className="portal-status">
-            <Link href="/portal?view=connections">Gmail · Unavailable</Link>
-            <Link href="/portal?view=worker">PC Worker · Unavailable</Link>
+            <span>Gmail unavailable</span>
+            <span>PC Worker unavailable</span>
           </div>
         </div>
         {params.result && (
@@ -315,9 +320,6 @@ export default async function Preview({
                 to check a request.
               </p>
             )}
-            <Button asChild>
-              <Link href="/portal">Back to Command</Link>
-            </Button>
           </section>
         )}
         {["settings", "workspace", "onboarding"].includes(view) && (
@@ -344,27 +346,12 @@ export default async function Preview({
               Daily review · Open each list to check your work. Automated
               workflows aren’t available here yet.
             </p>
-            <Sequence>
-              {(["playbook", "outreach", "schedule"] as const).map((v, i) => (
-                <article key={v} className="space-y-4">
-                  <h3 className="text-2xl">
-                    {
-                      [
-                        "Who needs a follow-up?",
-                        "Which drafts need review?",
-                        "What’s on the calendar?",
-                      ][i]
-                    }
-                  </h3>
-                  <Button asChild>
-                    <Link href={"/portal?view=" + v}>Open {sections[v]}</Link>
-                  </Button>
-                </article>
-              ))}
-            </Sequence>
+            <DailyReview step={step} key={step} />
           </>
         )}
-        {calendar && <Calendar calendar={calendar} start={start} />}
+        {calendar && (
+          <Calendar calendar={calendar} start={start} reviewing={!!previous} />
+        )}
         {entries && (
           <>
             <p>
@@ -421,23 +408,14 @@ export default async function Preview({
           </>
         )}
         {view === "command" && (
-          <>
-            <p className="text-sm font-medium">
-              {new Date().toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-                timeZone: "America/New_York",
-              })}
-            </p>
-            <Command
-              owner={owner}
-              recent={result.recent}
-              counts={counts}
-              save={back}
-            />
-          </>
+          <Command
+            org={org.id}
+            initial={card}
+            owner={owner}
+            recent={result.recent}
+            counts={counts}
+            save={back}
+          />
         )}
         {view === "pipeline" && (
           <form action="/portal" className="flex items-center gap-2">
