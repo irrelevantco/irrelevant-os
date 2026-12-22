@@ -39,33 +39,4 @@ if (
   await cp("website/dist", path.join(target, "public", "spotlight"), {
     recursive: true,
   });
-
-  // Temporary, isolated PR 7 founder preflight. Never print setting values.
-  const required = [
-    "WEBSITE_NOTIFY_TO",
-    "WEBSITE_MAIL_FROM",
-    "RESEND_API_KEY",
-    "PORTAL_INVITE_EMAIL",
-    "PORTAL_COMPANY",
-    "PORTAL_PLAN",
-  ];
-  const missing = required.filter((name) => !process.env[name]?.trim());
-  if (missing.length) {
-    console.warn("Founder configuration missing", missing.join(", "));
-  } else if (
-    process.env.PORTAL_PLAN !== "operator" ||
-    process.env.PORTAL_COMPANY.trim().toLowerCase().replace(/\.$/, "") !==
-      "irrelevant co" ||
-    process.env.PORTAL_CAPTURE_ID
-  ) {
-    console.warn("Founder approval details need review");
-  } else {
-    execFileSync(
-      process.execPath,
-      ["--import", "tsx", "scripts/provision-portal.ts", "--invite"],
-      {
-        stdio: "inherit",
-      },
-    );
-  }
 }

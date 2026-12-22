@@ -116,6 +116,10 @@ export default async function Preview({
       </AuthShell>
     );
   const { org, counts, pipeline, leads, more } = result;
+  // Only log a validated view name after an authenticated, authorized read.
+  // Never log the user, query, session or any workspace fields.
+  if (view !== "unavailable" && org.role === "owner")
+    console.info("Portal owner read completed", view);
   const href = (n: number, s?: string) =>
     "/portal?" +
     new URLSearchParams({ view, query, page: String(n), stage: s ?? "" });
@@ -153,7 +157,12 @@ export default async function Preview({
               key={label}
               variant={view === label.toLowerCase() ? "default" : "outline"}
             >
-              <Link href={"/portal?view=" + label.toLowerCase()}>{label}</Link>
+              <Link
+                prefetch={false}
+                href={"/portal?view=" + label.toLowerCase()}
+              >
+                {label}
+              </Link>
             </Button>
           ))}
         </nav>
