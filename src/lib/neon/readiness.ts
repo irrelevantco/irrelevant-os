@@ -10,7 +10,6 @@ export function configured(env = process.env) {
     (!env.RENDER_EXTERNAL_URL || env.RENDER_EXTERNAL_URL === previewOrigin) &&
     !env.SUPABASE_PUBLISHABLE_KEY &&
     !env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY &&
-    !!env.WEBSITE_TEST_RECIPIENT &&
     !!env.NEON_DATABASE_URL &&
     !!env.NEON_AUTH_BASE_URL &&
     (env.NEON_AUTH_COOKIE_SECRET?.length ?? 0) >= 32

@@ -37,9 +37,9 @@ it("maps only implemented views and denies operator and legacy entry points", ()
     "/dashboard",
     "/onboarding",
   ])
-    expect(previewPath(path)).toBe("/neon");
+    expect(previewPath(path)).toBe("/portal");
   for (const view of ["playbook", "leads", "pipeline"])
-    expect(previewPath("/dashboard/" + view)).toBe("/neon?view=" + view);
+    expect(previewPath("/dashboard/" + view)).toBe("/portal?view=" + view);
   for (const path of [
     "/operator",
     "/auth/callback",
@@ -49,14 +49,13 @@ it("maps only implemented views and denies operator and legacy entry points", ()
     "/dashboard/schedule",
     "/dashboard/connections",
   ])
-    expect(previewPath(path)).toBe("/neon?view=unavailable");
+    expect(previewPath(path)).toBe("/portal?view=unavailable");
 });
-it("requires explicit isolated staging, a recipient and the exact PR origin", () => {
+it("requires explicit isolated staging, an isolated portal and the exact PR origin", () => {
   const env = {
     ...pr,
     WEBSITE_STAGE: "preview",
     APP_URL: previewOrigin,
-    WEBSITE_TEST_RECIPIENT: "test@example.invalid",
     NEON_DATABASE_URL: "fixture",
     NEON_AUTH_BASE_URL: "fixture",
     NEON_AUTH_COOKIE_SECRET: "x".repeat(32),
@@ -67,7 +66,6 @@ it("requires explicit isolated staging, a recipient and the exact PR origin", ()
     { APP_URL: previewOrigin + ".invalid" },
     { WEBSITE_STAGE: undefined },
     { RENDER_EXTERNAL_URL: "https://elsewhere.invalid" },
-    { WEBSITE_TEST_RECIPIENT: undefined },
     { SUPABASE_URL: "inherited" },
     { SUPABASE_PUBLISHABLE_KEY: "inherited" },
     { IS_PULL_REQUEST: "false" },

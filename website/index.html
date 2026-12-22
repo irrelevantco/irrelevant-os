@@ -2712,7 +2712,7 @@
                   <p class="q-kicker">Question 4</p>
                   <div class="field">
                     <label for="contactInfo">Phone or email</label>
-                    <p class="q-hint">Whichever you actually check — that's where the confirmation lands.</p>
+                    <p class="q-hint">Use your email for a workspace invitation. A phone number works for a call back.</p>
                     <input id="contactInfo" name="contactInfo" maxlength="160" type="text" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Best way to reach you" />
                   </div>
                 </div>
@@ -5255,7 +5255,9 @@
       }
       var receipt=await result.json();
       if(!receipt.id)throw Error();
-      msg.textContent="Request received. We’ll follow up with you.";
+      msg.textContent=read("contactInfo").includes("@")
+        ? "Request received. We’ll follow up by email. Once approved, your workspace invitation will go to this address."
+        : "Request received. We’ll call you to follow up. An email is needed for workspace access.";
       if(JSON.parse(body).claim==="Free Spotlight visit"){
         if(claimKey!==submission.id)resetClaim();
         claimKey=submission.id;

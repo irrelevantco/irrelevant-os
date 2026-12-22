@@ -26,11 +26,6 @@ async function withWorkspace<T>(run: (tx: Tx, org: Workspace) => Promise<T>) {
   });
   if (error) throw Error("Unavailable");
   if (!data) return null;
-  if (
-    data.user.email.toLowerCase() !==
-    process.env.WEBSITE_TEST_RECIPIENT?.toLowerCase()
-  )
-    throw Error("Invite required");
   return database().begin(async (tx) => {
     const id = await redeem((sql, params) => tx.unsafe(sql, params), data.user);
     const [plan] = await tx`select organization_id from private.portal_plans

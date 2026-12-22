@@ -1,4 +1,5 @@
 import "../workspace-cards.css";
+import { z } from "zod";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth-shell";
@@ -19,22 +20,22 @@ async function requestLink(form: FormData) {
   const email = String(form.get("email")).trim().toLowerCase();
   try {
     if (!(await ready())) throw Error();
-    if (email && email === process.env.WEBSITE_TEST_RECIPIENT?.toLowerCase()) {
+    if (z.email().safeParse(email).success) {
       const approved =
         await database()`select 1 from auth.preview_invites i left join private.portal_plans p on p.user_id=i.account where i.email=${email} and
       ((i.account is null and i.expires_at>now()) or (p.user_id is not null and (p.expires_at is null or p.expires_at>now())))`;
       if (approved.length) {
         const result = await neonAuth().signIn.magicLink({
           email,
-          callbackURL: previewOrigin + "/neon",
+          callbackURL: previewOrigin + "/portal",
         });
         if (result.error) throw Error();
       }
     }
   } catch {
-    redirect("/neon?issue=1");
+    redirect("/portal?issue=1");
   }
-  redirect("/neon?requested=1");
+  redirect("/portal?requested=1");
 }
 async function signOut() {
   "use server";
@@ -43,15 +44,15 @@ async function signOut() {
       const result = await neonAuth().signOut();
       if (result.error) throw Error();
     } catch {
-      redirect("/neon?issue=1");
+      redirect("/portal?issue=1");
     }
   }
-  redirect("/neon");
+  redirect("/portal");
 }
 async function save(form: FormData) {
   "use server";
   const outcome = await writeWorkspace(form).catch(() => null);
-  redirect("/neon?view=leads&result=" + (outcome ?? "failed"));
+  redirect("/portal?view=leads&result=" + (outcome ?? "failed"));
 }
 
 const field = "block w-full rounded-xl border p-3 mt-2";
@@ -74,7 +75,7 @@ export default async function Preview({
         title="We couldn’t open your workspace."
         description="Check your invitation or contact iRRELEVANT CO for help."
       >
-        <Link className="underline" href="/neon">
+        <Link className="underline" href="/portal">
           Try again
         </Link>
         <form action={signOut}>
@@ -103,7 +104,8 @@ export default async function Preview({
           <Button>Send sign-in link</Button>
           {params.requested && (
             <p>
-              If your invitation is active, check your inbox for a sign-in link.
+              If your invitation is active, check your inbox. Open the sign-in
+              link in this browser.
             </p>
           )}
           <p>Need an invitation? Contact iRRELEVANT CO.</p>
@@ -112,7 +114,7 @@ export default async function Preview({
     );
   const { org, counts, pipeline, leads, more } = result;
   const href = (n: number, s?: string) =>
-    "/neon?" +
+    "/portal?" +
     new URLSearchParams({ view, query, page: String(n), stage: s ?? "" });
   function pager(n: number, next: boolean, s?: string) {
     return (
@@ -148,7 +150,7 @@ export default async function Preview({
               key={label}
               variant={view === label.toLowerCase() ? "default" : "outline"}
             >
-              <Link href={"/neon?view=" + label.toLowerCase()}>{label}</Link>
+              <Link href={"/portal?view=" + label.toLowerCase()}>{label}</Link>
             </Button>
           ))}
         </nav>
@@ -167,21 +169,21 @@ export default async function Preview({
                   label: "Leads",
                   count: counts.total,
                   detail: "All active businesses in your workspace.",
-                  href: "/neon?view=leads",
+                  href: "/portal?view=leads",
                   action: "Explore leads",
                 },
                 {
                   label: "Follow-ups",
                   count: counts.due,
                   detail: "Conversations due today or earlier.",
-                  href: "/neon?view=playbook",
+                  href: "/portal?view=playbook",
                   action: "Open Playbook",
                 },
                 {
                   label: "Qualified",
                   count: counts.qualified,
                   detail: "Businesses at the qualified stage.",
-                  href: "/neon?view=pipeline",
+                  href: "/portal?view=pipeline",
                   action: "View pipeline",
                 },
               ]}
@@ -192,7 +194,7 @@ export default async function Preview({
           </>
         )}
         {(view === "leads" || view === "pipeline") && (
-          <form action="/neon" className="flex items-end gap-3">
+          <form action="/portal" className="flex items-end gap-3">
             <input type="hidden" name="view" value={view} />
             <label className="grow">
               Business, industry or location

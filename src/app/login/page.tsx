@@ -16,7 +16,7 @@ export default async function Login({
 }: {
   searchParams: Promise<{ error?: string; entry?: string; next?: string }>;
 }) {
-  if (previewWorkspace()) redirect("/neon");
+  if (previewWorkspace()) redirect("/portal");
   if (!isConfigured()) redirect("/setup");
   const db = await createClient();
   const current = (await db.auth.getUser()).data.user;

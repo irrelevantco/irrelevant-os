@@ -12,17 +12,18 @@ export const previewOrigin = "https://irrelevant-os-personal-pr-7.onrender.com";
 
 export function previewPath(path: string) {
   switch (path) {
+    case "/neon":
     case "/login":
     case "/setup":
     case "/signup":
     case "/onboarding":
     case "/dashboard":
-      return "/neon";
+      return "/portal";
     case "/dashboard/playbook":
     case "/dashboard/leads":
     case "/dashboard/pipeline":
-      return "/neon?view=" + path.split("/")[2];
+      return "/portal?view=" + path.split("/")[2];
     default:
-      return "/neon?view=unavailable";
+      return "/portal?view=unavailable";
   }
 }

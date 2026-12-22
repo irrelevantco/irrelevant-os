@@ -75,7 +75,22 @@ export async function capture(req: Request, db: ReturnType<typeof previewDB>) {
           from,
           to: [to],
           subject: "Website request · " + record.claim,
-          text: JSON.stringify({ id, ...record }, null, 2),
+          text: [
+            record.claim,
+            record.name + " · " + record.contact,
+            [record.business, record.town].filter(Boolean).join(" · "),
+            "Preferred time — " + (record.preferred || "To arrange"),
+            "Package — " + record.recommendation.tier,
+            "Selected work — " + record.answers.structure.join(", "),
+            "Setup $" +
+              record.recommendation.setup +
+              " · Monthly $" +
+              record.recommendation.monthly,
+            record.notes,
+            "Request reference — " + id,
+          ]
+            .filter(Boolean)
+            .join("\n"),
         }),
         signal: AbortSignal.timeout(7500),
       });
