@@ -159,3 +159,13 @@ it("keeps the rail complete without granting operator or Trash to members", asyn
   expect(availability("connections")).toBe("Pending");
   expect(previewPath("/dashboard/leads/trash")).toBe("/portal?view=trash");
 });
+it("places each workspace view once in stable rail groups", async () => {
+  const { groups, views, access } =
+    await import("../../src/lib/neon/navigation");
+  expect(groups.flatMap(([, items]) => [...items]).sort()).toEqual(
+    views.filter((v) => v !== "unavailable").sort(),
+  );
+  expect(groups[0][1]).toEqual(["playbook", "workflows", "replies"]);
+  expect(groups[1][1]).toEqual(["command", "leads", "pipeline"]);
+  expect(access("replies", false, false)).toBe(false);
+});

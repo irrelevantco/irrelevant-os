@@ -1,4 +1,11 @@
 import "server-only";
+import {
+  presetSchema,
+  blueprintSchema,
+  goalsForPreset,
+  defaultNavigation,
+  type Blueprint,
+} from "../workspace/blueprint";
 import { views, access } from "./navigation";
 import { trashListSchema, restoreLeadSchema } from "../lead-trash";
 import type postgres from "postgres";
@@ -17,6 +24,9 @@ type Workspace = {
   name: string;
   role: string;
   operator: boolean;
+  preset: Blueprint["preset"] | null;
+  team: Blueprint["team_size"] | null;
+  revision: number;
   setup: { modules: string[] } | null;
 };
 type Tx = postgres.TransactionSql;
@@ -38,8 +48,9 @@ async function withWorkspace<T>(run: (tx: Tx, org: Workspace) => Promise<T>) {
     return asUser(tx, id, crypto.randomUUID(), async () => {
       const [org] = await tx<
         Workspace[]
-      >`select o.id,o.name,m.role,public.portal_setup(o.id) as setup
+      >`select o.id,o.name,m.role,w.preset,w.team_size as team,coalesce(w.revision,0) as revision,public.portal_setup(o.id) as setup
         from public.organizations o join public.organization_members m on o.id=m.organization_id
+        left join public.workspace_blueprints w on w.organization_id=o.id
         where o.id=${plan.organization_id} and m.user_id=auth.uid() and public.portal_access()`;
       if (!org) throw Error("Invite required");
       return run(tx, {
@@ -114,6 +125,11 @@ export function readWorkspace({
         join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
         where m.organization_id=${org.id} and l.deleted_at is null and m.status<>'cancelled'
         union all
+        select k.id,b.name,'booking',k.starts_at,k.ends_at from public.lead_bookings k
+        join public.leads l on (l.organization_id,l.id)=(k.organization_id,k.lead_id)
+        join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
+        where k.organization_id=${org.id} and l.deleted_at is null and k.status='confirmed'
+        union all
         select s.id,e.name,'shift',s.starts_at,s.ends_at from public.company_shifts s
         join public.company_employees e on (e.organization_id,e.id)=(s.organization_id,s.employee_id)
         where s.organization_id=${org.id} and s.status='scheduled'
@@ -121,27 +137,56 @@ export function readWorkspace({
         and ends_at > (${start}::timestamp at time zone 'UTC') order by starts_at,id`
         : null;
     type Entry = { id: string; title: string; detail: string };
-    const entries =
-      view === "studio"
-        ? await tx<
-            Entry[]
-          >`select id,name as title,client as detail from public.studio_projects where organization_id=${org.id} order by updated_at desc,id limit 13 offset ${(page - 1) * 12}`
-        : view === "company"
-          ? await tx<
-              Entry[]
-            >`select id,name as title,department as detail from public.company_employees where organization_id=${org.id} and status='active' order by name,id limit 13 offset ${(page - 1) * 12}`
-          : view === "activity"
-            ? await tx<
-                Entry[]
-              >`select id,entity_type as title,action||' · '||created_at::date::text as detail from public.audit_events where organization_id=${org.id} order by created_at desc,id limit 13 offset ${(page - 1) * 12}`
-            : view === "outreach"
-              ? await tx<
-                  Entry[]
-                >`select d.id,b.name as title,concat_ws(chr(10),d.email_draft,d.call_script) as detail from public.outreach_drafts d
+    let entries: Entry[] | null = null;
+    if (view === "grow" || view === "research") {
+      entries = await tx<Entry[]>`select g.id,b.name as title,
+   concat_ws(chr(10),nullif(g.suggested_offer,''),string_agg(
+    concat_ws(' · ',p.pillar,p.verification_status,nullif(p.observation,''),nullif(p.recommendation,'')),chr(10) order by p.pillar)
+    filter(where p.observation<>'' or p.recommendation<>'')) as detail
+   from public.growth_reviews g
+   join public.leads l on (l.organization_id,l.id)=(g.organization_id,g.lead_id)
+   join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
+   left join public.growth_review_points p on (p.organization_id,p.review_id)=(g.organization_id,g.id)
+   where g.organization_id=${org.id} and l.deleted_at is null
+   group by g.id,b.name
+   having (not ${view === "research"}::boolean and g.suggested_offer<>'') or bool_or(p.observation<>'' or p.recommendation<>'')
+   order by g.updated_at desc,g.id limit 13 offset ${(page - 1) * 12}`;
+    }
+    if (view === "prep") {
+      entries = await tx<
+        Entry[]
+      >`select d.id,b.name as title,d.call_script as detail from public.outreach_drafts d
+  join public.leads l on (l.organization_id,l.id)=(d.organization_id,d.lead_id)
+  join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
+  where d.organization_id=${org.id} and l.deleted_at is null and d.call_script<>'' order by d.updated_at desc,d.id limit 13 offset ${(page - 1) * 12}`;
+    }
+    if (view === "studio")
+      entries = await tx<
+        Entry[]
+      >`select id,name as title,client as detail from public.studio_projects where organization_id=${org.id} order by updated_at desc,id limit 13 offset ${(page - 1) * 12}`;
+    if (view === "company")
+      entries = await tx<
+        Entry[]
+      >`select id,name as title,department as detail from public.company_employees where organization_id=${org.id} and status='active' order by name,id limit 13 offset ${(page - 1) * 12}`;
+    if (view === "activity")
+      entries = await tx<
+        Entry[]
+      >`select id,entity_type as title,action||' · '||created_at::date::text as detail from public.audit_events where organization_id=${org.id} order by created_at desc,id limit 13 offset ${(page - 1) * 12}`;
+    if (view === "replies")
+      entries = await tx<
+        Entry[]
+      >`select t.id,b.name as title,concat_ws(' · ',t.channel,t.received_at::date,t.subject,nullif(t.snippet,'')) as detail
+ from public.lead_reply_threads t join public.leads l on (l.organization_id,l.id)=(t.organization_id,t.lead_id)
+ join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
+ where t.organization_id=${org.id} and l.deleted_at is null and t.classification='genuine'
+ order by t.reviewed_at nulls first,t.received_at desc,t.id limit 13 offset ${(page - 1) * 12}`;
+    if (view === "outreach")
+      entries = await tx<
+        Entry[]
+      >`select d.id,b.name as title,concat_ws(chr(10),d.email_draft,d.call_script) as detail from public.outreach_drafts d
        join public.leads l on (l.organization_id,l.id)=(d.organization_id,d.lead_id)
        join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
-       where d.organization_id=${org.id} and l.deleted_at is null and (d.email_draft<>'' or d.call_script<>'') order by d.updated_at desc,d.id limit 13 offset ${(page - 1) * 12}`
-              : null;
+       where d.organization_id=${org.id} and l.deleted_at is null and (d.email_draft<>'' or d.call_script<>'') order by d.updated_at desc,d.id limit 13 offset ${(page - 1) * 12}`;
     const [counts] = await tx<
       {
         total: number;
@@ -149,13 +194,44 @@ export function readWorkspace({
         qualified: number;
         drafts: number;
         projects: number;
+        review: number;
+        booked: number;
+        calls: number;
+        summary: {
+          qualified: number;
+          open_value_cents: number;
+          by_status: Record<string, number>;
+        };
+        estimated: number;
       }[]
-    >`select count(*)::int as total,
+    >`select count(*)::int as total,public.crm_summary(${org.id}) as summary,
+ count(estimated_value_cents) filter(where status not in ('Won','Lost','Suppressed'))::int as estimated,
+ (select count(*)::int from public.lead_reply_threads t join public.leads l on (l.organization_id,l.id)=(t.organization_id,t.lead_id)
+ where t.organization_id=${org.id} and l.deleted_at is null and t.classification='genuine' and t.reviewed_at is null) as review,
+ (select count(*)::int from public.lead_bookings k join public.leads l on (l.organization_id,l.id)=(k.organization_id,k.lead_id)
+ where k.organization_id=${org.id} and l.deleted_at is null and k.status='confirmed' and k.ends_at>now()) as booked,
+ (select count(*)::int from public.sales_meetings m join public.leads l on (l.organization_id,l.id)=(m.organization_id,m.lead_id)
+ where m.organization_id=${org.id} and l.deleted_at is null and m.kind='call' and m.status in ('agreed','scheduled') and m.ends_at>now()) as calls,
       (select count(*)::int from public.outreach_drafts d join public.leads l on (l.organization_id,l.id)=(d.organization_id,d.lead_id)
        where d.organization_id=${org.id} and l.deleted_at is null and (d.email_draft<>'' or d.call_script<>'')) as drafts,
       (select count(*)::int from public.studio_projects where organization_id=${org.id}) as projects,
-      count(*) filter(where next_follow_up<=current_date and status not in ('Won','Lost','Suppressed'))::int as due,
+      count(*) filter(where next_follow_up<=(now() at time zone 'America/New_York')::date and status not in ('Won','Lost','Suppressed'))::int as due,
       count(*) filter(where status='Qualified')::int as qualified from public.leads where organization_id=${org.id} and deleted_at is null`;
+    const recent =
+      view === "command"
+        ? await tx<
+            {
+              id: string;
+              name: string;
+              status: string;
+              revision: string;
+              due: string | null;
+            }[]
+          >`
+ select l.id,b.name,l.status,l.updated_at::text as revision,l.next_follow_up::text as due
+ from public.leads l join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
+ where l.organization_id=${org.id} and l.deleted_at is null order by l.updated_at desc,l.id limit 5`
+        : [];
     const pipeline =
       view === "pipeline"
         ? pipelinePageSchema.parse(
@@ -173,12 +249,13 @@ export function readWorkspace({
       from public.leads l join public.businesses b on b.organization_id=l.organization_id and b.id=l.business_id
       where l.organization_id=${org.id} and l.deleted_at is null
       and position(lower(${query}::text) in lower(b.name||' '||b.location||' '||b.industry))>0
-      and (not ${daily}::boolean or (l.next_follow_up<=current_date and l.status not in ('Won','Lost','Suppressed')))
+      and (not ${daily}::boolean or (l.next_follow_up<=(now() at time zone 'America/New_York')::date and l.status not in ('Won','Lost','Suppressed')))
       order by l.next_follow_up nulls last,b.name,l.id limit ${size + 1} offset ${(page - 1) * size}`
         : [];
     return {
       org,
       counts,
+      recent,
       trash,
       calendar,
       start,
@@ -191,6 +268,12 @@ export function readWorkspace({
 }
 
 export const change = z.discriminatedUnion("op", [
+  z.object({
+    op: z.literal("preset"),
+    preset: presetSchema,
+    team: blueprintSchema.shape.team_size,
+    revision: z.coerce.number().int().nonnegative(),
+  }),
   restoreLeadSchema.extend({ op: z.literal("restore") }),
   z.object({
     op: z.literal("trash"),
@@ -219,14 +302,35 @@ export async function writeWorkspace(form: FormData) {
   const input = change.parse(Object.fromEntries(form));
   return withWorkspace(async (tx, org) => {
     if (org.role !== "owner") throw Error("Owner required");
+    if (input.op === "preset") {
+      // Keep existing navigation, identity and goals intact when changing business type.
+      if (input.revision) {
+        const rows =
+          await tx`update public.workspace_blueprints set preset=${input.preset},team_size=${input.team},revision=revision+1,updated_at=now()
+          where organization_id=${org.id} and revision=${input.revision} returning revision`;
+        return rows.length ? "saved" : "refresh";
+      }
+      const goals = goalsForPreset(input.preset);
+      const rows =
+        await tx`insert into public.workspace_blueprints(organization_id,preset,team_size,goals,navigation)
+     values(${org.id},${input.preset},${input.team},${goals},${tx.json(defaultNavigation(goals, input.preset))})
+     on conflict (organization_id) do nothing returning revision`;
+      return rows.length ? "saved" : "refresh";
+    }
     if (input.op === "trash" || input.op === "restore") {
       if (input.op === "trash") {
+        // Serialize with reply booking and Trash before checking the newer booking table.
+        await tx`select pg_advisory_xact_lock(hashtextextended('agent:'||${org.id}::text,0))`;
         const [match] =
           await tx`select l.id from public.leads l join public.businesses b
           on (l.organization_id,l.business_id)=(b.organization_id,b.id)
           where l.organization_id=${org.id} and l.id=${input.id} and l.deleted_at is null
           and b.name=${input.business} and l.updated_at::text=${input.revision} for share of b`;
         if (!match) return "refresh";
+        const [booking] =
+          await tx`select id from public.lead_bookings where organization_id=${org.id} and lead_id=${input.id}
+        and (status in ('pending','unknown_outcome') or (status='confirmed' and ends_at>now())) limit 1`;
+        if (booking) return "booked";
       }
       const revision =
         input.op === "trash" ? input.revision : input.expected_updated_at;

@@ -122,16 +122,24 @@ export function Sequence({
       );
       for (const input of inputs) if (!input.reportValidity()) return;
     }
-    positions.current[index] = window.scrollY;
+    const pane = el.closest<HTMLElement>("[data-card-scroll]");
+    positions.current[index] = pane?.scrollTop ?? window.scrollY;
     returning.current = positions.current[i] ?? null;
     set(i);
   }
   const swipe = useSwipe((d) => go(index + d));
   useLayoutEffect(() => {
     const el = root.current!;
+    const pane = el.closest<HTMLElement>("[data-card-scroll]");
     if (returning.current !== null)
-      window.scrollTo({ top: returning.current, behavior: "instant" });
-    else if (positions.current.length && el.getBoundingClientRect().top < 0)
+      (pane ?? window).scrollTo({
+        top: returning.current,
+        behavior: "instant",
+      });
+    else if (
+      positions.current.length &&
+      el.getBoundingClientRect().top < (pane?.getBoundingClientRect().top ?? 0)
+    )
       el.scrollIntoView({ block: "start", behavior: "instant" });
   }, [index]);
   useEffect(() => {

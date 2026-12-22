@@ -7,92 +7,323 @@ import {
   access,
   availability,
   sections,
-  views,
   type View,
 } from "@/lib/neon/navigation";
 
+import { APP_VERSION } from "@/lib/version";
+import { PRESETS } from "@/lib/workspace/blueprint";
+import { Sequence } from "@/components/interaction/sequence";
+import { groups } from "@/lib/neon/navigation";
+import {
+  BookOpen,
+  Route,
+  Mail,
+  LayoutDashboard,
+  Users,
+  Columns3,
+  CalendarDays,
+  TrendingUp,
+  ClipboardList,
+  Search,
+  WandSparkles,
+  Clapperboard,
+  Settings,
+  Grid2X2,
+  ChevronDown,
+  Plus,
+  Sparkles,
+} from "lucide-react";
+import type { readWorkspace } from "@/lib/neon/workspace";
+type Data = NonNullable<Awaited<ReturnType<typeof readWorkspace>>>;
+type Save = (data: FormData) => Promise<void>;
+const icons: Partial<Record<View, typeof Grid2X2>> = {
+  playbook: BookOpen,
+  workflows: Route,
+  replies: Mail,
+  command: LayoutDashboard,
+  leads: Users,
+  pipeline: Columns3,
+  schedule: CalendarDays,
+  grow: TrendingUp,
+  audits: ClipboardList,
+  research: Search,
+  agents: WandSparkles,
+  studio: Clapperboard,
+  settings: Settings,
+};
+
 export function Rail({
   current,
-  owner,
-  operator,
+  org,
+  counts,
+  signOut,
 }: {
   current: View;
-  owner: boolean;
-  operator: boolean;
+  org: Data["org"];
+  counts: Data["counts"];
+  signOut: () => Promise<void>;
 }) {
   const [closed, setClosed] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
-  const links = (
-    <nav aria-label="Workspace" className="space-y-1">
-      {views
-        .filter((v) => access(v, owner, operator))
-        .map((v) => (
-          <Link
-            key={v}
-            prefetch={false}
-            onClick={() => drawer.current?.close()}
-            href={"/portal?view=" + v}
-            aria-current={v === current ? "page" : undefined}
-            className="min-h-11 flex items-center justify-between gap-2 rounded-2xl px-3 hover:bg-white/10 aria-[current=page]:bg-lime-200 aria-[current=page]:text-black"
+  const owner = org.role === "owner";
+  const hints: Partial<Record<View, string>> = {
+    playbook: counts.due + " due · " + counts.calls + " calls",
+    replies: counts.review + " to review · " + counts.booked + " booked",
+    leads: counts.total.toLocaleString("en-US") + " businesses",
+  };
+  function contents(compact: boolean) {
+    return (
+      <>
+        <div className="rail-head">
+          {!compact && <strong>iRRELEVANT OS</strong>}
+          <button
+            className="hidden lg:grid place-items-center size-11"
+            aria-label={
+              closed ? "Show workspace navigation" : "Hide workspace navigation"
+            }
+            aria-expanded={!closed}
+            onClick={() => setClosed(!closed)}
           >
-            <span>{sections[v]}</span>
-            <small className="text-xs whitespace-nowrap">
-              {availability(v)}
-            </small>
-          </Link>
-        ))}
-    </nav>
-  );
-  return (
-    <>
-      <button
-        type="button"
-        aria-label={
-          closed ? "Show workspace navigation" : "Hide workspace navigation"
-        }
-        aria-expanded={!closed}
-        onClick={() => setClosed(!closed)}
-        className={
-          "hidden xl:flex fixed z-20 left-0 top-1/2 rounded-r-full items-center justify-center w-11 h-16 bg-lime-200 text-black " +
-          (closed ? "rail-closed" : "")
-        }
-      >
-        <PanelLeft size={20} />
-      </button>
-      {!closed && (
-        <aside className="hidden xl:block fixed left-11 top-5 bottom-5 w-[264px] overflow-auto surface-glass rounded-3xl p-3">
-          <h2 className="p-3 text-lg font-semibold">Workspace</h2>
-          {links}
-        </aside>
-      )}
-      <Button
-        className="xl:hidden min-h-11 rounded-full"
-        onClick={() => drawer.current?.showModal()}
-        aria-haspopup="dialog"
-      >
-        <PanelLeft /> Menu
-      </Button>
-      <dialog
-        ref={drawer}
-        aria-label="Workspace menu"
-        className="fixed inset-y-0 left-0 right-auto my-auto ml-0 max-h-dvh h-dvh w-80 max-w-[95vw] rounded-r-3xl bg-[#111711] text-white p-4 backdrop:bg-black/70"
-      >
-        <div className="flex justify-between items-center mb-3">
-          <strong>Workspace</strong>
-          <Button
-            variant="outline"
+            <PanelLeft size={20} />
+          </button>
+          <button
+            className="lg:hidden grid place-items-center size-11"
             aria-label="Close menu"
             onClick={() => drawer.current?.close()}
           >
             <X />
-          </Button>
+          </button>
         </div>
-        {links}
+        <nav aria-label="Workspace" className="rail-links">
+          {groups.map(([name, items]) => {
+            const allowed = items.filter((v) => access(v, owner, org.operator));
+            return allowed.length ? (
+              <section key={name}>
+                {!compact && <h2>{name}</h2>}
+                {allowed.map((v) => {
+                  const Icon = icons[v] ?? Grid2X2;
+                  const hint = hints[v] || availability(v);
+                  return (
+                    <Link
+                      key={v}
+                      aria-label={sections[v]}
+                      title={sections[v]}
+                      prefetch={false}
+                      href={"/portal?view=" + v}
+                      aria-current={current === v ? "page" : undefined}
+                      onClick={() => drawer.current?.close()}
+                    >
+                      <Icon size={18} aria-hidden />
+                      {!compact && (
+                        <span>
+                          {sections[v]}
+                          {hint && <small>{hint}</small>}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </section>
+            ) : null;
+          })}
+        </nav>
+        <footer>
+          <Link
+            aria-label="Customize this workspace"
+            title="Customize this workspace"
+            href="/portal?view=workspace"
+            onClick={() => drawer.current?.close()}
+          >
+            <Settings size={18} />
+            {!compact && "Customize this workspace"}
+          </Link>
+          {!compact && (
+            <>
+              <p>Private workspace · v{APP_VERSION}</p>
+              <form action={signOut}>
+                <button className="min-h-11 underline">Sign out</button>
+              </form>
+            </>
+          )}
+        </footer>
+      </>
+    );
+  }
+  return (
+    <>
+      <aside className={"portal-rail " + (closed ? "rail-closed" : "")}>
+        {contents(closed)}
+      </aside>
+      <Button
+        className="lg:hidden rounded-full"
+        aria-haspopup="dialog"
+        onClick={() => drawer.current?.showModal()}
+      >
+        <PanelLeft />
+        Menu
+      </Button>
+      <dialog
+        ref={drawer}
+        aria-label="Workspace menu"
+        className="portal-drawer"
+      >
+        <div className="portal-rail">{contents(false)}</div>
       </dialog>
     </>
   );
 }
 
+export function WorkspacePicker({
+  org,
+  save,
+}: {
+  org: Data["org"];
+  save: Save;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button
+        className="workspace-picker"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        <span>
+          {org.name}
+          <small>
+            Private ·{" "}
+            {org.preset ? PRESETS[org.preset].label : "Choose business type"}
+          </small>
+        </span>
+        <ChevronDown size={18} />
+      </button>
+      <dialog
+        data-card-scroll
+        className="portal-modal"
+        aria-label="Customize this workspace"
+        ref={dialog}
+      >
+        <div className="flex justify-between items-center">
+          <strong className="wrap-anywhere">{org.name}</strong>
+          <Button
+            variant="outline"
+            aria-label="Close"
+            onClick={() => dialog.current?.close()}
+          >
+            <X />
+          </Button>
+        </div>
+        <p>
+          {org.operator ? "Founder account" : org.role} · Only this workspace is
+          linked to your invitation.
+        </p>
+        {org.role === "owner" && (
+          <form action={save} onSubmit={() => dialog.current?.close()}>
+            <input type="hidden" name="op" value="preset" />
+            <input type="hidden" name="revision" value={org.revision} />
+            <Sequence questions>
+              <fieldset>
+                <legend>What kind of business is this?</legend>
+                {Object.entries(PRESETS).map(([value, item]) => (
+                  <label
+                    key={value}
+                    className="flex gap-3 min-h-11 items-center cursor-pointer"
+                  >
+                    <input
+                      name="preset"
+                      type="radio"
+                      defaultChecked={value === org.preset}
+                      value={value}
+                      required
+                    />
+                    {item.label}
+                  </label>
+                ))}
+              </fieldset>
+              <fieldset>
+                <legend>How many people are on your team?</legend>
+                {["solo", "2-10", "11-50", "51+"].map((size) => (
+                  <label
+                    key={size}
+                    className="flex gap-3 min-h-11 items-center cursor-pointer"
+                  >
+                    <input
+                      name="team"
+                      type="radio"
+                      defaultChecked={size === org.team}
+                      value={size}
+                      required
+                    />
+                    {size === "solo" ? "Just me" : size}
+                  </label>
+                ))}
+                <Button>Save workspace</Button>
+              </fieldset>
+            </Sequence>
+          </form>
+        )}
+      </dialog>
+    </>
+  );
+}
+export function NewBusiness({ children }: { children: React.ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <Button
+        className="rounded-full"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        <Plus />
+        New business
+      </Button>
+      <dialog
+        ref={dialog}
+        data-card-scroll
+        className="portal-modal"
+        aria-label="New business"
+        onSubmit={() => dialog.current?.close()}
+      >
+        <div className="flex justify-between items-center">
+          <strong>New business</strong>
+          <Button
+            variant="outline"
+            aria-label="Close"
+            onClick={() => dialog.current?.close()}
+          >
+            <X />
+          </Button>
+        </div>
+        {children}
+      </dialog>
+    </>
+  );
+}
+export function Agent() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="portal-agent">
+      {open && (
+        <div
+          role="status"
+          className="mb-2 max-w-64 rounded-3xl border p-5 bg-[#151a16]"
+        >
+          iR Agent isn’t connected to this workspace yet. You can still review
+          follow-ups in Playbook.
+        </div>
+      )}
+      <Button
+        className="rounded-full shadow-lg"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <Sparkles />
+        Ask iR Agent
+      </Button>
+    </div>
+  );
+}
 export function DeleteLead({
   id,
   name,

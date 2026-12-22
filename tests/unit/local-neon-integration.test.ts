@@ -83,6 +83,21 @@ it.skipIf(!process.env.TEST_PG_SOCKET)(
       identity();
       await expect(get("command")).rejects.toThrow();
       await make("launch");
+      const preset = {
+        op: "preset",
+        preset: "service",
+        team: "solo",
+        revision: "0",
+      };
+      expect(await save(preset)).toBe("saved");
+      expect(await save(preset)).toBe("refresh");
+      expect((await get("command"))!.org.preset).toBe("service");
+      expect(await save({ ...preset, preset: "creator", revision: "1" })).toBe(
+        "saved",
+      );
+      expect((await get("command"))!.org.preset).toBe("creator");
+      expect((await get("replies"))!.entries).toHaveLength(0);
+      expect((await get("command"))!.counts.summary.open_value_cents).toBe(0);
       user.emailVerified = false;
       await expect(get("command")).rejects.toThrow();
       user.emailVerified = true;
@@ -112,6 +127,9 @@ it.skipIf(!process.env.TEST_PG_SOCKET)(
         "company",
         "activity",
         "schedule",
+        "prep",
+        "research",
+        "grow",
         "outreach",
         "trash",
       ])
@@ -153,9 +171,15 @@ it.skipIf(!process.env.TEST_PG_SOCKET)(
       expect(await save(del)).toBe("refresh");
       user = owner;
       await db`update public.organization_members set role='member' where organization_id=${org}`;
+      await expect(save({ ...preset, revision: "2" })).rejects.toThrow();
       await expect(save(del)).rejects.toThrow();
       await expect(get("trash")).rejects.toThrow();
       await db`update public.organization_members set role='owner' where organization_id=${org}`;
+      await db`insert into public.lead_bookings(organization_id,lead_id,source,event_summary,location_text,starts_at,ends_at,status,created_by)
+      values(${org},${target.id},'manual','Local check','Office',now()+interval '1 day',now()+interval '25 hours','confirmed',${account})`;
+      expect(await save(del)).toBe("booked");
+      expect((await get("schedule"))!.calendar).toHaveLength(1);
+      await db`update public.lead_bookings set status='cancelled' where organization_id=${org} and lead_id=${target.id}`;
       expect(await save(del)).toBe("deleted");
       expect((await get("command"))!.counts).toMatchObject({
         total: 13,

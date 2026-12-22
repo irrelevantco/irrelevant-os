@@ -22,3 +22,21 @@ PR #7 only. No production approval. The current server rejects production Neon t
 | os | CNAME | OS web service's assigned onrender.com hostname |
 
 Only replace conflicting web records at those names, including conflicting AAAA records. Preserve mail.irrelevantco.online, all receiving and sending MX, DKIM, SPF, DMARC and verification records. Do not alter mail routing. Verify Render certificates, HTTPS, www redirect, exact sign-in destination, session retention, workspace authorization, capture, notification and profile handoff. Roll back web records to their recorded targets on failure.
+
+## Production settings checklist for the change review
+
+These are future targets. The current PR requires a separate production implementation and review before this configuration can be used.
+
+| Location | Names | Required configuration |
+| --- | --- | --- |
+| Static website build | `PORTAL_ORIGIN` | Exact OS HTTPS origin, no trailing slash. Sign in goes to `https://os.irrelevantco.online/portal`. No server secrets on the static site. |
+| OS web application | `APP_URL`, `WEBSITE_ORIGIN`, `WEBSITE_STAGE` | OS origin, canonical website origin, and a separately implemented production stage. Current PR accepts preview only. |
+| OS runtime | `NEON_DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` | Production pooled endpoint, production managed auth and separate host-only session signing secret. |
+| Production migration runner | `NEON_DIRECT_DATABASE_URL` | Direct connection only. Validate target, back up, migrate, repeat and compare checksums before enabling traffic. |
+| Website intake on OS | `WEBSITE_RATE_SECRET`, `WEBSITE_NOTIFY_TO`, `WEBSITE_MAIL_FROM`, `RESEND_API_KEY` | Separate production rate secret, intended recipient, verified sender and restricted sending key. |
+| Operator provisioning job | `PORTAL_INVITE_EMAIL`, `PORTAL_COMPANY`, `PORTAL_PLAN`, `PORTAL_CAPTURE_ID` | Supply privately for one approved invite. Capture ID is optional for founder setup and required for profile transfer. No test recipient in production. |
+
+1. After approval, point the production auth allowlist at `https://os.irrelevantco.online` only. Use `https://os.irrelevantco.online/portal/return` for the callback. Review `src/lib/neon/auth.ts`, `scripts/provision-portal.ts` and the other preview-only checks above. Keep invitations bound to verified matching emails. Keep the preview origin separate.
+2. Allow capture requests from `https://irrelevantco.online` only at `https://os.irrelevantco.online/api/website/capture`. Redirect www to the apex. Verify OPTIONS, a genuine saved request, notification acknowledgement and actual receipt. Never rely on the preflight as proof of a saved request.
+3. The existing founder account can submit a request. It cannot be invited again for profile transfer. The current transfer path needs a new, approved matching-email client with a saved demo profile. Verify the profile after redemption without replacing an existing workspace.
+4. Stop if the approved OS service or static hostname has not been allocated. Never guess a CNAME from the name in the blueprint. Keep public mail records unchanged.

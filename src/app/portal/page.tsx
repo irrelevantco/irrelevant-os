@@ -1,12 +1,20 @@
 import "../workspace-cards.css";
 import { revalidatePath } from "next/cache";
 import { sections, availability } from "@/lib/neon/navigation";
-import { Rail, DeleteLead } from "./controls";
+import "./portal.css";
+import {
+  Rail,
+  DeleteLead,
+  WorkspacePicker,
+  Agent,
+  NewBusiness,
+} from "./controls";
 import { Calendar } from "./calendar";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth-shell";
-import { Recap } from "@/components/workspace/recap";
+import { Command } from "./command";
+import { PRESETS } from "@/lib/workspace/blueprint";
 import { Sequence } from "@/components/interaction/sequence";
 import { Button } from "@/components/ui/button";
 import { Tide } from "@/components/workspace/tide";
@@ -162,38 +170,136 @@ export default async function Preview({
     );
   }
   return (
-    <div className="workspace-shell surface-canvas min-h-screen xl:pl-80 xl:has-[.rail-closed]:pl-14 [&_button]:min-h-11 [&_a]:min-h-11">
+    <div className="workspace-shell surface-canvas portal-shell">
       <Tide />
-      <main id="main" className="mx-auto max-w-5xl space-y-6 p-4 md:p-8">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <Rail current={view} owner={owner} operator={org.operator} />
-          <h1 className="editorial text-2xl md:text-3xl min-w-0 flex-1 wrap-anywhere">
-            {org.name}
-          </h1>
-          <form action={signOut}>
-            <Button variant="outline">Sign out</Button>
-          </form>
-        </header>
-        <nav
-          aria-label="Quick links"
-          className="grid grid-cols-2 sm:flex gap-2"
-        >
-          {["Command", "Playbook", "Leads", "Pipeline"].map((label) => (
-            <Button
-              asChild
-              key={label}
-              variant={view === label.toLowerCase() ? "default" : "outline"}
-            >
-              <Link
-                aria-current={view === label.toLowerCase() ? "page" : undefined}
-                prefetch={false}
-                href={"/portal?view=" + label.toLowerCase()}
+      <div className="portal-top">
+        <Rail current={view} org={org} counts={counts} signOut={signOut} />
+        <WorkspacePicker org={org} save={back} />
+        <form action="/portal" className="portal-search">
+          <input type="hidden" name="view" value="leads" />
+          <input
+            name="query"
+            type="search"
+            aria-label="Find a business"
+            placeholder="Find a business"
+            maxLength={160}
+            defaultValue={view === "leads" ? query : ""}
+            key={view + query}
+          />
+          <Button variant="ghost">Search</Button>
+        </form>
+        {owner && (
+          <NewBusiness>
+            {" "}
+            <form action={save.bind(null, "/portal?view=leads")}>
+              <input name="op" type="hidden" value="create" />
+              <Sequence questions>
+                <label>
+                  Business name
+                  <input
+                    className={field}
+                    name="name"
+                    minLength={2}
+                    maxLength={160}
+                    required
+                  />
+                </label>
+                <label>
+                  Industry
+                  <input
+                    className={field}
+                    name="industry"
+                    minLength={2}
+                    maxLength={100}
+                    required
+                  />
+                </label>
+                <label>
+                  Location
+                  <input
+                    className={field}
+                    name="location"
+                    minLength={2}
+                    maxLength={160}
+                    required
+                  />
+                </label>
+                <div className="space-y-4">
+                  <label>
+                    Follow-up date (optional)
+                    <input
+                      className={field}
+                      name="next_follow_up"
+                      type="date"
+                    />
+                  </label>
+                  <Button>Add business</Button>
+                </div>
+              </Sequence>
+            </form>
+          </NewBusiness>
+        )}
+        <form className="portal-signout" action={signOut}>
+          <Button variant="outline" className="rounded-full">
+            Sign out
+          </Button>
+        </form>
+      </div>
+      <Agent />
+      <main
+        data-card-scroll
+        key={JSON.stringify([view, page, query, stage, day])}
+        id="main"
+        className="mx-auto max-w-5xl w-full space-y-4 p-4 md:px-8"
+      >
+        <h1 className="sr-only">{org.name}</h1>
+        <div className="portal-links">
+          <nav aria-label="Quick links" className="portal-quick">
+            {["Command", "Playbook", "Leads", "Pipeline"].map((label) => (
+              <Button
+                asChild
+                key={label}
+                variant={view === label.toLowerCase() ? "default" : "outline"}
               >
-                {label}
-              </Link>
-            </Button>
-          ))}
-        </nav>
+                <Link
+                  aria-current={
+                    view === label.toLowerCase() ? "page" : undefined
+                  }
+                  prefetch={false}
+                  href={"/portal?view=" + label.toLowerCase()}
+                >
+                  {label}
+                </Link>
+              </Button>
+            ))}
+          </nav>
+          <div className="portal-status">
+            <Link href="/portal?view=connections">Gmail · Unavailable</Link>
+            <Link href="/portal?view=worker">PC Worker · Unavailable</Link>
+          </div>
+        </div>
+        {params.result && (
+          <p role="status">
+            {params.result === "booked" ? (
+              "Resolve the booking before moving this business to Trash."
+            ) : params.result === "deleted" ? (
+              <>
+                Moved to Trash.{" "}
+                <Link className="underline" href="/portal?view=trash">
+                  Open Trash to restore
+                </Link>
+              </>
+            ) : params.result === "restored" ? (
+              "Restored to Leads."
+            ) : params.result === "saved" ? (
+              "Saved."
+            ) : params.result === "refresh" ? (
+              "The details changed. Review them before trying again."
+            ) : (
+              "We couldn’t save your change. Check for upcoming meetings or work in progress and try again."
+            )}
+          </p>
+        )}
         {view !== "command" && (
           <h2 className="editorial text-3xl">
             {sections[view]}
@@ -224,7 +330,12 @@ export default async function Preview({
               CO.
             </p>
             <p>Custom tabs · {org.setup?.modules?.join(" · ") || "None set"}</p>
-            <p>Changes to your workspace and tabs aren’t available here yet.</p>
+            <p>
+              Business type ·{" "}
+              {org.preset ? PRESETS[org.preset].label : "Not set"}
+            </p>
+            {owner && <WorkspacePicker org={org} save={back} />}
+            <p>Custom tab editing isn’t available here yet.</p>
           </section>
         )}
         {view === "workflows" && (
@@ -311,162 +422,36 @@ export default async function Preview({
         )}
         {view === "command" && (
           <>
-            <Recap
-              featured
-              chapters={[
-                {
-                  label: "Leads",
-                  count: counts.total,
-                  detail: "All active businesses in your workspace.",
-                  href: "/portal?view=leads",
-                  action: "Explore leads",
-                },
-                {
-                  label: "Drafts",
-                  count: counts.drafts,
-                  detail: "Saved outreach and call scripts.",
-                  href: "/portal?view=outreach",
-                  action: "Read drafts",
-                },
-                {
-                  label: "Follow-ups",
-                  count: counts.due,
-                  detail: "Conversations due today or earlier.",
-                  href: "/portal?view=playbook",
-                  action: "Open Playbook",
-                },
-                {
-                  label: "Content",
-                  count: counts.projects,
-                  detail: "Studio projects.",
-                  href: "/portal?view=studio",
-                  action: "View Studio",
-                },
-                {
-                  label: "Growth",
-                  count: counts.qualified,
-                  detail: "Businesses at the qualified stage.",
-                  href: "/portal?view=pipeline",
-                  action: "View pipeline",
-                },
-                {
-                  label: "Workflows",
-                  detail: "Review follow-ups, drafts and upcoming meetings.",
-                  href: "/portal?view=workflows",
-                  action: "Start a review",
-                },
-              ]}
+            <p className="text-sm font-medium">
+              {new Date().toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+                timeZone: "America/New_York",
+              })}
+            </p>
+            <Command
+              owner={owner}
+              recent={result.recent}
+              counts={counts}
+              save={back}
             />
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {(
-                [
-                  ["Leads", counts.total, "leads"],
-                  ["Follow-ups", counts.due, "playbook"],
-                  ["Qualified", counts.qualified, "pipeline"],
-                ] as const
-              ).map(([title, count, target]) => (
-                <Link
-                  key={target}
-                  className="surface-glass p-5 rounded-3xl flex justify-between items-center"
-                  href={"/portal?view=" + target}
-                >
-                  {title}
-                  <strong className="text-2xl">
-                    {count.toLocaleString("en-US")}
-                  </strong>
-                </Link>
-              ))}
-            </div>
-            {org.setup?.modules?.length ? (
-              <p>{org.setup.modules.join(" · ")}</p>
-            ) : null}
           </>
         )}
-        {(view === "leads" || view === "pipeline") && (
-          <form action="/portal" className="flex items-end gap-3">
-            <input type="hidden" name="view" value={view} />
-            <label className="grow min-w-0">
-              Business, industry or location
-              <input
-                className={field}
-                name="query"
-                maxLength={160}
-                defaultValue={query}
-              />
-            </label>
+        {view === "pipeline" && (
+          <form action="/portal" className="flex items-center gap-2">
+            <input type="hidden" name="view" value="pipeline" />
+            <input
+              className={field + " min-w-0"}
+              aria-label="Search pipeline"
+              placeholder="Search pipeline"
+              name="query"
+              maxLength={160}
+              defaultValue={query}
+            />
             <Button>Search</Button>
           </form>
-        )}
-        {params.result && (
-          <p role="status">
-            {params.result === "deleted" ? (
-              <>
-                Moved to Trash.{" "}
-                <Link className="underline" href="/portal?view=trash">
-                  Open Trash to restore
-                </Link>
-              </>
-            ) : params.result === "restored" ? (
-              "Restored to Leads."
-            ) : params.result === "saved" ? (
-              "Saved."
-            ) : params.result === "refresh" ? (
-              "This lead changed. Review its latest details before trying again."
-            ) : (
-              "We couldn’t save your change. Check for upcoming meetings or work in progress and try again."
-            )}
-          </p>
-        )}
-        {view === "leads" && org.role === "owner" && (
-          <details className="surface-glass rounded-3xl p-5">
-            <summary className="cursor-pointer py-3">Add a business</summary>
-            <form action={save.bind(null, "/portal?view=leads")}>
-              <input name="op" type="hidden" value="create" />
-              <Sequence questions>
-                <label>
-                  Business name
-                  <input
-                    className={field}
-                    name="name"
-                    minLength={2}
-                    maxLength={160}
-                    required
-                  />
-                </label>
-                <label>
-                  Industry
-                  <input
-                    className={field}
-                    name="industry"
-                    minLength={2}
-                    maxLength={100}
-                    required
-                  />
-                </label>
-                <label>
-                  Location
-                  <input
-                    className={field}
-                    name="location"
-                    minLength={2}
-                    maxLength={160}
-                    required
-                  />
-                </label>
-                <div className="space-y-4">
-                  <label>
-                    Follow-up date (optional)
-                    <input
-                      className={field}
-                      name="next_follow_up"
-                      type="date"
-                    />
-                  </label>
-                  <Button>Add business</Button>
-                </div>
-              </Sequence>
-            </form>
-          </details>
         )}
         {(view === "leads" || view === "playbook") && (
           <>
