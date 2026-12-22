@@ -2,17 +2,32 @@ import { createHash } from "node:crypto";
 import { database, previewOnly } from "./database";
 import { previewOrigin, previewWorkspace } from "./preview";
 
+// Operator diagnostics must contain only static setting names, never their values.
+export function missingSettings(env = process.env) {
+  const names: string[] = [];
+  if (env.WEBSITE_STAGE !== "preview") names.push("WEBSITE_STAGE");
+  if (env.APP_URL !== previewOrigin) names.push("APP_URL");
+  if (env.RENDER_EXTERNAL_URL && env.RENDER_EXTERNAL_URL !== previewOrigin)
+    names.push("RENDER_EXTERNAL_URL");
+  for (const key of [
+    "SUPABASE_URL",
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  ])
+    if (env[key]) names.push(key);
+  if (!env.NEON_DATABASE_URL) names.push("NEON_DATABASE_URL");
+  if (!env.NEON_AUTH_BASE_URL) names.push("NEON_AUTH_BASE_URL");
+  if ((env.NEON_AUTH_COOKIE_SECRET?.length ?? 0) < 32)
+    names.push("NEON_AUTH_COOKIE_SECRET");
+  return names;
+}
+
 export function configured(env = process.env) {
   return (
     previewWorkspace(env) &&
     previewOnly(env) &&
-    env.APP_URL === previewOrigin &&
-    (!env.RENDER_EXTERNAL_URL || env.RENDER_EXTERNAL_URL === previewOrigin) &&
-    !env.SUPABASE_PUBLISHABLE_KEY &&
-    !env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY &&
-    !!env.NEON_DATABASE_URL &&
-    !!env.NEON_AUTH_BASE_URL &&
-    (env.NEON_AUTH_COOKIE_SECRET?.length ?? 0) >= 32
+    missingSettings(env).length === 0
   );
 }
 

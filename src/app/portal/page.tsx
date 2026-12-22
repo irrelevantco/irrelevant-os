@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Tide } from "@/components/workspace/tide";
 import { neonAuth } from "@/lib/neon/auth";
 import { database } from "@/lib/neon/database";
-import { ready, configured } from "@/lib/neon/readiness";
+import { ready, configured, missingSettings } from "@/lib/neon/readiness";
 import { previewOrigin, previewWorkspace } from "@/lib/neon/preview";
 import { filters, readWorkspace, writeWorkspace } from "@/lib/neon/workspace";
 import Setup from "../setup/page";
@@ -64,7 +64,10 @@ export default async function Preview({
   if (!previewWorkspace()) notFound();
   const params = await searchParams;
   const { view, query, page, stage } = filters.parse(params);
-  if (!configured()) return <Setup />;
+  if (!configured()) {
+    console.warn("Portal settings to review", missingSettings().join(", "));
+    return <Setup />;
+  }
   const result = await readWorkspace({ view, query, page, stage }).catch(
     () => false as const,
   );

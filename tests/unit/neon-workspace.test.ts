@@ -6,7 +6,11 @@ import {
   previewWorkspace,
   previewOrigin,
 } from "../../src/lib/neon/preview";
-import { configured, matchesLedger } from "../../src/lib/neon/readiness";
+import {
+  configured,
+  matchesLedger,
+  missingSettings,
+} from "../../src/lib/neon/readiness";
 import { supabaseConfig } from "../../src/lib/supabase/config";
 
 const pr: NodeJS.ProcessEnv = {
@@ -61,6 +65,13 @@ it("requires explicit isolated staging, an isolated portal and the exact PR orig
     NEON_AUTH_COOKIE_SECRET: "x".repeat(32),
   };
   expect(configured(env)).toBe(true);
+  expect(
+    missingSettings({
+      ...env,
+      NEON_AUTH_COOKIE_SECRET: "short",
+      APP_URL: undefined,
+    }),
+  ).toEqual(["APP_URL", "NEON_AUTH_COOKIE_SECRET"]);
   for (const patch of [
     { APP_URL: previewOrigin + "/" },
     { APP_URL: previewOrigin + ".invalid" },
