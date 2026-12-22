@@ -1,3 +1,4 @@
+import { transactionalEmail } from "../src/lib/website/transactional-email";
 import { createHash } from "node:crypto";
 import { database } from "../src/lib/neon/database";
 import { invite, provisionInput } from "../src/lib/neon/invite";
@@ -63,12 +64,14 @@ async function main() {
         from,
         to: [input.email],
         subject: "Your iRRELEVANT CO workspace invitation",
-        text: [
-          "Your invitation is ready.",
-          "Open " + previewOrigin + "/portal and enter this email address.",
-          "Choose Send sign-in link, then open the new email in the same browser. No password is needed.",
-          "If you need help, contact iRRELEVANT CO.",
-        ].join("\n\n"),
+        ...transactionalEmail(
+          [
+            "Your invitation is ready.",
+            "Open " + previewOrigin + "/portal and enter this email address.",
+            "Choose Send sign-in link, then open the new email in the same browser. No password is needed.",
+          ],
+          true,
+        ),
       }),
       signal: AbortSignal.timeout(10000),
     });

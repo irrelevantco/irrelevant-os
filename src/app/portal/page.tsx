@@ -85,7 +85,7 @@ export default async function Preview({
   const result = await readWorkspace({ view, query, page, stage }).catch(
     () => false as const,
   );
-  if (result === false || params.issue)
+  if (result === false)
     return (
       <AuthShell
         eyebrow="Workspace access"
@@ -119,6 +119,13 @@ export default async function Preview({
             />
           </label>
           <Button>Send sign-in link</Button>
+          {params.issue && (
+            <p role="alert">
+              {params.issue === "browser"
+                ? "Open your email link in the browser where you requested it. If you switched browsers, request a new link here."
+                : "We couldn’t complete sign-in. Request a fresh link and open it in this browser."}
+            </p>
+          )}
           {params.requested && (
             <p>
               If your invitation is active, check your inbox. Open the sign-in

@@ -1,3 +1,4 @@
+import { portalCallback } from "./lib/neon/callback";
 import {
   previewWorkspace,
   previewPath,
@@ -21,26 +22,12 @@ export async function proxy(request: NextRequest) {
       });
     if (path !== "/portal") return away(previewPath(path));
     if (request.nextUrl.searchParams.has("neon_auth_session_verifier")) {
-      try {
+      return portalCallback(request, async (callback) => {
         const { ready } = await import("./lib/neon/readiness");
+        if (!(await ready())) throw Error("Unavailable");
         const { neonAuth } = await import("./lib/neon/auth");
-        if (await ready()) {
-          const result = await neonAuth().middleware({
-            publicRoutes: ["/portal"],
-          })(request);
-          const destination = result.headers.get("location");
-          if (destination && !new URL(destination).searchParams.has("error")) {
-            // Keep the session cookies and drop the verifier and any proxy-internal host.
-            result.headers.set("Location", previewOrigin + "/portal");
-            result.headers.set("Cache-Control", "private, no-store");
-            return result;
-          }
-          return away("/portal?issue=1");
-        }
-      } catch {
-        /* Strip the verifier even when the service is unavailable. */
-      }
-      return away("/portal");
+        return neonAuth().middleware({ publicRoutes: ["/portal"] })(callback);
+      });
     }
     return NextResponse.next({
       headers: { "Cache-Control": "private, no-store" },

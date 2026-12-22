@@ -1,3 +1,4 @@
+import { transactionalEmail } from "./transactional-email";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import { z } from "zod";
@@ -75,7 +76,7 @@ export async function capture(req: Request, db: ReturnType<typeof previewDB>) {
           from,
           to: [to],
           subject: "Website request · " + record.claim,
-          text: [
+          ...transactionalEmail([
             record.claim,
             record.name + " · " + record.contact,
             [record.business, record.town].filter(Boolean).join(" · "),
@@ -88,9 +89,7 @@ export async function capture(req: Request, db: ReturnType<typeof previewDB>) {
               record.recommendation.monthly,
             record.notes,
             "Request reference — " + id,
-          ]
-            .filter(Boolean)
-            .join("\n"),
+          ]),
         }),
         signal: AbortSignal.timeout(7500),
       });
