@@ -1,6 +1,7 @@
 import { LinkSignIn } from "@/components/models/sign-in";
 import { safeNext } from "@/lib/models/links";
 import Link from "next/link";
+import { previewWorkspace } from "@/lib/neon/preview";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/forms";
 import { AuthShell } from "@/components/auth-shell";
@@ -15,7 +16,7 @@ export default async function Login({
 }: {
   searchParams: Promise<{ error?: string; entry?: string; next?: string }>;
 }) {
-  if (process.env.WEBSITE_STAGE==="preview" && process.env.NEON_DATABASE_URL && !isConfigured()) redirect("/neon");
+  if (previewWorkspace()) redirect("/neon");
   if (!isConfigured()) redirect("/setup");
   const db = await createClient();
   const current = (await db.auth.getUser()).data.user;
@@ -48,7 +49,7 @@ export default async function Login({
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-300">
           {error === "google"
-            ? "Google app sign-in is unavailable. Check Supabase Google provider setup, or use your email link or password."
+            ? "Google sign-in is unavailable. Use your email link or password."
             : "This sign-in or connection link could not be verified. Request a new link or use your password."}
         </p>
       )}
