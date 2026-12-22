@@ -1,70 +1,152 @@
 import { NextRequest } from "next/server";
-import { afterEach, expect, it, vi } from "vitest";
-import { portalCallback } from "../../src/lib/neon/callback";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import {
+  portalCallback,
+  startSignIn,
+  verifiedUser,
+} from "../../src/lib/neon/callback";
 import { previewOrigin } from "../../src/lib/neon/preview";
 import { transactionalEmail } from "../../src/lib/website/transactional-email";
+import { NEON_AUTH_SESSION_COOKIE_NAME as session } from "@neon/auth/server";
 
-afterEach(() => vi.restoreAllMocks());
-
-function callbackRequest(challenge = true, host = new URL(previewOrigin).host) {
+const address = "invited@example.invalid";
+const pending = "__Host-portal-return";
+const verifier = "neon_auth_session_verifier";
+const responseUser = { id: "local", email: address, emailVerified: true };
+const mock = vi.fn();
+beforeEach(() => {
+  vi.stubEnv("WEBSITE_STAGE", "preview")
+    .stubEnv("RENDER", "")
+    .stubEnv("SUPABASE_URL", "")
+    .stubEnv("NEXT_PUBLIC_SUPABASE_URL", "")
+    .stubEnv("NEON_AUTH_BASE_URL", "https://example.neon.tech/auth")
+    .stubEnv("NEON_AUTH_COOKIE_SECRET", "z".repeat(40));
+  vi.stubGlobal("fetch", mock);
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  mock.mockReset();
+});
+function callbackRequest(cookie = "", host = new URL(previewOrigin).host) {
   return new NextRequest(
-    "http://localhost:3000/portal?neon_auth_session_verifier=placeholder&issue=1",
-    {
-      headers: {
-        host,
-        referer: "https://mail.example.invalid/",
-        ...(challenge
-          ? { cookie: "__Secure-neon-auth.session_challenge=placeholder" }
-          : {}),
-      },
-    },
+    previewOrigin + "/portal/return?" + verifier + "=placeholder",
+    { headers: { host, cookie, referer: "https://mail.example.invalid/" } },
   );
 }
-
-it("uses only the approved return origin and keeps both SDK cookies on a clean redirect", async () => {
-  const response = await portalCallback(callbackRequest(), async (req) => {
-    expect(req.nextUrl.origin).toBe(previewOrigin);
-    expect(req.headers.get("origin")).toBe(previewOrigin);
-    expect(req.headers.has("referer")).toBe(false);
-    expect(req.nextUrl.searchParams.has("issue")).toBe(false);
-    expect(req.cookies.has("__Secure-neon-auth.session_challenge")).toBe(true);
-    const h = new Headers({ location: previewOrigin + "/portal" });
-    h.append("set-cookie", "first=placeholder; Secure; HttpOnly");
-    h.append("set-cookie", "second=placeholder; Secure; HttpOnly");
-    return new Response(null, { status: 307, headers: h });
+function provider(email = address, challenge = false) {
+  mock.mockImplementation(async (input: string, options: RequestInit) => {
+    const url = new URL(input);
+    if (url.pathname.endsWith("/sign-in/magic-link")) {
+      expect(JSON.parse(String(options.body)).callbackURL).toBe(
+        previewOrigin + "/portal/return",
+      );
+      const headers = new Headers();
+      if (challenge)
+        headers.append(
+          "set-cookie",
+          "__Secure-neon-auth.session_challenge=placeholder; Path=/auth; Secure; HttpOnly",
+        );
+      return Response.json({ status: true }, { headers });
+    }
+    const headers = new Headers(options.headers);
+    if (url.searchParams.has(verifier)) {
+      if (headers.get("origin") !== previewOrigin || headers.has("referer"))
+        return new Response(null, { status: 403 });
+      if (challenge && !headers.get("cookie")?.includes("session_challenge"))
+        return new Response(null, { status: 403 });
+      return Response.json(
+        {},
+        {
+          headers: {
+            "set-cookie":
+              session +
+              "=placeholder; Path=/auth; Domain=example.neon.tech; Secure; HttpOnly; Max-Age=300",
+          },
+        },
+      );
+    }
+    if (!headers.get("cookie")?.includes(session + "=placeholder"))
+      return Response.json(null);
+    return Response.json({
+      user: { ...responseUser, email },
+      session: { expiresAt: new Date(Date.now() + 300000).toISOString() },
+    });
   });
-  expect(response.headers.get("location")).toBe(previewOrigin + "/portal");
-  expect(response.headers.getSetCookie()).toHaveLength(2);
-  expect(response.headers.get("cache-control")).toContain("no-store");
+}
+it.each([false, true])(
+  "exchanges through the SDK and persists a verified session (provider challenge %s)",
+  async (challenge) => {
+    provider(address, challenge);
+    const start = await startSignIn(address, true);
+    const intent = start.cookies.get(pending)!;
+    expect(intent).toMatchObject({
+      secure: true,
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+    });
+    expect(intent.domain).toBeUndefined();
+    const cookie = start.cookies
+      .getAll()
+      .map((c) => c.name + "=" + c.value)
+      .join("; ");
+    const response = await portalCallback(callbackRequest(cookie));
+    expect(response.headers.get("location")).toBe(
+      previewOrigin + "/portal?signedIn=1",
+    );
+    const issued = response.cookies.get(session)!;
+    expect(issued).toMatchObject({
+      secure: true,
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+    });
+    expect(issued.domain).toBeUndefined();
+    expect(await verifiedUser(issued.value)).toEqual(responseUser);
+    expect(response.cookies.get(pending)?.maxAge).toBe(0);
+  },
+);
+it("rejects missing browser state or unrelated host before contacting Auth", async () => {
+  for (const req of [callbackRequest(), callbackRequest("", "wrong.invalid")]) {
+    const result = await portalCallback(req);
+    expect(result.cookies.has(session)).toBe(false);
+    expect(result.headers.get("location")).not.toContain(verifier);
+  }
+  expect(mock).not.toHaveBeenCalled();
 });
-it("refuses an unrelated host or a return without the initiating browser", async () => {
-  const exchange = vi.fn();
-  const missing = await portalCallback(callbackRequest(false), exchange);
-  const wrong = await portalCallback(
-    callbackRequest(true, "wrong.invalid"),
-    exchange,
+it("does not send to unapproved recipients", async () => {
+  await startSignIn(address, false);
+  expect(mock).not.toHaveBeenCalled();
+});
+it("refuses a fresh session that does not match the initiating mailbox", async () => {
+  provider("other@example.invalid");
+  const start = await startSignIn(address, true);
+  const response = await portalCallback(
+    callbackRequest(pending + "=" + start.cookies.get(pending)!.value),
   );
-  expect(exchange).not.toHaveBeenCalled();
-  expect(missing.headers.get("location")).toBe(
-    previewOrigin + "/portal?issue=browser",
-  );
-  expect(wrong.headers.get("location")).toBe(
-    previewOrigin + "/portal?issue=rejected",
+  expect(response.cookies.has(session)).toBe(false);
+  expect(response.headers.get("location")).toBe(
+    previewOrigin + "/portal?issue=identity",
   );
 });
-it("strips failed return parameters and does not issue a session", async () => {
-  const r = await portalCallback(
-    callbackRequest(),
-    async () =>
-      new Response(null, {
-        status: 307,
-        headers: { location: previewOrigin + "/portal?error=invalid" },
-      }),
+it("never accepts an existing session in place of a failed exchange", async () => {
+  const start = await startSignIn(address, false);
+  mock.mockResolvedValue(Response.json(null));
+  const result = await portalCallback(
+    callbackRequest(
+      pending +
+        "=" +
+        start.cookies.get(pending)!.value +
+        "; " +
+        session +
+        "=previous",
+    ),
   );
-  expect(r.headers.get("location")).toBe(
-    previewOrigin + "/portal?issue=rejected",
+  expect(result.cookies.has(session)).toBe(false);
+  expect(result.headers.get("location")).toBe(
+    previewOrigin + "/portal?issue=missing",
   );
-  expect(r.headers.has("set-cookie")).toBe(false);
 });
 it("brands both mail formats with no-reply support and escapes submitted content", () => {
   for (const invite of [true, false]) {

@@ -1,7 +1,9 @@
 import "server-only";
 import type postgres from "postgres";
 import { z } from "zod";
-import { neonAuth } from "./auth";
+import { cookies } from "next/headers";
+import { NEON_AUTH_SESSION_COOKIE_NAME } from "@neon/auth/server";
+import { verifiedUser } from "./callback";
 import { asUser, database } from "./database";
 import { redeem } from "./invite";
 import { ready } from "./readiness";
@@ -20,14 +22,12 @@ type Tx = postgres.TransactionSql;
 // run after switching role, inside this same transaction, including mutations.
 async function withWorkspace<T>(run: (tx: Tx, org: Workspace) => Promise<T>) {
   if (!(await ready())) throw Error("Unavailable");
-  const { data, error } = await neonAuth().getSession({
-    // The installed server SDK compares the serialized query value before reading its cache.
-    query: { disableCookieCache: "true" },
-  });
-  if (error) throw Error("Unavailable");
-  if (!data) return null;
+  const session = (await cookies()).get(NEON_AUTH_SESSION_COOKIE_NAME);
+  if (!session?.value) return null;
+  const user = await verifiedUser(session.value);
+  if (!user) return null;
   return database().begin(async (tx) => {
-    const id = await redeem((sql, params) => tx.unsafe(sql, params), data.user);
+    const id = await redeem((sql, params) => tx.unsafe(sql, params), user);
     const [plan] = await tx`select organization_id from private.portal_plans
       where user_id=${id} and (expires_at is null or expires_at>now())`;
     if (!plan) throw Error("Invite required");

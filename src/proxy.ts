@@ -1,4 +1,3 @@
-import { portalCallback } from "./lib/neon/callback";
 import {
   previewWorkspace,
   previewPath,
@@ -22,12 +21,7 @@ export async function proxy(request: NextRequest) {
       });
     if (path !== "/portal") return away(previewPath(path));
     if (request.nextUrl.searchParams.has("neon_auth_session_verifier")) {
-      return portalCallback(request, async (callback) => {
-        const { ready } = await import("./lib/neon/readiness");
-        if (!(await ready())) throw Error("Unavailable");
-        const { neonAuth } = await import("./lib/neon/auth");
-        return neonAuth().middleware({ publicRoutes: ["/portal"] })(callback);
-      });
+      return away("/portal?issue=expired");
     }
     return NextResponse.next({
       headers: { "Cache-Control": "private, no-store" },

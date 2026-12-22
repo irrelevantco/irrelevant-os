@@ -1,5 +1,4 @@
 import "../workspace-cards.css";
-import { z } from "zod";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth-shell";
@@ -8,35 +7,12 @@ import { Sequence } from "@/components/interaction/sequence";
 import { Button } from "@/components/ui/button";
 import { Tide } from "@/components/workspace/tide";
 import { neonAuth } from "@/lib/neon/auth";
-import { database } from "@/lib/neon/database";
-import { ready, configured, missingSettings } from "@/lib/neon/readiness";
+import { configured, missingSettings } from "@/lib/neon/readiness";
 import { previewOrigin, previewWorkspace } from "@/lib/neon/preview";
 import { filters, readWorkspace, writeWorkspace } from "@/lib/neon/workspace";
 import Setup from "../setup/page";
 export const dynamic = "force-dynamic";
 
-async function requestLink(form: FormData) {
-  "use server";
-  const email = String(form.get("email")).trim().toLowerCase();
-  try {
-    if (!(await ready())) throw Error();
-    if (z.email().safeParse(email).success) {
-      const approved =
-        await database()`select 1 from auth.preview_invites i left join private.portal_plans p on p.user_id=i.account where i.email=${email} and
-      ((i.account is null and i.expires_at>now()) or (p.user_id is not null and (p.expires_at is null or p.expires_at>now())))`;
-      if (approved.length) {
-        const result = await neonAuth().signIn.magicLink({
-          email,
-          callbackURL: previewOrigin + "/portal",
-        });
-        if (result.error) throw Error();
-      }
-    }
-  } catch {
-    redirect("/portal?issue=1");
-  }
-  redirect("/portal?requested=1");
-}
 async function signOut() {
   "use server";
   if (configured()) {
@@ -85,6 +61,11 @@ export default async function Preview({
   const result = await readWorkspace({ view, query, page, stage }).catch(
     () => false as const,
   );
+  if (params.signedIn && !result)
+    console.info(
+      "Portal return",
+      result === false ? "workspace unavailable" : "session not retained",
+    );
   if (result === false)
     return (
       <AuthShell
@@ -107,7 +88,7 @@ export default async function Preview({
         title="Welcome back."
         description="Use the email address on your invitation."
       >
-        <form action={requestLink} className="space-y-5">
+        <form action="/portal/sign-in" method="post" className="space-y-5">
           <label>
             Invited email
             <input
@@ -119,11 +100,13 @@ export default async function Preview({
             />
           </label>
           <Button>Send sign-in link</Button>
-          {params.issue && (
+          {(params.issue || params.signedIn) && (
             <p role="alert">
-              {params.issue === "browser"
-                ? "Open your email link in the browser where you requested it. If you switched browsers, request a new link here."
-                : "We couldn’t complete sign-in. Request a fresh link and open it in this browser."}
+              {params.signedIn
+                ? "We couldn’t keep you signed in. Allow cookies for this site, then request a new link."
+                : params.issue === "browser"
+                  ? "Open your email link in the browser where you requested it. If you switched browsers, request a new link here."
+                  : "We couldn’t complete sign-in. Request a fresh link and open it in this browser."}
             </p>
           )}
           {params.requested && (
