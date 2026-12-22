@@ -112,6 +112,13 @@ export default async function Preview({
         description="Use the email address on your invitation."
       >
         <SignInForm>
+          <input type="hidden" name="view" value={view} />
+          {typeof params.card === "string" && (
+            <input type="hidden" name="card" value={params.card} />
+          )}
+          {typeof params.step === "string" && (
+            <input type="hidden" name="step" value={params.step} />
+          )}
           {(params.issue || params.signedIn) && (
             <p role="alert">
               {params.signedIn

@@ -1,3 +1,4 @@
+import { fees } from "../../src/lib/website/intake.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
@@ -13,7 +14,10 @@ try {
       reducedMotion: "reduce",
     });
     p.setDefaultTimeout(4200);
-    p.on("pageerror", (e) => errors.push(e.message));
+    p.on(
+      "pageerror",
+      (e) => (console.error(e.message), errors.push(e.message)),
+    );
     await p.route("**/*", async (route) => {
       const url = new URL(route.request().url());
       if (url.hostname !== "127.0.0.1") return route.abort();
@@ -28,15 +32,26 @@ try {
             "Access-Control-Allow-Origin": "http://127.0.0.1:3431",
             "Access-Control-Allow-Headers": "content-type, idempotency-key",
           },
-          json: { id: crypto.randomUUID() },
+          json:
+            posts.at(-1)?.[1]?.profile?.stage === "ranked"
+              ? { tier: "launch", fees }
+              : { id: crypto.randomUUID() },
         });
       }
       return route.continue();
     });
-    await p.goto("http://127.0.0.1:3431/#build");
+    const locked = async (count) => {
+      assert.equal(await p.locator("#setJump option:disabled").count(), count);
+      assert.equal(await p.isVisible("#rank"), false);
+      assert.equal(await p.isVisible("#approved"), false);
+      assert.equal(await p.textContent("#rankPrice"), "");
+    };
+    await p.goto("http://127.0.0.1:3431/#approved");
+    await locked(3);
+    await p.goto("http://127.0.0.1:3431/?test#build");
     assert.equal(
       await p.locator(".topbar-in a").last().getAttribute("href"),
-      "http://127.0.0.1:3432/login",
+      "http://127.0.0.1:3432/portal",
     );
     assert.equal(await p.locator("body.os-unlocked").count(), 0);
     if (decision === "free" && process.env.REVIEW_DIR)
@@ -79,10 +94,13 @@ try {
       await p.locator("#requestMsg").textContent(),
       await p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     );
+    await locked(2);
     assert.equal(await p.inputValue("#demoWorkspace"), "Test Company");
     assert.deepEqual(
       posts[0][1],
-      JSON.parse(readFileSync("tests/website/claim.json", "utf8")),
+      JSON.parse(readFileSync("tests/website/claim.json", "utf8"), (k, v) =>
+        k === "recommendation" ? undefined : v,
+      ),
     );
     assert.equal(
       await p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
@@ -101,8 +119,36 @@ try {
       ".draft button",
       decision === "free" ? "#confirmSpotlightBtn" : "#choosePlanBtn",
     ]) {
+      if (sel === ".draft button") await locked(2);
+      if (sel === "#choosePlanBtn" || sel === "#confirmSpotlightBtn") {
+        assert.equal(await p.locator("#setJump option:disabled").count(), 0);
+        assert.match(await p.innerText("#rankPrice"), /^\$737 \+ \$247\/mo/);
+        assert.equal(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          ),
+          0,
+        );
+      }
       await p.locator(sel).first().click();
       await p.waitForTimeout(320);
+    }
+    if (decision === "plan") {
+      for (const [key, pair] of Object.entries(fees)) {
+        const plus = key === "license" ? "+" : "";
+        assert.equal(
+          await p.textContent('[data-tier="' + key + '"] .tier-price'),
+          "$" +
+            pair[0].toLocaleString("en-US") +
+            plus +
+            " + $" +
+            pair[1].toLocaleString("en-US") +
+            "/mo" +
+            plus,
+        );
+      }
+      await p.click('[data-tier="launch"] [data-choose]');
+      await p.waitForTimeout(300);
     }
     assert.equal(await p.textContent("#rankName"), "Tier 1 · Launch");
     assert.deepEqual(
@@ -112,8 +158,9 @@ try {
     assert.equal(new Set(posts.map((x) => x[0])).size, 1);
     if (decision === "free")
       assert.equal(await p.isVisible("#spotlightConfirmed"), true);
-    else assert.match(await p.textContent("#setLabel"), /Choose your plan/);
+    else assert.match(await p.textContent("#setLabel"), /Choose your Tier/);
     await p.reload();
+    await locked(3);
     assert.equal(await p.locator("body.os-unlocked").count(), 0);
     assert.deepEqual(errors, []);
     await p.close();

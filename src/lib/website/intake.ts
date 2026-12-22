@@ -1,5 +1,5 @@
 import { z } from "zod";
-const fees = {
+export const fees = {
   license: [14980, 997],
   launch: [737, 247],
   transfer: [1470, 247],
@@ -65,11 +65,19 @@ export const intake = z
       .refine((s) => !s.includes("\0")),
     fax: z.literal(""),
     answers,
-    recommendation: z.strictObject({
-      tier: z.enum(["launch", "transfer", "operator", "portfolio", "license"]),
-      setup: z.number(),
-      monthly: z.number(),
-    }),
+    recommendation: z
+      .strictObject({
+        tier: z.enum([
+          "launch",
+          "transfer",
+          "operator",
+          "portfolio",
+          "license",
+        ]),
+        setup: z.number(),
+        monthly: z.number(),
+      })
+      .optional(),
   })
   .refine(
     ({ claim, answers }) =>
@@ -81,6 +89,7 @@ export const intake = z
       !!(preferred && a.work && a.process && a.structure.length),
   )
   .refine(({ answers, recommendation: r }) => {
+    if (!r) return true;
     const q = quote(answers);
     return q.tier === r.tier && q.setup === r.setup && q.monthly === r.monthly;
   })
@@ -98,25 +107,37 @@ export const intake = z
     }),
   );
 
-export const demoUpdate = z.strictObject({
-  profile: z.strictObject({
-    workspace: field.min(1),
-    modules: z
-      .array(
-        z.enum([
-          "Follow-ups",
-          "Leads",
-          "Drafts",
-          "Schedule",
-          "Content",
-          "Payments",
-          "Website & presence",
-          "Social & posting",
-        ]),
-      )
-      .min(1)
-      .max(8)
-      .refine((a) => new Set(a).size === a.length),
-    stage: z.enum(["built", "ranked", "plan", "free"]),
-  }),
-});
+export const demoUpdate = z
+  .strictObject({
+    completed: z
+      .strictObject({
+        schedule: z.literal(true),
+        followup: z.literal(true),
+        lead: z.literal(true),
+        draft: z.literal(true),
+      })
+      .optional(),
+    profile: z.strictObject({
+      workspace: field.min(1),
+      modules: z
+        .array(
+          z.enum([
+            "Follow-ups",
+            "Leads",
+            "Drafts",
+            "Schedule",
+            "Content",
+            "Payments",
+            "Website & presence",
+            "Social & posting",
+          ]),
+        )
+        .min(1)
+        .max(8)
+        .refine((a) => new Set(a).size === a.length),
+      stage: z.enum(["built", "ranked", "plan", "free"]),
+    }),
+  })
+  .refine(
+    ({ profile, completed }) => profile.stage !== "ranked" || !!completed,
+  );

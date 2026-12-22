@@ -1,3 +1,4 @@
+import { fees } from "../../src/lib/website/intake.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { capture as handle } from "../../src/lib/website/capture.ts";
@@ -67,6 +68,10 @@ export async function verify(query, prefix) {
   const update = (stage, id = key) =>
     capture(
       {
+        completed:
+          stage === "ranked"
+            ? { schedule: true, lead: true, followup: true, draft: true }
+            : undefined,
         profile: {
           stage,
           workspace: prefix,
@@ -78,7 +83,10 @@ export async function verify(query, prefix) {
   assert.equal((await update("built", crypto.randomUUID())).status, 409);
   assert.equal((await update("plan")).status, 409);
   for (const step of ["built", "ranked", "free", "free"])
-    assert.deepEqual(await (await update(step)).json(), row);
+    assert.deepEqual(
+      await (await update(step)).json(),
+      step === "ranked" ? { tier: "launch", fees } : row,
+    );
   assert.equal(
     await first(
       "select stage from private.website_demo_profiles where capture_id=$1",

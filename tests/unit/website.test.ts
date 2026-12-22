@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { intake, quote } from "../../src/lib/website/intake";
+import { fees, demoUpdate, intake, quote } from "../../src/lib/website/intake";
 import { provisionInput } from "../../src/lib/neon/invite";
 import claim from "../website/claim.json";
 import { readFileSync } from "node:fs";
@@ -51,8 +51,30 @@ it("rejects mismatched pricing, incomplete claims, trap fields and privileged pl
 });
 it("keeps the pricing gate and portal destination in the export", () => {
   const site = readFileSync("website/index.html", "utf8");
-  expect(site).toContain("$14,980+");
-  expect(site).toContain("$997/mo+");
+  expect(fees).toEqual({
+    launch: [737, 247],
+    transfer: [1470, 247],
+    operator: [3580, 397],
+    portfolio: [7530, 697],
+    license: [14980, 997],
+  });
+  expect(
+    intake.parse({ ...claim, recommendation: undefined }).recommendation,
+  ).toEqual(claim.recommendation);
+  const profile = {
+    workspace: "Example",
+    modules: ["Schedule"],
+    stage: "ranked",
+  };
+  expect(demoUpdate.safeParse({ profile }).success).toBe(false);
+  expect(
+    demoUpdate.safeParse({
+      profile,
+      completed: { schedule: true, followup: true, lead: true, draft: true },
+    }).success,
+  ).toBe(true);
+  expect(site).not.toContain("$14,980+");
+  expect(site).not.toContain("$997/mo+");
   expect(site).not.toMatch(/\$(500|750|250)\b/i);
   expect(site).toContain("__PORTAL__/portal");
   for (const price of [
@@ -64,7 +86,7 @@ it("keeps the pricing gate and portal destination in the export", () => {
     "$397/mo",
     "$697/mo",
   ])
-    expect(site).toContain(price);
+    expect(site).not.toContain(price);
 });
 it("ships local media and routes website sign-in and capture to the configured portal", () => {
   const html = readFileSync("website/index.html", "utf8");

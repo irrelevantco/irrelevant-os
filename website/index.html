@@ -2228,6 +2228,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
+<style>
+body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#demo-more),#planEmail[hidden],#rankRetry[hidden],#viewRank[hidden],#choosePlanBtn[hidden]{display:none!important}
+#rank .demo-challenge{max-width:800px;margin:0 auto;padding:clamp(18px,4vw,40px)}
+#rank .app-title{text-align:center}
+.build-tag{font:13px "IBM Plex Mono",monospace;color:#d9ff87}
+@media(max-width:540px){.topbar-in .brand-mini>span:last-child{display:none}.build-tag{font-size:12px}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#spotlight">Skip to Claim your free Spotlight</a>
@@ -2240,6 +2247,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
           <span class="brand-tile" aria-hidden="true">iR</span>
           <span><b>iRRELEVANT <span>OS</span></b><small>iRRELEVANT CO.</small></span>
         </a>
+        <!--preview-build-->
         <a class="btn" style="margin-left:auto;min-height:44px" href="__PORTAL__/portal">Sign in</a>
       </div>
     </header>
@@ -2266,7 +2274,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
               <div data-clip="05-playbook-clean" class="deck-slide active">
                 <p class="label" style="color:var(--accent);text-align:center;margin:0 0 14px"><span class="dot" aria-hidden="true"></span>Corry · Erie · Meadville — Northwestern PA</p>
                 <h1 style="text-align:center;margin-inline:auto">Enterprise systems. <em>Small-town</em> scale.</h1>
-                <p class="app-sub" style="margin-top:18px">A website that gets found, follow-up that doesn't drop leads, content that shows the work, payments that don't eat the margin — <b>built with you, in person.</b> Tap <b>Next card</b> to click through your options, then <b>Next page</b> to walk the chain: what we build, clients, tiers, then build your package, claim your free Spotlight, and schedule it. <b>Scheduling unlocks Try the OS.</b></p>
+                <p class="app-sub" style="margin-top:18px">A website that gets found, follow-up that doesn't drop leads, content that shows the work, payments that don't eat the margin — <b>built with you, in person.</b> Tap <b>Next card</b> to click through your options, then <b>Next page</b> to walk the chain: build your package, request a free Spotlight time, then try the OS. <b>Four demo tasks unlock your Tier Rank and prices.</b></p>
                 <a class="wide-cta" href="#spotlight">Claim your free Spotlight <span aria-hidden="true">→</span></a>
               </div>
               <div data-clip="06-schedule" class="deck-slide">
@@ -2293,7 +2301,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
               <button class="pill-tab deck-tab active" type="button" role="tab" aria-selected="true">Start</button>
               <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Claim Spotlight</button>
               <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Build</button>
-              <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false" data-os-label="Demo">Demo · Locked</button>
+              <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false" data-os-label="Try the OS">Try the OS · Locked</button>
             </div>
             <div class="stat-cards">
               <div class="mini-stat"><p class="label">Start</p><b>Free Spotlight video</b><span>We come to you and film the business.</span></div>
@@ -2355,7 +2363,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
           <div class="sec-head compact">
             <p class="label"><span class="dot" aria-hidden="true"></span>iRRELEVANT OS — live demo</p>
             <h2>Command center</h2>
-            <p>Unlocked — Spotlight claimed and scheduled. Build your custom OS from your answers, clear four tasks in it, and your tier rank unlocks.</p>
+            <p>Unlocked — Spotlight time requested. Build your custom OS from your answers, clear four tasks in it, and your tier rank unlocks.</p>
           </div>
 
           <div class="demo-challenge" id="demoChallenge">
@@ -2402,21 +2410,9 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
               </div>
             </div>
 
-            <div class="challenge-stage rank-reveal" id="demoReveal" hidden>
-              <p class="label"><span class="dot" aria-hidden="true"></span>Demo complete · Tier rank unlocked</p>
-              <div class="rank-name" id="rankName">Your tier</div>
-              <p class="rank-price" id="rankPrice"></p>
-              <p class="rank-detail" id="rankDetail"></p>
-              <div class="rank-choices">
-                <a class="btn btn-accent" href="#approved" id="choosePlanBtn">Choose my plan →</a>
-                <button class="btn btn-ghost" type="button" id="confirmSpotlightBtn">No — confirm my free Spotlight</button>
-              </div>
-              <p class="deck-secondary"><button class="flow-restart" type="button" id="copyProfileBtn">Copy my OS profile →</button></p>
-              <div class="spotlight-confirmed" id="spotlightConfirmed" hidden>
-                <b>✓ Free Spotlight confirmed.</b>
-                <p id="spotlightConfirmedText">No plan, no pressure — your Spotlight visit stands, and your OS setup stays with your claim if you ever come back for it.</p>
-              </div>
-            </div>
+<button type="button" class="btn btn-accent" id="rankRetry" hidden>Retry Tier Rank</button>
+<a class="btn btn-accent" id="viewRank" href="#rank" hidden>View Tier Rank →</a>
+
             <p class="challenge-msg" id="demoChoiceMsg" role="status" aria-live="polite"></p>
           </div>
 
@@ -2561,13 +2557,13 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
             </div>
           </div>
           <div class="path-end">
-            <p class="deck-secondary">Finished the demo tasks? <a href="#approved">Choose your plan →</a> · <a href="#demo">Back to your tier rank</a></p>
+            <p class="deck-secondary">Finished the demo tasks? <a href="#approved">Choose your Tier →</a> · <a href="#demo">Back to your tier rank</a></p>
           </div>
         </div>
       </section>
 
       <!-- BUILD YOUR PACKAGE: CARD BY CARD FLOW -->
-      <section id="build" data-hand="build" data-hand-name="Build a package" data-page="build" data-page-name="Build a package">
+      <section id="build" data-hand="build" data-hand-name="Build a package" data-page="build" data-page-name="Build Package">
         <div class="wrap">
           <div class="sec-head compact">
             <p class="label"><span class="dot" aria-hidden="true"></span>Finding your build — the questionnaire</p>
@@ -2592,10 +2588,10 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
                 <span id="buildingCount">Pick a card to start building.</span>
               </div>
               <div class="mini-stat" aria-live="polite">
-                <p class="label">Tier so far</p>
-                <b id="buildingTier">Launch</b>
-                <span id="buildingTierDesc">A local start: free Spotlight or consult, website or social basics, and a follow-up routine.</span>
-                <span class="tier-price" id="buildingTierPrice">$737 + $247/mo</span><span class="stat-note">Your package price, custom to your build. The Spotlight video is free either way.</span>
+<p class="label">Tier Rank · Locked</p>
+<b>Build first. Explore for free.</b>
+<span class="stat-note">Request your Spotlight, then finish four demo tasks to see your tier and price.</span>
+
               </div>
             </div>
 
@@ -2665,12 +2661,12 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
               <div class="gate-card">
                 <p class="q-kicker">Locked · Short build first</p>
                 <h4>Fill out the short build to claim your free Spotlight.</h4>
-                <p>Four cards — your work, structure, process, route. Then this claim form unlocks with your build attached: claim, schedule your visit, and <b>the OS demo opens</b>. Plans start at <b>Launch $737 + $247/mo</b>; the Spotlight video itself is free.</p>
+<p>Build your package, then request a day and time. We’ll confirm availability separately. Finish four tasks in Try the OS to unlock your Tier Rank.</p>
                 <div class="gate-actions">
                   <a class="wide-cta" href="#build">Fill out the short build →</a>
                   <div class="gate-alt">
                     <a class="btn btn-olive" href="#clients">See client work</a>
-                    <a class="btn btn-ghost" href="#tiers">See pricing plans</a>
+<a class="btn btn-ghost" href="#rank">How to unlock Tier Rank</a>
                   </div>
                 </div>
                 <button class="gate-bypass" type="button" id="gateBypass">Not claiming a Spotlight? Consult, demo walkthrough, license, one-off, or payment review →</button>
@@ -2798,17 +2794,35 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       </section>
 
       <!-- APPROVED: every tier + what's recommended, one shot -->
-      <section id="approved" aria-label="Approved for the Spotlight — all tiers and what's recommended" data-hand="approved" data-hand-name="Choose your plan" data-page="approved" data-page-name="Choose your plan">
+<section id="rank" data-hand="rank" data-hand-name="Tier Rank" data-page="rank" data-page-name="Tier Rank" aria-label="Unlock your Tier Rank">
+<div class="wrap"><div class="panel demo-challenge">
+<h2 class="app-title">Unlock your Tier Rank</h2>
+            <div class="challenge-stage rank-reveal" id="demoReveal" hidden>
+              <p class="label"><span class="dot" aria-hidden="true"></span>Demo complete · Tier rank unlocked</p>
+              <div class="rank-name" id="rankName">Your tier</div>
+              <p class="rank-price" id="rankPrice"></p>
+              <p class="rank-detail" id="rankDetail"></p>
+              <div class="rank-choices">
+                <a class="btn btn-accent" href="#approved" id="choosePlanBtn">Choose your Tier →</a>
+                <button class="btn btn-ghost" type="button" id="confirmSpotlightBtn">Keep only my free Spotlight</button>
+              </div>
+              <p class="deck-secondary"><button class="flow-restart" type="button" id="copyProfileBtn">Copy my OS profile →</button></p>
+              <div class="spotlight-confirmed" id="spotlightConfirmed" hidden>
+                <b>✓ Free Spotlight request saved.</b>
+                <p id="spotlightConfirmedText">No plan, no pressure — your Spotlight visit stands, and your OS setup stays with your claim if you ever come back for it.</p>
+              </div>
+            </div><p role="status" id="rankStatus"></p></div></div></section>
+      <section id="approved" aria-label="Choose your Tier" data-hand="approved" data-hand-name="Choose your Tier" data-page="approved" data-page-name="Choose your Tier">
         <div class="wrap">
           <div class="panel deck-shell approved-shell">
             <div class="app-card approved-card">
               <div class="app-card-head">
-                <span class="badge-pill">iR / Approved</span>
-                <span class="badge-pill" id="approvedBadge">After approval</span>
+<span class="badge-pill">iR / Choose your Tier</span>
+                <span class="badge-pill" id="approvedBadge">Schedule requested</span>
               </div>
-              <h2 class="app-title" id="approvedTitle">Tier rank unlocked — choose your plan</h2>
-              <div class="big-word" id="approvedBig">Your tiers.</div>
-              <p class="app-sub" id="approvedSub">You built your OS and cleared the demo — here's every tier <b>in one shot</b>, with your tier rank lit up. Pick your plan, or head back and confirm just the free Spotlight.</p>
+<h2 class="app-title" id="approvedTitle">Choose your Tier</h2>
+<div class="big-word">Your options.</div>
+<p class="app-sub">Compare the options below. Your Spotlight stays free. Payment is only for an agreed invoice.</p>
 
               <div class="rec-banner" aria-live="polite">
                 <div class="rec-main">
@@ -2826,7 +2840,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
                   <p class="tier-kicker">Tier 1</p>
                   <h3>Launch</h3>
                   <p class="tier-for">One business getting found and following up.</p>
-                  <p class="tier-price">$737<small> + $247/mo</small></p>
+<p class="tier-price"></p>
                   <p class="tier-days">1 day in person</p>
                   <ul class="tier-feats">
                     <li><span><b>Free Spotlight video</b> or consult to start — yours to keep either way</span></li>
@@ -2836,7 +2850,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
                     <li><span>Setup day in your business, with the routine walked through</span></li>
                     <li><span>Package price locked to your build answers</span></li>
                   </ul>
-                  <a class="tier-cta" href="#spotlight" data-apply-context="Approved page — picked Tier 1 · Launch ($737 + $247/mo)">Start with Launch →</a>
+<button type="button" class="tier-cta" data-choose>Choose this tier</button>
                 </article>
 
                 <article class="tier-card" data-tier="transfer">
@@ -2844,7 +2858,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
                   <p class="tier-kicker">Tier 2</p>
                   <h3>Transfer</h3>
                   <p class="tier-for">A fuller setup, handed over running.</p>
-                  <p class="tier-price">$1,470<small> + $247/mo</small></p>
+<p class="tier-price"></p>
                   <p class="tier-days">2 days in person</p>
                   <ul class="tier-feats">
                     <li><span><b>Everything in Launch</b>, connected as one system</span></li>
@@ -2854,7 +2868,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
                     <li><span>Lead follow-up routine handed over running, nothing dropped</span></li>
                     <li><span>You and the crew trained on the daily routine</span></li>
                   </ul>
-                  <a class="tier-cta" href="#spotlight" data-apply-context="Approved page — picked Tier 2 · Transfer ($1,470 + $247/mo)">Start with Transfer →</a>
+<button type="button" class="tier-cta" data-choose>Choose this tier</button>
                 </article>
 
                 <article class="tier-card" data-tier="operator">
@@ -2862,7 +2876,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
                   <p class="tier-kicker">Tier 3</p>
                   <h3>Operator</h3>
                   <p class="tier-for">The system run with you, not just installed.</p>
-                  <p class="tier-price">$3,580<small> + $397/mo</small></p>
+<p class="tier-price"></p>
                   <p class="tier-days">3 days in person</p>
                   <ul class="tier-feats">
                     <li><span><b>Everything in Transfer</b>, run alongside you</span></li>
@@ -2872,7 +2886,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
                     <li><span>Ongoing operator support, week after week</span></li>
                     <li><span>Crew training until the routine sticks</span></li>
                   </ul>
-                  <a class="tier-cta" href="#spotlight" data-apply-context="Approved page — picked Tier 3 · Operator ($3,580 + $397/mo)">Start with Operator →</a>
+<button type="button" class="tier-cta" data-choose>Choose this tier</button>
                 </article>
 
                 <article class="tier-card" data-tier="portfolio">
@@ -2880,7 +2894,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
                   <p class="tier-kicker">Tier 4</p>
                   <h3>Portfolio</h3>
                   <p class="tier-for">Multiple businesses or locations, one routine.</p>
-                  <p class="tier-price">$7,530<small> + $697/mo</small></p>
+<p class="tier-price"></p>
                   <p class="tier-days">1 week in person</p>
                   <ul class="tier-feats">
                     <li><span><b>Everything in Operator</b>, across every location</span></li>
@@ -2890,7 +2904,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
                     <li><span>A week of in-person setup across the operation</span></li>
                     <li><span>One rundown for the whole portfolio</span></li>
                   </ul>
-                  <a class="tier-cta" href="#spotlight" data-apply-context="Approved page — picked Tier 4 · Portfolio ($7,530 + $697/mo)">Start with Portfolio →</a>
+<button type="button" class="tier-cta" data-choose>Choose this tier</button>
                 </article>
 
                 <article class="tier-card" data-tier="license">
@@ -2898,7 +2912,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
                   <p class="tier-kicker">Tier 5</p>
                   <h3>License</h3>
                   <p class="tier-for">Larger teams and custom software interest.</p>
-                  <p class="tier-price">$14,980+<small> + $997/mo+</small></p>
+<p class="tier-price"></p>
                   <p class="tier-days">Up to 30 days · gated on proof</p>
                   <ul class="tier-feats">
                     <li><span>Scope set with sales directly, <b>gated on proof</b></span></li>
@@ -2926,21 +2940,23 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
                 <p>Not ready for a tier? Every service below stands on its own — or folds into your build. Tap one and it rides along.</p>
               </div>
               <div class="oneoff-grid">
-                <a class="oneoff-card" href="#build" data-oneoff="One-off website ($494)"><b>Website</b><span>A fast, credible site that gets found locally.</span><span class="oneoff-price">$494</span></a>
-                <a class="oneoff-card" href="#build" data-oneoff="Custom website ($1,487+)"><b>Custom website</b><span>Built around your operation, scoped with you.</span><span class="oneoff-price">$1,487+</span></a>
-                <a class="oneoff-card" href="#build" data-oneoff="One-off videos ($243)"><b>Videos</b><span>Spotlight-style clips of the real work.</span><span class="oneoff-price">$243</span></a>
-                <a class="oneoff-card" href="#build" data-oneoff="Posting routine ($497/mo+)"><b>Posting</b><span>A steady posting routine, handled for you.</span><span class="oneoff-price">$497/mo+</span></a>
-                <a class="oneoff-card" href="#build" data-oneoff="Filming ($243/hr)"><b>Filming</b><span>On site with your crew, by the hour.</span><span class="oneoff-price">$243/hr</span></a>
-                <a class="oneoff-card" href="#build" data-oneoff="iRRELEVANT CUT ($243 / 3)"><b>iRRELEVANT CUT</b><span>AI-assisted editing, three at a time.</span><span class="oneoff-price">$243 / 3</span></a>
-                <a class="oneoff-card" href="#build" data-oneoff="Audit ($487, credited toward build within 30 days)"><b>Audit</b><span>Find the leak first — credited toward your build within 30 days.</span><span class="oneoff-price">$487</span></a>
-                <a class="oneoff-card" href="#build" data-oneoff="PC work ($150 floor / $197 full job)"><b>PC work</b><span>$150 floor, $197 for the full job.</span><span class="oneoff-price">$150–$197</span></a>
+                <a class="oneoff-card" href="#build" data-oneoff="One-off website"><b>Website</b><span>A fast, credible site that gets found locally.</span></a>
+                <a class="oneoff-card" href="#build" data-oneoff="Custom website"><b>Custom website</b><span>Built around your operation, scoped with you.</span></a>
+                <a class="oneoff-card" href="#build" data-oneoff="One-off videos"><b>Videos</b><span>Spotlight-style clips of the real work.</span></a>
+                <a class="oneoff-card" href="#build" data-oneoff="Posting routine"><b>Posting</b><span>A steady posting routine, handled for you.</span></a>
+                <a class="oneoff-card" href="#build" data-oneoff="Filming"><b>Filming</b><span>On site with your crew, by the hour.</span></a>
+                <a class="oneoff-card" href="#build" data-oneoff="iRRELEVANT CUT"><b>iRRELEVANT CUT</b><span>AI-assisted editing, three at a time.</span></a>
+                <a class="oneoff-card" href="#build" data-oneoff="Audit"><b>Audit</b><span>Find the leak first — credited toward your build within 30 days.</span></a>
+                <a class="oneoff-card" href="#build" data-oneoff="PC work"><b>PC work</b><span>Tell us what you need fixed.</span></a>
               </div>
 
-              <p class="approved-foot"><b>Not sure, or want a different tier than your rank?</b> Pick any card above — it attaches to your claim — or call or text <a href="tel:+18145047100">(814) 504-7100</a>. Don't want a plan at all? Head back to the demo and tap <b>“No — confirm my free Spotlight.”</b> The video is free either way, and nothing is signed at the visit.</p>
-              <div class="approved-os">
-                <p class="approved-os-lock" id="approvedOsLock"><b>Your tier rank is still locked.</b> Build your package, claim and schedule your free Spotlight, then clear the demo tasks to reveal it.</p>
-                <a class="wide-cta" id="approvedDemoCta" href="#demo" hidden>Back to the demo <span aria-hidden="true">→</span></a>
-              </div>
+<div class="approved-foot">
+<p id="planStatus" role="status">No charge today. We’ll confirm scope and pricing before sending an invoice.</p>
+<a id="planEmail" class="btn" hidden>Send my tier choice by email →</a>
+<button type="button" id="onlyFree" class="btn btn-ghost">Keep only my free Spotlight</button>
+<a class="btn" href="#pay">Pay an agreed invoice →</a>
+</div>
+
             </div>
           </div>
         </div>
@@ -2993,127 +3009,6 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
 </div></div></section>
 
       <!-- TIERS -->
-      <section id="tiers" aria-label="Pricing plans and tiers" data-hand="tiers" data-hand-name="Tiers" data-page="tiers" data-page-name="Tiers">
-<div class="wrap">
-<div class="panel deck-shell" data-deck>
-<div class="app-card deck-card">
-<div class="app-card-head"><span class="badge-pill" data-deck-badge>iR / 01 of 03</span>
-<span class="app-arrows"><button class="arrow-btn" type="button" data-deck-prev aria-label="Previous card">←</button>
-<button class="arrow-btn" type="button" data-deck-next aria-label="Next card">→</button></span></div>
-<div data-clip="02-workspace-clean" class="deck-slide active">
-<h2 class="app-title">Pricing plans — Tier 1 · Launch</h2>
-<div class="big-word">Launch</div>
-<p class="price-line">$737<small> + $247/mo</small></p>
-<p class="app-sub">One business getting found and following up. <b>Free Spotlight or consult</b>, website or social basics, and a follow-up routine so leads stop slipping.</p>
-<p class="deck-meta"><span class="tier-meta">1 day in person</span></p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Pricing plans — Tier 1 · Launch ($737 + $247/mo)">Claim your free Spotlight <span aria-hidden="true">→</span></a>
-</div>
-<div data-clip="02-workflows" class="deck-slide">
-<h2 class="app-title">Pricing plans — Tier 2 · Transfer</h2>
-<div class="big-word">Transfer</div>
-<p class="price-line">$1,470<small> + $247/mo</small></p>
-<p class="app-sub">A fuller setup, handed over running. Website, social, content, and follow-up <b>set up as one system</b> — with you trained on the daily routine.</p>
-<p class="deck-meta"><span class="tier-meta">2 days in person</span></p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Pricing plans — Tier 2 · Transfer ($1,470 + $247/mo)">Claim your free Spotlight <span aria-hidden="true">→</span></a>
-</div>
-<div data-clip="08-operations-clean" class="deck-slide">
-<h2 class="app-title">Pricing plans — Tier 3 · Operator</h2>
-<div class="big-word">Operator</div>
-<p class="price-line">$3,580<small> + $397/mo</small></p>
-<p class="app-sub">The system run with you, not just installed. Deeper in-person setup across <b>website, social, content, follow-up, and payments</b> — built to stick with the crew.</p>
-<p class="deck-meta"><span class="tier-meta">3 days in person</span></p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Pricing plans — Tier 3 · Operator ($3,580 + $397/mo)">Claim your free Spotlight <span aria-hidden="true">→</span></a>
-</div>
-</div>
-<figure class="clip-phone deck-clip"><video class="os-clip" data-clip="02-workspace-clean" src="assets/os/02-workspace-clean.mp4" poster="assets/os/02-workspace-clean.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Workspace"></video><figcaption class="clip-cap">iR / OS · Workspace</figcaption></figure>
-<div class="pill-tabs" role="tablist" aria-label="Tiers cards">
-<button class="pill-tab deck-tab active" type="button" role="tab" aria-selected="true">Launch</button>
-<button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Transfer</button>
-<button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Operator</button>
-</div>
-</div></div></section>
-
-<section id="tiers-more" aria-label="Bigger pricing plans" data-hand="tiers-more" data-hand-name="Bigger tiers" data-page="tiers" data-page-name="Tiers">
-<div class="wrap">
-<div class="panel deck-shell" data-deck>
-<div class="app-card deck-card">
-<div class="app-card-head"><span class="badge-pill" data-deck-badge>iR / 01 of 02</span>
-<span class="app-arrows"><button class="arrow-btn" type="button" data-deck-prev aria-label="Previous card">←</button>
-<button class="arrow-btn" type="button" data-deck-next aria-label="Next card">→</button></span></div>
-<div data-clip="08-company" class="deck-slide active">
-<h2 class="app-title">Pricing plans — Tier 4 · Portfolio</h2>
-<div class="big-word long">Portfolio</div>
-<p class="price-line">$7,530<small> + $697/mo</small></p>
-<p class="app-sub">Multiple businesses or locations under <b>one iRRELEVANT OS routine</b> — leads, content, and payments in one place, not a scramble per location.</p>
-<p class="deck-meta"><span class="tier-meta">1 week in person</span></p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Pricing plans — Tier 4 · Portfolio ($7,530 + $697/mo)">Claim your free Spotlight <span aria-hidden="true">→</span></a>
-</div>
-<div data-clip="04-audits" class="deck-slide">
-<h2 class="app-title">Pricing plans — Tier 5 · License</h2>
-<div class="big-word">License</div>
-<p class="price-line">$14,980+<small> + $997/mo+</small></p>
-<p class="app-sub">Larger teams and custom software interest. <b>Gated on proof</b> — scope is set with sales directly, so what gets built matches the operation.</p>
-<p class="deck-meta"><span class="tier-meta">Up to 30 days · gated on proof</span></p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Pricing plans — Tier 5 · License ($14,980+ + $997/mo+)">Claim your free Spotlight <span aria-hidden="true">→</span></a>
-<p class="deck-secondary">Bigger scope? <a href="#spotlight" data-contact-sales="1">Contact sales instead →</a></p>
-</div>
-</div>
-<figure class="clip-phone deck-clip"><video class="os-clip" data-clip="08-company" src="assets/os/08-company.mp4" poster="assets/os/08-company.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Records"></video><figcaption class="clip-cap">iR / OS · Records</figcaption></figure>
-<div class="pill-tabs" role="tablist" aria-label="Tiers cards">
-<button class="pill-tab deck-tab active" type="button" role="tab" aria-selected="true">Portfolio</button>
-<button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">License</button>
-</div>
-<p class="tiers-note" style="text-align:center;margin-inline:auto"><b>Not sure which one you are?</b> <a href="#build">Fill out the short build</a> — it recommends your tier and package price, then unlocks your free Spotlight claim. One-off pieces are on the next cards.</p></div></div></section>
-
-
-<section id="tiers-oneoffs" aria-label="One-off pricing" data-hand="tiers-oneoffs" data-hand-name="One-off pricing" data-page="tiers" data-page-name="Tiers">
-<div class="wrap">
-<div class="panel deck-shell" data-deck>
-<div class="app-card deck-card">
-<div class="app-card-head"><span class="badge-pill" data-deck-badge>iR / 01 of 03</span>
-<span class="app-arrows"><button class="arrow-btn" type="button" data-deck-prev aria-label="Previous card">←</button>
-<button class="arrow-btn" type="button" data-deck-next aria-label="Next card">→</button></span></div>
-<div data-clip="01-landing" class="deck-slide active">
-<h2 class="app-title">One-offs — websites</h2>
-<div class="big-word long">Websites</div>
-<p class="app-sub">Just need the site? <b>One-off, no tier required</b> — or fold it into your build and claim the free Spotlight with it.</p>
-<ul class="price-rows">
-<li><span class="pr-name">Website<span>A fast, credible site that gets found locally.</span></span><span class="pr-price">$494</span></li>
-<li><span class="pr-name">Custom website<span>Built around your operation, scoped with you.</span></span><span class="pr-price">$1,487+</span></li>
-</ul>
-<a class="wide-cta" href="#build" data-oneoff="One-off website ($494 / custom $1,487+)">Start with the short build <span aria-hidden="true">→</span></a>
-</div>
-<div data-clip="09-studio-clean" class="deck-slide">
-<h2 class="app-title">One-offs — content</h2>
-<div class="big-word ">Content</div>
-<p class="app-sub">Content by the piece or by the month — <b>shot, cut, and posted</b> without buying the whole system.</p>
-<ul class="price-rows">
-<li><span class="pr-name">Videos<span>Spotlight-style clips of the real work.</span></span><span class="pr-price">$243</span></li>
-<li><span class="pr-name">Posting<span>A steady posting routine, handled for you.</span></span><span class="pr-price">$497/mo+</span></li>
-<li><span class="pr-name">Filming<span>On site with your crew, by the hour.</span></span><span class="pr-price">$243/hr</span></li>
-<li><span class="pr-name">iRRELEVANT CUT<span>AI-assisted editing, three at a time.</span></span><span class="pr-price">$243 / 3</span></li>
-</ul>
-<a class="wide-cta" href="#build" data-oneoff="One-off content (videos $243 · posting $497/mo+ · filming $243/hr · CUT $243/3)">Start with the short build <span aria-hidden="true">→</span></a>
-</div>
-<div data-clip="04-audits" class="deck-slide">
-<h2 class="app-title">One-offs — audits &amp; PC</h2>
-<div class="big-word ">Audits</div>
-<p class="app-sub">Find the leak first. <b>The audit credits toward your build</b> if you move within 30 days.</p>
-<ul class="price-rows">
-<li><span class="pr-name">Audit<span>Credited toward your build within 30 days.</span></span><span class="pr-price">$487</span></li>
-<li><span class="pr-name">PC work<span>$150 floor, $197 for the full job.</span></span><span class="pr-price">$150–$197</span></li>
-</ul>
-<a class="wide-cta" href="#build" data-oneoff="One-off audit / PC (audit $487 credited 30 days · PC $150 floor / $197 full)">Start with the short build <span aria-hidden="true">→</span></a>
-<p class="deck-secondary">Want the whole system instead? <a href="#tiers">See the pricing plans →</a></p>
-</div>
-</div>
-<figure class="clip-phone deck-clip"><video class="os-clip" data-clip="01-landing" src="assets/os/01-landing.mp4" poster="assets/os/01-landing.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Presence"></video><figcaption class="clip-cap">iR / OS · One-offs</figcaption></figure>
-<div class="pill-tabs" role="tablist" aria-label="One-off pricing cards">
-<button class="pill-tab deck-tab active" type="button" role="tab" aria-selected="true">Websites</button>
-<button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Content</button>
-<button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Audits &amp; PC</button>
-</div>
-</div></div></section>
 
 <!-- FAQ -->
       <section id="faq" aria-label="Questions owners actually ask" data-hand="faq" data-hand-name="Questions" data-page="questions" data-page-name="Questions">
@@ -3132,14 +3027,16 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
 <div data-clip="05-playbook-clean" class="deck-slide">
 <h2 class="app-title faq-q">Do I have to buy anything after?</h2>
 <div class="big-word ">No.</div>
-<p class="app-sub">You get the video and the rundown with what the full package would cost, and you decide from there. <b>No contract is signed at a Spotlight visit.</b> After the demo you can pick a plan — or tap “No — confirm my free Spotlight” and just keep the video.</p>
+<p class="app-sub">You get the video and the rundown with what the full package would cost, and you decide from there. <b>No contract is signed at a Spotlight visit.</b> After the demo you can pick a plan — or tap “Keep only my free Spotlight” and just keep the video.</p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="Do I have to buy anything after? — No.">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="05-playbook-clean" class="deck-slide">
 <h2 class="app-title faq-q">What does it cost after the free Spotlight?</h2>
-<div class="big-word long">From $737</div>
-<p class="app-sub">Plans run <b>Launch $737 + $247/mo</b> to <b>Operator $3,580 + $397/mo</b>, with Portfolio and License above that — plus one-offs like a <b>$494 website</b> or <b>$243 videos</b>. Fill out the short build and your package price is custom to your answers.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="What does it cost after the free Spotlight? — From $737">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<div class="big-word long">Start free.</div>
+<p class="app-sub">Build your package and request your free Spotlight. Finish four hands-on tasks in Try the OS to see your Tier Rank and compare prices. You can keep just the free Spotlight.</p>
+<a class="wide-cta" href="#build">Build Package <span aria-hidden="true">→</span></a>
+
+
 </div>
 <div data-clip="05-playbook-clean" class="deck-slide">
 <h2 class="app-title faq-q">Where do you work?</h2>
@@ -3222,7 +3119,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
 <div data-clip="02-workflows" class="deck-slide">
 <h2 class="app-title">How we work</h2>
 <div class="big-word long">Prove it first</div>
-<p class="app-sub">Look over the work, clients, and tiers, build your package card by card, claim and schedule the <b>free Spotlight</b> — that unlocks <b>Try the OS</b>: build your custom OS, clear the tasks, reveal your tier rank. Real work first — the pitch comes after you've seen it.</p>
+<p class="app-sub">Look over our work and clients, build your package card by card, claim and schedule the <b>free Spotlight</b> — that unlocks <b>Try the OS</b>: build your custom OS, clear the tasks, reveal your tier rank. Real work first — the pitch comes after you've seen it.</p>
 <a class="wide-cta" href="#build">Build your package <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="01-landing" class="deck-slide">
@@ -3428,12 +3325,12 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       <div class="wrap foot-in">
         <span><strong style="color:var(--ink)">iRRELEVANT CO.</strong> · Business infrastructure for small-town businesses &amp; independent creators · © <span id="footYear">2026</span></span>
         <span>
-          <a href="#demo" data-os-label="Demo">Demo · Locked</a>
+          <a href="#demo" data-os-label="Try the OS">Try the OS · Locked</a>
           <a href="#build">Build a package</a>
           <a href="#spotlight">Claim Spotlight</a>
-          <a href="#approved">Choose your plan</a>
+<a href="#approved" data-rank-label="Choose your Tier">Choose your Tier · Locked</a>
           <a href="#clients">Clients</a>
-          <a href="#tiers">Pricing</a>
+<a href="#rank" data-rank-label="Tier Rank">Tier Rank · Locked</a>
           <a href="#faq">Questions</a>
           <a href="#about">About</a>
           <a href="#pay">Pay</a>
@@ -3469,15 +3366,26 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
      into the portal if they return for the license), then four
      tasks reveal their tier rank, and only then does Choose your
      plan open — or they confirm just the free Spotlight.
-     Chain: Home -> Services -> Clients -> Tiers -> Questions ->
-     About -> Build -> Claim + schedule -> Try the OS -> Choose
-     your plan -> Pay -> Contact. */
+     Build + a saved Spotlight request open the demo. Four tasks unlock rank and choice. */
   var osGate = { claimed:false, scheduled:false, unlocked:false,
     demoBuilt:false, rankRevealed:false, spotlightConfirmed:false };
   var claimKey, claimTier, rankSave;
   function resetClaim(){
     if (!claimKey) return;
     claimKey=claimTier=rankSave=null;
+    document.getElementById("rankStatus").textContent="";
+    document.getElementById("planEmail").removeAttribute("href");
+    document.getElementById("rankPrice").textContent="";
+    document.getElementById("rankName").textContent="";
+    document.getElementById("rankDetail").textContent="";
+    document.getElementById("recTierName").textContent="";
+    document.querySelectorAll(".tier-price").forEach(el=>el.textContent="");
+    document.getElementById("viewRank").hidden=true;
+    document.getElementById("rankRetry").hidden=true;
+    document.getElementById("planEmail").hidden=true;
+    document.getElementById("planStatus").textContent="";
+    document.getElementById("onlyFree").disabled=false;
+    document.querySelectorAll("[data-choose]").forEach(b=>b.disabled=false);
     Object.keys(osGate).forEach(k=>osGate[k]=false);
     demoProfile={workspace:"",modules:[],scheduleConfirmed:false,seeded:false};
     document.getElementById("demoWorkspace").value="";
@@ -3519,8 +3427,6 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
     if (big) big.textContent = copy[1];
     if (submit) submit.textContent = copy[2];
   }
-
-
 
   /* ---------- OS clips: play only in view, swap with a liquid crossfade ---------- */
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -3646,8 +3552,9 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       if (msg){
         msg.classList.remove("err");
         msg.textContent = buildDone()
-          ? "Claiming your free Spotlight — build done, package price attached. Answer one question at a time to schedule it."
-          : "To claim your free Spotlight, fill out this short build first — your tier and package price unlock the claim form.";
+          ? "Your package is attached. Request a time for your free Spotlight."
+          : "Build your package before requesting your free Spotlight.";
+
       }
     });
   });
@@ -3831,7 +3738,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       else document.getElementById("spotlight").scrollIntoView({ behavior:"smooth" });
       return;
     }
-    /* finished card: rank revealed -> choose your plan; otherwise
+    /* finished card: rank revealed -> choose your tier; otherwise
        back up to the challenge card to finish the tasks */
     if (osGate.rankRevealed){
       if (window.__goToHand) window.__goToHand("approved", "approved");
@@ -4033,15 +3940,15 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
      no license terms or public prices). Picks and the tier
      recommendation carry into the request form. */
   var TIERS = {
-    launch:    { name:"Tier 1 · Launch", price:"$737", per:"+ $247/mo", days:"1 day in person",
+    launch:    { name:"Tier 1 · Launch",  days:"1 day in person",
       scope:"A local start: free Spotlight or consult, website or social basics, and a follow-up routine." },
-    transfer:  { name:"Tier 2 · Transfer", price:"$1,470", per:"+ $247/mo", days:"2 days in person",
+    transfer:  { name:"Tier 2 · Transfer",  days:"2 days in person",
       scope:"A fuller setup and handoff: connected website, social, content, and follow-up, set up for you and handed over running." },
-    operator:  { name:"Tier 3 · Operator", price:"$3,580", per:"+ $397/mo", days:"3 days in person",
+    operator:  { name:"Tier 3 · Operator",  days:"3 days in person",
       scope:"Deeper in-person setup and training across website, social, content, follow-up, and payments — run with you, not just handed to you." },
-    portfolio: { name:"Tier 4 · Portfolio", price:"$7,530", per:"+ $697/mo", days:"1 week in person",
+    portfolio: { name:"Tier 4 · Portfolio",  days:"1 week in person",
       scope:"Multiple businesses or locations brought under one iRRELEVANT OS routine." },
-    license:   { name:"Tier 5 · License", price:"$14,980+", per:"+ $997/mo+",
+    license:   { name:"Tier 5 · License",
       days:"Up to 30 days · gated on proof",
       scope:"License interest is gated on proof: scope and terms are set with sales directly." }
   };
@@ -4069,7 +3976,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
         { label:"Social & content", value:"content", desc:"Profiles set up right, Spotlight clips, and a posting routine that stays fed.", adds:["Social setup & posting","Content — Spotlight clips & posts"] },
         { label:"Lead follow-up routine", value:"followup", desc:"Every lead tracked with a next step — quotes chased, replies answered, nothing dropped.", adds:["Lead follow-up & CRM routine"] },
         { label:"Payments setup", value:"payments", desc:"Card processing set up properly, starting with a line-by-line statement review.", adds:["Payment processing setup"] },
-        { label:"One-off piece", value:"oneoff", desc:"Website $494 · videos $243 · posting $497/mo+ · filming $243/hr · audit $487 credited in 30 days · CUT $243/3.", adds:["One-off project"] }
+        { label:"One-off piece", value:"oneoff", desc:"Pick an individual service such as a website, filming, posting or an audit.", adds:["One-off project"] }
       ]},
     { key:"process", tag:"Process", word:"Process", clip:["05-playbook-clean","Morning 25"],
       question:"What type of process are you looking for?",
@@ -4093,7 +4000,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
         { label:"Try the OS", value:"demo", locked:true,
           desc:"Locked for now — claim and schedule your free Spotlight and the demo opens: build your custom OS, clear 4 tasks, reveal your tier rank.", adds:[] },
         { label:"Choose a license", value:"license",
-          desc:"Tier 5 starts at $14,980+ + $997/mo+, gated on proof. Scope and terms are set with sales directly.", adds:["License request"] }
+          desc:"A license requires proof and a sales review. Scope and terms are set with sales directly.", adds:["License request"] }
       ]}
   ];
   var flowStep = 0;
@@ -4120,17 +4027,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
     });
     return pieces;
   }
-  function recommendTier(selected){
-    if (flowAnswers.route && flowAnswers.route.value === "license") return TIERS.license;
-    if (flowAnswers.work && flowAnswers.work.value === "multi") return TIERS.portfolio;
-    var process = flowAnswers.process && flowAnswers.process.value;
-    var core = selected.filter(function(s){
-      return ["Free Spotlight video","iRRELEVANT OS demo walkthrough","License request"].indexOf(s) === -1;
-    });
-    if (core.length >= 5 || (process === "ongoing" && core.length >= 3)) return TIERS.operator;
-    if (core.length >= 3 || (process === "inperson" && core.length >= 2)) return TIERS.transfer;
-    return TIERS.launch;
-  }
+
   function answersSummary(){
     return FLOW_STEPS.filter(function(step){ return !step.bump && stepAnswered(step); })
       .map(function(step){
@@ -4141,7 +4038,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
   function planText(){
     var pkg = renderPackage();
     return "Questionnaire — " + (answersSummary() || "no cards answered yet") +
-      ". Recommended tier: " + pkg.tier.name + " (" + tierPrice(pkg.tier) + ")" +
+
       ". Package: " + (pkg.selected.length ? pkg.selected.join(", ") : "none selected yet") + ".";
   }
   function applyPlanToNotes(){
@@ -4153,7 +4050,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
   }
   function renderPackage(){
     var selected = selectedPieces();
-    var tier = recommendTier(selected);
+    var tier = claimTier;
     var list = document.getElementById("buildingList");
     list.innerHTML = "";
     if (!selected.length){
@@ -4174,23 +4071,21 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
     document.getElementById("buildingCount").textContent = !selected.length
       ? "Answer a card to start building."
       : "Building as you answer — swipe back any time to change a card.";
-    document.getElementById("buildingTier").textContent = tier.name;
-    document.getElementById("buildingTierDesc").textContent = tier.scope;
-    var tierPriceEl = document.getElementById("buildingTierPrice");
-    if (tierPriceEl) tierPriceEl.textContent = tier.price + " " + tier.per + " · " + tier.days;
+
     var readout = document.getElementById("packageReadoutText");
     readout.innerHTML = "";
     readout.appendChild(document.createTextNode(
       (selected.length ? selected.join(" · ") : "No pieces selected yet") +
-      (selected.length ? " — " + tier.name + ": " + tierPrice(tier) + " " : " ")
+      " "
     ));
     var span = document.createElement("span");
     span.innerHTML = selected.length
-      ? '— your build and package price, attached. <a href="#build">Change your picks</a>'
-      : '— <a href="#build">fill out the short build</a> and your package price lands here.';
+      ? '— your build is attached. <a href="#build">Change your picks</a>'
+      : '— <a href="#build">Build your package first</a>.';
+
     readout.appendChild(span);
     if (window.__updateBuildGate) window.__updateBuildGate();
-    renderApproved(selected, tier);
+    if(osGate.rankRevealed && tier)renderApproved(selected,tier);
     return { selected:selected, tier:tier };
   }
   /* ---------- approved page: every tier one shot, recommendation lit ----------
@@ -4225,25 +4120,11 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       pieces.textContent = selected.length
         ? "In your build: " + selected.join(" · ") + "."
         : "";
-      if (osGate.rankRevealed){
-        cta.textContent = "Back to your tier rank →";
-        cta.setAttribute("href", "#demo");
-      } else if (osGate.unlocked){
-        cta.textContent = "Finish the demo tasks →";
-        cta.setAttribute("href", "#demo");
-      } else {
-        cta.textContent = "Claim + schedule to unlock the demo →";
-        cta.setAttribute("href", "#spotlight");
-      }
-    } else {
-      label.textContent = "Your recommendation";
-      name.textContent = "Fill out the short build first";
-      detail.textContent = "Answer your work, structure, and process — the tier that fits lights up below with your package price, so this page reads as your rundown, not a price list.";
-      pieces.textContent = "";
-      cta.textContent = "Fill out the short build →";
-      cta.setAttribute("href", "#build");
+      cta.textContent = "Back to Tier Rank →";
+      cta.setAttribute("href", "#rank");
     }
   }
+
   /* Only unlock after the scheduled claim has a server receipt. */
   function markSpotlightClaimed(){
     osGate.claimed = true;
@@ -4343,14 +4224,14 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
     var pieces = pkg.selected.join(", ") || "free Spotlight to start";
     if (route.value === "spotlight"){
       goToRequest("Free Spotlight visit",
-        "Build done ✓ " + pkg.tier.name + " — " + tierPrice(pkg.tier) + " attached.");
+        "Build complete. Your package is attached.");
     } else if (route.value === "demo"){
       /* locked card: build first, claim + schedule second, demo third */
       goToRequest("Free Spotlight visit",
         "Try the OS unlocks once you claim and schedule your free Spotlight — your build rides along.");
     } else {
       goToRequest("License request",
-        "Build done ✓ " + pkg.tier.name + " — " + tierPrice(pkg.tier) + " attached.");
+        "Build complete. Your package is attached.");
     }
   }
   function renderFlow(){
@@ -4453,18 +4334,14 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       var readout = document.createElement("div");
       readout.className = "route-readout";
       var rl = document.createElement("p"); rl.className = "label";
-      rl.textContent = "Your package price — " + pkg.tier.name;
-      var rprice = document.createElement("p"); rprice.className = "route-price";
-      rprice.textContent = pkg.tier.price + " ";
-      var rsmall = document.createElement("small");
-      rsmall.textContent = pkg.tier.per;
-      rprice.appendChild(rsmall);
+      rl.textContent = "Your package · Tier Rank locked";
+
       var rp = document.createElement("p");
       rp.textContent = pkg.selected.length ? pkg.selected.join(" · ") : "Start free and we'll recommend from there.";
       var rs = document.createElement("span");
-      rs.textContent = " " + pkg.tier.days + ". Claim and schedule the free Spotlight — this build becomes your custom OS in the demo.";
+      rs.textContent = " Request a Spotlight time, then complete the demo to see your price.";
       rp.appendChild(rs);
-      readout.appendChild(rl); readout.appendChild(rprice); readout.appendChild(rp);
+      readout.appendChild(rl); readout.appendChild(rp);
       card.appendChild(readout);
     }
 
@@ -4676,21 +4553,8 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
     buildStage.hidden = osGate.demoBuilt;
     var st = challengeState();
     var done = challengeDoneCount();
-    if (osGate.demoBuilt && done >= 4 && !osGate.rankRevealed){
-      osGate.rankRevealed = true;
-      rankSave=saveProfile("ranked");
-      renderRank();
-      if (window.__refreshOsGate) window.__refreshOsGate();
-      renderPackage();
-      var msg = document.getElementById("demoChoiceMsg");
-      if (msg) msg.textContent = "All 4 tasks cleared — your tier rank is unlocked.";
-      var challenge = document.getElementById("demoChallenge");
-      if (challenge && challenge.offsetParent !== null){
-        window.setTimeout(function(){
-          challenge.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block:"start" });
-        }, reduceMotion ? 60 : 450);
-      }
-    }
+    if(osGate.unlocked && buildDone() && osGate.demoBuilt && done===4 && !osGate.rankRevealed && !rankSave)unlockRank();
+
     tasksStage.hidden = !osGate.demoBuilt || osGate.rankRevealed;
     reveal.hidden = !osGate.rankRevealed;
     var bar = document.getElementById("challengeBar");
@@ -4725,7 +4589,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
     if (detail) detail.innerHTML = "That's your tier rank — the tier your build earned. <b>" +
       pkg.tier.scope + "</b> Your OS setup (" +
       (demoProfile.modules.join(", ") || "core pieces") +
-      ") is kept with your claim: come back for the license and it ports into the portal as-is. Choose your plan, or confirm just the free Spotlight.";
+      ") is saved with your request. Choose a tier or keep only your free Spotlight.";
   }
   function demoProfileText(decision){
     var pkg = renderPackage();
@@ -4755,10 +4619,11 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       if (msg) msg.textContent = "Pick at least one piece for your OS, then build it.";
       return;
     }
+    var buildKey=claimKey;
     this.disabled=true;
     var saved=await saveProfile("built");
     this.disabled=false;
-    if(!saved)return;
+    if(!saved || claimKey!==buildKey)return;
     osGate.demoBuilt = true;
     syncWorkspaceNames();
     if (msg) msg.textContent = demoProfile.workspace + " is live in the demo — clear the 4 tasks to unlock your tier rank.";
@@ -4778,42 +4643,98 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       if (body) body.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block:"start" });
     });
   });
+  async function unlockRank(){
+    if(!claimKey || !buildDone() || !osGate.demoBuilt || challengeDoneCount()!==4 || rankSave)return;
+    var key=claimKey;
+    var msg=document.getElementById("demoChoiceMsg");
+    var retry=document.getElementById("rankRetry");
+    retry.hidden=true;
+    msg.textContent="Saving your progress…";
+    rankSave=saveProfile("ranked");
+    var result=await rankSave;
+    if(key!==claimKey)return;
+    if(!result || !Object.hasOwn(TIERS,result.tier) || !Object.keys(TIERS).every(function(k){
+      var pair=result.fees?.[k];
+      return Array.isArray(pair)&&pair.length===2&&pair.every(n=>Number.isSafeInteger(n)&&n>0);
+    })){
+      rankSave=null;
+      retry.hidden=false;
+      msg.textContent="Your Tier Rank couldn’t be saved. Please retry.";
+      return;
+    }
+    Object.keys(TIERS).forEach(function(k){
+      var tier=TIERS[k], plus=k==="license"?"+":"";
+      tier.price="$"+result.fees[k][0].toLocaleString("en-US")+plus;
+      tier.per="+ $"+result.fees[k][1].toLocaleString("en-US")+"/mo"+plus;
+      var slot=document.querySelector('[data-tier="'+k+'"] .tier-price');
+      slot.textContent=tier.price+" ";
+      var small=document.createElement("small");
+      small.textContent=tier.per;
+      slot.appendChild(small);
+    });
+    claimTier=TIERS[result.tier];
+    osGate.rankRevealed=true;
+    renderRank();
+    renderPackage();
+    updateChallenge();
+    window.__refreshOsGate();
+    document.getElementById("viewRank").hidden=false;
+    msg.textContent="All four tasks complete.";
+    window.__goToHand("rank","rank");
+  }
+  document.getElementById("rankRetry").addEventListener("click",unlockRank);
   async function saveProfile(stage){
     var msg=document.getElementById("demoChoiceMsg");
     if(!claimKey)return false;
     try {
       var response=await fetch("__PORTAL__/api/website/capture",{
         method:"POST", credentials:"omit", headers:{"Content-Type":"application/json","Idempotency-Key":claimKey},
-        body:JSON.stringify({profile:{workspace:demoProfile.workspace,modules:demoProfile.modules,stage}}),
+        body:JSON.stringify({completed:stage==="ranked"?challengeState():undefined,profile:{workspace:demoProfile.workspace,modules:demoProfile.modules,stage}}),
         signal:AbortSignal.timeout(15000)
       });
       if(!response.ok)throw Error();
-      return true;
+      return stage==="ranked" ? await response.json() : true;
     }catch{
       msg.textContent="Couldn’t save this step. Please retry.";
       return false;
     }
   }
   var deciding=false;
-  async function decide(stage){
-    if(deciding || !osGate.rankRevealed)return;
+  async function decide(stage,key){
+    if(deciding || !osGate.rankRevealed || (stage==="plan" && (!TIERS[key] || key==="license")))return;
+    var original=claimKey;
     deciding=true;
-    if(!await rankSave)rankSave=saveProfile("ranked");
-    var saved=(await rankSave) && await saveProfile(stage);
+    var saved=await saveProfile(stage);
     deciding=false;
-    if(!saved)return;
+    if(original!==claimKey)return;
+    var status=document.getElementById("planStatus");
+    if(!saved){
+      status.textContent=document.getElementById("rankStatus").textContent="Couldn’t save your decision. Please retry.";
+      return;
+    }
     document.getElementById("confirmSpotlightBtn").disabled=true;
-    document.getElementById("choosePlanBtn").hidden=stage==="free";
-    if(stage==="plan"){window.__goToHand("approved","approved");return;}
+    document.getElementById("onlyFree").disabled=true;
+    document.querySelectorAll("[data-choose]").forEach(b=>b.disabled=true);
+    if(stage==="plan"){
+      var tier=TIERS[key];
+      status.textContent="Plan interest saved. Send your selection of "+tier.name+" by email to confirm the details with us. No payment has been taken.";
+      var email=document.getElementById("planEmail");
+      email.href="mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent("My tier choice · "+tier.name);
+      email.hidden=false;
+      email.scrollIntoView({block:"center"});
+      return;
+    }
     osGate.spotlightConfirmed=true;
-    window.__updateNav();
+    status.textContent="Free Spotlight only. We’ll contact you to confirm the time.";
+    document.getElementById("choosePlanBtn").hidden=true;
     document.getElementById("spotlightConfirmed").hidden=false;
     document.getElementById("spotlightConfirmedText").textContent="Free Spotlight only. We’ll follow up to confirm "+fieldVal("when")+". Your OS setup is saved.";
+    window.__goToHand("rank","rank");
+    window.__updateNav();
   }
-  document.getElementById("confirmSpotlightBtn").addEventListener("click",()=>decide("free"));
-  document.getElementById("choosePlanBtn").addEventListener("click",function(e){
-    e.preventDefault();e.stopImmediatePropagation();decide("plan");
-  },true);
+  document.querySelectorAll("[data-choose]").forEach(btn=>btn.addEventListener("click",()=>decide("plan",btn.closest("[data-tier]").dataset.tier)));
+  ["confirmSpotlightBtn","onlyFree"].forEach(id=>document.getElementById(id).addEventListener("click",()=>decide("free")));
+
   var copyProfileBtn = document.getElementById("copyProfileBtn");
   if (copyProfileBtn) copyProfileBtn.addEventListener("click", function(){
     copyText(demoProfileText("Keep my OS profile on file for the portal / license"),
@@ -5135,7 +5056,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
 
   /* ---------- claim lock: build first, then claim ----------
      Every Claim CTA routes to the short build until it's filled out;
-     then the claim form unlocks with build + package price attached.
+     then the claim form unlocks with the build attached.
      Consult / license / one-off / payment requests bypass via the gate. */
   var requestFormEl = document.getElementById("requestForm");
   window.__updateBuildGate = function(){
@@ -5187,7 +5108,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
     var pkg = renderPackage();
     var lines = [
       "Request: " + get("reqType"),
-      "Recommended tier: " + pkg.tier.name + " — " + tierPrice(pkg.tier),
+      "Tier Rank is available after completing the demo.",
       "Selected package: " + (pkg.selected.length ? pkg.selected.join(", ") : "None selected yet"),
       "Questionnaire answers: " + (answersSummary() || "Not completed"),
       "Business: " + (get("bizName") || "—"),
@@ -5204,7 +5125,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
   }
   function validateRequest(msgEl){
     if (document.getElementById("reqType").value === "Free Spotlight visit" && !buildDone()){
-      msgEl.textContent = "Fill out the short build first — then your free Spotlight claim unlocks with your package price attached.";
+      msgEl.textContent = "Build your package before requesting your free Spotlight.";
       msgEl.classList.add("err");
       if (window.__relockClaim) window.__relockClaim();
       return false;
@@ -5241,7 +5162,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
     if (this.disabled || !validateRequest(msg)) return;
     var read = id => document.getElementById(id).value.trim();
     if(read("reqType")!=="License request" && flowAnswers.route?.value==="license") delete flowAnswers.route;
-    var tier = read("reqType")==="License request" ? TIERS.license : renderPackage().tier;
+    var packageSnapshot=JSON.stringify(flowAnswers);
     var body = JSON.stringify({
       claim:read("reqType"), business:read("bizName"), name:read("yourName"),
       contact:read("contactInfo"), town:read("town"), preferred:read("when"),
@@ -5249,9 +5170,9 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       answers:{
         work:flowAnswers.work?.value, structure:(flowAnswers.structure||[]).map(item=>item.value),
         process:flowAnswers.process?.value, route:read("reqType")==="License request" ? "license" : flowAnswers.route?.value
-      },
-      recommendation:{tier:Object.keys(TIERS).find(key=>TIERS[key]===tier),
-        setup:Number(tier.price.replace(/\D/g,"")), monthly:Number(tier.per.replace(/\D/g,""))}
+      }
+
+
     });
     this.disabled=true;
     msg.textContent="Sending…";
@@ -5271,10 +5192,10 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       msg.textContent=read("contactInfo").includes("@")
         ? "Request received. We’ll follow up by email. Once approved, your workspace invitation will go to this address."
         : "Request received. We’ll call you to follow up. An email is needed for workspace access.";
-      if(JSON.parse(body).claim==="Free Spotlight visit"){
+      if(JSON.parse(body).claim==="Free Spotlight visit" && packageSnapshot===JSON.stringify(flowAnswers)){
         if(claimKey!==submission.id)resetClaim();
         claimKey=submission.id;
-        claimTier=tier;
+
         markSpotlightClaimed();
       }
     } catch {
@@ -5471,8 +5392,8 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
      that branch — it never falls back to "the tab before this one".
      Click Claim on Home and land in the short build: Back returns to
      that Home card. Pages run in chain order — Home, Services,
-     Clients, Tiers, Questions, About, Build, Claim + schedule,
-     Try the OS (locked until scheduled), Choose your plan (locked
+     Claim Spotlight, Build Package, About, Questions, Clients, Contact,
+     Try the OS (locked until scheduled), Choose your Tier (locked
      until the tier rank reveals) —
      whatever order the sections sit in the source. Every jump
      (bottom route button, in-page link, page
@@ -5499,9 +5420,9 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
     });
     /* the chain: look it over first, build your package, claim +
        schedule the Spotlight, Try the OS (build your OS, tasks,
-       tier rank), then choose your plan */
-    var PAGE_CHAIN = ["home", "services", "clients", "tiers", "questions",
-      "about", "build", "spotlight", "demo", "approved", "pay", "contact"];
+       tier rank), then choose your tier */
+    var PAGE_CHAIN = ["home","services","spotlight","build","about","questions","clients","contact","demo","rank","approved","pay"];
+
     hands.forEach(function(hand, i){ hand.order = i; });
     hands.sort(function(a, b){
       var ai = PAGE_CHAIN.indexOf(a.page), bi = PAGE_CHAIN.indexOf(b.page);
@@ -5526,12 +5447,19 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       }
       pageByKey[hand.page].hands.push(i);
     });
+    var group;
     pages.forEach(function(page, i){
       var opt = document.createElement("option");
       opt.value = String(i);
       opt.textContent = page.name;
       page.opt = opt;
-      setJump.appendChild(opt);
+      if(page.key==="about"||page.key==="demo"){
+        group=document.createElement("optgroup");
+        group.label=page.key==="about"?"About":"Features";
+        setJump.appendChild(group);
+      }
+      if(page.key==="pay")group=null;
+      (group||setJump).appendChild(opt);
     });
     /* Try the OS lock UI: dropdown entry, locked labels, approved
        CTA, and the toast that explains a locked attempt */
@@ -5551,6 +5479,10 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
         demoPage.opt.textContent = osGate.unlocked ? demoPage.name
           : demoPage.name + " · Locked";
       }
+      var rank=pageByKey.rank;
+      rank.opt.disabled=!osGate.rankRevealed;
+      rank.opt.textContent=rank.name+(osGate.rankRevealed?"":" · Locked");
+      document.body.classList.toggle("rank-unlocked",osGate.rankRevealed);
       var planPage = pageByKey.approved;
       if (planPage && planPage.opt){
         planPage.opt.disabled = !osGate.rankRevealed;
@@ -5561,6 +5493,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
         var base = el.getAttribute("data-os-label");
         el.textContent = osGate.unlocked ? base : base + " · Locked";
       });
+      document.querySelectorAll("[data-rank-label]").forEach(el=>el.textContent=el.dataset.rankLabel+(osGate.rankRevealed?"":" · Locked"));
       var cta = document.getElementById("approvedDemoCta");
       if (cta){
         cta.hidden = !osGate.unlocked;
@@ -5571,7 +5504,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       if (lock){
         lock.hidden = osGate.rankRevealed;
         lock.innerHTML = osGate.unlocked
-          ? "<b>Your tier rank is still locked.</b> Clear the 4 demo tasks to reveal it — or confirm just the free Spotlight from the demo."
+          ? "<b>Your tier rank is still locked.</b> Clear the 4 demo tasks to reveal it."
           : "<b>Your tier rank is still locked.</b> Build your package, claim and schedule your free Spotlight, then clear the demo tasks to reveal it.";
       }
       document.body.classList.toggle("os-unlocked", osGate.unlocked);
@@ -5648,6 +5581,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       if (hand.key === "demo" || hand.key === "demo-more"){
         return hand.els[0].querySelector(".demo-hero-cta");
       }
+      if(hand.key==="rank")return osGate.spotlightConfirmed ? null : document.getElementById("choosePlanBtn");
       if (hand.key === "approved") return document.getElementById("recCta");
       var deck = deckOf(hand);
       if (deck){
@@ -5686,7 +5620,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
         var nextHand = hands[current + 1];
         var samePage = nextHand.page === hand.page;
         var lockedNext = (nextHand.page === "demo" && !osGate.unlocked) ||
-          (nextHand.page === "approved" && !osGate.rankRevealed);
+          (["rank","approved"].includes(nextHand.page) && !osGate.rankRevealed);
         return { label:(samePage ? "Next: " + nextHand.name : "Next page: " + nextHand.pageName) +
           (lockedNext ? " · Locked" : "") + " →",
           run:function(){ showHand(current + 1, "right"); } };
@@ -5793,8 +5727,8 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       if (nextPage && nextPage.key === "demo" && !osGate.unlocked){
         setNextBtn.textContent = narrow ? "Locked →" : "Try the OS · Locked →";
       }
-      if (nextPage && nextPage.key === "approved" && !osGate.rankRevealed){
-        setNextBtn.textContent = narrow ? "Locked →" : "Choose your plan · Locked →";
+      if (nextPage && ["rank","approved"].includes(nextPage.key) && !osGate.rankRevealed){
+        setNextBtn.textContent = narrow ? "Locked →" : nextPage.name+" · Locked →";
       }
       /* Back: a card back inside the hand first, then back along
          the branch to wherever this route was chosen from. On a
@@ -5817,12 +5751,15 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       }
       /* bottom lime button = this card's route */
       var route = routeSource();
-      if ((hand.key === "demo" || hand.key === "demo-more") && !osGate.demoBuilt){
+      if (hand.key === "rank" && osGate.spotlightConfirmed){
+        routeBtn.disabled=true;
+        routeBtn.textContent="Free Spotlight requested";
+      } else if ((hand.key === "demo" || hand.key === "demo-more") && !osGate.demoBuilt){
         routeBtn.disabled = false;
         routeBtn.textContent = "Build my OS ↑";
       } else if ((hand.key === "demo" || hand.key === "demo-more") && osGate.rankRevealed){
         routeBtn.disabled = osGate.spotlightConfirmed;
-        routeBtn.textContent = osGate.spotlightConfirmed ? "Free Spotlight requested" : "Choose my plan →";
+        routeBtn.textContent = osGate.spotlightConfirmed ? "Free Spotlight requested" : "View Tier Rank →";
       } else if (route){
         routeBtn.disabled = !!route.disabled;
         routeBtn.textContent = routeLabel(route) || "Claim your free Spotlight →";
@@ -5851,7 +5788,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
       i = Math.max(0, Math.min(hands.length - 1, i));
       /* Try the OS stays locked until the Spotlight is claimed and
          scheduled — any route into it lands on the next unlocking
-         step instead. Choose your plan stays locked until the demo
+         step instead. Choose your Tier stays locked until the demo
          tasks reveal the tier rank. */
       if ((hands[i].key === "demo" || hands[i].key === "demo-more") && !osGate.unlocked){
         var step = osNextStep();
@@ -5860,12 +5797,12 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
         if (dest) showHand(hands.indexOf(dest), dir, step[1], opts);
         return;
       }
-      if (hands[i].key === "approved" && !osGate.rankRevealed){
+      if (["rank","approved"].includes(hands[i].key) && !osGate.rankRevealed){
         var step2 = osNextStep();
         var dest2 = byKey[step2[0]];
         showOsToast(osGate.unlocked
-          ? "Choose your plan is locked — clear the 4 demo tasks to reveal your tier rank, or confirm just the free Spotlight."
-          : "Choose your plan is locked — build your package, claim and schedule your Spotlight, and clear the demo tasks first.");
+          ? "Finish all four demo tasks to unlock Tier Rank and Choose your Tier."
+          : "Build your package, request a Spotlight time and complete the four demo tasks to unlock Tier Rank and Choose your Tier.");
         if (dest2) showHand(hands.indexOf(dest2), dir, step2[1], opts);
         return;
       }
@@ -5988,7 +5925,7 @@ input,textarea{scroll-margin-top:164px;scroll-margin-bottom:110px}
         return;
       }
       if ((hand.key === "demo" || hand.key === "demo-more") && osGate.rankRevealed){
-        decide("plan");
+        window.__goToHand("rank","rank");
         return;
       }
       var route = routeSource();

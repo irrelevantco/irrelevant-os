@@ -25,7 +25,14 @@ if (process.env.PAYPAL_INVOICE_URL) {
     url.href.replaceAll("&", "&amp;") +
     '">Open PayPal ↗</a>';
 }
+const commit = process.env.PREVIEW_COMMIT ?? "";
 const html = readFileSync("index.html", "utf8")
+  .replace(
+    "<!--preview-build-->",
+    /^[a-f0-9]{40}$/.test(commit)
+      ? `<small class="build-tag">Preview · ${commit.slice(0, 7)}</small>`
+      : "",
+  )
   .replaceAll("__PORTAL__", portal.origin)
   .replace("__PAYPAL_LINK__", () => payment);
 for (const [, script] of html.matchAll(/<script>(.*?)<\/script>/gs))

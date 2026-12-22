@@ -16,7 +16,10 @@ export function websiteRPC(query: Query) {
           ],
         ],
         website_demo_update: [
-          "select public.website_demo_update($1,$2::text::jsonb) as result",
+          // Only a successful, matching profile transition can release the stored rank.
+          a.rank
+            ? "select (select submission->'recommendation'->>'tier' from private.website_requests where id=(select public.website_demo_update($1,$2::text::jsonb)) and request_id=$1) as result"
+            : "select public.website_demo_update($1,$2::text::jsonb) as result",
           [String(a.claim_key), JSON.stringify(a.setup)],
         ],
         website_notified: [

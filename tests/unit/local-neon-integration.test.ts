@@ -1,3 +1,5 @@
+import { websiteRPC } from "../../src/lib/website/rpc";
+import claim from "../website/claim.json";
 import { it, expect, vi } from "vitest";
 import {
   readWorkspace,
@@ -57,6 +59,24 @@ it.skipIf(!process.env.TEST_PG_SOCKET)(
     expect(
       (await db`select inet_server_addr() is null as local`)[0].local,
     ).toBe(true);
+    const { rpc } = websiteRPC((q, p) => db.unsafe(q, p));
+    const key = crypto.randomUUID();
+    const capture = await rpc("website_capture", {
+      request_id: key,
+      source_hash: key.replaceAll("-", "").repeat(2),
+      submission: { ...claim, contact: key + "@example.invalid" },
+    });
+    expect(capture.data).toHaveProperty("id");
+    const saveProfile = (stage: string, claim_key = key) =>
+      rpc("website_demo_update", {
+        claim_key,
+        setup: { workspace: claim.business, modules: ["Schedule"], stage },
+        rank: stage === "ranked",
+      });
+    expect((await saveProfile("ranked")).data).toBeNull();
+    expect((await saveProfile("built")).data).toBeTruthy();
+    expect((await saveProfile("ranked", crypto.randomUUID())).data).toBeNull();
+    expect((await saveProfile("ranked")).data).toBe("launch");
     const make = async (plan: "demo" | "launch") => {
       identity();
       await invite((q, p) => db.unsafe(q, p), {

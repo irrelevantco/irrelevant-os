@@ -78,7 +78,13 @@ it.each([false, true])(
   "exchanges through the SDK and persists a verified session (provider challenge %s)",
   async (challenge) => {
     provider(address, challenge);
-    const start = await startSignIn(address, true);
+    const start = await startSignIn(
+      address,
+      true,
+      ...(challenge
+        ? ["leads", "workflows", "2"]
+        : ["//elsewhere.invalid", "unknown", "55"]),
+    );
     const intent = start.cookies.get(pending)!;
     expect(intent).toMatchObject({
       secure: true,
@@ -93,7 +99,9 @@ it.each([false, true])(
       .join("; ");
     const response = await portalCallback(callbackRequest(cookie));
     expect(response.headers.get("location")).toBe(
-      previewOrigin + "/portal?signedIn=1",
+      previewOrigin +
+        "/portal?signedIn=1" +
+        (challenge ? "&view=leads&card=workflows&step=2" : ""),
     );
     const issued = response.cookies.get(session)!;
     expect(issued).toMatchObject({

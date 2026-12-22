@@ -7,6 +7,8 @@ import {
 } from "@neon/auth/server";
 import { z } from "zod";
 import { neonAuth } from "./auth";
+import { views } from "./navigation";
+import { cards } from "./command";
 import { previewOrigin } from "./preview";
 
 const pending = "__Host-portal-return";
@@ -53,9 +55,25 @@ function providerCookies(response: Response) {
 
 // The browser proof binds the initiating POST to the verified email. It cannot
 // authenticate anyone by itself. Only Neon can issue the session.
-export async function startSignIn(email: string, approved: boolean) {
-  const response = portalRedirect("?requested=1");
-  const nonce = randomUUID();
+function returnParams(view: string, card: string, step: string) {
+  const params = new URLSearchParams();
+  if (views.some((v) => v === view && v !== "unavailable"))
+    params.set("view", view);
+  if (cards.some((v) => v === card)) params.set("card", card);
+  if (/^[1-3]$/.test(step)) params.set("step", step);
+  return params.toString();
+}
+export async function startSignIn(
+  email: string,
+  approved: boolean,
+  view = "",
+  card = "",
+  step = "",
+) {
+  const path = returnParams(view, card, step);
+  const response = portalRedirect("?requested=1" + (path ? "&" + path : ""));
+  const nonce =
+    randomUUID() + (path ? "_" + Buffer.from(path).toString("base64url") : "");
   response.cookies.set(pending, nonce + "." + proof(email, nonce), {
     ...attributes,
     maxAge: ttl,
@@ -158,7 +176,18 @@ export async function portalCallback(request: NextRequest) {
     const user = await verifiedUser(issued.value);
     if (!user) return fail("persistence");
     if (signature !== proof(user.email, nonce)) return fail("identity");
-    const response = portalRedirect("?signedIn=1");
+    const encoded = nonce.slice(36);
+    const requested = new URLSearchParams(
+      encoded.startsWith("_")
+        ? Buffer.from(encoded.slice(1), "base64url").toString()
+        : "",
+    );
+    const path = returnParams(
+      requested.get("view") ?? "",
+      requested.get("card") ?? "",
+      requested.get("step") ?? "",
+    );
+    const response = portalRedirect("?signedIn=1" + (path ? "&" + path : ""));
     response.cookies.set(sessionName, issued.value, {
       ...attributes,
       maxAge: issued.maxAge,

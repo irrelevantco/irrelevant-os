@@ -688,3 +688,16 @@ aside.portal-rail {
   text-underline-offset: 4px;
   min-height: 44px;
 }
+
+.portal-build {
+  position: fixed;
+  left: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 15;
+  pointer-events: none;
+  background: #11191eee;
+  color: #d8e6df;
+  border-radius: 1rem;
+  padding: 3px 9px;
+  font: 12px/1.4 monospace;
+}

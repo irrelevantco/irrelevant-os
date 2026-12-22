@@ -33,7 +33,10 @@ if (
 ) {
   const { execFileSync } = await import("node:child_process");
   execFileSync(process.execPath, ["website/build.mjs"], {
-    env: { PORTAL_ORIGIN: portal },
+    env: {
+      PORTAL_ORIGIN: portal,
+      PREVIEW_COMMIT: process.env.RENDER_GIT_COMMIT,
+    },
     stdio: "inherit",
   });
   await cp("website/dist", path.join(target, "public", "spotlight"), {
