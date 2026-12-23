@@ -23,6 +23,8 @@ const rollback = new Error("Rollback");
 let code, fragment;
 Object.assign(process.env, {
   WEBSITE_ORIGIN: site,
+  IS_PULL_REQUEST: "true",
+  PAYPAL_SANDBOX_BUSINESS: "merchant@example.test",
   WEBSITE_RATE_SECRET: crypto.randomUUID(),
   RESEND_API_KEY: "local",
   WEBSITE_NOTIFY_TO: "local@example.test",
@@ -133,6 +135,8 @@ try {
       await p.locator(sel).first().click();
       await p.waitForTimeout(200);
     }
+    for (const selector of ["#setNextBtn", "#handNext"])
+      assert(await p.isDisabled(selector));
     await p.check('[data-tier="launch"] [data-film]');
     await p.click('[data-tier="launch"] [data-choose]');
     await p.waitForSelector("#planEmail:visible");
@@ -149,6 +153,39 @@ try {
       await p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
       0,
     );
+    assert(await p.isEnabled("#setNextBtn"));
+    const choose = (tier) =>
+      p.locator('[data-tier="' + tier + '"] [data-choose]');
+    assert.equal(await choose("launch").getAttribute("aria-pressed"), "true");
+    for (const [key, price] of [
+      ["operator", "3580.00"],
+      ["transfer", "1470.00"],
+      ["launch", "494.00"],
+    ]) {
+      await choose(key).click();
+      await p.waitForSelector('[data-tier="' + key + '"] [aria-pressed=true]');
+      assert.equal(
+        await p.locator("[data-choose][aria-pressed=true]").count(),
+        1,
+      );
+      const url = new URL(await p.getAttribute("#paypalSetup", "href"));
+      assert.equal(url.origin, "https://www.sandbox.paypal.com");
+      assert.equal(url.searchParams.get("amount"), price);
+      assert.equal(url.searchParams.get("business"), "merchant@example.test");
+      assert(url.searchParams.get("item_number").endsWith(key));
+    }
+    await p.check('[data-tier="launch"] [data-film]');
+    await p.waitForFunction(() =>
+      document.querySelector("#paypalSetup").href.includes("737.00"),
+    );
+    await p.click("#handNext");
+    await p.waitForSelector("#paypalSetup:visible", { timeout: 4000 });
+    const test = new URL(await p.getAttribute("#paypalTest", "href"));
+    assert.equal(test.searchParams.get("amount"), "1.00");
+    await p.reload();
+    await p.click(".topbar-in [data-resume-open]");
+    assert(await p.isVisible("#resumeDialog"));
+    assert.equal(await p.locator("#setJump option:disabled").count(), 4);
     assert.equal(errors.length, 0);
     console.log(
       "New browser restored plan, Film and Pay without portal access",

@@ -9,7 +9,7 @@ if (
 )
   throw Error("Set PORTAL_ORIGIN to an HTTPS origin");
 let payment = "";
-if (process.env.PAYPAL_INVOICE_URL) {
+if (!process.env.PREVIEW_COMMIT && process.env.PAYPAL_INVOICE_URL) {
   const url = new URL(process.env.PAYPAL_INVOICE_URL);
   if (
     url.protocol !== "https:" ||
@@ -33,6 +33,7 @@ const html = readFileSync("index.html", "utf8")
       ? `<small class="build-tag">Preview · ${commit.slice(0, 7)}</small>`
       : "",
   )
+  .replace("/*shared-theme*/", readFileSync("theme.css", "utf8"))
   .replaceAll("__PORTAL__", portal.origin)
   .replace("__PAYPAL_LINK__", () => payment);
 for (const [, script] of html.matchAll(/<script>(.*?)<\/script>/gs))

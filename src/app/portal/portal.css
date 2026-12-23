@@ -1,3 +1,11 @@
+@import "../../../website/theme.css";
+@font-face {
+  font-family: "Archivo";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../../website/assets/fonts/archivo-latin-wght-normal.woff2")
+    format("woff2");
+}
 .portal-shell {
   --rail: 0px;
   --edge: clamp(12px, 2vw, 32px);
@@ -484,7 +492,7 @@ aside.portal-rail {
   position: relative;
   isolation: isolate;
   border: 1px solid #ffffff36;
-  border-radius: 34px;
+  border-radius: var(--ir-card);
   background: #101511;
   box-shadow:
     inset 0 1px #ffffff15,
@@ -497,7 +505,7 @@ aside.portal-rail {
   z-index: -1;
   background:
     linear-gradient(100deg, #080e0bb5, #0a100c99 38%, #090f0be8 65%, #0d150f9c),
-    url("/art/liquid.webp") center/cover;
+    url("../../../website/assets/os/e02c4b9b3b.webp") 50% 58% / cover;
   filter: blur(4px);
 }
 .command-tools,
@@ -549,7 +557,7 @@ aside.portal-rail {
   font-size: clamp(74px, 12cqw, 156px);
   line-height: 1.1;
   letter-spacing: -0.06em;
-  color: #dbff95;
+  color: var(--ir-lime);
 }
 .command-number strong:has(+ span) {
   font-size: clamp(62px, 10cqw, 124px);
@@ -578,7 +586,7 @@ aside.portal-rail {
 .command-description a {
   min-height: 52px;
   gap: 16px;
-  background: #d9ff85;
+  background: var(--ir-lime);
   color: #121912;
   padding: 0 24px;
   font-weight: 650;
@@ -629,7 +637,7 @@ aside.portal-rail {
   position: absolute;
   inset: 0;
   border-radius: 30px;
-  background: #d9ff85;
+  background: var(--ir-lime);
   z-index: -1;
 }
 .portal-detail:last-child {
@@ -765,4 +773,69 @@ aside.portal-rail {
   border-radius: 1rem;
   padding: 3px 9px;
   font: 12px/1.4 monospace;
+}
+
+:is(.portal-shell, .auth-frame:has(.portal-login)) {
+  --primary: var(--ir-sage);
+  font-family: var(--ir-type);
+}
+:is(.portal-shell, .auth-frame:has(.portal-login))
+  :is(h1, h2, h3, .editorial, button, input, select) {
+  font-family: inherit;
+}
+.portal-shell :is(.command-tabs, .command-description a, .portal-search) {
+  border-radius: var(--ir-pill);
+}
+.portal-shell .command-tabs {
+  background: var(--ir-canvas);
+  gap: 6px;
+  padding: 6px;
+}
+.portal-shell .command-tabs button {
+  min-height: var(--ir-tap);
+  font-weight: 700;
+}
+.portal-shell .command-number strong {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+.portal-shell .command-description p {
+  color: #cdeb9b;
+}
+.portal-shell .command-tools {
+  padding-inline: var(--ir-pad);
+}
+.portal-shell main .surface-glass,
+.portal-under,
+.auth-frame:has(.portal-login) .auth-card {
+  border: 1px solid #d9f99d38;
+  border-radius: var(--ir-card);
+  background:
+    linear-gradient(160deg, #090b09bf, #090b09ec 74%),
+    url("../../../website/assets/os/e02c4b9b3b.webp") 50% 58% / cover;
+  box-shadow:
+    inset 0 1px #ffffff12,
+    0 14px 48px #0003;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portal-shell .command-poster::before {
+    animation: portal-liquid 38s ease-in-out infinite alternate;
+  }
+  .portal-shell :is(button, a) {
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  .portal-shell .portal-detail[open] > :not(summary) {
+    animation: portal-in 0.22s ease-out;
+  }
+}
+@keyframes portal-liquid {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.08) translateX(-1%);
+  }
 }

@@ -1,0 +1,10 @@
+:root {
+  --ir-canvas: #0d0e0d;
+  --ir-lime: #d7ff5f;
+  --ir-sage: #d9f99d;
+  --ir-type: "Archivo", system-ui, sans-serif;
+  --ir-card: 28px;
+  --ir-pill: 999px;
+  --ir-pad: clamp(18px, 4vw, 44px);
+  --ir-tap: 46px;
+}

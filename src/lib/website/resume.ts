@@ -1,3 +1,4 @@
+import { sandboxCheckout } from "./checkout";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { demoUpdate, fees, filmAddon, quote, type intake } from "./intake";
@@ -269,6 +270,15 @@ async function restore(q: Query, id: string) {
     stage,
     state: row.state,
     invitation: row.invitation,
+    ...(stage === "plan"
+      ? {
+          checkout: sandboxCheckout(
+            id,
+            (row.state as Progress).selection,
+            !!(row.state as Progress).film,
+          ),
+        }
+      : {}),
     ...(stage === "ranked" || stage === "free" || stage === "plan"
       ? { tier: quote(answers).tier, fees, filmAddon }
       : {}),
@@ -368,8 +378,7 @@ export async function progress(
     if (page.success) {
       if (row.stage === "ranked" && page.data.page !== "pay")
         Object.assign(state, page.data);
-      else if (row.stage === "plan" && page.data.page === "pay")
-        state.page = "pay";
+      else if (row.stage === "plan") state.page = page.data.page;
       else return reply();
       await persist();
       return reply(200, { saved: true });
@@ -399,17 +408,25 @@ export async function progress(
           return reply();
         state.page ??= "rank";
       } else {
-        if (row.stage !== "ranked" && row.stage !== stage) return reply();
+        if (!["ranked", "plan", "free"].includes(String(row.stage)))
+          return reply();
+        if (
+          row.stage !== "ranked" &&
+          (row.stage !== stage ||
+            state.selection !== selection ||
+            state.film !== !!film)
+        ) {
+          const [linked] = await q(
+            "select 1 from auth.preview_invites where capture_id=$1",
+            [id],
+          );
+          if (linked) return reply();
+        }
         if (
           stage === "plan" &&
           (!selection || (film && selection !== "launch"))
         )
           return reply(400);
-        if (
-          row.stage === stage &&
-          (state.selection !== selection || state.film !== !!film)
-        )
-          return reply();
         state.selection = selection;
         state.film = !!film;
         state.page = stage === "plan" ? "approved" : "rank";
@@ -428,7 +445,9 @@ export async function progress(
             fees,
             filmAddon,
           }
-        : { id },
+        : stage === "plan"
+          ? { id, checkout: sandboxCheckout(id, selection, !!film) }
+          : { id },
     );
   });
 }

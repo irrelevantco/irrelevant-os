@@ -60,17 +60,18 @@ if(location.hash.startsWith("#resume=")){
   #visitCalendar button:focus-visible,.visit-card button:focus-visible{outline:2px solid white;outline-offset:-3px}
 </style>
 <style>
+  /*shared-theme*/
   /* Palette measured from the iRRELEVANT OS app shell */
   :root{
-    --bg:#0D0E0D;
+    --bg:var(--ir-canvas,#0D0E0D);
     --panel:#141614;
     --raised:#20241F;
     --border:#232623;
     --ink:#F4F4F5;
     --muted:#8E928E;
-    --accent:#D9F99D;
+    --accent:var(--ir-sage,#D9F99D);
     --accent-ink:#141614;
-    --tile:#D7FF5F;
+    --tile:var(--ir-lime,#D7FF5F);
     --olive:#242C1B;
     --olive-2:#4E5A25;
     --radius:20px;
@@ -81,7 +82,7 @@ if(location.hash.startsWith("#resume=")){
   html{scroll-behavior:smooth}
   body{
     margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Archivo",system-ui,-apple-system,sans-serif;
+    font-family:var(--ir-type,"Archivo",system-ui,sans-serif);
     font-size:16.5px;line-height:1.55;
     -webkit-font-smoothing:antialiased;
   }
@@ -620,7 +621,7 @@ if(location.hash.startsWith("#resume=")){
   /* the big app card */
   .demo-shell,.flow-panel{padding:18px;background:var(--panel)}
   .app-card{
-    position:relative;overflow:hidden;border:1px solid var(--border);border-radius:28px;
+    position:relative;overflow:hidden;border:1px solid var(--border);border-radius:var(--ir-card,28px);
     background:
       linear-gradient(180deg,rgba(13,14,13,.82),rgba(13,14,13,.94) 62%,rgba(13,14,13,.97)),
       url("assets/os/f3ad590375.webp") center 18%/cover no-repeat,
@@ -678,7 +679,7 @@ if(location.hash.startsWith("#resume=")){
     background:var(--bg);border:1px solid var(--border);border-radius:999px;
   }
   .pill-tab{
-    flex:1 1 auto;min-height:46px;padding:10px 18px;border-radius:999px;border:1px solid transparent;
+    flex:1 1 auto;min-height:var(--ir-tap,46px);padding:10px 18px;border-radius:var(--ir-pill,999px);border:1px solid transparent;
     background:transparent;color:var(--muted);font-weight:700;font-size:.94rem;white-space:nowrap;width:auto;
   }
   .pill-tab:hover{color:var(--ink);background:var(--raised)}
@@ -2033,7 +2034,7 @@ if(location.hash.startsWith("#resume=")){
      tabs sit in fixed slots — Next changes the words, not the
      formatting. */
   :root{
-    --card-x:clamp(18px,4vw,44px);
+    --card-x:var(--ir-pad,clamp(18px,4vw,44px));
     --card-top:16px;
     --card-min-h:clamp(460px,calc(100dvh - 356px),620px);
   }
@@ -2295,6 +2296,24 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 
   @media(max-width:1159px){#menuOpen{position:static}#menuOpen span{display:none}.topbar-in .brand-mini{display:none}.topbar-in .return-launch{padding:6px 10px;min-width:44px}.topbar-in .build-tag{font-size:11px;line-height:1.15;max-width:60px}.topbar-in{gap:6px}}
 
+  .topbar-in [data-resume-open]{line-height:1.1;text-align:center}
+  @media(max-width:520px){.topbar-in [data-resume-open]{max-width:132px;font-size:14px}.topbar-in{padding-inline:8px}.topbar-in a.btn{flex-shrink:0}}
+  #tierNext{color:var(--accent-ink)}
+  #approvedTierGrid:has([aria-pressed="true"]) .recommended:not(:has([aria-pressed="true"])){background:#101411de;border-color:var(--border);box-shadow:none}
+  #approvedTierGrid:has([aria-pressed="true"]) .recommended [aria-pressed="false"]{background:transparent;color:white}
+  .tier-card:has([aria-pressed="true"]){outline:2px solid var(--accent);background:#20301c;box-shadow:0 8px 32px #09100477}
+  #approved [aria-pressed="true"]{background:var(--accent);color:#10160c}
+  #approved .tier-card:has([aria-pressed="true"]) .rec-badge{visibility:hidden}
+  .approved-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 30px}
+  #planStatus{flex-basis:100%;margin:0;color:white}
+  #checkoutLinks[hidden],#approved a[hidden]{display:none!important}
+  #checkoutLinks{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+  #checkoutLinks a{min-height:46px;white-space:normal}
+  @media(prefers-reduced-motion:no-preference){
+    @keyframes ir-complete{from{opacity:.4;transform:translateY(-5px)}to{opacity:1;transform:none}}
+    .task.done .box,.challenge-task.done .box,#siteMenu details[open] button,.tier-card [aria-pressed=true]{animation:ir-complete .22s ease-out}
+    .tier-card,.challenge-task{transition:background-color .2s,border-color .2s}
+  }
   #saveRetry[hidden]{display:none}
   #saveStatus:not(:empty){padding:12px;text-align:center;color:var(--accent)}
   #resumeNotice a{color:inherit;text-decoration:underline}
@@ -2347,7 +2366,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
           <span><b>iRRELEVANT <span>OS</span></b><small>iRRELEVANT CO.</small></span>
         </a>
         <!--preview-build-->
-        <button class="return-launch" type="button" data-resume-open>Resume</button>
+        <button class="return-launch" type="button" data-resume-open>Resume · Enter email code</button>
         <a class="btn" style="margin-left:auto;min-height:44px" href="__PORTAL__/portal">Sign in</a>
       </div>
     </header>
@@ -2982,7 +3001,12 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                   <button type="button" class="tier-cta" data-choose>Choose this tier</button>
                 </article>
               </div>
-              <div class="included-strip">
+              <div class="approved-foot">
+<p id="planStatus" role="status">Choose one tier to continue to Pay, or keep your free Spotlight.</p>
+<a id="planEmail" class="btn" hidden>Send my tier choice by email →</a>
+<button type="button" id="onlyFree" class="btn btn-ghost">Keep only my free Spotlight</button>
+<a class="btn btn-accent" hidden id="tierNext" href="#pay">Pay an agreed invoice →</a>
+</div><div class="included-strip">
                 <span class="label">Every route starts with</span>
                 <span class="chip">Free Spotlight video</span>
                 <span class="chip">Plain-English rundown</span>
@@ -3006,12 +3030,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                 <a class="oneoff-card" href="#build" data-oneoff="PC work"><b>PC work</b><span>Tell us what you need fixed.</span></a>
               </div>
 
-<div class="approved-foot">
-<p id="planStatus" role="status">No charge today. We’ll confirm scope and pricing before sending an invoice.</p>
-<a id="planEmail" class="btn" hidden>Send my tier choice by email →</a>
-<button type="button" id="onlyFree" class="btn btn-ghost">Keep only my free Spotlight</button>
-<a class="btn" href="#pay">Pay an agreed invoice →</a>
-</div>
+
 
             </div>
           </div>
@@ -3208,10 +3227,16 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <span class="app-arrows"><button class="arrow-btn" type="button" data-deck-prev aria-label="Previous card">←</button>
 <button class="arrow-btn" type="button" data-deck-next aria-label="Next card">→</button></span></div>
 <div data-clip="08-operations-clean" class="deck-slide active ">
-<h2 class="app-title">Pay an invoice</h2>
-<div class="big-word ">PayPal</div>
-<p class="app-sub">Already working with us? Enter the amount from your invoice or agreed deposit, add your reference, and copy the payment details. <b>Recipient, amount, and reference</b> — ready to paste into PayPal.</p>
-<a class="wide-cta" href="#payForm" >Enter invoice amount <span aria-hidden="true">→</span></a>
+<h2 class="app-title">Review your choice</h2>
+<div class="big-word">PayPal</div>
+<p class="app-sub" id="checkoutSummary"></p>
+<p id="checkoutStatus" class="app-sub" role="status"></p>
+<div id="checkoutLinks" hidden>
+<a id="paypalSetup" class="btn btn-accent" target="_blank" rel="noopener noreferrer">PayPal or card ↗</a>
+<a id="paypalTest" class="btn" target="_blank" rel="noopener noreferrer">Test &#36;1 ↗</a>
+</div>
+<a class="btn btn-ghost" href="#approved">Change tier</a>
+<a class="btn btn-ghost" href="#payForm">Copy invoice details</a>
 </div>
 <div data-clip="08-operations-clean" class="deck-slide ">
 <h2 class="app-title">Pay an invoice</h2>
@@ -3406,12 +3431,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 (function(){
   "use strict";
 
-  /* ============================================================
-     CONFIG — one email does both jobs: it's the contact inbox
-     and the payment recipient named in the copied payment
-     details. Forms are copy-only: nothing is submitted or
-     stored anywhere by this page.
-     ============================================================ */
+  /* Public contact and manually copied invoice details. Sandbox checkout uses a separate seller. */
   var CONTACT_EMAIL = "contact.irrelevantcollective@gmail.com";
   var PAYMENT_RECIPIENT = CONTACT_EMAIL;
 
@@ -3428,7 +3448,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   var claimKey, claimTier, rankSave;
   function resetClaim(){
     if (!claimKey) return;
-    pendingWrites=[];writeInFlight=null;selectedPlan=false;
+    pendingWrites=[];writeInFlight=null;selectedPlan=false;markChoice(null);paymentOptions("",null);
     document.getElementById("resumeNotice").hidden=true;
     document.getElementById("saveRetry").hidden=true;
     document.getElementById("saveStatus").textContent="";
@@ -4007,7 +4027,15 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   }
   document.querySelectorAll("[data-film]").forEach(input=>input.addEventListener("change",function(){
     if(!osGate.rankRevealed || deciding)return;
+    var before=includeFilm;
     includeFilm=this.checked;
+    if(chosenTier==="launch"){
+      paintPrices();
+      decide("plan","launch").then(ok=>{
+        if(!ok && chosenTier==="launch"){includeFilm=before;paintPrices();}
+      });
+      return;
+    }
     storePosition(this.closest("#rank")?"rank":"approved");
     paintPrices();
   }));
@@ -4619,7 +4647,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   }
   function storePosition(page){
     if(restoring||!claimKey||!osGate.rankRevealed||osGate.spotlightConfirmed)return;
-    if(selectedPlan?page==="pay":["rank","approved"].includes(page))enqueue({page,film:includeFilm});
+    if(["rank","approved"].includes(page) || (selectedPlan && page==="pay"))enqueue({page,film:includeFilm});
   }
   document.getElementById("saveRetry").onclick=async function(){
     if(await flushProgress()){
@@ -4676,7 +4704,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         paintPrices();
         document.getElementById("viewRank").hidden=false;
       }
-      if(["free","plan"].includes(saved.stage))showDecision(saved.stage,state.selection,true);
+      if(["free","plan"].includes(saved.stage))showDecision(saved.stage,state.selection,true,saved.checkout);
       const notice=document.getElementById("resumeNotice");
       notice.hidden=false;
       notice.textContent="Email verified · Request saved for "+saved.preferred+". ";
@@ -4859,42 +4887,73 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         signal:AbortSignal.timeout(15000)
       });
       if(!response.ok)throw Error();
-      return stage==="ranked" ? await response.json() : true;
+      return stage==="ranked" || stage==="plan" ? await response.json() : true;
     }catch{
       msg.textContent="Couldn’t save this step. Please retry.";
       return false;
     }
   }
-  var deciding=false;
+  var deciding=false, chosenTier=null;
+  function markChoice(key){
+    chosenTier=key;
+    document.querySelectorAll("[data-choose]").forEach(btn=>{
+      const active=btn.closest("[data-tier]").dataset.tier===key;
+      btn.setAttribute("aria-pressed",String(active));
+      btn.textContent=active?"✓ Selected":"Choose this tier";
+    });
+    document.getElementById("onlyFree").setAttribute("aria-pressed",String(key==="free"));
+    document.getElementById("tierNext").hidden=!selectedPlan;
+  }
+  function paymentOptions(choice,checkout){
+    const setup=document.getElementById("paypalSetup"),test=document.getElementById("paypalTest");
+    document.getElementById("checkoutSummary").textContent=choice;
+    document.getElementById("checkoutLinks").hidden=!checkout;
+    setup.removeAttribute("href");test.removeAttribute("href");
+    const msg=document.getElementById("checkoutStatus");
+    msg.textContent="Preview only · Checkout is waiting for a test seller. No payment has been taken.";
+    if(!checkout)return;
+    setup.href=checkout.setup;test.href=checkout.test;
+    msg.textContent="Test checkout · "+checkout.reference+" · Setup only. No monthly billing or real charge. Choose debit or credit card on PayPal if offered.";
+  }
   async function decide(stage,key){
     if(deciding || !osGate.rankRevealed || (stage==="plan" && !Object.hasOwn(TIERS,key)))return;
     var original=claimKey;
     deciding=true;
+    const controls=document.querySelectorAll("[data-choose],#onlyFree,#confirmSpotlightBtn");
+    controls.forEach(b=>b.disabled=true);
+    document.getElementById("planStatus").textContent="Saving your choice…";
+    window.__updateNav();
     document.querySelectorAll("[data-film]").forEach(el=>el.disabled=true);
     var saved=await saveProfile(stage,key);
     deciding=false;
     if(original!==claimKey)return;
+    controls.forEach(b=>b.disabled=false);
+    document.querySelectorAll("[data-film]").forEach(el=>el.disabled=false);
+    window.__updateNav();
     var status=document.getElementById("planStatus");
     if(!saved){
-      document.querySelectorAll("[data-film]").forEach(el=>el.disabled=false);
-      status.textContent=document.getElementById("rankStatus").textContent="Couldn’t save your decision. Please retry.";
+      status.textContent=document.getElementById("rankStatus").textContent="Couldn’t save your choice. Retry or contact us if you already have an invitation.";
+      status.scrollIntoView({block:"center"});
       return;
     }
-    showDecision(stage,key,false);
+    showDecision(stage,key,false,saved.checkout);return true;
   }
-  function showDecision(stage,key,restored){
+  function showDecision(stage,key,restored,checkout){
     var status=document.getElementById("planStatus");
     selectedPlan=stage==="plan";
-    if(stage==="free")osGate.spotlightConfirmed=true;
+    osGate.spotlightConfirmed=!selectedPlan;
+    markChoice(selectedPlan?key:"free");
+    if(key!=="launch" && includeFilm){includeFilm=false;paintPrices();}
+    document.getElementById("spotlightConfirmed").hidden=selectedPlan;
+    document.getElementById("choosePlanBtn").hidden=false;
+    document.getElementById("planEmail").hidden=true;
     window.__refreshOsGate();
-    document.querySelectorAll("[data-film]").forEach(el=>el.disabled=true);
-    document.getElementById("confirmSpotlightBtn").disabled=true;
-    document.getElementById("onlyFree").disabled=true;
-    document.querySelectorAll("[data-choose]").forEach(b=>b.disabled=true);
+    window.__updateNav();
     if(stage==="plan"){
       var tier=TIERS[key];
       var choice=tier.name+(key==="launch" && includeFilm?" + Film":"")+" · "+tier.price+" "+tier.per;
-      status.textContent="Plan interest saved. Send your selection of "+choice+" by email to confirm the details with us. No payment has been taken.";
+      status.textContent="Selected · "+choice+". No payment has been taken.";
+      paymentOptions(choice,checkout);
       var email=document.getElementById("planEmail");
       email.href="mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent("My tier choice · "+choice);
       email.hidden=false;
@@ -4903,7 +4962,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     }
     osGate.spotlightConfirmed=true;
     status.textContent="Free Spotlight only. We’ll contact you to confirm the time.";
-    document.getElementById("choosePlanBtn").hidden=true;
+    paymentOptions("",null);
     document.getElementById("spotlightConfirmed").hidden=false;
     document.getElementById("spotlightConfirmedText").textContent="Free Spotlight only. We’ll follow up to confirm "+fieldVal("when")+". Your OS setup is saved.";
     if(!restored)window.__goToHand("rank","rank");
@@ -5656,7 +5715,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       pageByKey.pay.opt.disabled=!selectedPlan;
       pageByKey.pay.opt.textContent=selectedPlan?"Pay":"Pay · Locked";
       document.body.classList.toggle("pay-unlocked",selectedPlan);
-      document.querySelectorAll('a[href="#pay"]').forEach(a=>a.textContent=selectedPlan?"Pay an agreed invoice →":"Pay · Locked");
+      document.querySelectorAll('a[href="#pay"]').forEach(a=>a.textContent=selectedPlan?"Next · Pay →":"Pay · Locked");
       var rank=pageByKey.rank;
       rank.opt.disabled=!osGate.rankRevealed;
       rank.opt.textContent=rank.name+(osGate.rankRevealed?"":" · Locked");
@@ -5760,7 +5819,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         return hand.els[0].querySelector(".demo-hero-cta");
       }
       if(hand.key==="rank")return osGate.spotlightConfirmed ? null : document.getElementById("choosePlanBtn");
-      if (hand.key === "approved") return document.getElementById("recCta");
+      if (hand.key === "approved") return document.getElementById("tierNext");
       var deck = deckOf(hand);
       if (deck){
         var slide = deck.querySelector(".deck-slide.active");
@@ -5775,6 +5834,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     /* what the middle Next card pill does from here */
     function nextStep(){
       var hand = hands[current];
+      if(hand.key==="approved" && (!selectedPlan || deciding))return {label:chosenTier==="free"?"Free Spotlight saved":"Choose a tier first",run:null};
       var card = cardState();
       if (card && card.idx < card.total){
         return { label:"Next card →", run:function(){
@@ -5905,7 +5965,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       if (nextPage && nextPage.key === "demo" && !osGate.unlocked){
         setNextBtn.textContent = narrow ? "Locked →" : "Try the OS · Locked →";
       }
-      if (nextPage && nextPage.key==="pay" && !selectedPlan)setNextBtn.textContent="Pay · Locked";
+      if(nextPage && nextPage.key==="pay"){
+        setNextBtn.disabled=!selectedPlan||deciding;
+        setNextBtn.textContent=selectedPlan?"Next · Pay →":chosenTier==="free"?"Free ✓":"Pay · Locked";
+      }
       if (nextPage && ["rank","approved"].includes(nextPage.key) && !osGate.rankRevealed){
         setNextBtn.textContent = narrow ? "Locked →" : nextPage.name+" · Locked →";
       }
@@ -5930,7 +5993,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       }
       /* bottom lime button = this card's route */
       var route = routeSource();
-      if (hand.key === "rank" && osGate.spotlightConfirmed){
+      if(hand.key==="approved"){
+        routeBtn.disabled=!selectedPlan||deciding;
+        routeBtn.textContent=deciding?"Saving…":selectedPlan?"Next · Pay →":chosenTier==="free"?"Free Spotlight saved":"Choose a tier first";
+      } else if (hand.key === "rank" && osGate.spotlightConfirmed){
         routeBtn.disabled=true;
         routeBtn.textContent="Free Spotlight requested";
       } else if ((hand.key === "demo" || hand.key === "demo-more") && !osGate.demoBuilt){
@@ -5976,8 +6042,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         if (dest) showHand(hands.indexOf(dest), dir, step[1], opts);
         return;
       }
-      if(hands[i].page==="pay"&&!selectedPlan){
-        showOsToast("Pay opens after choosing a tier, for agreed invoices only.");
+      if(hands[i].page==="pay"&&(!selectedPlan||deciding)){
+        showOsToast("Choose a tier and wait for it to save first.");
         return;
       }
       if (["rank","approved"].includes(hands[i].key) && !osGate.rankRevealed){

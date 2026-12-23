@@ -48,3 +48,11 @@ For the browser integration test, use a disposable local PostgreSQL socket with 
 ## Production gate
 
 Require Nate’s successful preview login, real delivery and capture evidence, the [remaining CRM review](NEON_CRM_AUDIT.md), Dennis audit and explicit approval for merge and production deployment. A separate implementation must replace preview-only routing and staging guards with a reviewed production configuration. Verify the intended production database and migration plan, backup and rollback, tenant isolation, existing data and exact production Auth origin under separate approval. Use independent production credentials and origins following the names above. Do not copy staging identities, data or secrets. Keep the production Supabase and AYRC systems intact until a separate cutover decision.
+
+## PR #7 checkout review
+
+Set `PAYPAL_SANDBOX_BUSINESS` only on the Render preview to the public seller ID or business email from a PayPal sandbox account. Never enter a password, API secret or live recipient here. The seller is visible to the buyer. Leave unset to keep PayPal links off. Existing webhook settings remain separate.
+
+Resume a genuine request and select a tier. Check that only the saved tier is marked and that switching to free Spotlight locks Pay. Linked invitations require operator review for plan changes. On Pay, check the seller, USD amount and reference on the hosted sandbox page. The test button uses USD 1.00 with a separate test reference. Card checkout depends on PayPal eligibility. Neither link creates a subscription or authorizes provisioning. Hosted form amounts can be edited so never use browser return data as proof of payment.
+
+Live checkout requires separate approval, independent seller verification, invoice reconciliation and verified payment handling. No live payment is enabled by this setup.
