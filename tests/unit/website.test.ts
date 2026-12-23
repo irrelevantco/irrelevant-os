@@ -108,3 +108,25 @@ it("ships local media and routes website sign-in and capture to the configured p
   for (const file of files)
     expect(readFileSync("website/" + file).length).toBeGreaterThan(0);
 });
+
+it("requires a future Eastern time or Flexible for Spotlight", () => {
+  for (const preferred of [
+    "Tuesday after 2 PM",
+    "02/30/2099 14:30 ET",
+    "04/18/2000 14:30 ET",
+    "12/31/2099",
+    "12/31/2099 25:00 ET",
+    "03/08/2099 02:30 ET",
+  ])
+    expect(intake.safeParse({ ...claim, preferred }).success).toBe(false);
+  for (const preferred of [
+    "Flexible",
+    "12/31/2099 14:30 ET",
+    "02/29/2096 00:00 ET",
+  ])
+    expect(intake.safeParse({ ...claim, preferred }).success).toBe(true);
+  expect(
+    intake.safeParse({ ...claim, claim: "Consult call", preferred: "" })
+      .success,
+  ).toBe(true);
+});

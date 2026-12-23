@@ -56,3 +56,44 @@ export async function redeem(
   );
   return account;
 }
+
+// Read-only operator check. Never include contact, account or capture identifiers in the result.
+export async function transferStatus(
+  query: Query,
+  input: z.infer<typeof provisionInput>,
+) {
+  const { email, company, plan, captureId } = provisionInput.parse(input);
+  if (!captureId || plan === "demo")
+    return "A capture and an approved client plan are required";
+  const [row] = await query(
+    `
+    select r.id is not null as captured,
+      lower(r.submission->>'contact')=$2 as matched,
+      d.stage in ('free','plan') as completed,
+      i.email is not null as invited,
+      i.account is not null as redeemed,
+      i.expires_at>now() as valid,
+      i.capture_id=$1 and i.company=$3 and i.plan=$4 as linked,
+      exists(select from private.portal_plans p where p.capture_id=$1) as used,
+      exists(select from private.portal_plans p
+        join public.organization_members m on m.organization_id=p.organization_id and m.user_id=p.user_id
+        where p.capture_id=$1 and p.user_id=i.account and p.plan=$4 and m.role='owner') as transferred
+    from (select 1) probe
+    left join private.website_requests r on r.id=$1
+    left join private.website_demo_profiles d on d.capture_id=r.id
+    left join auth.preview_invites i on i.email=$2
+  `,
+    [captureId, email, company, plan],
+  );
+  if (!row?.captured || !row.matched) return "Matching email capture required";
+  if (row.linked && row.transferred) return "Profile linked to owner workspace";
+  if (row.redeemed || row.used)
+    return "Existing account or linked profile — do not reinvite";
+  if (!row.completed)
+    return "Finish the OS demo and choose a tier or free Spotlight";
+  if (!row.invited) return "Ready for first-time invitation review";
+  if (!row.linked) return "Different invitation already exists";
+  return row.valid
+    ? "Matching invitation pending redemption"
+    : "Matching invitation expired";
+}

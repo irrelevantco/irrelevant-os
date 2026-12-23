@@ -80,10 +80,61 @@ try {
       yourName: "Test Person",
       contactInfo: "tester@example.test",
       town: "Test Town",
-      when: "Friday",
+      when: "Flexible",
       notes: "Synthetic only",
     })) {
       await p.waitForTimeout(410);
+      if (id === "when") {
+        const next = p.locator("#requestForm [data-q-next]");
+        const back = p.locator("#requestForm [data-q-back]");
+        const date = p.locator("#visitDate"),
+          time = p.locator("#visitTime");
+        await next.click();
+        assert.match(await p.innerText("#visitError"), /MM.DD.YYYY/);
+        await date.fill("02/30/2099");
+        await next.click();
+        assert.equal(await date.getAttribute("aria-invalid"), "true");
+        await date.fill("01/01/2000");
+        await next.click();
+        assert.match(await p.innerText("#visitError"), /later/);
+        await p.click("#openCalendar");
+        await p.click("#nextMonth");
+        await p.locator("#visitDays button:enabled").first().click();
+        assert.match(await date.inputValue(), /^\d{2}\/\d{2}\/\d{4}$/);
+        assert.equal(await p.isVisible("#visitCalendar"), false);
+        await date.fill("12312099");
+        assert.equal(await date.inputValue(), "12/31/2099");
+        await time.fill("14:30");
+        await p.click("#clearTime");
+        await next.click();
+        assert.match(await p.innerText("#visitError"), /Choose a time/);
+        await time.fill("14:30");
+        await next.click();
+        await p.waitForSelector("#notes:visible");
+        await back.click();
+        assert.equal(await date.inputValue(), "12/31/2099");
+        assert.equal(await time.inputValue(), "14:30");
+        assert.equal(await p.inputValue("#when"), "12/31/2099 14:30 ET");
+        if (decision === "free") {
+          await p.click("#visitFlexible");
+          await next.click();
+          await p.waitForSelector("#notes:visible");
+          await back.click();
+          assert.equal(await p.inputValue("#when"), "Flexible");
+          assert.equal(
+            await p.getAttribute("#visitFlexible", "aria-pressed"),
+            "true",
+          );
+        }
+        assert.equal(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          ),
+          0,
+        );
+        await next.click();
+        continue;
+      }
       await p.locator("#" + id).fill(v);
       if (id === "notes") await p.locator("#requestForm [data-q-next]").click();
       else await p.locator("#" + id).press("Enter");
@@ -99,7 +150,11 @@ try {
     assert.deepEqual(
       posts[0][1],
       JSON.parse(readFileSync("tests/website/claim.json", "utf8"), (k, v) =>
-        k === "recommendation" ? undefined : v,
+        k === "recommendation"
+          ? undefined
+          : k === "preferred" && decision === "plan"
+            ? "12/31/2099 14:30 ET"
+            : v,
       ),
     );
     assert.equal(

@@ -7,7 +7,7 @@ import {
   filters,
 } from "../../src/lib/neon/workspace";
 import { database } from "../../src/lib/neon/database";
-import { invite } from "../../src/lib/neon/invite";
+import { invite, redeem, transferStatus } from "../../src/lib/neon/invite";
 import { matchesLedger } from "../../src/lib/neon/readiness";
 vi.mock("server-only", () => ({}));
 vi.mock("../../src/lib/neon/database", async (importOriginal) => {
@@ -77,6 +77,32 @@ it.skipIf(!process.env.TEST_PG_SOCKET)(
     expect((await saveProfile("built")).data).toBeTruthy();
     expect((await saveProfile("ranked", crypto.randomUUID())).data).toBeNull();
     expect((await saveProfile("ranked")).data).toBe("launch");
+    const query = (q: string, p: string[]) => db.unsafe(q, p);
+    const input = {
+      email: key + "@example.invalid",
+      company: claim.business,
+      plan: "launch" as const,
+      captureId: String((capture.data as { id: string }).id),
+    };
+    expect(await transferStatus(query, input)).toMatch(/Finish/);
+    expect((await saveProfile("free")).data).toBe(input.captureId);
+    expect(
+      await transferStatus(query, { ...input, email: "wrong@example.invalid" }),
+    ).toMatch(/Matching email/);
+    expect(await transferStatus(query, input)).toMatch(/Ready/);
+    await invite(query, input);
+    expect(await transferStatus(query, input)).toMatch(/pending/);
+    const account = {
+      email: input.email,
+      emailVerified: true,
+      id: crypto.randomUUID(),
+    };
+    await db.begin((tx) => redeem((q, p) => tx.unsafe(q, p), account));
+    expect(await transferStatus(query, input)).toMatch(/linked to owner/);
+    expect(
+      await transferStatus(query, { ...input, company: "different" }),
+    ).toMatch(/do not reinvite/);
+    await expect(invite(query, input)).rejects.toThrow();
     const make = async (plan: "demo" | "launch") => {
       identity();
       await invite((q, p) => db.unsafe(q, p), {

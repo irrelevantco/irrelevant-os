@@ -4,7 +4,7 @@
   "name": "Test Person",
   "contact": "tester@example.test",
   "town": "Test Town",
-  "preferred": "Friday",
+  "preferred": "Flexible",
   "notes": "Synthetic only",
   "fax": "",
   "answers": {

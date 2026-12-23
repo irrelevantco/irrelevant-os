@@ -1,3 +1,4 @@
+import { scheduleError } from "../../../website/schedule.mjs";
 import { z } from "zod";
 export const filmAddon = 243;
 export const fees = {
@@ -67,7 +68,13 @@ export const intake = z
   .refine(
     ({ claim, preferred, answers: a }) =>
       claim !== "Free Spotlight visit" ||
-      !!(preferred && a.work && a.process && a.structure.length),
+      !!(
+        preferred &&
+        !scheduleError(preferred) &&
+        a.work &&
+        a.process &&
+        a.structure.length
+      ),
   )
   .refine(({ answers, recommendation: r }) => {
     if (!r) return true;

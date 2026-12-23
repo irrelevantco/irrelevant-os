@@ -27,6 +27,31 @@
 @font-face{font-family:"IBM Plex Mono";src:url("assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url("assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url("assets/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");font-style:normal;font-weight:600;font-display:swap}
+
+  .visit-card h3{font-size:clamp(1.3rem,3vw,1.65rem);margin:0 0 6px}
+  #visitFields{border:none;padding:0;margin:0;display:grid;gap:10px;min-width:0}
+  #visitFields:disabled{opacity:.58}
+  .visit-pill{display:flex;align-items:center;gap:8px;padding:4px 5px 4px 16px;background:#10160e;border:1px solid #64715a;border-radius:40px}
+  .visit-pill:focus-within{border-color:var(--accent)}
+  .visit-pill label{margin:0;font-size:1rem;color:#eff4ea;font-weight:700}
+  .visit-pill input{min-width:0;flex:1;width:0;padding:0 2px;background:none;color:white;font-family:inherit;font-size:16px;border:0;min-height:44px;color-scheme:dark}
+  .visit-pill input::placeholder{color:#ccd3c7}
+  .visit-card button,#visitCalendar button{display:grid;place-items:center;color:var(--accent);min-height:44px;min-width:44px;border:0;border-radius:99px;background:#283321;font-weight:700;cursor:pointer}
+  #clearTime{padding-inline:12px}
+  #visitFlexible,#closeCalendar{width:100%;margin-top:10px}
+  #visitFlexible[aria-pressed=true],#visitCalendar button[aria-pressed=true]{background:var(--accent);color:#14190e}
+  #visitFlexible[aria-pressed=true]::before{content:"✓";margin-right:8px}
+  #visitFlexible{display:flex;align-items:center;justify-content:center}
+  #visitError{color:#ffb7a9;min-height:1.5em;margin:6px 0 0}
+  #visitCalendar{width:min(380px,calc(100vw - 8px));max-width:none;max-height:90dvh;overflow:auto;margin:auto;padding:clamp(0px,calc((100vw - 320px)/2),16px);background:#11180f;color:#f6faef;border:1px solid #667153;border-radius:24px;box-shadow:0 24px 80px #0009}
+  #visitCalendar::backdrop{background:#030603ba;backdrop-filter:blur(8px)}
+  .month-nav,.week-row,#visitDays{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;text-align:center}
+  .month-nav{grid-template-columns:44px 1fr 44px;font-size:1.12rem}
+  .week-row{padding-block:12px;color:#d4dfc7;font-size:.9rem}
+  #visitDays button{background:transparent;color:white;font-size:1rem;min-width:0}
+  #visitCalendar button:disabled{opacity:.38;cursor:default}
+  #visitCalendar button:enabled:hover,#visitDays [aria-current=date]{box-shadow:inset 0 0 0 1px var(--accent)}
+  #visitCalendar button:focus-visible,.visit-card button:focus-visible{outline:2px solid white;outline-offset:-3px}
 </style>
 <style>
   /* Palette measured from the iRRELEVANT OS app shell */
@@ -2242,6 +2267,17 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 </style>
 </head>
 <body>
+  <dialog id="visitCalendar" aria-labelledby="visitMonth">
+    <div class="month-nav">
+      <button type="button" id="prevMonth" aria-label="Previous month">←</button>
+      <strong id="visitMonth" aria-live="polite"></strong>
+      <button type="button" id="nextMonth" aria-label="Next month">→</button>
+    </div>
+    <div class="week-row" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+    <div id="visitDays"></div>
+    <button type="button" id="closeCalendar">Close calendar</button>
+  </dialog>
+  <script type="module" src="./picker.mjs"></script>
 <a class="skip-link" href="#spotlight">Skip to Claim your free Spotlight</a>
 
 <!-- ============ MAIN (no sidebar: top bar + pill tabs + card flow) ============ -->
@@ -2398,7 +2434,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
               <div class="challenge-tasks">
                 <button class="challenge-task" type="button" data-challenge-task="schedule">
                   <span class="box" aria-hidden="true"></span>
-                  <span><b>Confirm your Spotlight in the schedule</b><span data-task-meta>Your scheduled visit, on your OS calendar.</span></span>
+                  <span><b>Review your Spotlight request</b><span data-task-meta>We’ll confirm the visit separately.</span></span>
                 </button>
                 <button class="challenge-task" type="button" data-challenge-task="followup">
                   <span class="box" aria-hidden="true"></span>
@@ -2725,7 +2761,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                   <p class="q-kicker">Question 4</p>
                   <div class="field">
                     <label for="contactInfo">Phone or email</label>
-                    <p class="q-hint">Use your email for a workspace invitation. A phone number works for a call back.</p>
+                    <p class="q-hint">Use the email you’ll sign in with to carry your demo setup into an invited workspace. A phone number is for callbacks only.</p>
                     <input id="contactInfo" name="contactInfo" maxlength="160" type="text" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Best way to reach you" />
                   </div>
                 </div>
@@ -2742,14 +2778,28 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                 </div>
               </div>
 
-              <div class="q-step" data-q-step data-q-label="Spotlight schedule" data-q-field="when" data-q-required-field="when" data-q-required-msg="Schedule your Spotlight — a day and rough time, or write Flexible. Scheduling unlocks the OS demo.">
-                <div class="q-card">
+              <div class="q-step" data-q-step data-q-label="Spotlight schedule" data-q-field="when" data-q-required-field="when">
+                <div class="q-card visit-card">
                   <p class="q-kicker">Question 6</p>
-                  <div class="field">
-                    <label for="when">Schedule your Spotlight <span>(or write “Flexible”)</span></label>
-                    <p class="q-hint">A day and rough time is plenty — we confirm around your jobs. Scheduling is what unlocks Try the OS.</p>
-                    <input id="when" name="when" maxlength="160" type="text" enterkeyhint="next" placeholder="e.g. Tuesday after 2 PM" />
-                  </div>
+                  <h3>When works for you?</h3>
+                  <p class="q-hint">Choose a date and time (Eastern). We’ll confirm availability.</p>
+                  <input type="hidden" id="when" name="when">
+                  <fieldset id="visitFields">
+                    <div class="visit-pill">
+                      <label for="visitDate">Date</label>
+                      <input id="visitDate" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="MM/DD/YYYY" aria-describedby="visitError" enterkeyhint="next">
+                      <button id="openCalendar" type="button" aria-label="Open calendar" aria-haspopup="dialog" aria-controls="visitCalendar">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18M8 15h3m2 0h3"/></svg>
+                      </button>
+                    </div>
+                    <div class="visit-pill">
+                      <label for="visitTime">Time</label>
+                      <input id="visitTime" type="time" aria-describedby="visitError">
+                      <button type="button" id="clearTime" aria-label="Clear time">Clear</button>
+                    </div>
+                  </fieldset>
+                  <button type="button" id="visitFlexible" aria-pressed="false">Flexible</button>
+                  <p id="visitError" role="alert"></p>
                 </div>
               </div>
 
@@ -4502,8 +4552,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         var meta = btn.querySelector("[data-task-meta]");
         var when = fieldVal("when");
         if (meta) meta.textContent = isDone
-          ? "On your calendar: " + (when || "Flexible") + "."
-          : "Tap to put " + (when || "your visit") + " on your OS calendar.";
+          ? "Requested time: " + (when || "Flexible") + "."
+          : "Tap to review your preference · " + (when || "Flexible") + ". We’ll confirm separately.";
       }
     });
     if (window.__updateNav) window.__updateNav();
@@ -4750,7 +4800,9 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     function focusStep(step){
       /* only text fields take focus, and only when the person tapped
          Next / pressed Enter — auto-advance never pops the keyboard */
-      var target = step.querySelector("input:not([type=hidden]), textarea");
+      var target = step.dataset.qField==="when"
+        ? step.querySelector('[aria-invalid="true"]') || document.getElementById("openCalendar")
+        : step.querySelector("input:not([type=hidden]), textarea");
       if (target){
         try { target.focus({ preventScroll:true }); }
         catch (err) { target.focus(); }
@@ -4809,10 +4861,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     function stepValid(step){
       var fieldId = step.getAttribute("data-q-required-field");
       if (!fieldId) return true;
-      /* scheduling is the demo unlock, so it is required for a
-         Spotlight claim; consult/license/one-off routes can slide on */
-      if (fieldId === "when" && form.id === "requestForm" &&
-          document.getElementById("reqType").value !== "Free Spotlight visit") return true;
+      if (fieldId === "when") return document.getElementById("when").validateSchedule();
       var field = document.getElementById(fieldId);
       var value = field ? String(field.value || "").trim() : "";
       var ok = step.getAttribute("data-q-validate") === "amount"
@@ -4883,6 +4932,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       if (e.key !== "Enter") return;
       var t = e.target;
       if (!t || t.tagName === "TEXTAREA" || t.tagName === "BUTTON" || t.tagName === "SELECT") return;
+      if (t.id==="visitDate"){
+        e.preventDefault();
+        document.getElementById("visitTime").focus();
+        return;
+      }
       if (idx < steps.length - 1){
         e.preventDefault();
         goNext(true);
@@ -5053,12 +5107,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       if (window.__relockClaim) window.__relockClaim();
       return false;
     }
-    if (document.getElementById("reqType").value === "Free Spotlight visit" &&
-        !document.getElementById("when").value.trim()){
-      msgEl.textContent = "Schedule your Spotlight — a day and rough time, or write Flexible. Scheduling unlocks the OS demo.";
-      msgEl.classList.add("err");
-      var schedForm = document.getElementById("requestForm");
-      if (schedForm && schedForm.__qGoToField) schedForm.__qGoToField("when");
+    if (!document.getElementById("when").validateSchedule()){
+      document.getElementById("requestForm").__qGoToField("when");
       return false;
     }
     var contactEl = document.getElementById("contactInfo");

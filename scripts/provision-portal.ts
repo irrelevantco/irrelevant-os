@@ -1,7 +1,7 @@
 import { transactionalEmail } from "../src/lib/website/transactional-email";
 import { createHash } from "node:crypto";
 import { database } from "../src/lib/neon/database";
-import { invite, provisionInput } from "../src/lib/neon/invite";
+import { invite, provisionInput, transferStatus } from "../src/lib/neon/invite";
 import { ready } from "../src/lib/neon/readiness";
 import { previewOrigin } from "../src/lib/neon/preview";
 
@@ -13,11 +13,18 @@ async function main() {
     captureId: process.env.PORTAL_CAPTURE_ID || undefined,
   });
   const action = process.argv[2];
-  if (!["--invite", "--notify"].includes(action) || input.plan === "demo")
+  if (
+    !["--invite", "--notify", "--check-transfer"].includes(action) ||
+    input.plan === "demo"
+  )
     throw Error();
   const db = database();
   try {
     if (!(await ready())) throw Error();
+    if (action === "--check-transfer") {
+      console.log(await transferStatus((q, p) => db.unsafe(q, p), input));
+      return;
+    }
     if (action === "--invite") {
       await db.begin(async (tx) => {
         await tx`select pg_advisory_xact_lock(hashtext(${input.email}))`;
