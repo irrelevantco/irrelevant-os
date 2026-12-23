@@ -53,7 +53,7 @@ Require Nate’s successful preview login, real delivery and capture evidence, t
 
 Set `PAYPAL_SANDBOX_BUSINESS` only on the Render preview to the public seller ID or business email from a PayPal sandbox account. Never enter a password, API secret or live recipient here. The seller is visible to the buyer. Leave unset to keep PayPal links off. Existing webhook settings remain separate.
 
-PR #7 also accepts the temporary name `PAYAL_SANDBOX_BUSINESS` on its exact preview hostname if the canonical key is absent. Retire this alias after the setting is renamed. An allowed preflight returns `X-Checkout-Mode: sandbox` when the server recognizes the seller format. This does not prove ownership or payment.
+An allowed preflight returns `X-Checkout-Mode: sandbox` when the server recognizes the seller format. This does not prove ownership or payment.
 
 Resume a genuine request and select a tier. Check that only the saved tier is marked and that switching to free Spotlight locks Pay. Linked invitations require operator review for plan changes. On Pay, check the seller, USD amount and reference on the hosted sandbox page. The test button uses USD 1.00 with a separate test reference. To check the invoice flow, choose **Pay an invoice**, change the amount to 1.00 and review the reference. Continue through the name and note, then select **Pay with PayPal** above **Copy payment details**. Verify the seller and amount in the sandbox tab. The name and note stay in the clipboard fallback. Card checkout depends on PayPal eligibility. Neither link creates a subscription or authorizes provisioning. Hosted form amounts can be edited so never use browser return data as proof of payment.
 

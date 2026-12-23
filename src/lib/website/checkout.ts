@@ -1,15 +1,8 @@
-import { previewOrigin } from "../neon/preview";
 import { fees, filmAddon } from "./intake";
 
 function sandboxSeller() {
   if (process.env.IS_PULL_REQUEST !== "true") return null;
-  // Temporary spelling on PR #7 only. Remove once the Render key is renamed.
-  const seller = (
-    process.env.PAYPAL_SANDBOX_BUSINESS ??
-    (process.env.RENDER_EXTERNAL_URL === previewOrigin
-      ? process.env.PAYAL_SANDBOX_BUSINESS
-      : undefined)
-  )?.trim();
+  const seller = process.env.PAYPAL_SANDBOX_BUSINESS?.trim();
   return seller && /^(?:[A-Z0-9]{13}|[^@\s]+@[^@\s]+\.[^@\s]+)$/.test(seller)
     ? seller
     : null;

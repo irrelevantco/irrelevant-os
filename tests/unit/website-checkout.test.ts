@@ -1,5 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { sandboxCheckout } from "../../src/lib/website/checkout";
+import {
+  sandboxCheckout,
+  sandboxConfigured,
+} from "../../src/lib/website/checkout";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -31,24 +34,12 @@ it("keeps the test away from the setup amount and uses a separate reference", ()
   }
 });
 
-it("accepts the existing seller key only on PR 7 and prefers the canonical name", () => {
+it("reports sandbox availability only for a valid preview seller", () => {
   vi.stubEnv("IS_PULL_REQUEST", "true");
-  vi.stubEnv("PAYPAL_SANDBOX_BUSINESS", undefined);
-  vi.stubEnv("PAYAL_SANDBOX_BUSINESS", "alias@example.test");
-  vi.stubEnv("RENDER_EXTERNAL_URL", "https://other.example.test");
-  const checkout = () => sandboxCheckout("id", "launch", false);
-  expect(checkout()).toBeNull();
-  vi.stubEnv(
-    "RENDER_EXTERNAL_URL",
-    "https://irrelevant-os-personal-pr-7.onrender.com",
-  );
-  expect(new URL(checkout()!.test).searchParams.get("business")).toBe(
-    "alias@example.test",
-  );
-  vi.stubEnv("PAYPAL_SANDBOX_BUSINESS", "preferred@example.test");
-  expect(new URL(checkout()!.setup).searchParams.get("business")).toBe(
-    "preferred@example.test",
-  );
+  vi.stubEnv("PAYPAL_SANDBOX_BUSINESS", "invalid");
+  expect(sandboxConfigured()).toBe(false);
+  vi.stubEnv("PAYPAL_SANDBOX_BUSINESS", "merchant@example.test");
+  expect(sandboxConfigured()).toBe(true);
   vi.stubEnv("IS_PULL_REQUEST", "false");
-  expect(checkout()).toBeNull();
+  expect(sandboxConfigured()).toBe(false);
 });
