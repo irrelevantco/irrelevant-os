@@ -182,6 +182,65 @@ try {
     await p.waitForSelector("#paypalSetup:visible", { timeout: 4000 });
     const test = new URL(await p.getAttribute("#paypalTest", "href"));
     assert.equal(test.searchParams.get("amount"), "1.00");
+    await p.locator("#pay-intro a[href='#payForm']").first().click();
+    assert.equal(await p.inputValue("#payAmount"), "737.00");
+    assert((await p.inputValue("#payRef")).endsWith("launch-film"));
+    const next = () => p.click("#payForm [data-q-next]");
+    await p.fill("#payAmount", "1.001");
+    await next();
+    assert(await p.isVisible("#payAmount"));
+    await p.fill("#payAmount", "1");
+    await next();
+    await p.fill("#payRef", "Review & 1");
+    await next();
+    await p.fill("#payName", "Private payer");
+    await next();
+    await p.fill("#payNote", "Private note");
+    await next();
+    const pay = p.locator("#payPalInvoice");
+    assert(await pay.isEnabled());
+    const primary = await pay.boundingBox();
+    const fallback = await p.locator("#payPalInvoice + #payBtn").boundingBox();
+    assert(primary.y + primary.height <= fallback.y);
+    let handoff;
+    await p
+      .context()
+      .route("https://www.sandbox.paypal.com/**", async (route) => {
+        handoff = new URL(route.request().url());
+        await route.fulfill({ body: "Intercepted locally" });
+      });
+    const opened = p.context().waitForEvent("page", { timeout: 5000 });
+    await pay.click();
+    const tab = await opened;
+    await tab.waitForLoadState();
+    assert.equal(handoff.pathname, "/cgi-bin/webscr");
+    assert.equal(handoff.searchParams.get("amount"), "1.00");
+    assert.equal(handoff.searchParams.get("currency_code"), "USD");
+    assert.equal(handoff.searchParams.get("business"), "merchant@example.test");
+    assert.equal(handoff.searchParams.get("item_number"), "Review & 1");
+    assert(!handoff.href.includes("Private"));
+    await tab.close();
+    await p.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text) => {
+            window.copied = text;
+          },
+        },
+      }),
+    );
+    await p.click("#payBtn");
+    assert(
+      await p.evaluate(
+        () =>
+          window.copied.includes("merchant@example.test") &&
+          window.copied.includes("$1.00") &&
+          window.copied.includes("Review & 1"),
+      ),
+    );
+    console.log(
+      "Invoice review, sandbox USD 1 handoff and clipboard fallback passed locally",
+    );
     await p.reload();
     await p.click(".topbar-in [data-resume-open]");
     assert(await p.isVisible("#resumeDialog"));

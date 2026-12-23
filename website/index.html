@@ -2306,6 +2306,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   #approved .tier-card:has([aria-pressed="true"]) .rec-badge{visibility:hidden}
   .approved-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 30px}
   #planStatus{flex-basis:100%;margin:0;color:white}
+  #payForm .form-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  #payForm .form-actions button{width:100%;min-height:48px;margin:0}
+  #payForm #payBtn{border:1px solid #76846c;border-radius:999px;background:#101410;color:white;font:inherit;font-weight:700}
+  #payForm #payPalInvoice:disabled{background:#394133;color:#eef3e9;cursor:default}
   #checkoutLinks[hidden],#approved a[hidden]{display:none!important}
   #checkoutLinks{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
   #checkoutLinks a{min-height:46px;white-space:normal}
@@ -3236,7 +3240,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <a id="paypalTest" class="btn" target="_blank" rel="noopener noreferrer">Test &#36;1 ↗</a>
 </div>
 <a class="btn btn-ghost" href="#approved">Change tier</a>
-<a class="btn btn-ghost" href="#payForm">Copy invoice details</a>
+<a class="btn btn-ghost" href="#payForm">Pay an invoice</a>
 </div>
 <div data-clip="08-operations-clean" class="deck-slide ">
 <h2 class="app-title">Pay an invoice</h2>
@@ -3268,10 +3272,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
             </div>
             <h3 class="app-title">Payment details</h3>
             <div class="big-word form-big">Pay here.</div>
-            <p class="app-sub">One question at a time — type your answer, slide to the next. For invoices and agreed deposits only; pricing is set in your proposal, never guessed here.</p>
+            <p class="app-sub">Preview only · Check the setup amount or enter your agreed invoice amount. No real money moves.</p>
 
             <div class="q-stage" data-q-stage>
-              <div class="q-step active" data-q-step data-q-label="Amount" data-q-field="payAmount" data-q-format="money" data-q-required-field="payAmount" data-q-validate="amount" data-q-required-msg="Enter the amount from your invoice first.">
+              <div class="q-step active" data-q-step data-q-label="Amount" data-q-field="payAmount" data-q-format="money" data-q-required-field="payAmount" data-q-validate="amount" data-q-required-msg="Enter at least $1 in USD with no more than two decimal places.">
                 <div class="q-card">
                   <p class="q-kicker">Question 1</p>
                   <div class="field">
@@ -3279,7 +3283,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                     <p class="q-hint">The exact amount from your invoice or agreed deposit, in USD.</p>
                     <div class="amount-wrap">
                       <span class="cur">$</span>
-                      <input id="payAmount" type="number" inputmode="decimal" min="1" step="0.01" placeholder="0.00" />
+                      <input id="payAmount" type="number" inputmode="decimal" min="1" step="0.01" required placeholder="0.00" />
                     </div>
                   </div>
                 </div>
@@ -3291,7 +3295,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                   <div class="field">
                     <label for="payRef">Invoice / reference</label>
                     <p class="q-hint">Your invoice number, so we match your payment instantly.</p>
-                    <input id="payRef" type="text" placeholder="e.g. INV-001" />
+                    <input id="payRef" maxlength="100" type="text" placeholder="e.g. INV-001" />
                   </div>
                 </div>
               </div>
@@ -3321,12 +3325,13 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
               <div class="q-step" data-q-step data-q-review>
                 <div class="q-card">
                   <p class="q-kicker">Last card · Check it over</p>
-                  <p class="q-review-title">Ready to copy?</p>
+                  <p class="q-review-title">Review your payment</p>
                   <ul class="q-summary" data-q-summary></ul>
                   <div class="form-actions">
-                    <button class="wide-cta" type="button" id="payBtn">Copy payment details →</button>
+                    <button class="wide-cta" type="button" id="payPalInvoice" disabled aria-describedby="invoiceHint">Pay with PayPal ↗</button>
+                    <button type="button" id="payBtn">Copy payment details →</button>
                   </div>
-                  <p class="form-foot">Not a client yet? <a href="#spotlight">Claim your free Spotlight first — short build, then claim →</a><br />Copy puts the recipient (<a href="mailto:contact.irrelevantcollective@gmail.com">contact.irrelevantcollective@gmail.com</a>), your amount, and your reference on your clipboard — paste them into PayPal to pay.</p>
+                  <p class="form-foot" id="invoiceHint">PayPal test checkout is unavailable. You can still copy the details.</p>
                 </div>
               </div>
             </div>
@@ -4909,10 +4914,20 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     document.getElementById("checkoutSummary").textContent=choice;
     document.getElementById("checkoutLinks").hidden=!checkout;
     setup.removeAttribute("href");test.removeAttribute("href");
+    const invoice=document.getElementById("payForm");
+    invoice.reset();
+    invoice.__qShow(0,null,false);
+    document.getElementById("payMsg").textContent="";
+    document.getElementById("payPalInvoice").disabled=!checkout;
+    document.getElementById("invoiceHint").textContent=checkout
+      ? "Opens PayPal sandbox in a new tab. Only the seller, amount and reference go to PayPal. Name and note are for your copy."
+      : "PayPal test checkout is unavailable. You can still copy the details.";
     const msg=document.getElementById("checkoutStatus");
     msg.textContent="Preview only · Checkout is waiting for a test seller. No payment has been taken.";
     if(!checkout)return;
     setup.href=checkout.setup;test.href=checkout.test;
+    document.getElementById("payAmount").value=new URL(setup.href).searchParams.get("amount");
+    document.getElementById("payRef").value=checkout.reference;
     msg.textContent="Test checkout · "+checkout.reference+" · Setup only. No monthly billing or real charge. Choose debit or credit card on PayPal if offered.";
   }
   async function decide(stage,key){
@@ -5127,7 +5142,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       var field = document.getElementById(fieldId);
       var value = field ? String(field.value || "").trim() : "";
       var ok = step.getAttribute("data-q-validate") === "amount"
-        ? parseFloat(value) > 0 : !!value;
+        ? validInvoiceAmount(field) : !!value;
       if(fieldId==="contactInfo") ok=ok && field.validity.valid && /@[^@]+\.[^@]+$/.test(value);
       if (field) field.setAttribute("aria-invalid", ok ? "false" : "true");
       if (!ok && msg){
@@ -5437,30 +5452,52 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   });
 
   /* ---------- pay form ---------- */
-  document.getElementById("payBtn").addEventListener("click", function(){
-    var msg = document.getElementById("payMsg");
-    var amount = parseFloat(document.getElementById("payAmount").value);
-    var ref = document.getElementById("payRef").value.trim();
-    var name = document.getElementById("payName").value.trim();
-    var note = document.getElementById("payNote").value.trim();
-    if (!amount || amount <= 0){
-      msg.textContent = "Enter the amount from your invoice first.";
+  function validInvoiceAmount(input){
+    return input.validity.valid && /^\d+(?:\.\d{1,2})?$/.test(input.value);
+  }
+  function reviewInvoice(){
+    const amount=document.getElementById("payAmount");
+    const msg=document.getElementById("payMsg");
+    if(!validInvoiceAmount(amount)){
+      document.getElementById("payForm").__qGoToField("payAmount");
+      msg.textContent="Enter at least $1 in USD with no more than two decimal places.";
       msg.classList.add("err");
-      var payFormEl = document.getElementById("payForm");
-      if (payFormEl && payFormEl.__qGoToField) payFormEl.__qGoToField("payAmount");
-      return;
+      return null;
     }
     msg.classList.remove("err");
-    var amountStr = amount.toFixed(2);
+    msg.textContent="";
+    return {amountStr:amount.valueAsNumber.toFixed(2),ref:document.getElementById("payRef").value.trim()};
+  }
+  document.getElementById("payPalInvoice").addEventListener("click",function(){
+    const source=document.getElementById("paypalSetup").getAttribute("href");
+    if(!selectedPlan || deciding || !source)return;
+    const invoice=reviewInvoice();
+    if(!invoice)return;
+    const url=new URL(source);
+    if(url.origin!=="https://www.sandbox.paypal.com" || url.pathname!=="/cgi-bin/webscr" || !url.searchParams.get("business"))return;
+    url.searchParams.set("amount",invoice.amountStr);
+    url.searchParams.set("item_name","iRRELEVANT CO. invoice · test checkout");
+    if(invoice.ref)url.searchParams.set("item_number",invoice.ref);
+    window.open(url.href,"_blank","noopener,noreferrer");
+  });
+  document.getElementById("payBtn").addEventListener("click", function(){
+    var msg = document.getElementById("payMsg");
+    const invoice=reviewInvoice();
+    if(!invoice)return;
+    const {amountStr,ref}=invoice;
+    var name = document.getElementById("payName").value.trim();
+    var note = document.getElementById("payNote").value.trim();
+    const setup=document.getElementById("paypalSetup").getAttribute("href");
+    const seller=setup && new URL(setup).searchParams.get("business");
     var lines = [
-      "iRRELEVANT CO. payment",
-      "Recipient: " + PAYMENT_RECIPIENT,
+      seller?"iRRELEVANT CO. · PayPal sandbox test only":"iRRELEVANT CO. payment",
+      "Recipient: " + (seller || PAYMENT_RECIPIENT),
       "Amount: $" + amountStr,
       "Reference: " + (ref || "—"),
       "From: " + (name || "—"),
       "Note: " + (note || "—")
     ];
-    copyText(lines.join("\n"), msg, "Copied — paste the recipient, $" + amountStr + " amount" +
+    copyText(lines.join("\n"), msg, seller ? "Test details copied. Use only in the PayPal sandbox." : "Copied — paste the recipient, $" + amountStr + " amount" +
       (ref ? ", and reference " + ref : "") + " into PayPal to pay.");
   });
 

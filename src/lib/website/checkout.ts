@@ -1,4 +1,23 @@
+import { previewOrigin } from "../neon/preview";
 import { fees, filmAddon } from "./intake";
+
+function sandboxSeller() {
+  if (process.env.IS_PULL_REQUEST !== "true") return null;
+  // Temporary spelling on PR #7 only. Remove once the Render key is renamed.
+  const seller = (
+    process.env.PAYPAL_SANDBOX_BUSINESS ??
+    (process.env.RENDER_EXTERNAL_URL === previewOrigin
+      ? process.env.PAYAL_SANDBOX_BUSINESS
+      : undefined)
+  )?.trim();
+  return seller && /^(?:[A-Z0-9]{13}|[^@\s]+@[^@\s]+\.[^@\s]+)$/.test(seller)
+    ? seller
+    : null;
+}
+
+export function sandboxConfigured() {
+  return sandboxSeller() !== null;
+}
 
 // Hosted Payments Standard. Preview can only open a sandbox review.
 // Never treat a browser return, test purchase or copied invoice as settlement.
@@ -7,15 +26,8 @@ export function sandboxCheckout(
   selection: string | undefined,
   film: boolean,
 ) {
-  const business = process.env.PAYPAL_SANDBOX_BUSINESS?.trim() ?? "";
-  if (
-    process.env.IS_PULL_REQUEST !== "true" ||
-    !business ||
-    !/^(?:[A-Z0-9]{13}|[^@\s]+@[^@\s]+\.[^@\s]+)$/.test(business) ||
-    !selection ||
-    !Object.hasOwn(fees, selection)
-  )
-    return null;
+  const business = sandboxSeller() ?? "";
+  if (!business || !selection || !Object.hasOwn(fees, selection)) return null;
   const tier = selection as keyof typeof fees;
   const amount = fees[tier][0] + (tier === "launch" && film ? filmAddon : 0);
   const reference =

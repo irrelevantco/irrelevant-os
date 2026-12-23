@@ -1,3 +1,4 @@
+import { sandboxConfigured } from "./checkout";
 import { transactionalEmail } from "./transactional-email";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
@@ -21,7 +22,15 @@ export function OPTIONS(req: Request) {
   const headers = cors(req);
   return new Response(
     null,
-    headers ? { status: 204, headers } : { status: 403 },
+    headers
+      ? {
+          status: 204,
+          headers: {
+            ...headers,
+            ...(sandboxConfigured() ? { "X-Checkout-Mode": "sandbox" } : {}),
+          },
+        }
+      : { status: 403 },
   );
 }
 export async function capture(req: Request, db: ReturnType<typeof previewDB>) {

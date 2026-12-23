@@ -30,3 +30,25 @@ it("keeps the test away from the setup amount and uses a separate reference", ()
     expect(u.searchParams.get("business")).toBe("merchant@example.test");
   }
 });
+
+it("accepts the existing seller key only on PR 7 and prefers the canonical name", () => {
+  vi.stubEnv("IS_PULL_REQUEST", "true");
+  vi.stubEnv("PAYPAL_SANDBOX_BUSINESS", undefined);
+  vi.stubEnv("PAYAL_SANDBOX_BUSINESS", "alias@example.test");
+  vi.stubEnv("RENDER_EXTERNAL_URL", "https://other.example.test");
+  const checkout = () => sandboxCheckout("id", "launch", false);
+  expect(checkout()).toBeNull();
+  vi.stubEnv(
+    "RENDER_EXTERNAL_URL",
+    "https://irrelevant-os-personal-pr-7.onrender.com",
+  );
+  expect(new URL(checkout()!.test).searchParams.get("business")).toBe(
+    "alias@example.test",
+  );
+  vi.stubEnv("PAYPAL_SANDBOX_BUSINESS", "preferred@example.test");
+  expect(new URL(checkout()!.setup).searchParams.get("business")).toBe(
+    "preferred@example.test",
+  );
+  vi.stubEnv("IS_PULL_REQUEST", "false");
+  expect(checkout()).toBeNull();
+});
