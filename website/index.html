@@ -20,7 +20,13 @@
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"iRRELEVANT CO.","description":"Business infrastructure for small-town businesses and independent creators: websites, local SEO, lead follow-up, content, and payment setups.","telephone":"+1-814-504-7100","email":"contact.irrelevantcollective@gmail.com","areaServed":["Corry, PA","Erie, PA","Meadville, PA","Northwestern Pennsylvania"],"sameAs":["https://instagram.com/irrelevantcollective"]}
 </script>
 <title>iRRELEVANT CO. — Enterprise systems, small-town scale</title>
-<script>document.documentElement.classList.add("pager");</script>
+<script>
+document.documentElement.classList.add("pager");
+if(location.hash.startsWith("#resume=")){
+ window.spotlightReturn=location.hash.slice(8);
+ history.replaceState(null,"",location.pathname+location.search);
+}
+</script>
 <style>
 @font-face{font-family:"Archivo";src:url("assets/fonts/archivo-latin-wght-italic.woff2") format("woff2");font-style:italic;font-weight:100 900;font-display:swap}
 @font-face{font-family:"Archivo";src:url("assets/fonts/archivo-latin-wght-normal.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
@@ -2264,9 +2270,60 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 #rank .app-title{text-align:center}
 .build-tag{font:13px "IBM Plex Mono",monospace;color:#d9ff87}
 @media(max-width:540px){.topbar-in .brand-mini>span:last-child{display:none}.build-tag{font-size:12px}}
+  .site-glass{background:linear-gradient(145deg,#253022f7,#0c110cf7 75%);color:#fbfff5;border:1px solid #a8bd994f;border-radius:26px;box-shadow:0 24px 60px #0009;backdrop-filter:blur(22px);width:min(420px,94vw);padding:20px;margin:auto;max-height:94dvh;overflow:auto}
+  .site-glass::backdrop{background:#040801ad;backdrop-filter:blur(6px)}
+  #siteMenu{margin:auto auto auto 10px;width:min(320px,94vw);padding:14px;height:min(94dvh,850px)}
+  .site-glass button,.site-glass summary,.return-launch{font:inherit;display:flex;align-items:center;justify-content:center;border:0;min-height:44px;padding:8px 14px;cursor:pointer;color:#f3faed;background:transparent;border-radius:24px}
+  .return-launch{background:#1b261b;border:1px solid #55634c;font-weight:700;color:var(--accent)}
+  .site-glass button{width:100%}
+  .site-glass button:hover,.site-glass summary:hover{background:#35442b}
+  .site-glass button:disabled{color:#c0c7bb;cursor:default}
+  .site-glass .return-primary,.site-glass button[aria-current=page],.site-glass button[aria-pressed=true]{background:var(--accent);color:#142009;font-weight:750}
+  .return-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+  .return-head button{width:44px;flex:none;font-size:26px}
+  #siteMenu summary{font-weight:800;justify-content:space-between;list-style:none}
+  #siteMenu summary:after{content:"+"}
+  #siteMenu details[open] summary:after{content:"−"}
+  #siteMenu details{border-top:1px solid #ffffff21;margin-top:8px}
+  #menuGroups button{justify-content:flex-start;padding-left:20px}
+  .site-glass p{margin:12px 0;color:#e4eada;line-height:1.5}
+  .site-glass input{display:block;width:100%;border-radius:16px;background:#10160e;color:white;border:1px solid #75836a;padding:12px;font-size:16px;min-height:48px;margin:8px 0 14px}
+  .site-glass a,#resumeStatus,#resumeNotice{color:var(--accent)}
+  #resumeNotice{padding:10px 16px;background:#172114;border-radius:18px;margin:8px auto;max-width:72ch}
+  #resumeNotice[hidden],body:not(.pay-unlocked) :is(#pay,#pay-intro){display:none!important}
+  #menuOpen{position:fixed;left:12px;top:44%;z-index:100;background:#13200def;box-shadow:0 8px 28px #0008;gap:7px}
+
+  @media(max-width:1159px){#menuOpen{position:static}#menuOpen span{display:none}.topbar-in .brand-mini{display:none}.topbar-in .return-launch{padding:6px 10px;min-width:44px}.topbar-in .build-tag{font-size:11px;line-height:1.15;max-width:60px}.topbar-in{gap:6px}}
+
+  #saveRetry[hidden]{display:none}
+  #saveStatus:not(:empty){padding:12px;text-align:center;color:var(--accent)}
+  #resumeNotice a{color:inherit;text-decoration:underline}
+  @media(min-width:1160px){#menuOpen{top:8px;writing-mode:horizontal-tb;min-height:44px;padding:6px 12px}.topbar-in{padding-left:120px}body .main{margin-left:0}}
+  @media(max-width:420px){.topbar-in .btn{padding-inline:10px}.topbar-in .return-launch{font-size:14px}}
 </style>
 </head>
 <body>
+  <dialog class="site-glass" id="siteMenu" aria-label="Website navigation">
+    <div class="return-head"><b>iRRELEVANT CO.</b><button type="button" id="menuClose" aria-label="Close menu">×</button></div>
+    <button type="button" class="return-primary" data-resume-open>Resume my package →</button>
+    <nav id="menuGroups" aria-label="Sections"></nav>
+  </dialog>
+  <dialog class="site-glass" id="resumeDialog" data-endpoint="__PORTAL__/api/website/capture" aria-labelledby="resumeTitle">
+    <div class="return-head"><h2 id="resumeTitle">Welcome back</h2><button type="button" id="resumeClose" aria-label="Close resume">×</button></div>
+    <p>Continue your latest saved package. No password needed.</p>
+    <form id="resumeForm" novalidate>
+      <label for="returnContact">Email on your Spotlight request</label>
+      <input id="returnContact" type="email" autocomplete="email" required maxlength="160">
+      <label for="resumeCode">Six-digit email code</label>
+      <input id="resumeCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      <button id="resumeSubmit" class="return-primary">Verify and continue →</button>
+      <button type="button" id="newCode">Email a new code and link</button>
+      <p id="resumeStatus" role="status"></p>
+    </form>
+    <a href="#contact" id="resumeContact">Contact iRRELEVANT CO.</a>
+  </dialog>
+  <script type="module" src="./return.mjs"></script>
+
   <dialog id="visitCalendar" aria-labelledby="visitMonth">
     <div class="month-nav">
       <button type="button" id="prevMonth" aria-label="Previous month">←</button>
@@ -2284,15 +2341,19 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   <div class="main" id="top">
     <header class="topbar">
       <div class="topbar-in">
+        <button class="return-launch" id="menuOpen" type="button" aria-label="Menu" aria-haspopup="dialog">☰ <span>Menu</span></button>
         <a class="brand-mini" href="#top" aria-label="iRRELEVANT OS — back to top">
           <span class="brand-tile" aria-hidden="true">iR</span>
           <span><b>iRRELEVANT <span>OS</span></b><small>iRRELEVANT CO.</small></span>
         </a>
         <!--preview-build-->
+        <button class="return-launch" type="button" data-resume-open>Resume</button>
         <a class="btn" style="margin-left:auto;min-height:44px" href="__PORTAL__/portal">Sign in</a>
       </div>
     </header>
 
+    <p id="resumeNotice" hidden role="status"></p>
+    <div id="saveStatus" role="status"></div><button type="button" id="saveRetry" class="btn" hidden>Retry saving</button>
     <div class="set-bar" id="setBar">
       <div class="set-bar-in">
         <button class="set-back" id="setBackBtn" type="button">← Back</button>
@@ -2756,13 +2817,13 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                 </div>
               </div>
 
-              <div class="q-step" data-q-step data-q-label="Phone / email" data-q-field="contactInfo" data-q-required-field="contactInfo" data-q-required-msg="Add a phone or email so we can reach you back.">
+              <div class="q-step" data-q-step data-q-label="Sign-in email" data-q-field="contactInfo" data-q-required-field="contactInfo" data-q-required-msg="Enter the email you’ll use to sign in.">
                 <div class="q-card">
                   <p class="q-kicker">Question 4</p>
                   <div class="field">
-                    <label for="contactInfo">Phone or email</label>
-                    <p class="q-hint">Use the email you’ll sign in with to carry your demo setup into an invited workspace. A phone number is for callbacks only.</p>
-                    <input id="contactInfo" name="contactInfo" maxlength="160" type="text" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Best way to reach you" />
+                    <label for="contactInfo">Sign-in email</label>
+                    <p class="q-hint">Scheduling for a client? Enter their email. We’ll send their schedule request, six-digit code and resume link there.</p>
+                    <input id="contactInfo" name="contactInfo" maxlength="160" required type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Sign-in email" />
                   </div>
                 </div>
               </div>
@@ -3367,6 +3428,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   var claimKey, claimTier, rankSave;
   function resetClaim(){
     if (!claimKey) return;
+    pendingWrites=[];writeInFlight=null;selectedPlan=false;
+    document.getElementById("resumeNotice").hidden=true;
+    document.getElementById("saveRetry").hidden=true;
+    document.getElementById("saveStatus").textContent="";
     claimKey=claimTier=rankSave=priceList=filmCost=null;
     includeFilm=false;
     document.querySelectorAll("[data-film]").forEach(el=>{el.checked=false;el.disabled=false;});
@@ -3393,7 +3458,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     tasks.forEach(t=>t.done=false);
     drafts.forEach(d=>d.approved=false);
     leads.forEach((l,i)=>l.stage=[0,0,1,1,2][i]);
-    renderTasks();renderDrafts();renderPipeline();updateChallenge();
+    progressSnapshot=taskValues();renderTasks();renderDrafts();renderPipeline();updateChallenge();
     if(window.__refreshOsGate)window.__refreshOsGate();
   }
   var demoProfile = { workspace:"", modules:[], scheduleConfirmed:false, seeded:false };
@@ -3943,6 +4008,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   document.querySelectorAll("[data-film]").forEach(input=>input.addEventListener("change",function(){
     if(!osGate.rankRevealed || deciding)return;
     includeFilm=this.checked;
+    storePosition(this.closest("#rank")?"rank":"approved");
     paintPrices();
   }));
   function tierPrice(tier){ return tier.price + " " + tier.per + " · " + tier.days; }
@@ -4132,7 +4198,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       if (window.__goToHand) window.__goToHand("demo", "demo");
       else document.getElementById("demo").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
       var msg = document.getElementById("demoChoiceMsg");
-      if (msg) msg.textContent = "Schedule request received. Build your custom OS below.";
+      if (msg) msg.textContent = "Check your email for the six-digit code. Continue here or open Features on another device.";
     }, reduceMotion ? 60 : 700);
   }
   function goToRequest(type, message){
@@ -4506,6 +4572,133 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       wrap.appendChild(btn);
     });
   }
+  // Post actions in order. A rank request waits for every saved task.
+  var pendingWrites=[],writeInFlight=null,restoring=false,selectedPlan=false;
+  var progressSnapshot={schedule:false,followup:[false,false,false,false,false],lead:[0,0,1,1,2],draft:[false,false,false]};
+  function taskValues(){
+    return {schedule:demoProfile.scheduleConfirmed,followup:tasks.map(t=>t.done),lead:leads.map(l=>l.stage),draft:drafts.map(d=>d.approved)};
+  }
+  function flushProgress(){
+    if(writeInFlight)return writeInFlight;
+    const key=claimKey, queue=pendingWrites;
+    writeInFlight=(async()=>{
+      try {
+        while(queue.length && key===claimKey){
+          const response=await fetch("__PORTAL__/api/website/capture",{
+            method:"POST",credentials:"omit",headers:{"Content-Type":"application/json","Idempotency-Key":key},
+            body:JSON.stringify(queue[0]),signal:AbortSignal.timeout(12000),keepalive:true
+          });
+          if(!response.ok)throw Error();
+          queue.shift();
+        }
+        return key===claimKey;
+      }catch{
+        if(key===claimKey){
+          document.getElementById("saveRetry").hidden=false;
+          document.getElementById("saveStatus").textContent="A change hasn’t saved. Retry or open a fresh resume link.";
+        }
+        return false;
+      }
+    })().finally(()=>{if(key===claimKey)writeInFlight=null});
+    return writeInFlight;
+  }
+  function enqueue(change){
+    pendingWrites.push(change);
+    flushProgress();
+  }
+  function storeTasks(){
+    if(!claimKey||restoring||!osGate.demoBuilt||osGate.rankRevealed)return;
+    const next=taskValues();
+    if(next.schedule&&!progressSnapshot.schedule)enqueue({task:"schedule",value:true});
+    for(const task of ["followup","lead","draft"]){
+      next[task].forEach((value,index)=>{
+        if(value!==progressSnapshot[task][index])enqueue({task,index,value});
+      });
+    }
+    progressSnapshot=next;
+  }
+  function storePosition(page){
+    if(restoring||!claimKey||!osGate.rankRevealed||osGate.spotlightConfirmed)return;
+    if(selectedPlan?page==="pay":["rank","approved"].includes(page))enqueue({page,film:includeFilm});
+  }
+  document.getElementById("saveRetry").onclick=async function(){
+    if(await flushProgress()){
+      this.hidden=true;
+      document.getElementById("saveStatus").textContent="Progress saved.";
+      updateChallenge();
+    }
+  };
+  window.restoreSpotlight=function(saved){
+    restoring=true;
+    try{
+      resetClaim();
+      const state=saved.state;
+      claimKey=saved.key;
+      flowAnswers={};
+      for(const step of FLOW_STEPS){
+        if(!step.options)continue;
+        const value=saved.answers[step.key];
+        flowAnswers[step.key]=step.multi?step.options.filter(o=>value.includes(o.value)):step.options.find(o=>o.value===value);
+      }
+      flowStep=FLOW_STEPS.length-1;
+      renderFlow();
+      const flexible=saved.preferred==="Flexible";
+      const [date,time]=saved.preferred.split(" ");
+      document.getElementById("visitFlexible").setAttribute("aria-pressed",String(flexible));
+      document.getElementById("visitFields").disabled=flexible;
+      document.getElementById("visitDate").value=flexible?"":date;
+      document.getElementById("visitTime").value=flexible?"":time;
+      document.getElementById("when").value=saved.preferred;
+      document.getElementById("visitError").textContent="";
+      document.getElementById("reqType").value="Free Spotlight visit";
+      document.getElementById("contactInfo").value=saved.email;
+      document.getElementById("approvedBadge").textContent="Schedule requested ✓";
+      document.getElementById("bizName").value=saved.business;
+      document.getElementById("yourName").value=saved.name;
+      document.getElementById("town").value=saved.town;
+      document.getElementById("notes").value=saved.notes;
+      document.getElementById("demoWorkspace").value=saved.workspace;
+      osGate.claimed=osGate.scheduled=osGate.unlocked=true;
+      seedDemoProfile();
+      if(saved.modules)demoProfile.modules=saved.modules;
+      demoProfile.workspace=saved.workspace;
+      demoProfile.scheduleConfirmed=!!state.schedule;
+      osGate.demoBuilt=saved.stage!=="scheduled";
+      tasks.forEach((t,i)=>t.done=!!state.followup?.[i]);
+      leads.forEach((l,i)=>l.stage=state.lead?.[i]??[0,0,1,1,2][i]);
+      drafts.forEach((d,i)=>d.approved=!!state.draft?.[i]);
+      progressSnapshot=taskValues();
+      renderTasks();renderPipeline();renderDrafts();renderDemoModules();renderDemoProfileSummary();
+      if(saved.tier){
+        priceList=saved.fees;filmCost=saved.filmAddon;
+        claimTier=TIERS[saved.tier];includeFilm=!!state.film;
+        osGate.rankRevealed=true;
+        paintPrices();
+        document.getElementById("viewRank").hidden=false;
+      }
+      if(["free","plan"].includes(saved.stage))showDecision(saved.stage,state.selection,true);
+      const notice=document.getElementById("resumeNotice");
+      notice.hidden=false;
+      notice.textContent="Email verified · Request saved for "+saved.preferred+". ";
+      if(saved.invitation==="approved"){
+        const a=document.createElement("a");
+        a.href="__PORTAL__/portal";a.textContent="Sign in to your invited workspace →";
+        notice.appendChild(a);
+      }else if(saved.invitation==="mismatch"){
+        notice.append("The invitation email doesn’t match this request. Transfer is blocked. Contact iRRELEVANT CO.");
+      }else notice.append("Workspace access requires a separate invitation.");
+      refreshAfterResume();
+      const page=state.page || (saved.tier?"rank":"demo");
+      window.__goToHand(page,page);
+    }finally{restoring=false}
+    updateChallenge();
+  };
+  function refreshAfterResume(){
+    window.__refreshOsGate();
+    updateChallenge();
+    document.getElementById("demoChoiceMsg").textContent="Your saved progress is here.";
+  }
+
   function challengeState(){
     return {
       schedule: demoProfile.scheduleConfirmed,
@@ -4533,7 +4726,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     buildStage.hidden = osGate.demoBuilt;
     var st = challengeState();
     var done = challengeDoneCount();
-    if(osGate.unlocked && buildDone() && osGate.demoBuilt && done===4 && !osGate.rankRevealed && !rankSave)unlockRank();
+    storeTasks();
+    if(!restoring && osGate.unlocked && buildDone() && osGate.demoBuilt && done===4 && !osGate.rankRevealed && !rankSave)unlockRank();
 
     tasksStage.hidden = !osGate.demoBuilt || osGate.rankRevealed;
     reveal.hidden = !osGate.rankRevealed;
@@ -4654,13 +4848,14 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     window.__goToHand("rank","rank");
   }
   document.getElementById("rankRetry").addEventListener("click",unlockRank);
-  async function saveProfile(stage){
+  async function saveProfile(stage,selection){
     var msg=document.getElementById("demoChoiceMsg");
     if(!claimKey)return false;
     try {
+      if(!await flushProgress())return false;
       var response=await fetch("__PORTAL__/api/website/capture",{
         method:"POST", credentials:"omit", headers:{"Content-Type":"application/json","Idempotency-Key":claimKey},
-        body:JSON.stringify({completed:stage==="ranked"?challengeState():undefined,profile:{workspace:demoProfile.workspace,modules:demoProfile.modules,stage}}),
+        body:JSON.stringify({selection,film:selection==="launch"?includeFilm:undefined,completed:stage==="ranked"?challengeState():undefined,profile:{workspace:demoProfile.workspace,modules:demoProfile.modules,stage}}),
         signal:AbortSignal.timeout(15000)
       });
       if(!response.ok)throw Error();
@@ -4676,7 +4871,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     var original=claimKey;
     deciding=true;
     document.querySelectorAll("[data-film]").forEach(el=>el.disabled=true);
-    var saved=await saveProfile(stage);
+    var saved=await saveProfile(stage,key);
     deciding=false;
     if(original!==claimKey)return;
     var status=document.getElementById("planStatus");
@@ -4685,6 +4880,14 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       status.textContent=document.getElementById("rankStatus").textContent="Couldn’t save your decision. Please retry.";
       return;
     }
+    showDecision(stage,key,false);
+  }
+  function showDecision(stage,key,restored){
+    var status=document.getElementById("planStatus");
+    selectedPlan=stage==="plan";
+    if(stage==="free")osGate.spotlightConfirmed=true;
+    window.__refreshOsGate();
+    document.querySelectorAll("[data-film]").forEach(el=>el.disabled=true);
     document.getElementById("confirmSpotlightBtn").disabled=true;
     document.getElementById("onlyFree").disabled=true;
     document.querySelectorAll("[data-choose]").forEach(b=>b.disabled=true);
@@ -4695,7 +4898,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       var email=document.getElementById("planEmail");
       email.href="mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent("My tier choice · "+choice);
       email.hidden=false;
-      email.scrollIntoView({block:"center"});
+      if(!restored)email.scrollIntoView({block:"center"});
       return;
     }
     osGate.spotlightConfirmed=true;
@@ -4703,7 +4906,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     document.getElementById("choosePlanBtn").hidden=true;
     document.getElementById("spotlightConfirmed").hidden=false;
     document.getElementById("spotlightConfirmedText").textContent="Free Spotlight only. We’ll follow up to confirm "+fieldVal("when")+". Your OS setup is saved.";
-    window.__goToHand("rank","rank");
+    if(!restored)window.__goToHand("rank","rank");
     window.__updateNav();
   }
   document.querySelectorAll("[data-choose]").forEach(btn=>btn.addEventListener("click",()=>decide("plan",btn.closest("[data-tier]").dataset.tier)));
@@ -4866,6 +5069,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       var value = field ? String(field.value || "").trim() : "";
       var ok = step.getAttribute("data-q-validate") === "amount"
         ? parseFloat(value) > 0 : !!value;
+      if(fieldId==="contactInfo") ok=ok && field.validity.valid && /@[^@]+\.[^@]+$/.test(value);
       if (field) field.setAttribute("aria-invalid", ok ? "false" : "true");
       if (!ok && msg){
         msg.textContent = step.getAttribute("data-q-required-msg") || "Add an answer to slide on.";
@@ -5090,7 +5294,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       "Questionnaire answers: " + (answersSummary() || "Not completed"),
       "Business: " + (get("bizName") || "—"),
       "Name: " + (get("yourName") || "—"),
-      "Phone/email: " + (get("contactInfo") || "—"),
+      "Sign-in email: " + (get("contactInfo") || "—"),
       "Town: " + (get("town") || "—"),
       "Spotlight schedule: " + (get("when") || "Flexible"),
       "OS demo profile: workspace " + (demoProfile.workspace || get("bizName") || "—") +
@@ -5117,8 +5321,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     var name = nameEl.value.trim();
     nameEl.setAttribute("aria-invalid", name ? "false" : "true");
     contactEl.setAttribute("aria-invalid", contact ? "false" : "true");
-    if (!name || !contact){
-      msgEl.textContent = "Add your name and a phone or email so we can reach you back.";
+    if (!name || !contact || !contactEl.validity.valid){
+      msgEl.textContent = "Add your name and intended sign-in email.";
       msgEl.classList.add("err");
       var reqForm = document.getElementById("requestForm");
       if (reqForm && reqForm.__qGoToField) reqForm.__qGoToField(!name ? "yourName" : "contactInfo");
@@ -5155,15 +5359,13 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         signal:AbortSignal.timeout(18000)
       });
       if(!result.ok){
-        if(result.status===400){msg.textContent="Check the phone number or email and keep notes under 2,000 characters.";requestFormEl.__qGoToField("contactInfo");return;}
+        if(result.status===400){msg.textContent="Check your sign-in email and keep notes under 2,000 characters.";requestFormEl.__qGoToField("contactInfo");return;}
         if(result.status===429){msg.textContent="Too many requests. Try again later.";return;}
         throw Error();
       }
       var receipt=await result.json();
       if(!receipt.id)throw Error();
-      msg.textContent=read("contactInfo").includes("@")
-        ? "Request received. We’ll follow up by email. Once approved, your workspace invitation will go to this address."
-        : "Request received. We’ll call you to follow up. An email is needed for workspace access.";
+      msg.textContent="Request received. Check your email for the six-digit code and resume link.";
       if(JSON.parse(body).claim==="Free Spotlight visit" && packageSnapshot===JSON.stringify(flowAnswers)){
         if(claimKey!==submission.id)resetClaim();
         claimKey=submission.id;
@@ -5430,7 +5632,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         group.label=page.key==="about"?"About":"Features";
         setJump.appendChild(group);
       }
-      if(page.key==="pay")group=null;
+
       (group||setJump).appendChild(opt);
     });
     /* Try the OS lock UI: dropdown entry, locked labels, approved
@@ -5451,6 +5653,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         demoPage.opt.textContent = osGate.unlocked ? demoPage.name
           : demoPage.name + " · Locked";
       }
+      pageByKey.pay.opt.disabled=!selectedPlan;
+      pageByKey.pay.opt.textContent=selectedPlan?"Pay":"Pay · Locked";
+      document.body.classList.toggle("pay-unlocked",selectedPlan);
+      document.querySelectorAll('a[href="#pay"]').forEach(a=>a.textContent=selectedPlan?"Pay an agreed invoice →":"Pay · Locked");
       var rank=pageByKey.rank;
       rank.opt.disabled=!osGate.rankRevealed;
       rank.opt.textContent=rank.name+(osGate.rankRevealed?"":" · Locked");
@@ -5699,6 +5905,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       if (nextPage && nextPage.key === "demo" && !osGate.unlocked){
         setNextBtn.textContent = narrow ? "Locked →" : "Try the OS · Locked →";
       }
+      if (nextPage && nextPage.key==="pay" && !selectedPlan)setNextBtn.textContent="Pay · Locked";
       if (nextPage && ["rank","approved"].includes(nextPage.key) && !osGate.rankRevealed){
         setNextBtn.textContent = narrow ? "Locked →" : nextPage.name+" · Locked →";
       }
@@ -5769,6 +5976,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         if (dest) showHand(hands.indexOf(dest), dir, step[1], opts);
         return;
       }
+      if(hands[i].page==="pay"&&!selectedPlan){
+        showOsToast("Pay opens after choosing a tier, for agreed invoices only.");
+        return;
+      }
       if (["rank","approved"].includes(hands[i].key) && !osGate.rankRevealed){
         var step2 = osNextStep();
         var dest2 = byKey[step2[0]];
@@ -5798,6 +6009,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
           targetId !== hands[current].els[0].id);
       }
       current = i;
+      storePosition(hands[current].page);
       if (hands[current].key === "demo" && DEMO_ORDER.indexOf(activePanel()) > 2){
         setDemoPanel("panel-drafts");
       }
@@ -5979,6 +6191,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       var host = wanted && wanted.closest ? wanted.closest("[data-hand]") : null;
       if (host){
         startIdx = hands.indexOf(byKey[host.getAttribute("data-hand")]);
+        if(hands[startIdx].page==="pay"&&!selectedPlan){startIdx=0;hashId="top";}
         startTarget = hashId;
       }
     }

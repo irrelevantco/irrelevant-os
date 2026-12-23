@@ -93,7 +93,14 @@ async function main() {
     await db.end();
   }
 }
-main().catch(() => {
+main().catch((err) => {
+  if (err instanceof Error && err.message === "Profile mismatch") {
+    console.error(
+      "Transfer blocked. The invitation must use the email on the saved Spotlight profile.",
+    );
+    process.exitCode = 1;
+    return;
+  }
   console.error(
     "Provisioning stopped. Check the approved account, invitation, capture and mail configuration.",
   );

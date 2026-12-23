@@ -44,7 +44,7 @@ it("rejects mismatched pricing, incomplete claims, trap fields and privileged pl
     expect(intake.safeParse({ ...claim, ...patch }).success).toBe(false);
   expect(
     intake.safeParse({ ...claim, contact: "+1 (555) 010-1234" }).success,
-  ).toBe(true);
+  ).toBe(false);
   expect(
     provisionInput.safeParse({
       email: "test@example.test",

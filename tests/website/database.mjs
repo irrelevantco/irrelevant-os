@@ -13,6 +13,12 @@ for (const f of readdirSync(dir)
     throw new Error(f + ": " + e.message);
   }
 }
+await db.exec(
+  readFileSync("scripts/neon/website-resume.sql", "utf8").replace(
+    /do \$\$begin[\s\S]*?end\$\$;/,
+    "",
+  ),
+);
 console.log(
   "Applied",
   readdirSync(dir).filter((f) => f.endsWith(".sql")).length,

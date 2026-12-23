@@ -4,7 +4,13 @@ import { websiteRPC } from "./rpc";
 export function previewDB() {
   try {
     const db = database();
-    return websiteRPC((sql, values) => db.unsafe(sql, values));
+    return websiteRPC(
+      (sql, values) => db.unsafe(sql, values),
+      async (work) =>
+        (await db.begin((tx) => work((q, p) => tx.unsafe(q, p)))) as Awaited<
+          ReturnType<typeof work>
+        >,
+    );
   } catch {
     return null;
   }

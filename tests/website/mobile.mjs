@@ -47,7 +47,7 @@ try {
       assert.equal(await p.textContent("#rankPrice"), "");
     };
     await p.goto("http://127.0.0.1:3431/#approved");
-    await locked(3);
+    await locked(4);
     await p.goto("http://127.0.0.1:3431/?test#build");
     assert.equal(
       await p.locator(".topbar-in a").last().getAttribute("href"),
@@ -145,7 +145,7 @@ try {
       await p.locator("#requestMsg").textContent(),
       await p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     );
-    await locked(2);
+    await locked(3);
     assert.equal(await p.inputValue("#demoWorkspace"), "Test Company");
     assert.deepEqual(
       posts[0][1],
@@ -174,9 +174,9 @@ try {
       ".draft button",
       decision === "free" ? "#confirmSpotlightBtn" : "#choosePlanBtn",
     ]) {
-      if (sel === ".draft button") await locked(2);
+      if (sel === ".draft button") await locked(3);
       if (sel === "#choosePlanBtn" || sel === "#confirmSpotlightBtn") {
-        assert.equal(await p.locator("#setJump option:disabled").count(), 0);
+        assert.equal(await p.locator("#setJump option:disabled").count(), 1);
         assert.match(await p.innerText("#rankPrice"), /^\$494 \+ \$247\/mo/);
         assert.equal(
           await p.evaluate(
@@ -227,7 +227,10 @@ try {
       decision === "plan" ? "Tier 1 · Website + Film" : "Tier 1 · Website",
     );
     assert.deepEqual(
-      posts.slice(1).map((x) => x[1].profile.stage),
+      posts
+        .slice(1)
+        .filter((x) => x[1].profile)
+        .map((x) => x[1].profile.stage),
       ["built", "ranked", decision],
     );
     assert.equal(new Set(posts.map((x) => x[0])).size, 1);
@@ -235,7 +238,7 @@ try {
       assert.equal(await p.isVisible("#spotlightConfirmed"), true);
     else assert.match(await p.textContent("#setLabel"), /Choose your Tier/);
     await p.reload();
-    await locked(3);
+    await locked(4);
     assert.equal(await p.locator("body.os-unlocked").count(), 0);
     assert.deepEqual(errors, []);
     await p.close();

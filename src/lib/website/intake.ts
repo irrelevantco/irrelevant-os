@@ -66,9 +66,10 @@ export const intake = z
       .optional(),
   })
   .refine(
-    ({ claim, preferred, answers: a }) =>
+    ({ claim, contact, preferred, answers: a }) =>
       claim !== "Free Spotlight visit" ||
       !!(
+        z.email().safeParse(contact).success &&
         preferred &&
         !scheduleError(preferred) &&
         a.work &&
@@ -86,7 +87,7 @@ export const intake = z
       claim,
       business,
       name,
-      contact,
+      contact: contact.toLowerCase(),
       town,
       preferred,
       notes,
@@ -97,6 +98,8 @@ export const intake = z
 
 export const demoUpdate = z
   .strictObject({
+    selection: z.enum(["launch", "transfer", "operator"]).optional(),
+    film: z.boolean().optional(),
     completed: z
       .strictObject({
         schedule: z.literal(true),
@@ -126,6 +129,10 @@ export const demoUpdate = z
       stage: z.enum(["built", "ranked", "plan", "free"]),
     }),
   })
+  .refine(
+    ({ profile, selection, film }) =>
+      profile.stage === "plan" || (!selection && !film),
+  )
   .refine(
     ({ profile, completed }) => profile.stage !== "ranked" || !!completed,
   );

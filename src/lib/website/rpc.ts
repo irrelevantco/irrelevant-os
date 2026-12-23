@@ -1,10 +1,16 @@
-// Only these four service operations can be reached by public preview handlers.
+// SQL and transaction callbacks are supplied by the server only.
 export type Query = (
   sql: string,
   params: string[],
 ) => Promise<Record<string, unknown>[]>;
-export function websiteRPC(query: Query) {
+export type Transaction = <T>(work: (query: Query) => Promise<T>) => Promise<T>;
+export function websiteRPC(
+  query: Query,
+  transaction: Transaction = (work) => work(query),
+) {
   return {
+    query,
+    transaction,
     async rpc(name: string, a: Record<string, unknown>) {
       const statements: Record<string, [string, string[]]> = {
         website_capture: [

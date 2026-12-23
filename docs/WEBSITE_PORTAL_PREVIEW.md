@@ -13,6 +13,22 @@ Nate is the first recipient. Use only the isolated PR preview and the approved s
 | Individual approval | `PORTAL_INVITE_EMAIL`, `PORTAL_COMPANY`, `PORTAL_PLAN`, optional `PORTAL_CAPTURE_ID` | Nate enters the approved details privately. Select an approved non-demo plan. Omit the capture for a fresh founder account. Use the matching request reference for transfer. |
 | Separate static build | `PORTAL_ORIGIN` | PR 7 supplies the public destination to the website build. No keys enter static files. |
 
+## Continue a Spotlight request on another device
+
+Use the client's intended sign-in email at question 4, including when an operator schedules on a phone. A successful request sends the operator notification and a separate Resend message to the client. The message confirms receipt of the preferred time or Flexible request. The team still confirms the appointment.
+
+1. On another device, open **Menu → Features → Enter email code** or use **Resume**. Enter the same email address and the six digits from the message. The signed email link is an alternative.
+2. Codes expire after 10 minutes or five guesses. Links expire after 24 hours. Using either consumes the pair. Resend replaces the pair for the latest request. Resend is limited to once per minute and four times per hour per address. Additional limits apply to guesses and network traffic.
+3. The website restores the saved package, requested schedule, completed actions and next unlocked screen. A paid selection opens Pay for agreed invoices. Free Spotlight keeps Pay locked. No charge or appointment is created by resuming.
+4. A linked, approved invitation offers a separate portal sign-in. The client must still prove the matching invited address through portal authentication. A mismatch blocks the transfer. Never forward a client code, resume link or sign-in message.
+5. A phone-only historical request cannot be automatically linked to an email. Resolve it with the client before any separately approved invitation. Never reassign the founder.
+
+### Preview database and local checks
+
+After approval, apply `scripts/neon/website-resume.sql` to the isolated staging database before enabling this build. The three private tables store progress, expiring credential digests and rate counters. The script requires the existing preview ledger and does not modify it. Retain the existing verified sending domain, website signing secret and exact preview origins. There is no SMS service.
+
+For the browser integration test, use a disposable local PostgreSQL socket with the preview schema and this extension, then serve the built website at the loopback origin on port 3431 with its portal target on port 3432. With `TEST_PG_SOCKET` and `CHROMIUM_PATH` set, run `node --conditions=react-server --import tsx tests/website/resume.mjs`. Mail is intercepted in memory, and records are rolled back. Run this separately from other database tests because capture holds an advisory lock through the transaction.
+
 ## Handoff
 
 1. Confirm the exact PR origin in managed Auth and the full migration ledger. The approved direct run and repeat were completed on PR 7. Future migration changes require a new review. No migration runs on normal builds.

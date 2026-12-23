@@ -38,6 +38,7 @@ const html = readFileSync("index.html", "utf8")
 for (const [, script] of html.matchAll(/<script>(.*?)<\/script>/gs))
   new Function(script);
 mkdirSync("dist", { recursive: true });
-for (const name of ["schedule.mjs", "picker.mjs"]) cpSync(name, "dist/" + name);
+for (const name of ["schedule.mjs", "picker.mjs", "return.mjs"])
+  cpSync(name, "dist/" + name);
 cpSync("assets", "dist/assets", { recursive: true });
 writeFileSync("dist/index.html", html);

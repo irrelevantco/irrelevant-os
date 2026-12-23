@@ -17,13 +17,18 @@ export async function verify(query, prefix) {
   const first = async (sql, params = []) =>
     Object.values((await query(sql, params))[0])[0];
   const key = crypto.randomUUID();
+  let link, code;
   let sent = 0,
     status = "FAILURE";
   const json = (value) => Response.json(value);
-  globalThis.fetch = async (endpoint) => {
+  globalThis.fetch = async (endpoint, opts) => {
     const u = new URL(endpoint);
     if (u.hostname === "api.resend.com") {
       sent++;
+      const text = JSON.parse(opts.body).text;
+      if (text.includes("#resume=")) code = text.match(/\n(\d{6})\n/)[1];
+      if (text.includes("#resume="))
+        link = text.split("#resume=")[1].split("\n")[0];
       return json({ id: crypto.randomUUID() });
     }
     if (u.hostname === "api-m.sandbox.paypal.com")
@@ -64,10 +69,21 @@ export async function verify(query, prefix) {
   assert.equal(receipt.status, 200);
   const row = await receipt.json();
   assert.deepEqual(await (await capture()).json(), row);
-  assert.equal(sent, 1);
+  assert.equal(sent, 2);
+  const recordTasks = async (id) => {
+    for (const event of [
+      { task: "schedule", value: true },
+      { task: "followup", index: 0, value: true },
+      { task: "lead", index: 0, value: 1 },
+      { task: "draft", index: 0, value: true },
+    ])
+      assert.equal((await capture(event, id)).status, 200);
+  };
   const update = (stage, id = key) =>
     capture(
       {
+        selection: stage === "plan" ? "launch" : undefined,
+        film: stage === "plan" ? true : undefined,
         completed:
           stage === "ranked"
             ? { schedule: true, lead: true, followup: true, draft: true }
@@ -82,7 +98,26 @@ export async function verify(query, prefix) {
     );
   assert.equal((await update("built", crypto.randomUUID())).status, 409);
   assert.equal((await update("plan")).status, 409);
-  for (const step of ["built", "ranked", "free", "free"])
+  assert.equal((await update("built")).status, 200);
+  assert.equal((await update("ranked")).status, 409);
+  assert.equal((await capture({ task: "schedule", value: true })).status, 200);
+  const verifyLink = () => capture({ action: "verify", token: link });
+  assert.equal(
+    (await capture({ action: "verify", token: link + "x" })).status,
+    410,
+  );
+  assert.equal(
+    (await capture({ action: "code", email: "other@example.test", code }))
+      .status,
+    410,
+  );
+  const partial = await (await verifyLink()).json();
+  assert.equal(partial.stage, "built");
+  assert.equal(partial.state.schedule, true);
+  assert(!partial.fees && !partial.contact && !partial.submission);
+  assert.equal((await verifyLink()).status, 410);
+  await recordTasks(partial.key);
+  for (const step of ["ranked", "free", "free"])
     assert.deepEqual(
       await (await update(step)).json(),
       step === "ranked" ? { tier: "launch", fees, filmAddon } : row,
@@ -102,7 +137,7 @@ export async function verify(query, prefix) {
     ),
     1,
   );
-  console.log("capture", row.id, "1 row, 1 mock notification on retry");
+  console.log("Capture and notification retries passed");
   assert.equal((await capture({ ...fixture, notes: "Changed" })).status, 409);
   assert.equal((await capture({ ...fixture, fax: "filled" })).status, 400);
   assert.equal(
@@ -114,13 +149,32 @@ export async function verify(query, prefix) {
     ).status,
     400,
   );
+  await query(
+    "update private.website_requests set created_at=created_at-interval '1 second' where id=$1",
+    [row.id],
+  );
   const second = crypto.randomUUID();
   assert.equal((await capture(fixture, second)).status, 200);
   assert.equal((await update("built", second)).status, 200);
   assert.equal((await update("plan", second)).status, 409);
+  await recordTasks(second);
   assert.equal((await update("ranked", second)).status, 200);
   assert.equal((await update("plan", second)).status, 200);
-  console.log("Plan choice required rank and did not provision");
+  const plan = await (await verifyLink()).json();
+  assert.equal(plan.state.selection, "launch");
+  assert.equal(plan.state.film, true);
+  const resend = () => capture({ action: "email", email: fixture.contact });
+  assert.equal((await resend()).status, 202);
+  assert.equal((await resend()).status, 429);
+  const checkCode = (value) =>
+    capture({ action: "code", email: fixture.contact, code: value });
+  assert.equal((await checkCode("000000")).status, 410);
+  const resumed = await (await checkCode(code)).json();
+  assert.equal(resumed.invitation, "none");
+  assert.equal(resumed.stage, "plan");
+  assert.equal((await checkCode(code)).status, 410);
+  assert.equal((await verifyLink()).status, 410);
+  console.log("Recovery and plan gates passed");
   for (let i = 1; i < 3; i++)
     assert.equal(
       (await capture(fixture, crypto.randomUUID())).status,
