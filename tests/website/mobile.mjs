@@ -119,6 +119,8 @@ try {
         assert.equal(await time.inputValue(), "14:30");
         assert.equal(await p.inputValue("#when"), "12/31/2099 14:30 ET");
         if (decision === "free") {
+          await p.click('[data-time="14:00"]');
+          assert.equal(await p.inputValue("#when"), "12/31/2099 14:00 ET");
           await p.click("#visitFlexible");
           await next.click();
           await p.waitForSelector("#notes:visible");
@@ -154,6 +156,9 @@ try {
         await p.inputValue("#when"),
       ),
     );
+    assert(await p.isVisible("#claimReceipt"));
+    assert.match(await p.innerText("#receiptTime"), /Flexible|Eastern/);
+    await p.click("#claimReceipt button");
     await locked(3);
     assert.equal(await p.inputValue("#demoWorkspace"), "Test Company");
     assert.deepEqual(

@@ -112,7 +112,7 @@ export default async function Preview({
   if (!result)
     return (
       <AuthShell
-        eyebrow="iRRELEVANT OS"
+        eyebrow="iRRELEVANT CO."
         title="Welcome back."
         description="Use the email address on your invitation."
       >

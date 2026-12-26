@@ -15,6 +15,11 @@ let cursor;
 function sync(report = false) {
   const optional = byId("reqType").value !== "Free Spotlight visit";
   const flex = flexible.getAttribute("aria-pressed") === "true";
+  for (const pill of byId("timePills").children)
+    pill.setAttribute(
+      "aria-pressed",
+      String(!flex && time.value === pill.dataset.time),
+    );
   const blank = !date.value && !time.value;
   const value = flex ? "Flexible" : date.value + " " + time.value + " ET";
   const issue = optional && blank && !flex ? "" : scheduleError(value);
@@ -42,6 +47,13 @@ date.addEventListener("input", () => {
   specific();
 });
 time.addEventListener("input", specific);
+for (const pill of byId("timePills").children) {
+  pill.onclick = () => {
+    time.value = pill.dataset.time;
+    specific();
+    sync(true);
+  };
+}
 byId("clearTime").onclick = () => {
   time.value = "";
   specific();

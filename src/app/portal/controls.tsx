@@ -141,7 +141,7 @@ export function Rail({
     return (
       <>
         <div className="rail-head">
-          <strong>iRRELEVANT OS</strong>
+          <strong>iRRELEVANT CO.</strong>
           {!mobile && (
             <button
               ref={pin}

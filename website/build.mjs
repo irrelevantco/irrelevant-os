@@ -34,6 +34,7 @@ const html = readFileSync("index.html", "utf8")
       : "",
   )
   .replace("/*shared-theme*/", readFileSync("theme.css", "utf8"))
+  .replace("/*owner-layout*/", readFileSync("owner.css", "utf8"))
   .replaceAll("__PORTAL__", portal.origin)
   .replace("__PAYPAL_LINK__", () => payment);
 for (const [, script] of html.matchAll(/<script>(.*?)<\/script>/gs))

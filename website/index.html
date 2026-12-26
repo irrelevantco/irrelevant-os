@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#0D0E0D" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="iRRELEVANT CO." />
-<meta property="og:title" content="iRRELEVANT CO. — Enterprise systems, small-town scale" />
+<meta property="og:title" content="iRRELEVANT CO. — Free local Spotlight videos and help following up" />
 <meta property="og:description" content="Websites, lead follow-up, content, and payment setups for small-town businesses and independent creators. Start with a free Spotlight video — we come to you." />
 <meta property="og:image" content="assets/os/5ea56ecb34.webp" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="iRRELEVANT CO. — Enterprise systems, small-town scale" />
-<meta name="twitter:description" content="Build your package, claim and schedule your free Spotlight — that unlocks the OS demo. Build your custom OS, clear the tasks, reveal your tier rank." />
+<meta name="twitter:title" content="iRRELEVANT CO. — Free local Spotlight videos and help following up" />
+<meta name="twitter:description" content="Build your package, claim and schedule your free Spotlight — that unlocks the follow-up demo. Try your follow-up plan, clear the tasks, reveal your tier rank." />
 <meta name="twitter:image" content="assets/os/5ea56ecb34.webp" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D7FF5F'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='800' text-anchor='middle' fill='%23141614'%3EiR%3C/text%3E%3C/svg%3E" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"iRRELEVANT CO.","description":"Business infrastructure for small-town businesses and independent creators: websites, local SEO, lead follow-up, content, and payment setups.","telephone":"+1-814-504-7100","email":"contact.irrelevantcollective@gmail.com","areaServed":["Corry, PA","Erie, PA","Meadville, PA","Northwestern Pennsylvania"],"sameAs":["https://instagram.com/irrelevantcollective"]}
 </script>
-<title>iRRELEVANT CO. — Enterprise systems, small-town scale</title>
+<title>iRRELEVANT CO. — Free local Spotlight videos and help following up</title>
 <script>
 document.documentElement.classList.add("pager");
 if(location.hash.startsWith("#resume=")){
@@ -2343,7 +2343,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   .owner-contact a,.quick-call{padding:8px 16px;border:1px solid #cdf46370;border-radius:var(--ir-pill);background:var(--ir-center);font-size:clamp(17px,1.5vw,22px)}
   #handNav[hidden]{display:none!important}
   html.pager body:not(.kb-open):has(#handNav[hidden]) .q-nav{bottom:calc(8px + var(--bottom-pad))}
-  #flowStage .wide-cta{display:none}
+  #flowStage .wide-cta{display:flex}
   #taskList .task,.challenge-task{border-radius:18px;text-align:left;min-height:60px}
   #taskList .task.done,.challenge-task.done{border-color:var(--ir-slime);background:var(--ir-idle)}
   .task .t-meta{color:var(--ir-sage);letter-spacing:.04em;font-size:.8rem}
@@ -2361,21 +2361,28 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     #taskList .task.done,[data-challenge-task="schedule"].done,#visitCalendar[open]{animation:ir-complete .23s ease-out}
   }
 </style>
+<style>/*owner-layout*/</style>
 </head>
 <body>
-  <dialog class="site-glass" id="siteMenu" aria-label="Website navigation">
+  <nav id="ownerRail" aria-label="Website shortcuts">
+<a href="#start" aria-label="Home">iR</a>
+<button data-group="0" aria-label="Home" title="Home">⌂</button>
+<button data-group="1" aria-label="About" title="About">ⓘ</button>
+<button data-group="2" aria-label="Features and email code" title="Features and email code">✦</button>
+</nav>
+<dialog class="site-glass" id="siteMenu" aria-label="Website navigation">
     <div class="return-head"><b>iRRELEVANT CO.</b><button type="button" id="menuClose" aria-label="Close menu">×</button></div>
 
     <nav id="menuGroups" aria-label="Sections"></nav>
   </dialog>
   <dialog class="site-glass" id="resumeDialog" data-endpoint="__PORTAL__/api/website/capture" aria-labelledby="resumeTitle">
     <div class="return-head"><h2 id="resumeTitle">Enter email code</h2><button type="button" id="resumeClose" aria-label="Close resume">×</button></div>
-    <p>Continue your latest saved package. No password needed.</p>
+    <p>Enter the email and six-digit code we sent you.</p>
     <form id="resumeForm" novalidate>
       <label for="returnContact">Email on your Spotlight request</label>
       <input id="returnContact" type="email" autocomplete="email" required maxlength="160">
       <label for="resumeCode">Six-digit email code</label>
-      <input id="resumeCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      <input id="resumeCode" inputmode="numeric" autocomplete="one-time-code" maxlength="16" placeholder="000000">
       <button id="resumeSubmit" class="return-primary">Verify and continue →</button>
       <button type="button" id="newCode">Email a new code and link</button>
       <p id="resumeStatus" role="status"></p>
@@ -2384,6 +2391,13 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   </dialog>
   <script type="module" src="./return.mjs"></script>
 
+  <dialog class="site-glass" id="claimReceipt" aria-labelledby="receiptTitle">
+    <h2 id="receiptTitle">Spotlight request received</h2>
+    <p>We saved your package and visit request.</p><strong id="receiptTime"></strong>
+    <p>Tap Send in your email app. Nate will contact you after checking availability. Your visit is booked only once he confirms.</p>
+    <p>Use your email code on any device to pick up where you left off.</p>
+    <form method="dialog"><button class="return-primary">Continue to the demo →</button></form>
+  </dialog>
   <dialog id="visitCalendar" aria-labelledby="visitMonth">
     <div class="month-nav">
       <button type="button" id="prevMonth" aria-label="Previous month">←</button>
@@ -2402,13 +2416,13 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     <header class="topbar">
       <div class="topbar-in">
         <button class="return-launch" id="menuOpen" type="button" aria-label="Menu" aria-haspopup="dialog">☰ <span>Menu</span></button>
-        <a class="brand-mini" href="#top" aria-label="iRRELEVANT OS — back to top">
+        <a class="brand-mini" href="#top" aria-label="iRRELEVANT CO. — Home">
           <span class="brand-tile" aria-hidden="true">iR</span>
-          <span><b>iRRELEVANT <span>OS</span></b><small>iRRELEVANT CO.</small></span>
+          <b>iRRELEVANT CO.</b>
         </a>
         <!--preview-build-->
-        <a class="quick-call" href="tel:+18145047100" aria-label="Call Nate">Call</a>
-        <button class="return-launch" type="button" data-resume-open>Enter email code</button>
+
+
         <a class="btn" style="margin-left:auto;min-height:44px" href="__PORTAL__/portal">Sign in</a>
       </div>
     </header>
@@ -2416,7 +2430,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     <p id="resumeNotice" hidden role="status"></p>
     <div id="saveStatus" role="status"></div><button type="button" id="saveRetry" class="btn" hidden>Retry saving</button>
     <div class="set-bar" id="setBar">
-      <div class="set-bar-in">
+      <div class="set-bar-in"><span id="menuSlot"></span>
         <button class="set-back" id="setBackBtn" type="button">← Back</button>
         <span class="set-label" id="setLabel" aria-live="polite">Page · Home</span>
         <label class="sr-only" for="setJump">Switch page</label>
@@ -2436,27 +2450,27 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
               <button class="arrow-btn" type="button" data-deck-next aria-label="Next card">→</button></span></div>
               <div data-clip="05-playbook-clean" class="deck-slide active">
                 <p class="label" style="color:var(--accent);text-align:center;margin:0 0 14px"><span class="dot" aria-hidden="true"></span>Corry · Erie · Meadville — Northwestern PA</p>
-                <h1>Big-city polish.<br><em>Small-town service.</em></h1>
-                <p class="app-sub">We come to your business and film a <b>free Spotlight video</b> for you to keep. Want a website or help following up with customers? See prices after four demo tasks. Buying is optional.</p>
-                <div class="owner-contact"><a href="tel:+18145047100">Call (814) 504-7100</a><a data-owner-email>Email Nate</a></div>
+                <h1>Get more calls.<br><em>Start local.</em></h1>
+                <p class="app-sub">Nate films a <b>free Spotlight video</b> at your business. You keep it. Want help turning inquiries into jobs? Try four simple tasks to see prices. <b>No purchase required.</b></p>
+
                 <a class="wide-cta" href="#spotlight">Claim your free Spotlight <span aria-hidden="true">→</span></a>
               </div>
               <div data-clip="06-schedule" class="deck-slide">
                 <h2 class="app-title">Start free</h2>
                 <div class="big-word">Spotlight</div>
-                <p class="app-sub">Build your package first, then claim and schedule it: we come to you, film the business, and leave you the finished video. <b>Scheduling unlocks the OS demo. Free either way.</b></p>
+                <p class="app-sub">Build your package first, then claim and schedule it: we come to you, film the business, and leave you the finished video. <b>Request a time to try the demo. Both are free.</b></p>
                 <a class="wide-cta" href="#spotlight-steps">Claim your free Spotlight <span aria-hidden="true">→</span></a>
               </div>
               <div data-clip="03-leads-new" class="deck-slide">
                 <h2 class="app-title">Card by card</h2>
                 <div class="big-word">Build</div>
-                <p class="app-sub">Answer the short build — your work, structure, process. That's how you claim the free Spotlight, and your answers become <b>your custom OS in the demo</b>.</p>
+                <p class="app-sub">Tell us what you do and where you need help. That's how you claim the free Spotlight, and your answers become <b>your own follow-up plan</b>.</p>
                 <a class="wide-cta" href="#build">Fill out the short build <span aria-hidden="true">→</span></a>
               </div>
               <div data-clip="06-pipeline" class="deck-slide">
                 <h2 class="app-title" data-os-label="Live demo">Live demo · Locked</h2>
-                <div class="big-word">Try the OS</div>
-                <p class="app-sub">Build your custom OS from your answers, clear four tasks in it, and <b>unlock your tier rank</b>. It opens once you claim and schedule your free Spotlight.</p>
+                <div class="big-word">Try the demo</div>
+                <p class="app-sub">Try a follow-up plan based on your answers, clear four tasks in it, and <b>unlock your tier rank</b>. It opens once you claim and schedule your free Spotlight.</p>
                 <a class="wide-cta" href="#build">Build, claim + schedule to unlock <span aria-hidden="true">→</span></a>
               </div>
             </div>
@@ -2486,7 +2500,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <div data-clip="01-landing" class="deck-slide active ">
 <h2 class="app-title">What we build</h2>
 <div class="big-word ">Presence</div>
-<p class="app-sub">A fast, credible website with local SEO. When someone in your town searches for what you do, <b>you're the one they find</b> — with a clear way to call, book, or buy.</p>
+<p class="app-sub">A fast, credible website with local SEO. Help neighbors <b>find your business</b> — with a clear way to call, book, or buy.</p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="What we build — Presence">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="06-replies" class="deck-slide ">
@@ -2516,7 +2530,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Payments</button>
 </div>
 <div class="stat-cards">
-              <div class="mini-stat"><p class="label">The system</p><b>4 pieces, one OS</b><span>Basics connected and actually run, week after week.</span></div>
+              <div class="mini-stat"><p class="label">The system</p><b>Four ways to help</b><span>Basics connected and actually run, week after week.</span></div>
               <a class="mini-stat" href="#build"><p class="label">Or build first</p><b>Build your package →</b><span>Questionnaire cards, tier recommended by name.</span></a>
             </div>
 </div></div></section>
@@ -2525,15 +2539,15 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       <section id="demo" data-hand="demo" data-hand-name="Try the OS" data-page="demo" data-page-name="Try the OS">
         <div class="wrap">
           <div class="sec-head compact">
-            <p class="label"><span class="dot" aria-hidden="true"></span>iRRELEVANT OS — live demo</p>
+            <p class="label"><span class="dot" aria-hidden="true"></span>Your business day</p>
             <h2>Command center</h2>
-            <p>Unlocked — Spotlight time requested. Build your custom OS from your answers, clear four tasks in it, and your tier rank unlocks.</p>
+            <p>Unlocked — Spotlight time requested. Try a follow-up plan based on your answers, clear four tasks in it, and your tier rank unlocks.</p>
           </div>
 
           <div class="demo-challenge" id="demoChallenge">
             <div class="challenge-stage" id="demoBuildStage">
               <p class="label"><span class="dot" aria-hidden="true"></span>Demo challenge · Step 1 of 2</p>
-              <h3>Build your custom OS</h3>
+              <h3>Try your follow-up plan</h3>
               <p class="challenge-sub">Name your workspace and choose what to try. Your setup stays with your Spotlight request. We can transfer it when you accept an invitation with the same email address.</p>
               <div class="challenge-grid">
                 <div class="challenge-field">
@@ -2542,14 +2556,14 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                 </div>
                 <p class="challenge-profile" id="demoProfileSummary">Your build answers land here once your Spotlight is claimed and scheduled.</p>
               </div>
-              <div class="module-chips" id="demoModules" role="group" aria-label="Pieces in your OS"></div>
-              <button class="wide-cta" type="button" id="demoBuildBtn">Build my OS <span aria-hidden="true">→</span></button>
+              <div class="module-chips" id="demoModules" role="group" aria-label="Tools for your business"></div>
+              <button class="wide-cta" type="button" id="demoBuildBtn">Try my plan <span aria-hidden="true">→</span></button>
             </div>
 
             <div class="challenge-stage" id="demoTasksStage" hidden>
               <p class="label"><span class="dot" aria-hidden="true"></span>Demo challenge · Step 2 of 2</p>
               <h3>Clear 4 tasks, unlock your tier rank</h3>
-              <p class="challenge-sub">Run your OS the way you would on a real day. Tap a task to jump to it — finish all four and your <b>tier rank</b> reveals.</p>
+              <p class="challenge-sub">Try your follow-up plan the way you would on a real day. Tap a task to jump to it — finish all four and your <b>tier rank</b> reveals.</p>
               <div class="challenge-progress">
                 <div class="progress"><i id="challengeBar"></i></div>
                 <span class="mono" id="challengeCount">0 of 4 tasks</span>
@@ -2583,7 +2597,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 
           <div class="panel demo-shell">
             <div class="status-row" aria-label="Demo workspace status">
-              <span class="workspace-name">Your business — your OS demo</span>
+              <span class="workspace-name">Your business — your demo</span>
               <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>Gmail</span>
               <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>PC</span>
             </div>
@@ -2646,19 +2660,19 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
               </div>
             </div>
           </div>
-        </div>
+        <a class="more-link" href="#demo-more">More tools →</a></div>
       </section>
 
 <section id="demo-more" data-hand="demo-more" data-hand-name="More of the OS" data-page="demo" data-page-name="Try the OS">
         <div class="wrap">
           <div class="sec-head compact">
-            <p class="label"><span class="dot" aria-hidden="true"></span>iRRELEVANT OS — live demo, continued</p>
+            <p class="label"><span class="dot" aria-hidden="true"></span>Your business day, continued</p>
             <h2>Content &amp; payments</h2>
             <p>Same workspace, next hand of cards: this week's posts and the payment fee check.</p>
           </div>
           <div class="panel demo-shell">
             <div class="status-row" aria-label="Demo workspace status">
-              <span class="workspace-name">Your business — your OS demo</span>
+              <span class="workspace-name">Your business — your demo</span>
               <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>Gmail</span>
               <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>PC</span>
             </div>
@@ -2731,15 +2745,15 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       <section id="build" data-hand="build" data-hand-name="Build a package" data-page="build" data-page-name="Build Package">
         <div class="wrap">
           <div class="sec-head compact">
-            <p class="label"><span class="dot" aria-hidden="true"></span>Finding your build — the questionnaire</p>
-            <h2>Claim it: fill out the short build.</h2>
-            <p>Build your package first — your work, structure, process. That unlocks the claim: claim your free Spotlight, schedule the visit, and <b>scheduling unlocks Try the OS</b>, where your answers build your custom OS.</p>
+            <p class="label"><span class="dot" aria-hidden="true"></span>Your package</p>
+            <h2>What would help you win work?</h2>
+            <p>Choose what you need. Your Spotlight is free. See optional pricing after four tasks.</p>
           </div>
 
           <div class="panel flow-panel" id="packageFlow">
             <div id="flowStage" aria-live="polite"></div>
             <figure class="clip-phone flow-clip"><video class="os-clip" data-clip="03-leads-new" src="assets/os/03-leads-new.mp4" poster="assets/os/03-leads-new.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Your build"></video><figcaption class="clip-cap">iR / OS · Your build</figcaption></figure>
-            <p class="swipe-hint" style="grid-column:1/-1">Swipe <b>← →</b>, tap the arrows, or use <b>Next card</b> in the card — the button at the bottom advances your route. Finish the build and your <b>package price + claim form</b> unlock together.</p>
+            <p class="swipe-hint" style="grid-column:1/-1">Swipe <b>← →</b>, tap the arrows, or use <b>Next card</b> in the card — the bottom button saves your choice. Pricing appears after the demo.</p>
 
             <div class="pill-tabs flow-tabs" id="flowTabs" aria-label="Package builder steps"></div>
 
@@ -2761,7 +2775,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
             </div>
 
             <div class="flow-foot">
-              <span class="mono" id="flowStep">Card 1 of 5</span>
+              <span class="mono" id="flowStep">Card 1 of 4</span>
               <div class="progress"><i id="flowBar"></i></div>
               <button type="button" class="flow-restart" id="flowRestart" hidden>Start over</button>
             </div>
@@ -2781,7 +2795,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <div data-clip="06-schedule" class="deck-slide active ">
 <h2 class="app-title">Pick a time</h2>
 <div class="big-word ">01</div>
-<p class="app-sub">Build your package, claim, then schedule a day that works around your jobs, <b>within about an hour of Corry</b> — scheduling unlocks the OS demo.</p>
+<p class="app-sub">Build your package, claim, then schedule a day that works around your jobs, <b>within about an hour of Corry</b> — scheduling unlocks the follow-up demo.</p>
 <a class="wide-cta" href="#requestForm" >Claim your free Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="09-studio-clean" class="deck-slide ">
@@ -2819,7 +2833,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
             </div>
             <h3 class="app-title" id="requestTitle">Claim your free Spotlight</h3>
             <div class="big-word form-big" id="requestBig">Start free.</div>
-            <p class="app-sub">One question at a time — type your answer, slide to the next. Claim and schedule here, and the OS demo unlocks with your build already loaded into it.</p>
+            <p class="app-sub">One question at a time — type your answer, slide to the next. Claim and schedule here, and the follow-up demo unlocks with your build already loaded into it.</p>
 
 
             <div class="build-gate" id="buildGate">
@@ -2849,7 +2863,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                     <div class="q-choices" role="group" aria-labelledby="reqTypeLabel">
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="Free Spotlight visit" aria-pressed="true"><span class="opt-check" aria-hidden="true">✓</span>Free Spotlight visit<span class="choice-lock">Build first</span></button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="Consult call" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>Consult call</button>
-                      <button class="q-choice" type="button" data-q-choice="reqType" data-value="iRRELEVANT OS demo walkthrough" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>iRRELEVANT OS demo walkthrough</button>
+                      <button class="q-choice" type="button" data-q-choice="reqType" data-value="iRRELEVANT OS demo walkthrough" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>Show me how follow-up works</button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="Payment / statement review" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>Payment / statement review</button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="One-off project" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>One-off project — website, video, posting, audit…</button>
                       <button class="q-choice" type="button" data-q-choice="reqType" data-value="Something else" aria-pressed="false"><span class="opt-check" aria-hidden="true"></span>Something else</button>
@@ -2921,8 +2935,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                       <input id="visitTime" type="time" aria-describedby="visitError">
                       <button type="button" id="clearTime" aria-label="Clear time">Clear</button>
                     </div>
+                    <div id="timePills" role="group" aria-label="Suggested times, Eastern">
+                      <button type="button" data-time="09:00">9 am</button><button type="button" data-time="12:00">Noon</button><button type="button" data-time="14:00">2 pm</button><button type="button" data-time="16:00">4 pm</button>
+                    </div>
                   </fieldset>
-                  <button type="button" id="visitFlexible" aria-pressed="false">Flexible</button>
+                  <button type="button" id="visitFlexible" aria-pressed="false">Flexible · We’ll call to pick a time</button>
                   <p id="visitError" role="alert"></p>
                 </div>
               </div>
@@ -2978,6 +2995,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
             <div class="challenge-stage rank-reveal" id="demoReveal" hidden>
               <p class="label"><span class="dot" aria-hidden="true"></span>Demo complete · Tier rank unlocked</p>
               <div class="rank-name" id="rankName">Your tier</div>
+              <p class="owner-terms">Your site, domain, content and leads stay yours. If results fall short, review them with Nate. Cancel monthly with notice and keep your data.</p>
               <p class="rank-price" aria-live="polite" id="rankPrice"></p>
               <label id="rankFilm" hidden class="film-option"><input type="checkbox" data-film><span>Add Film <span data-film-price></span></span></label>
               <p class="rank-detail" id="rankDetail"></p>
@@ -2985,11 +3003,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                 <a class="btn btn-accent" href="#approved" id="choosePlanBtn">Choose your Tier →</a>
                 <button class="btn btn-ghost" type="button" id="confirmSpotlightBtn">Keep only my free Spotlight</button>
               </div>
-              <p class="deck-secondary"><button class="flow-restart" type="button" id="copyProfileBtn">Copy my OS profile →</button></p>
+              <p class="deck-secondary"><button class="flow-restart" type="button" id="copyProfileBtn">Copy my details →</button></p>
               <div class="spotlight-confirmed" id="spotlightConfirmed" hidden>
                 <b>✓ Free Spotlight request saved.</b>
                 <a id="freeMail" target="_blank" rel="noopener noreferrer" class="btn" href="#">Email my claim + schedule date + package</a>
-                <p id="spotlightConfirmedText">No plan, no pressure — your Spotlight visit stands, and your OS setup stays with your claim if you ever come back for it.</p>
+                <p id="spotlightConfirmedText">No plan, no pressure — your Spotlight visit stands, and your follow-up plan stays with your claim if you ever come back for it.</p>
               </div>
             </div><p role="status" id="rankStatus"></p></div></div></section>
       <section id="approved" aria-label="Choose your Tier" data-hand="approved" data-hand-name="Choose your Tier" data-page="approved" data-page-name="Choose your Tier">
@@ -3008,7 +3026,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                 <div class="rec-main">
                   <p class="label" id="recLabel">Your recommendation</p>
                   <b id="recTierName">Fill out the short build first</b>
-                  <p id="recTierDetail">Answer your work, structure, and process — the tier that fits lights up below with your package price, so this page reads as <b>your</b> rundown, not a price list.</p>
+                  <p id="recTierDetail">Your answers help us suggest a starting point. You can change your choice.</p>
                   <p class="rec-pieces" id="recPieces"></p>
                 </div>
                 <a class="btn btn-accent" id="recCta" href="#build">Fill out the short build →</a>
@@ -3029,24 +3047,31 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                   <span class="rec-badge">★ Recommended</span>
                   <p class="tier-kicker">Tier 2</p>
                   <h3>Already have a website?</h3>
-                  <p class="tier-for">Full-price OS access for your existing site.</p>
+                  <p class="tier-for">Manage leads and follow-ups from your existing website.</p>
                   <p class="tier-price" aria-live="polite"></p>
                   <ul class="tier-feats"><li><span>We connect your site and set up your workspace.</span></li><li><span>Use your invitation to sign in.</span></li></ul>
-                  <a class="btn btn-ghost" href="__PORTAL__/portal">Sign in to the OS →</a>
+                  <a class="btn btn-ghost" href="__PORTAL__/portal">Sign in →</a>
                   <button type="button" class="tier-cta" data-choose>Choose this tier</button>
                 </article>
                 <article class="tier-card" data-tier="operator">
                   <span class="rec-badge">★ Recommended</span>
                   <p class="tier-kicker">Tier 3</p>
-                  <h3>Website + Film + OS</h3>
+                  <h3>Website + Film + follow-up</h3>
                   <p class="tier-for">The complete package.</p>
                   <p class="tier-price" aria-live="polite"></p>
-                  <ul class="tier-feats"><li><span>Website and Film included</span></li><li><span>OS access, connection and service setup</span></li><li><span>Bundled OS access is discounted compared with standalone access.</span></li></ul>
+                  <ul class="tier-feats"><li><span>Website and Film included</span></li><li><span>Your login, follow-up plan and setup</span></li><li><span>Your login costs less with a new site than on its own.</span></li></ul>
 
                   <button type="button" class="tier-cta" data-choose>Choose this tier</button>
                 </article>
               </div>
-              <div class="approved-foot">
+              <details class="service-terms">
+<summary>What <span id="monthlyCost"></span> a month covers</summary>
+<p>For a new site, we host it, keep it updated and put the domain in your name. Already have a site? We connect it. We’ll set up company email, including a no-reply address for forms if needed.</p>
+<p>Use your website login to see your leads, follow-ups and schedule. Your data stays with your site. We follow rules you approve. Nothing goes out without approval. We plan posts ahead, you approve them, then we publish.</p>
+<p>Each month you see how many inquiries came in, got answers and booked. If results fall short, call Nathanael to review the numbers and adjust the plan.</p>
+</details>
+<p class="owner-terms">You own your website, domain, content and lead list. Cancel monthly service with notice and keep your data. No lead guarantees. Ads cost extra and require approval. We quote extra filming first.</p>
+<div class="approved-foot">
 <p id="planStatus" role="status">Choose one tier to continue to Pay, or keep your free Spotlight.</p>
 <a id="planEmail" target="_blank" rel="noopener noreferrer" class="btn" hidden>Email my claim + schedule date + package</a>
 <button type="button" id="onlyFree" class="btn btn-ghost">Keep only my free Spotlight</button>
@@ -3172,7 +3197,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Prices</button>
 <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Where?</button>
 </div>
-</div></div></section>
+</div><a class="more-link" href="#faq-more">More questions →</a></div></section>
 
 <section id="faq-more" aria-label="More questions owners ask" data-hand="faq-more" data-hand-name="More questions" data-page="questions" data-page-name="Questions">
 <div class="wrap">
@@ -3368,7 +3393,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                   <p class="q-kicker">Last card · Check it over</p>
                   <p class="q-review-title">Review your payment</p>
                   <ul class="q-summary" data-q-summary></ul>
-                  <div class="form-actions">
+                  <div class="invoice-review"><strong id="invoicePlan"></strong><p>Setup only. You keep your site and data. Cancel monthly with notice. Questions? <a href="tel:+18145047100">Call Nate</a></p></div>
+                    <div class="form-actions">
                     <button class="wide-cta" type="button" id="payPalInvoice" disabled aria-describedby="invoiceHint">Pay with PayPal ↗</button>
                     <button type="button" id="payBtn">Copy payment details →</button>
                   </div>
@@ -3402,24 +3428,24 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <span class="app-arrows"><button class="arrow-btn" type="button" data-deck-prev aria-label="Previous card">←</button>
 <button class="arrow-btn" type="button" data-deck-next aria-label="Next card">→</button></span></div>
 <div data-clip="06-replies" class="deck-slide active ">
-<h2 class="app-title">Talk to a person, not a portal</h2>
+<h2 class="app-title">Talk to Nathanael</h2>
 <div class="big-word ">Call</div>
 <p class="app-sub"><a class="direct-call" href="tel:+18145047100">(814) 504-7100</a> — fastest way to book a Spotlight visit. Based around Corry, working the Erie–Meadville corridor.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Talk to a person, not a portal — Call">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="Talk to Nathanael — Call">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 <p class="deck-secondary"><a href="tel:+18145047100">Call or text (814) 504-7100 →</a></p>
 </div>
 <div data-clip="05-outreach" class="deck-slide ">
-<h2 class="app-title">Talk to a person, not a portal</h2>
+<h2 class="app-title">Talk to Nathanael</h2>
 <div class="big-word ">Email</div>
 <p class="app-sub"><b>contact.irrelevantcollective@gmail.com</b> — consults, demos, statements, questions. We reply from a real inbox.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Talk to a person, not a portal — Email">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="Talk to Nathanael — Email">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 <p class="deck-secondary"><a href="mailto:contact.irrelevantcollective@gmail.com">Email us instead →</a></p>
 </div>
 <div data-clip="09-creator" class="deck-slide ">
-<h2 class="app-title">Talk to a person, not a portal</h2>
+<h2 class="app-title">Talk to Nathanael</h2>
 <div class="big-word long">Instagram</div>
 <p class="app-sub"><b>@irrelevantcollective</b> — the build, in public. Local work as it happens.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Talk to a person, not a portal — Instagram">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="Talk to Nathanael — Instagram">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 <p class="deck-secondary"><a href="https://instagram.com/irrelevantcollective" target="_blank" rel="noopener">Follow along →</a></p>
 </div>
 </div>
@@ -3480,7 +3506,14 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   /* Public contact and manually copied invoice details. Sandbox checkout uses a separate seller. */
   var CONTACT_EMAIL = "contact.irrelevantcollective@gmail.com";
   var PAYMENT_RECIPIENT = CONTACT_EMAIL;
-  document.querySelector("[data-owner-email]").href="mailto:"+CONTACT_EMAIL;
+  function contactPills(){
+    const links=document.createElement("div");
+    links.className="owner-contact";
+    links.innerHTML='<a href="tel:+18145047100">Call Nate</a><a data-owner-email>Email Nathanael</a>';
+    links.lastChild.href="mailto:"+CONTACT_EMAIL;
+    return links;
+  }
+  document.querySelectorAll(".deck-slide .wide-cta, .approved-foot, #demoChallenge, #rank .app-card, #requestForm, #payForm").forEach(el=>el.after(contactPills()));
 
   /* Try the OS lock: building the package gets you to the claim;
      claiming AND scheduling the free Spotlight unlocks the demo.
@@ -3649,6 +3682,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       var clipName = slides[idx].getAttribute("data-clip");
       var tabLabel = tabs[idx] ? tabs[idx].textContent.trim() : "";
       if (clipName) setClip(clipVideo, clipName, tabLabel);
+      if(window.__updateNav)window.requestAnimationFrame(window.__updateNav);
       tabs.forEach(function(t, j){
         t.classList.toggle("active", j === idx);
         t.setAttribute("aria-selected", j === idx ? "true" : "false");
@@ -3663,9 +3697,17 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     var next = deckEl.querySelector("[data-deck-next]");
     if (prev) prev.addEventListener("click", function(){ show(idx - 1, "left"); });
     if (next) next.addEventListener("click", function(){ show(idx + 1, "right"); });
-    tabs.forEach(function(t, j){ t.addEventListener("click", function(){ show(j); }); });
+    tabs.forEach(function(t, j){ t.addEventListener("click", function(){
+      if(t.hasAttribute("data-os-label")){
+        if(!osGate.unlocked)window.explainFeature("Claim your free Spotlight to try the demo.");
+        else window.__goToHand("demo","demo");
+        return;
+      }
+      show(j);
+    }); });
     attachSwipe(deckEl.querySelector(".deck-card"),
       function(){ show(idx + 1, "right"); }, function(){ show(idx - 1, "left"); });
+    deckEl.restoreSlide=show;
     show(0, "right");
   });
 
@@ -4058,8 +4100,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
      Prices arrive only with the successful rank response. */
   var TIERS = {
     launch: {name:"Tier 1 · Website",days:"Website setup",scope:"Start with a website. Add Film if you want it."},
-    transfer: {name:"Tier 2 · OS",days:"Standalone access",scope:"Already have a website? We connect it and set up the OS for you."},
-    operator: {name:"Tier 3 · Website + Film + OS",days:"Complete package",scope:"Your website, Film, OS access and service setup together."}
+    transfer: {name:"Tier 2 · Existing website",days:"Connect your site",scope:"Already have a website? We connect it and set up your login."},
+    operator: {name:"Tier 3 · Website + Film + follow-up",days:"Complete package",scope:"Your website, Film, your login and follow-up setup together."}
   };
   var priceList, filmCost, includeFilm=false;
   function paintPrices(){
@@ -4070,6 +4112,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       var total=pair[0]+(k==="launch" && includeFilm ? filmCost : 0);
       tier.price="$"+total.toLocaleString("en-US");
       tier.per="+ $"+pair[1].toLocaleString("en-US")+"/mo";
+      if(k==="launch")document.getElementById("monthlyCost").textContent="$"+pair[1];
       var slot=document.querySelector('[data-tier="'+k+'"] .tier-price');
       slot.textContent=tier.price+" ";
       var small=document.createElement("small");
@@ -4103,7 +4146,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   var FLOW_STEPS = [
     { key:"work", tag:"Finding your build", word:"Your work", clip:["03-leads-new","Your build"],
       question:"What type of work do you do?",
-      sub:"This is where the build starts — the same first card we'd open in your workspace.",
+      sub:"Choose the closest match. Your Spotlight is free.",
       options:[
         { label:"Local service business", value:"service", desc:"Heating, cleaning, trades, repair — work that comes from calls, quotes, and repeat customers.", adds:[] },
         { label:"Shop, storefront, or restaurant", value:"storefront", desc:"A place people walk into, search for, and review. Presence and steady content do the heavy lifting.", adds:[] },
@@ -4111,8 +4154,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         { label:"Multiple locations or a team", value:"multi", desc:"More than one operation to keep in one routine, not a scramble per location.", adds:[] }
       ]},
     { key:"structure", tag:"Your needs", word:"Pick services", clip:["02-workflows","Workflows"], multi:true,
-      question:"What do you need?",
-      sub:"Pick every piece that belongs in your build — tap to add or remove. Your package builds below as you go.",
+      question:"What do you need? Pick all that apply.",
+      sub:"Choose all that apply. Tap again to remove a choice.",
       options:[
         { label:"Website & local presence", value:"website", desc:"A fast, credible website with local SEO, so your town finds you first.", adds:["Website & local presence"] },
         { label:"Customer tracking and setup", value:"os", desc:"Already have a website? We connect it. Select Website too for the full package with Film.", adds:["Customer tracking and setup"] },
@@ -4474,10 +4517,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       cta.addEventListener("click", flowGoNext);
     }
     card.appendChild(cta);
+    card.appendChild(contactPills());
     if (step.route){
       var demoAlt = document.createElement("p");
       demoAlt.className = "deck-secondary";
-      demoAlt.innerHTML = '<b>Try the OS is locked</b> until you claim and schedule your free Spotlight — then you build your custom OS and reveal your tier rank.';
+      demoAlt.innerHTML = '<b>Try the OS is locked.</b> Request your free Spotlight visit, then try four tasks to see prices.';
       card.appendChild(demoAlt);
     }
     flowStage.appendChild(card);
@@ -4539,7 +4583,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   }
   window.__seedDemoProfile = seedDemoProfile;
   function syncWorkspaceNames(){
-    var label = (demoProfile.workspace || "Your business") + " — your OS demo";
+    var label = (demoProfile.workspace || "Your business") + " — your demo";
     document.querySelectorAll(".workspace-name").forEach(function(el){ el.textContent = label; });
   }
   function renderDemoProfileSummary(){
@@ -4776,7 +4820,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (name) name.textContent = pkg.tier.name + (includeFilm && pkg.tier===TIERS.launch ? " + Film" : "");
     if (price) price.textContent = pkg.tier.price + " " + pkg.tier.per + " · " + pkg.tier.days;
     if (detail) detail.innerHTML = "That's your tier rank — the tier your build earned. <b>" +
-      pkg.tier.scope + "</b> Your OS setup (" +
+      pkg.tier.scope + "</b> Your follow-up plan (" +
       (demoProfile.modules.join(", ") || "core pieces") +
       ") is saved with your request. Choose a tier or keep only your free Spotlight.";
   }
@@ -4784,10 +4828,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     var pkg = renderPackage();
     var st = challengeState();
     var lines = [
-      "iRRELEVANT OS demo profile",
+      "Your demo details",
       "Decision: " + decision,
       "Workspace: " + (demoProfile.workspace || fieldVal("bizName") || "—"),
-      "OS pieces: " + (demoProfile.modules.length ? demoProfile.modules.join(", ") : "Core pieces"),
+      "Tools: " + (demoProfile.modules.length ? demoProfile.modules.join(", ") : "Core pieces"),
       "Demo tasks cleared: " + challengeDoneCount() + " of 4" +
         " (schedule " + (st.schedule ? "✓" : "—") + ", follow-up " + (st.followup ? "✓" : "—") +
         ", lead " + (st.lead ? "✓" : "—") + ", draft " + (st.draft ? "✓" : "—") + ")",
@@ -4805,7 +4849,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     var msg = document.getElementById("demoChoiceMsg");
     if (ws && ws.value.trim()) demoProfile.workspace = ws.value.trim();
     if (!demoProfile.modules.length){
-      if (msg) msg.textContent = "Pick at least one piece for your OS, then build it.";
+      if (msg) msg.textContent = "Choose at least one tool to try.";
       return;
     }
     var buildKey=claimKey;
@@ -4894,6 +4938,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   function paymentOptions(choice,checkout){
     const setup=document.getElementById("paypalSetup"),test=document.getElementById("paypalTest");
     document.getElementById("checkoutSummary").textContent=choice;
+    document.getElementById("invoicePlan").textContent=choice;
     document.getElementById("checkoutLinks").hidden=!checkout;
     setup.removeAttribute("href");test.removeAttribute("href");
     const invoice=document.getElementById("payForm");
@@ -4961,7 +5006,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     status.textContent="Free Spotlight only. We’ll contact you to confirm the time.";
     paymentOptions("",null);
     document.getElementById("spotlightConfirmed").hidden=false;
-    document.getElementById("spotlightConfirmedText").textContent="Free Spotlight only. Tap Send in your email app. We’ll confirm "+fieldVal("when")+". Your OS setup is saved.";
+    document.getElementById("spotlightConfirmedText").textContent="Free Spotlight only. Tap Send in your email app. We’ll confirm "+fieldVal("when")+". Your follow-up plan is saved.";
     document.getElementById("freeMail").href=claimEmail("Free Spotlight only");
     if(!restored){
       window.__goToHand("rank","rank");
@@ -4974,9 +5019,9 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 
   var copyProfileBtn = document.getElementById("copyProfileBtn");
   if (copyProfileBtn) copyProfileBtn.addEventListener("click", function(){
-    copyText(demoProfileText("Keep my OS profile for the portal"),
+    copyText(demoProfileText("Save my choices for my login"),
       document.getElementById("demoChoiceMsg"),
-      "OS profile copied — paste it into a text to (814) 504-7100 or an email to " + CONTACT_EMAIL +
+      "Details copied — paste it into a text to (814) 504-7100 or an email to " + CONTACT_EMAIL +
       " and send, and your setup is kept on file for the portal.");
   });
   renderDemoModules();
@@ -5357,7 +5402,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       "Sign-in email: " + (get("contactInfo") || "—"),
       "Town: " + (get("town") || "—"),
       "Spotlight schedule: " + (get("when") || "Flexible"),
-      "OS demo profile: workspace " + (demoProfile.workspace || get("bizName") || "—") +
+      "Demo details for " + (demoProfile.workspace || get("bizName") || "—") +
         "; pieces " + (demoProfile.modules.length ? demoProfile.modules.join(", ") : "set in the demo") +
         "; tier rank " + (osGate.rankRevealed ? pkg.tier.name : "unlocks after the demo tasks"),
       "Notes: " + (get("notes") || "—")
@@ -5434,6 +5479,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         const draft=document.getElementById("claimDraft");
         draft.href=claimEmail("Free Spotlight");
         draft.hidden=false;
+        const receiptDialog=document.getElementById("claimReceipt");
+        const requested=read("when");
+        document.getElementById("receiptTime").textContent=requested==="Flexible"?"Flexible · We’ll call to pick a time":requested.replace(/ ET$/, " Eastern");
+        if(!receiptDialog.querySelector(".owner-contact"))receiptDialog.append(contactPills());
+        receiptDialog.showModal();
         window.open(draft.href,"_blank","noopener,noreferrer");
       }
     } catch {
@@ -5551,6 +5601,14 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     var card = shell.querySelector(":scope > .app-card");
     mergeClipIntoCard(shell, card);
     tabsIntoCard(shell, card);
+    if(!card || !shell.hasAttribute("data-deck"))return;
+    const extra=shell.querySelector(".stat-cards a.mini-stat");
+    if(extra){
+      const link=extra.cloneNode(false);
+      link.className="more-link";
+      link.textContent=extra.querySelector("b").textContent;
+      card.append(link);
+    }
   });
   document.querySelectorAll(".demo-shell").forEach(function(shell){
     var card = shell.querySelector(":scope > .app-card");
@@ -5824,7 +5882,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       return null;
     }
 
-    /* ----- middle pill = Next card; the card's own route CTA moves
+    /* ----- The in-card button mirrors the sticky action; the card's own route CTA moves
        to the bottom button. The original CTA stays in the card,
        hidden, so its context/gate handlers still fire exactly as
        written when the bottom button triggers it. ----- */
@@ -5837,7 +5895,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       mid.type = "button";
       mid.className = "wide-cta middle-next";
       mid.textContent = "Next card →";
-      mid.addEventListener("click", function(){ middleNext(); });
+      mid.addEventListener("click", function(){ routeBtn.click(); });
       routeEl.parentNode.insertBefore(mid, routeEl);
     }
     document.querySelectorAll("[data-deck] .deck-slide .wide-cta").forEach(makeMiddleNext);
@@ -5864,44 +5922,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       return el ? el.textContent.replace(/\s+/g, " ").trim() : "";
     }
 
-    /* what the middle Next card pill does from here */
-    function nextStep(){
-      var hand = hands[current];
-      if(hand.key==="approved" && (!selectedPlan || deciding))return {label:chosenTier==="free"?"Free Spotlight saved":"Choose a tier first",run:null};
-      var card = cardState();
-      if (card && card.idx < card.total){
-        return { label:"Next card →", run:function(){
-          card.next(); window.scrollTo(0, 0);
-          window.setTimeout(updateNav, 60);
-        } };
-      }
-      /* last card of a hand that stacks a form/final card below the
-         deck: Next card drops to it instead of skipping past it */
-      if (hand.els.length > 1 && card){
-        var below = hand.els[1];
-        var belowName = hand.key === "spotlight" ? "the claim form"
-          : hand.key === "pay" ? "the payment form" : "Start free";
-        return { label:"Next: " + belowName + " ↓", run:function(){
-          pushBranch(true);
-          below.scrollIntoView({ behavior:"auto", block:"start" });
-          window.setTimeout(updateNav, 60);
-        } };
-      }
-      if (current < hands.length - 1){
-        var nextHand = hands[current + 1];
-        var samePage = nextHand.page === hand.page;
-        var lockedNext = (nextHand.page === "demo" && !osGate.unlocked) ||
-          (["rank","approved"].includes(nextHand.page) && !osGate.rankRevealed);
-        return { label:(samePage ? "Next: " + nextHand.name : "Next page: " + nextHand.pageName) +
-          (lockedNext ? " · Locked" : "") + " →",
-          run:function(){ showHand(current + 1, "right"); } };
-      }
-      return { label:"Last card", run:null };
-    }
-    function middleNext(){
-      var step = nextStep();
-      if (step.run) step.run();
-    }
+
 
     /* ----- branch stack: snapshot / restore exact position -----
        A snapshot is the exact card and spot a choice was made from:
@@ -5963,7 +5984,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       if (typeof snap.deckIdx === "number"){
         var deck = deckOf(hand);
         var tabs = deck ? deck.querySelectorAll(".deck-tab") : [];
-        if (tabs[snap.deckIdx]) tabs[snap.deckIdx].click();
+        if (tabs[snap.deckIdx]) deck.restoreSlide(snap.deckIdx,"left");
       }
       if (snap.demoPanel) setDemoPanel(snap.demoPanel);
       if (typeof snap.flowStep === "number" && snap.flowStep !== flowStep){
@@ -5988,7 +6009,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       var card = cardState();
       var page = pageOf(current), pIdx = pageIndex(current);
       var lastPage = pIdx >= pages.length - 1;
-      setLabel.textContent = "Page " + (pIdx + 1) + "/" + pages.length + " · " + page.name;
+      setLabel.textContent = page.name;
+      document.querySelectorAll("#ownerRail button").forEach((b,i)=>b.setAttribute("aria-current",i===Math.floor(pIdx/4)?"true":"false"));
       setJump.value = String(pIdx);
       setNextBtn.disabled = lastPage;
       var narrow = window.matchMedia("(max-width: 760px)").matches;
@@ -6017,8 +6039,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       var canBackCard = !onForm && !!(card && card.idx > 1) &&
         !(origin && origin.sameHandJump && origin.hand === current);
       backBtn.disabled = !canBackCard && !origin;
-      backBtn.textContent = canBackCard ? "← Back a card"
-        : origin ? "← " + origin.name : "← Back";
+      backBtn.textContent = "← Back";
       backBtn.setAttribute("aria-label", canBackCard ? "Back a card"
         : origin ? "Back to " + origin.name : "Back");
       if (setBackBtn){
@@ -6035,7 +6056,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         routeBtn.textContent="Free Spotlight requested";
       } else if ((hand.key === "demo" || hand.key === "demo-more") && !osGate.demoBuilt){
         routeBtn.disabled = false;
-        routeBtn.textContent = "Build my OS ↑";
+        routeBtn.textContent = "Try my plan ↑";
       } else if ((hand.key === "demo" || hand.key === "demo-more") && osGate.rankRevealed){
         routeBtn.disabled = osGate.spotlightConfirmed;
         routeBtn.textContent = osGate.spotlightConfirmed ? "Free Spotlight requested" : "View Tier Rank →";
@@ -6049,12 +6070,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         routeBtn.disabled = false;
         routeBtn.textContent = "Claim your free Spotlight →";
       }
-      /* middle pill(s) in this hand read as the next step */
-      var step = nextStep();
+      /* Both controls trigger the same saved route. */
       hand.els.forEach(function(el){
         el.querySelectorAll(".middle-next").forEach(function(mid){
-          mid.textContent = step.label;
-          mid.disabled = !step.run;
+          mid.textContent = routeBtn.textContent;
+          mid.disabled = routeBtn.disabled;
         });
       });
     }
@@ -6134,7 +6154,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
            a near-top spot snaps to the top so the card head sits
            in its usual place */
         if (opts.restore && typeof opts.restore.scrollY === "number"){
-          window.scrollTo(0, opts.restore.scrollY < 140 ? 0 : opts.restore.scrollY);
+          window.scrollTo(0, opts.restore.scrollY);
         } else if (target && targetId !== hands[current].els[0].id){
           target.scrollIntoView({ behavior:"auto", block:"start" });
         } else {

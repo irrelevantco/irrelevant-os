@@ -242,7 +242,9 @@ try {
       "Invoice review, sandbox USD 1 handoff and clipboard fallback passed locally",
     );
     await p.reload();
-    await p.click(".topbar-in [data-resume-open]");
+    await p.click("#menuOpen");
+    assert.equal(await p.locator("[data-resume-open]").count(), 1);
+    await p.click("#siteMenu [data-resume-open]");
     assert(await p.isVisible("#resumeDialog"));
     assert.equal(await p.locator("#setJump option:disabled").count(), 4);
     assert.equal(errors.length, 0);

@@ -15,6 +15,20 @@ for (const [group, options] of [
   const section = document.createElement("details"),
     heading = document.createElement("summary");
   heading.textContent = group;
+  if (group !== "Features") {
+    const first = options.shift();
+    const title = document.createElement("button");
+    title.type = "button";
+    title.dataset.page = first.value;
+    title.onclick = (e) => {
+      e.preventDefault();
+      menu.close();
+      jump.value = first.value;
+      jump.dispatchEvent(new Event("change"));
+    };
+    heading.replaceChildren(title);
+    heading.setAttribute("aria-label", group + " pages");
+  }
   section.open = group !== "About";
   section.append(heading);
   if (group === "Features") {
@@ -47,7 +61,7 @@ function refresh() {
     if (option.disabled) {
       const why = document.createElement("small");
       why.textContent = [
-        "Request a Spotlight time to try the tools.",
+        "Claim your free Spotlight to open this.",
         "Build your package and finish four demo tasks to see your price.",
         "Finish the demo to compare plans or stay free.",
         "Choose a paid tier to open checkout.",
@@ -58,6 +72,22 @@ function refresh() {
     if (option.selected) b.closest("details").open = true;
   }
 }
+el("menuSlot").append(el("menuOpen"));
+function openMenu(group) {
+  refresh();
+  if (group !== undefined) {
+    const section = el("menuGroups").children[group];
+    section.open = true;
+    menu.showModal();
+    section.querySelector("summary").focus();
+  } else menu.showModal();
+}
+for (const stop of document.querySelectorAll("#ownerRail button")) {
+  stop.onclick = () => openMenu(Number(stop.dataset.group));
+}
+code.oninput = () => {
+  code.value = code.value.replace(/\D/g, "").slice(0, 6);
+};
 el("menuOpen").onclick = () => {
   refresh();
   menu.showModal();
@@ -92,7 +122,7 @@ async function run(body) {
         result.status === 429
           ? "Too many attempts. Please try again later."
           : result.status === 410
-            ? "That link or code is invalid, used or expired. Request a new one."
+            ? "That code or link expired or was already used. Send a new one."
             : result.status === 400
               ? "Check your email and code."
               : "Delivery is unavailable. Please try email or contact us.";

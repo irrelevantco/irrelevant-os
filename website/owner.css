@@ -1,0 +1,506 @@
+/* The website and the signed-in rail share the theme in theme.css. */
+#siteMenu:not([open]),
+#setJump,
+#setNextBtn,
+.deck-shell[data-deck] > .stat-cards,
+.swipe-hint {
+  display: none !important;
+}
+#siteMenu summary {
+  padding: 0 12px;
+  min-height: 50px;
+  align-items: center;
+}
+#menuGroups summary button {
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  background: none;
+  color: inherit;
+  border: none;
+  justify-content: start;
+  width: auto;
+  flex: 1;
+}
+#menuGroups summary button[aria-current="page"],
+#menuGroups details:first-child summary button {
+  color: var(--ir-lime);
+  font-weight: 900;
+}
+#menuGroups button[data-resume-open] {
+  border-color: var(--ir-lime);
+  margin-block: 8px;
+}
+#ownerRail {
+  position: fixed;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 10px;
+  background: #071009eb;
+  padding: 7px;
+  border-radius: 32px;
+  border: 1px solid #cdf46340;
+  z-index: 110;
+  backdrop-filter: blur(20px);
+}
+#ownerRail > * {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ir-sage);
+  border: 0;
+  font-size: 23px;
+  text-decoration: none;
+  width: 46px;
+  height: 46px;
+  position: relative;
+}
+#ownerRail a {
+  font-weight: 900;
+  font-size: 19px;
+}
+#ownerRail [aria-current="true"],
+#ownerRail button:hover {
+  background: var(--ir-lime);
+  color: var(--ir-canvas);
+}
+#ownerRail button:is(:focus-visible, :hover):after {
+  content: attr(aria-label);
+  position: absolute;
+  left: 110%;
+  white-space: nowrap;
+  font-size: 16px;
+  background: var(--ir-center);
+  border-radius: 18px;
+  padding: 10px 16px;
+  color: var(--ir-sage);
+  border: 1px solid var(--ir-slime);
+}
+html.pager .topbar-in,
+html.pager .set-bar-in {
+  display: flex;
+  align-items: center;
+  max-width: 1100px;
+  margin: auto;
+  padding: 5px 14px;
+  min-height: 54px;
+  gap: 12px;
+}
+html.pager .topbar-in .brand-mini {
+  display: flex;
+  min-width: 0;
+  color: var(--ir-sage);
+  font-size: 15px;
+  align-items: center;
+  gap: 8px;
+}
+.topbar-in .btn {
+  background: var(--ir-deep);
+  border: 1px solid #cdf46355;
+  color: var(--ir-lime);
+}
+#setBar {
+  position: static;
+  background: var(--ir-canvas);
+}
+#setLabel {
+  margin-left: auto;
+  color: var(--ir-lime);
+  text-transform: uppercase;
+}
+#menuSlot #menuOpen,
+#setBackBtn {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 16px;
+}
+#menuSlot #menuOpen span {
+  display: inline;
+}
+#handMain {
+  max-width: min(1080px, calc(100% - 180px));
+  margin: auto;
+  padding: 0 0 112px;
+}
+#handMain .wrap {
+  width: 100%;
+  padding-inline: 0;
+}
+#handMain .deck-shell,
+#handMain .flow-panel,
+#handMain .demo-shell {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border: none;
+  backdrop-filter: none;
+}
+#handMain section.hand-active {
+  padding-top: 12px !important;
+}
+#handMain .deck-card {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(540px, calc(100svh - 242px), 740px);
+  padding: 20px clamp(20px, 4vw, 64px) 26px;
+  gap: 0;
+}
+#handMain .deck-slide.active {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  text-align: center;
+  gap: 0;
+}
+#handMain .deck-slide .big-word,
+#start .deck-slide h1 em {
+  color: var(--ir-lime);
+  font-style: italic;
+}
+#handMain .deck-slide h1 {
+  color: #f7fff2;
+  margin: 0 auto;
+  font-size: clamp(40px, 5.1vw, 78px);
+  line-height: 1.03;
+  max-width: none;
+}
+#handMain .deck-slide .app-sub {
+  font-size: clamp(17px, 1.3vw, 21px);
+  line-height: 1.44;
+  max-width: 54ch;
+  margin: 16px auto;
+  min-height: 0;
+  height: auto;
+  text-wrap: pretty;
+}
+#handMain .deck-slide .middle-next {
+  background: var(--ir-lime);
+  color: var(--ir-canvas);
+  min-height: 54px;
+  font-weight: 800;
+  width: 100%;
+  border: none;
+  margin: auto 0 0;
+  max-width: none;
+}
+#handMain .deck-slide .deck-secondary {
+  position: static;
+  margin: 0;
+}
+#handMain .deck-card > .pill-tabs {
+  margin: 10px auto 0;
+  width: 100%;
+  max-width: none;
+  flex: none;
+  background: var(--ir-canvas);
+  border: 1px solid #8fd14f70;
+}
+#handMain .deck-slide .label {
+  margin-top: auto !important;
+}
+#handMain .app-card-head {
+  margin: 0 0 12px;
+}
+#handMain .deck-card .card-bg-video,
+#handMain .deck-card .card-shade {
+  opacity: 0;
+}
+#handNav {
+  width: min(1080px, calc(100% - 32px));
+  margin: auto;
+  left: auto;
+  right: auto;
+  transform: none;
+}
+.owner-contact,
+#claimReceipt .owner-contact {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: nowrap;
+  margin: 9px auto;
+}
+.owner-contact a,
+#claimReceipt .owner-contact a {
+  font-size: 0.86rem;
+  font-style: italic;
+  white-space: nowrap;
+  padding: 6px 17px;
+  min-height: 44px;
+  color: var(--ir-sage);
+  text-decoration: none;
+}
+#timePills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  grid-column: 1/-1;
+}
+#timePills button,
+#visitDays button {
+  min-height: 44px;
+}
+#timePills button {
+  background: var(--ir-center);
+  color: var(--ir-sage);
+  border-radius: 24px;
+  border: 1px solid #cdf46366;
+  font: inherit;
+}
+#timePills button[aria-pressed="true"],
+#visitFlexible[aria-pressed="true"] {
+  background: var(--ir-lime);
+  color: var(--ir-canvas);
+}
+#resumeCode {
+  display: block;
+  text-align: center;
+  font: 700 24px/1.8 monospace;
+  letter-spacing: 0.5em;
+  padding: 6px 0 6px 0.5em;
+  background:
+    repeating-linear-gradient(90deg, #12240f 0 1em, #071009 1em 1.1em)
+      center/6.6em 85% no-repeat,
+    var(--ir-center);
+}
+#claimReceipt > * {
+  margin-block: 14px;
+  line-height: 1.5;
+}
+.service-terms,
+.owner-terms,
+.invoice-review {
+  line-height: 1.5;
+  max-width: 64ch;
+  color: #e7f2df;
+  margin: 14px auto;
+  text-align: left;
+}
+.service-terms summary,
+.invoice-review a {
+  color: var(--ir-lime);
+  font-weight: 750;
+  cursor: pointer;
+  padding-block: 12px;
+}
+.service-terms p {
+  margin-block: 12px;
+}
+#approvedTierGrid article:has([aria-pressed="true"]) {
+  border-color: var(--ir-lime);
+  background: var(--ir-glass);
+  box-shadow: 0 0 0 2px var(--ir-lime);
+}
+@media (max-width: 960px) {
+  #ownerRail {
+    display: none;
+  }
+  #handMain {
+    max-width: calc(100% - 24px);
+  }
+}
+@media (max-width: 600px) {
+  .topbar-in .brand-mini b {
+    font-size: 12px;
+  }
+  html.pager .topbar-in,
+  html.pager .set-bar-in {
+    padding: 4px 10px;
+    gap: 6px;
+    min-height: 52px;
+  }
+  #handMain .deck-card {
+    min-height: clamp(510px, calc(100svh - 224px), 650px);
+    padding: 13px 12px 18px;
+  }
+  #handMain .deck-slide .label {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+  #handMain .deck-slide .app-sub {
+    font-size: 16px;
+    line-height: 1.38;
+    margin: 12px auto;
+  }
+  #handMain .deck-slide h1 {
+    font-size: clamp(32px, 9.6vw, 44px);
+  }
+  #handMain .deck-slide .middle-next {
+    min-height: 48px;
+    padding: 10px;
+    font-size: 16px;
+  }
+  #handMain .deck-card > .pill-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 26px;
+    gap: 3px;
+    margin-top: 3px;
+  }
+  #handMain .deck-card > .pill-tabs button {
+    font-size: 13px;
+    min-height: 44px;
+    white-space: normal;
+    line-height: 1.1;
+    padding: 4px;
+  }
+  .owner-contact a,
+  #claimReceipt .owner-contact a {
+    padding: 5px 11px;
+    font-size: 0.82rem;
+  }
+  #handNav {
+    width: calc(100% - 14px);
+  }
+  #handBack {
+    max-width: 95px;
+  }
+  #handNext {
+    font-size: 15px;
+  }
+}
+#setBackBtn,
+.more-link {
+  border: 1px solid #cdf46352;
+  border-radius: var(--ir-pill);
+  color: var(--ir-sage);
+  background: var(--ir-center);
+  font-weight: 700;
+}
+.more-link {
+  display: table;
+  margin: 12px auto 0;
+  padding: 12px 18px;
+  text-decoration: none;
+}
+#handBack {
+  flex: 0 0 92px;
+}
+#menuGroups
+  button:not(:has(small))[data-page]:is(
+    [data-page="8"],
+    [data-page="9"],
+    [data-page="10"],
+    [data-page="11"]
+  ) {
+  background: var(--ir-lime);
+  color: var(--ir-canvas);
+}
+#menuGroups button:has(small) {
+  background: var(--ir-center);
+}
+#handMain .deck-slide.active {
+  animation-duration: 240ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  #handMain .deck-slide.active {
+    animation: none !important;
+  }
+}
+/* Keep the package choices and their progress together on a phone. */
+#build .sec-head,
+#flowStage .app-title,
+#flowStage .big-word,
+#flowStage .opt-tag,
+#flowStage .opt-state {
+  display: none;
+}
+#flowStage .app-card {
+  padding: 16px clamp(14px, 3vw, 32px);
+  min-height: 0;
+}
+#flowStage .app-sub {
+  font-size: clamp(23px, 3vw, 36px);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ir-lime);
+  margin: 4px auto 12px;
+  min-height: 0;
+}
+#flowStage .flow-question-sub {
+  margin: 0 auto 12px;
+}
+#flowStage :is(.choice-grid, .route-grid) {
+  gap: 8px;
+  margin: 0 0 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#flowStage .choice-card {
+  min-height: 58px;
+  padding: 12px;
+  border-radius: 18px;
+  justify-content: center;
+}
+#flowStage .choice-card[aria-pressed="true"] {
+  border-color: var(--ir-lime);
+  box-shadow: inset 0 0 0 1px var(--ir-lime);
+}
+#flowStage .choice-card b {
+  font-size: 17px;
+  line-height: 1.2;
+}
+#flowStage .wide-cta {
+  margin: 0;
+  min-height: 48px;
+}
+#flowTabs {
+  margin: 0 auto;
+  width: 100%;
+  flex-wrap: nowrap;
+}
+#flowTabs button {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  font-size: 14px;
+  padding: 5px;
+  line-height: 1.1;
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  #flowStage .choice-grid .choice-card p,
+  #flowStage .flow-question-sub,
+  #flowStage .deck-secondary {
+    display: none;
+  }
+  #flowStage .choice-card {
+    padding: 9px;
+    gap: 6px;
+  }
+  #flowStage .choice-grid .choice-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: start;
+  }
+  #flowStage .choice-card b {
+    font-size: 15px;
+  }
+  #flowStage .choice-grid .opt-top {
+    width: auto;
+    flex: none;
+  }
+  #flowStage .route-grid {
+    grid-template-columns: 1fr;
+  }
+  #flowStage .route-grid .choice-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  #flowStage .route-grid .choice-card p {
+    grid-column: 2;
+    margin: 0;
+  }
+  #flowTabs button {
+    font-size: 13px;
+  }
+}
