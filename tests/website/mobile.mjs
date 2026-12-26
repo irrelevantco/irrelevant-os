@@ -56,15 +56,18 @@ try {
     assert.equal(await p.locator("body.os-unlocked").count(), 0);
     if (decision === "free" && process.env.REVIEW_DIR)
       await p.screenshot({ path: process.env.REVIEW_DIR + "/v4-build.png" });
+    const picks = [];
     for (let i of [0, 0, 1, 0]) {
-      await p.locator("#flowStage .choice-card").nth(i).click();
-      await p.locator("#flowStage .wide-cta").click();
-      if (
-        (await p.locator("#flowStage .wide-cta").count()) &&
-        !(await p.locator("#flowStage .choice-card").count())
-      )
-        await p.locator("#flowStage .wide-cta").click();
+      const choice = p.locator("#flowStage .choice-card").nth(i);
+      picks.push(await choice.locator("b").first().innerText());
+      await choice.click();
+      if (picks.length === 3) {
+        assert.equal(await p.locator("#flowStage .bump-frame").count(), 0);
+      }
+      await p.click("#handNext");
     }
+    const summary = await p.locator("#packageReadoutText").textContent();
+    for (const label of picks.slice(0, 3)) assert(summary.includes(label));
     await p.waitForTimeout(500);
     console.log(
       "step",
@@ -144,6 +147,12 @@ try {
     console.log(
       await p.locator("#requestMsg").textContent(),
       await p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    );
+    assert((await p.getAttribute("#claimDraft", "href")).startsWith("mailto:"));
+    assert(
+      decodeURIComponent(await p.getAttribute("#claimDraft", "href")).includes(
+        await p.inputValue("#when"),
+      ),
     );
     await locked(3);
     assert.equal(await p.inputValue("#demoWorkspace"), "Test Company");

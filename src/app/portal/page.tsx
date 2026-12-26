@@ -10,6 +10,7 @@ import {
   WorkspacePicker,
   Agent,
   NewBusiness,
+  AddFirstBusiness,
 } from "./controls";
 import { Calendar } from "./calendar";
 import { notFound, redirect } from "next/navigation";
@@ -76,7 +77,11 @@ export default async function Preview({
     return <Setup />;
   }
   const result = await readWorkspace({ view, query, page, stage, day }).catch(
-    () => false as const,
+    (error: unknown) => {
+      if (error instanceof Error && error.message === "Unavailable")
+        redirect("/portal");
+      return false as const;
+    },
   );
   if (params.signedIn && !result)
     console.info(
@@ -166,6 +171,54 @@ export default async function Preview({
   const back = save.bind(null, href(page));
   const owner = org.role === "owner";
   const card = typeof params.card === "string" ? params.card : undefined;
+  function firstAction() {
+    const empty = !counts.total;
+    const search = !!query && (view === "pipeline" || view === "leads");
+    return (
+      <section className="surface-glass rounded-3xl p-5 space-y-3">
+        <p>
+          {search
+            ? "No matching businesses."
+            : view === "studio"
+              ? "No projects yet. Call us to plan your first video."
+              : view === "replies"
+                ? "No replies yet. Check who needs a call."
+                : view === "playbook"
+                  ? "No follow-ups due. Set the next call date in Leads."
+                  : empty
+                    ? "Add your first business to start tracking calls."
+                    : "Nothing to show here yet."}
+        </p>
+        {search ? (
+          <Button asChild>
+            <Link href={"/portal?view=" + view}>Clear search</Link>
+          </Button>
+        ) : view === "studio" ? (
+          <Button asChild>
+            <a href="tel:+18145047100">Call about a project</a>
+          </Button>
+        ) : empty && owner ? (
+          <AddFirstBusiness />
+        ) : empty ? (
+          <a className="underline" href="tel:+18145047100">
+            Call for setup help
+          </a>
+        ) : (
+          <Button asChild>
+            <Link
+              href={
+                view === "replies"
+                  ? "/portal?view=playbook"
+                  : "/portal?view=leads"
+              }
+            >
+              {view === "replies" ? "Open today’s calls" : "Open Leads"}
+            </Link>
+          </Button>
+        )}
+      </section>
+    );
+  }
   function pager(n: number, next: boolean, s?: string) {
     return (
       <div className="flex gap-4 items-center">
@@ -220,13 +273,33 @@ export default async function Preview({
                 </label>
                 <label>
                   Industry
-                  <input
-                    className={field}
+                  <select
                     name="industry"
-                    minLength={2}
-                    maxLength={100}
+                    className={field}
                     required
-                  />
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      Choose a business type
+                    </option>
+                    {[
+                      "Cleaning",
+                      "Heating & cooling",
+                      "Landscaping",
+                      "Painting",
+                      "Pressure washing",
+                      "Carpet care",
+                      "Food & drink",
+                      "Retail",
+                      "Health & wellness",
+                      "Photo & creative",
+                      "Hardware",
+                      "Farm",
+                      "Other",
+                    ].map((name) => (
+                      <option key={name}>{name}</option>
+                    ))}
+                  </select>
                 </label>
                 <label>
                   Location
@@ -259,7 +332,7 @@ export default async function Preview({
           </Button>
         </form>
       </div>
-      <Agent />
+      {org.operator && <Agent />}
       <main
         data-card-scroll
         key={JSON.stringify([view, page, query, stage, day])}
@@ -285,10 +358,9 @@ export default async function Preview({
           ) : (
             <BackToCommand org={org.id} card={card} />
           )}
-          <div className="portal-status">
-            <span>Gmail unavailable</span>
-            <span>PC Worker unavailable</span>
-          </div>
+          <a className="portal-call" href="tel:+18145047100">
+            Call (814) 504-7100
+          </a>
         </div>
         {params.result && (
           <p role="status">
@@ -338,6 +410,7 @@ export default async function Preview({
               Access by invitation. For help getting back in, contact iRRELEVANT
               CO.
             </p>
+            {view === "settings" && <p>Gmail and PC Worker are unavailable.</p>}
             <p>Custom tabs · {org.setup?.modules?.join(" · ") || "None set"}</p>
             <p>
               Business type ·{" "}
@@ -362,7 +435,7 @@ export default async function Preview({
         {entries && (
           <>
             <p>
-              View only ·{" "}
+              Preview ·{" "}
               {view === "studio"
                 ? "Projects only. Asset editing and uploads aren’t available."
                 : view === "outreach"
@@ -378,6 +451,8 @@ export default async function Preview({
                   </article>
                 ))}
               </Sequence>
+            ) : ["studio", "replies"].includes(view) ? (
+              firstAction()
             ) : (
               <p>No records to show.</p>
             )}
@@ -441,7 +516,7 @@ export default async function Preview({
         {(view === "leads" || view === "playbook") && (
           <>
             {view === "playbook" && (
-              <h2 className="text-2xl">Morning 25 · Follow-ups due</h2>
+              <h2 className="text-2xl">Today’s 25 calls · Follow-ups due</h2>
             )}
             {leads.length ? (
               <Sequence key={JSON.stringify([view, page, query])}>
@@ -561,11 +636,7 @@ export default async function Preview({
                 ))}
               </Sequence>
             ) : (
-              <p>
-                {view === "playbook"
-                  ? "No follow-ups due."
-                  : "No businesses to show."}
-              </p>
+              firstAction()
             )}
             {pager(page, more)}
           </>
@@ -573,24 +644,23 @@ export default async function Preview({
         {pipeline && (
           <>
             <p>{pipeline.total} businesses</p>
-            {pipeline.groups
-              .filter((g) => g.count)
-              .map((g) => (
-                <section
-                  key={g.status}
-                  className="surface-glass space-y-4 rounded-3xl p-6"
-                >
-                  <h2 className="editorial text-2xl">
-                    {g.status} · {g.count}
-                  </h2>
-                  {g.leads.map((l) => (
-                    <p key={l.id} className="wrap-anywhere">
-                      {l.business.name} · {l.business.location}
-                    </p>
-                  ))}
-                  {g.pages > 1 && pager(g.page, g.page < g.pages, g.status)}
-                </section>
-              ))}
+            {!pipeline.total && firstAction()}
+            {pipeline.groups.map((g) => (
+              <section
+                key={g.status}
+                className="surface-glass space-y-4 rounded-3xl p-6"
+              >
+                <h2 className="editorial text-2xl">
+                  {g.status} · {g.count}
+                </h2>
+                {g.leads.map((l) => (
+                  <p key={l.id} className="wrap-anywhere">
+                    {l.business.name} · {l.business.location}
+                  </p>
+                ))}
+                {g.pages > 1 && pager(g.page, g.page < g.pages, g.status)}
+              </section>
+            ))}
           </>
         )}
       </main>

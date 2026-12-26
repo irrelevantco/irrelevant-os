@@ -1,3 +1,4 @@
+import { easternClock as clock } from "@/lib/neon/eastern";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { readWorkspace } from "@/lib/neon/workspace";
@@ -38,8 +39,11 @@ export function Calendar({
         ))}
       </div>
       <p>
-        Meetings and shifts · All times UTC. Booking changes aren’t available
-        here yet.
+        Preview · Meetings and shifts in Eastern time. Call{" "}
+        <a className="underline" href="tel:+18145047100">
+          (814) 504-7100
+        </a>{" "}
+        to arrange a booking.
       </p>
       <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 7 }, (_, i) => {
@@ -64,8 +68,8 @@ export function Calendar({
                 events.map((e) => (
                   <div key={e.kind + e.id} className="border-t pt-2">
                     <p>
-                      {e.start.startsWith(d) ? e.start.slice(11) : "00:00"} –{" "}
-                      {e.end.startsWith(d) ? e.end.slice(11) : "24:00"}
+                      {e.start.startsWith(d) ? clock(e.start) : "Midnight"} –{" "}
+                      {e.end.startsWith(d) ? clock(e.end) : "Midnight"}
                     </p>
                     <p>
                       {e.name} · {e.kind}

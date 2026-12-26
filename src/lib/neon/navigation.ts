@@ -45,7 +45,8 @@ export const views = Object.keys(sections) as [View, ...View[]];
 export function access(view: View, owner: boolean, operator: boolean) {
   if (view === "trash" || view === "company" || view === "replies")
     return owner;
-  if (view === "operator" || view === "requests") return owner && operator;
+  if (availability(view) === "Pending")
+    return view !== "unavailable" && owner && operator;
   return view !== "unavailable";
 }
 export function availability(view: View) {
@@ -66,7 +67,7 @@ export function availability(view: View) {
     case "outreach":
     case "activity":
     case "company":
-      return "View only";
+      return "Preview";
     case "workspace":
     case "settings":
     case "onboarding":

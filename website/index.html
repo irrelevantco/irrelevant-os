@@ -1733,15 +1733,15 @@ if(location.hash.startsWith("#resume=")){
      bottom bar can always be scrolled clear of tappable content. */
   /* fade-only card transitions: outgoing card is display:none at once,
      incoming card never slides over ghost copy */
-  @keyframes slide-from-right{from{opacity:0}to{opacity:1}}
-  @keyframes slide-from-left{from{opacity:0}to{opacity:1}}
-  @keyframes hand-from-right{from{opacity:0}to{opacity:1}}
-  @keyframes hand-from-left{from{opacity:0}to{opacity:1}}
-  @keyframes deck-in{from{opacity:0}to{opacity:1}}
+  @keyframes slide-from-right{from{opacity:.86;transform:translateX(6px)}to{opacity:1;transform:none}}
+  @keyframes slide-from-left{from{opacity:.86;transform:translateX(-6px)}to{opacity:1;transform:none}}
+  @keyframes hand-from-right{from{opacity:.9}to{opacity:1}}
+  @keyframes hand-from-left{from{opacity:.9}to{opacity:1}}
+  @keyframes deck-in{from{opacity:.9}to{opacity:1}}
   .deck-slide.active.from-right,.deck-slide.active.from-left,
   .flow-anim.from-right,.flow-anim.from-left,
   .q-step.active.from-right,.q-step.active.from-left,
-  section[data-hand].hand-in-right,section[data-hand].hand-in-left{animation-duration:.18s}
+  section[data-hand].hand-in-right,section[data-hand].hand-in-left{animation-duration:.23s}
   .deck-slide:not(.active){display:none!important}
   html.pager .q-step:not(.active){display:none!important}
   .card-bg-video{transition:opacity .18s ease}
@@ -2323,16 +2323,53 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   #resumeNotice a{color:inherit;text-decoration:underline}
   @media(min-width:1160px){#menuOpen{top:8px;writing-mode:horizontal-tb;min-height:44px;padding:6px 12px}.topbar-in{padding-left:120px}body .main{margin-left:0}}
   @media(max-width:420px){.topbar-in .btn{padding-inline:10px}.topbar-in .return-launch{font-size:14px}}
+  body::before{filter:brightness(.65) saturate(1.1)}
+  .app-card::before,form.qform::before{filter:blur(7px) brightness(.72)}
+  .app-card::after,form.qform::after{background:var(--ir-glass);pointer-events:none}
+  .app-card,form.qform,.site-glass,.merged-card{
+    border-radius:var(--ir-card);border:1px solid #cdf46359;box-shadow:var(--ir-glow)
+  }
+  .site-glass,.tier-card,.choice-card,.mini-stat,.q-card,.task,.challenge-task{
+    background:var(--ir-idle);backdrop-filter:blur(12px);border-color:#8fd14f42
+  }
+  .site-glass,.choice-card[aria-pressed=true],.tier-card:has([aria-pressed=true]),.challenge-task.done{
+    background:var(--ir-glass),var(--ir-center);border-color:var(--ir-lime);box-shadow:var(--ir-glow)
+  }
+  #start .deck-slide h1{color:var(--ir-lime);font-size:clamp(2.65rem,6vw,5.6rem);letter-spacing:-.055em;line-height:1;font-weight:800;margin:8px auto}
+  #start .deck-slide h1 em{color:inherit;font-style:normal}
+  #start .deck-slide .app-sub{height:auto;max-width:56ch;margin:14px auto;color:#eff6e8}
+  .owner-contact{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px auto 14px}
+  .owner-contact a,.quick-call,.direct-call{color:var(--ir-sage);display:inline-flex;align-items:center;justify-content:center;min-height:46px;font-weight:700}
+  .owner-contact a,.quick-call{padding:8px 16px;border:1px solid #cdf46370;border-radius:var(--ir-pill);background:var(--ir-center);font-size:clamp(17px,1.5vw,22px)}
+  #handNav[hidden]{display:none!important}
+  html.pager body:not(.kb-open):has(#handNav[hidden]) .q-nav{bottom:calc(8px + var(--bottom-pad))}
+  #flowStage .wide-cta{display:none}
+  #taskList .task,.challenge-task{border-radius:18px;text-align:left;min-height:60px}
+  #taskList .task.done,.challenge-task.done{border-color:var(--ir-slime);background:var(--ir-idle)}
+  .task .t-meta{color:var(--ir-sage);letter-spacing:.04em;font-size:.8rem}
+  .task.done .t-label,.challenge-task span{color:#cad4cb}
+  #start .pill-tab:not(.active),.pill-tab:not([aria-selected=true]){color:#c3ccc3}
+  #menuGroups details:first-child summary{font-weight:800;color:var(--ir-lime)}
+  #menuGroups button:has(small){display:grid;gap:4px;text-align:left;justify-content:start;border-radius:18px;color:var(--ir-sage)}
+  #menuGroups small{color:#d0dacf;line-height:1.35;font-weight:400;font-size:15px}
+  #claimDraft:not([hidden]){display:inline-flex;align-items:center;min-height:44px;color:var(--ir-lime);text-decoration:underline}
+  #requestSubmit,#handNext{white-space:normal;line-height:1.15;overflow-wrap:normal}
+  @media(max-width:600px){.quick-call{padding:4px 8px;font-size:15px}.topbar-in .build-tag{font-size:10px;max-width:54px}.topbar-in [data-resume-open]{max-width:94px}.owner-contact a{padding:7px 10px}}
+  @media(max-width:600px){.topbar-in [data-resume-open]{max-width:116px;line-height:1.15}.topbar-in .btn{margin-left:auto!important}.topbar-in{gap:5px}}
+  @media(max-width:364px){.topbar-in{flex-wrap:wrap}.topbar-in .build-tag{order:6;max-width:none;flex:1 0 100%;text-align:center}}
+  @media(prefers-reduced-motion:no-preference){
+    #taskList .task.done,[data-challenge-task="schedule"].done,#visitCalendar[open]{animation:ir-complete .23s ease-out}
+  }
 </style>
 </head>
 <body>
   <dialog class="site-glass" id="siteMenu" aria-label="Website navigation">
     <div class="return-head"><b>iRRELEVANT CO.</b><button type="button" id="menuClose" aria-label="Close menu">×</button></div>
-    <button type="button" class="return-primary" data-resume-open>Resume my package →</button>
+
     <nav id="menuGroups" aria-label="Sections"></nav>
   </dialog>
   <dialog class="site-glass" id="resumeDialog" data-endpoint="__PORTAL__/api/website/capture" aria-labelledby="resumeTitle">
-    <div class="return-head"><h2 id="resumeTitle">Welcome back</h2><button type="button" id="resumeClose" aria-label="Close resume">×</button></div>
+    <div class="return-head"><h2 id="resumeTitle">Enter email code</h2><button type="button" id="resumeClose" aria-label="Close resume">×</button></div>
     <p>Continue your latest saved package. No password needed.</p>
     <form id="resumeForm" novalidate>
       <label for="returnContact">Email on your Spotlight request</label>
@@ -2370,7 +2407,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
           <span><b>iRRELEVANT <span>OS</span></b><small>iRRELEVANT CO.</small></span>
         </a>
         <!--preview-build-->
-        <button class="return-launch" type="button" data-resume-open>Resume · Enter email code</button>
+        <a class="quick-call" href="tel:+18145047100" aria-label="Call Nate">Call</a>
+        <button class="return-launch" type="button" data-resume-open>Enter email code</button>
         <a class="btn" style="margin-left:auto;min-height:44px" href="__PORTAL__/portal">Sign in</a>
       </div>
     </header>
@@ -2398,8 +2436,9 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
               <button class="arrow-btn" type="button" data-deck-next aria-label="Next card">→</button></span></div>
               <div data-clip="05-playbook-clean" class="deck-slide active">
                 <p class="label" style="color:var(--accent);text-align:center;margin:0 0 14px"><span class="dot" aria-hidden="true"></span>Corry · Erie · Meadville — Northwestern PA</p>
-                <h1 style="text-align:center;margin-inline:auto">Enterprise systems. <em>Small-town</em> scale.</h1>
-                <p class="app-sub" style="margin-top:18px">A website that gets found, follow-up that doesn't drop leads, content that shows the work, payments that don't eat the margin — <b>built with you, in person.</b> Tap <b>Next card</b> to click through your options, then <b>Next page</b> to walk the chain: build your package, request a free Spotlight time, then try the OS. <b>Four demo tasks unlock your Tier Rank and prices.</b></p>
+                <h1>Big-city polish.<br><em>Small-town service.</em></h1>
+                <p class="app-sub">We come to your business and film a <b>free Spotlight video</b> for you to keep. Want a website or help following up with customers? See prices after four demo tasks. Buying is optional.</p>
+                <div class="owner-contact"><a href="tel:+18145047100">Call (814) 504-7100</a><a data-owner-email>Email Nate</a></div>
                 <a class="wide-cta" href="#spotlight">Claim your free Spotlight <span aria-hidden="true">→</span></a>
               </div>
               <div data-clip="06-schedule" class="deck-slide">
@@ -2538,6 +2577,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <button type="button" class="btn btn-accent" id="rankRetry" hidden>Retry Tier Rank</button>
 <a class="btn btn-accent" id="viewRank" href="#rank" hidden>View Tier Rank →</a>
 
+            <a id="claimDraft" hidden target="_blank" rel="noopener noreferrer">Email my claim + schedule date + package</a>
             <p class="challenge-msg" id="demoChoiceMsg" role="status" aria-live="polite"></p>
           </div>
 
@@ -2908,10 +2948,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                   </div>
                   <ul class="q-summary" data-q-summary></ul>
                   <div class="form-actions">
-                    <button class="wide-cta" type="button" id="requestSubmit">Send my Spotlight claim →</button>
+                    <button class="wide-cta" type="button" id="requestSubmit">Email my claim + schedule date + package</button>
                   </div>
-                  <p class="deck-secondary">Send your claim + schedule and <b>Try the OS unlocks</b> — build your custom OS, clear 4 tasks, reveal your tier rank.</p>
-                  <p class="form-foot">We’ll save your answers and OS setup with your request and follow up to confirm the visit time.</p>
+                  <p class="deck-secondary">Your time is a request in Eastern time. Flexible means we’ll arrange a time with you.</p>
+                  <p class="form-foot" id="requestEmailHelp">We save your request and email a return code. Your email app opens with the details. Tap Send. The visit is only booked when we confirm.</p>
                 </div>
               </div>
             </div>
@@ -2948,6 +2988,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
               <p class="deck-secondary"><button class="flow-restart" type="button" id="copyProfileBtn">Copy my OS profile →</button></p>
               <div class="spotlight-confirmed" id="spotlightConfirmed" hidden>
                 <b>✓ Free Spotlight request saved.</b>
+                <a id="freeMail" target="_blank" rel="noopener noreferrer" class="btn" href="#">Email my claim + schedule date + package</a>
                 <p id="spotlightConfirmedText">No plan, no pressure — your Spotlight visit stands, and your OS setup stays with your claim if you ever come back for it.</p>
               </div>
             </div><p role="status" id="rankStatus"></p></div></div></section>
@@ -3007,7 +3048,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
               </div>
               <div class="approved-foot">
 <p id="planStatus" role="status">Choose one tier to continue to Pay, or keep your free Spotlight.</p>
-<a id="planEmail" class="btn" hidden>Send my tier choice by email →</a>
+<a id="planEmail" target="_blank" rel="noopener noreferrer" class="btn" hidden>Email my claim + schedule date + package</a>
 <button type="button" id="onlyFree" class="btn btn-ghost">Keep only my free Spotlight</button>
 <a class="btn btn-accent" hidden id="tierNext" href="#pay">Pay an agreed invoice →</a>
 </div><div class="included-strip">
@@ -3051,26 +3092,26 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <button class="arrow-btn" type="button" data-deck-next aria-label="Next card">→</button></span></div>
 <div data-clip="08-company" class="deck-slide active ">
 <h2 class="app-title">At Your Request Cleaning</h2>
-<div class="big-word ">22 yrs</div>
-<p class="app-sub">Twenty-two years in Meadville, now online — a website that brings in work <b>while the crew is on the job</b>.</p>
+<div class="big-word ">Local work</div>
+<p class="app-sub">Visitors can check services and request a quote <b>while the crew is on the job</b>.</p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="At Your Request Cleaning — 22 yrs">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="04-audits" class="deck-slide ">
 <h2 class="app-title">At Your Request Cleaning</h2>
 <div class="big-word long">Local SEO</div>
-<p class="app-sub">Found when Meadville searches for cleaning — two decades of local reputation, <b>finally matched online</b>.</p>
+<p class="app-sub">Help neighbors find a cleaning service by showing <b>where the crew works</b> and what they clean.</p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="At Your Request Cleaning — Local SEO">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="09-studio-clean" class="deck-slide ">
 <h2 class="app-title">At Your Request Cleaning</h2>
 <div class="big-word ">Social</div>
-<p class="app-sub">Steady social content showing the real work. <b>Proof over hype</b>, posted on schedule.</p>
+<p class="app-sub">Give customers a look at the work with <b>short job videos and photos</b>.</p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="At Your Request Cleaning — Social">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="02-workflows" class="deck-slide ">
 <h2 class="app-title">At Your Request Cleaning</h2>
 <div class="big-word ">Routine</div>
-<p class="app-sub">Website, local SEO, social, and marketing run week after week for a real local business — <b>not a mockup</b>.</p>
+<p class="app-sub">Use one weekly list to <b>update your site, share a job and follow up on quotes</b>.</p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="At Your Request Cleaning — Routine">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 </div>
 </div>
@@ -3082,7 +3123,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Ongoing routine</button>
 </div>
 <div class="stat-cards">
-              <div class="mini-stat"><p class="label">Client tenure</p><b>22 years</b><span>of local reputation in Meadville.</span></div>
+              <div class="mini-stat"><p class="label">Service area</p><b>Meadville</b><span>Local cleaning services.</span></div>
               <a class="mini-stat" href="https://atyourrequestcleaning.online" target="_blank" rel="noopener"><p class="label">Live proof</p><b>Visit the live site →</b><span>See the system running for a real business.</span></a>
             </div>
 </div></div></section>
@@ -3155,7 +3196,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <div data-clip="05-playbook-clean" class="deck-slide">
 <h2 class="app-title faq-q">Who actually does the work?</h2>
 <div class="big-word long">Local operator</div>
-<p class="app-sub">A local operator, not a call center. iRRELEVANT CO. is built and run by <b>Nathanael Merry</b> — sales, systems, web, and content under one roof, in person in your business. Call <b>(814) 504-7100</b> and you're calling the person who'd be standing in your shop.</p>
+<p class="app-sub">A local operator, not a call center. iRRELEVANT CO. is built and run by <b>Nathanael Merry</b> — sales, systems, web, and content under one roof, in person in your business. Call <a class="direct-call" href="tel:+18145047100">(814) 504-7100</a> and you're calling the person who'd be standing in your shop.</p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="Who actually does the work? — Local operator">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="05-playbook-clean" class="deck-slide">
@@ -3192,7 +3233,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <div data-clip="09-creator" class="deck-slide">
 <h2 class="app-title">Who runs it</h2>
 <div class="big-word long">Nathanael</div>
-<p class="app-sub">Built and run by <b>Nathanael Merry</b> — sales, systems, web, and content under one roof. Based around Corry, working the Erie–Meadville corridor in person. Call <b>(814) 504-7100</b> and you're calling the person who'd be standing in your shop.</p>
+<p class="app-sub">Built and run by <b>Nathanael Merry</b> — sales, systems, web, and content under one roof. Based around Corry, working the Erie–Meadville corridor in person. Call <a class="direct-call" href="tel:+18145047100">(814) 504-7100</a> and you're calling the person who'd be standing in your shop.</p>
 <a class="wide-cta" href="#contact">Talk to a person <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="02-workflows" class="deck-slide">
@@ -3245,19 +3286,19 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <div data-clip="08-operations-clean" class="deck-slide ">
 <h2 class="app-title">Pay an invoice</h2>
 <div class="big-word long">Reference</div>
-<p class="app-sub">Use your <b>invoice number as the reference</b> so we match your payment instantly when you send it to the recipient in your copied details.</p>
+<p class="app-sub">Check your <b>invoice number and amount</b> before opening PayPal. This preview only tests checkout.</p>
 <a class="wide-cta" href="#payForm" >Enter invoice amount <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="08-operations-clean" class="deck-slide ">
 <h2 class="app-title">Pay an invoice</h2>
 <div class="big-word long">Questions?</div>
-<p class="app-sub">Questions about a charge? Call <b>(814) 504-7100</b> before you pay — we'll walk through it with you.</p>
+<p class="app-sub">Questions about a charge? Call <a class="direct-call" href="tel:+18145047100">(814) 504-7100</a> before you pay — we'll walk through it with you.</p>
 <a class="wide-cta" href="tel:+18145047100" >Call or text us <span aria-hidden="true">→</span></a>
 </div>
 </div>
 <figure class="clip-phone deck-clip"><video class="os-clip" data-clip="08-operations-clean" src="assets/os/08-operations-clean.mp4" poster="assets/os/08-operations-clean.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Operations"></video><figcaption class="clip-cap">iR / OS · Operations</figcaption></figure>
 <div class="pill-tabs" role="tablist" aria-label="Pay an invoice cards">
-<button class="pill-tab deck-tab active" type="button" role="tab" aria-selected="true">No account</button>
+<button class="pill-tab deck-tab active" type="button" role="tab" aria-selected="true">Checkout</button>
 <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Reference</button>
 <button class="pill-tab deck-tab" type="button" role="tab" aria-selected="false">Questions</button>
 </div>
@@ -3363,7 +3404,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <div data-clip="06-replies" class="deck-slide active ">
 <h2 class="app-title">Talk to a person, not a portal</h2>
 <div class="big-word ">Call</div>
-<p class="app-sub"><b>(814) 504-7100</b> — fastest way to book a Spotlight visit. Based around Corry, working the Erie–Meadville corridor.</p>
+<p class="app-sub"><a class="direct-call" href="tel:+18145047100">(814) 504-7100</a> — fastest way to book a Spotlight visit. Based around Corry, working the Erie–Meadville corridor.</p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="Talk to a person, not a portal — Call">Claim your free Spotlight <span aria-hidden="true">→</span></a>
 <p class="deck-secondary"><a href="tel:+18145047100">Call or text (814) 504-7100 →</a></p>
 </div>
@@ -3439,6 +3480,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   /* Public contact and manually copied invoice details. Sandbox checkout uses a separate seller. */
   var CONTACT_EMAIL = "contact.irrelevantcollective@gmail.com";
   var PAYMENT_RECIPIENT = CONTACT_EMAIL;
+  document.querySelector("[data-owner-email]").href="mailto:"+CONTACT_EMAIL;
 
   /* Try the OS lock: building the package gets you to the claim;
      claiming AND scheduling the free Spotlight unlocks the demo.
@@ -3455,6 +3497,9 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (!claimKey) return;
     pendingWrites=[];writeInFlight=null;selectedPlan=false;markChoice(null);paymentOptions("",null);
     document.getElementById("resumeNotice").hidden=true;
+    document.getElementById("claimDraft").hidden=true;
+    document.getElementById("claimDraft").removeAttribute("href");
+    document.getElementById("freeMail").removeAttribute("href");
     document.getElementById("saveRetry").hidden=true;
     document.getElementById("saveStatus").textContent="";
     claimKey=claimTier=rankSave=priceList=filmCost=null;
@@ -3496,7 +3541,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   /* the Apply form's heading + big CTA always match the chosen route:
      demo reads demo, Spotlight reads Spotlight */
   var REQUEST_COPY = {
-    "Free Spotlight visit": ["Claim + schedule your free Spotlight", "Start free.", "Send my claim + schedule →"],
+    "Free Spotlight visit": ["Claim + schedule your free Spotlight", "Start free.", "Email my claim + schedule date + package"],
     "Consult call": ["Book a consult call", "Talk it through.", "Send my consult request →"],
     "iRRELEVANT OS demo walkthrough": ["Request a demo walkthrough", "See it running.", "Send my demo request →"],
     "Payment / statement review": ["Payment / statement review", "Check the fees.", "Send my statement review request →"],
@@ -3513,6 +3558,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (title) title.textContent = copy[0];
     if (big) big.textContent = copy[1];
     if (submit) submit.textContent = copy[2];
+    document.getElementById("requestEmailHelp").hidden=req.value!=="Free Spotlight visit";
   }
 
   /* ---------- OS clips: play only in view, swap with a liquid crossfade ---------- */
@@ -3877,7 +3923,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                       '<span class="t-label"></span>' +
                       '<span class="t-meta">' + task.meta + '</span>';
       btn.querySelector(".t-label").textContent = task.label;
-      btn.addEventListener("click", function(){ task.done = !task.done; renderTasks(); });
+      btn.addEventListener("click", function(){
+        const index=tasks.indexOf(task);
+        task.done = !task.done; renderTasks();
+        taskList.children[index].focus({preventScroll:true});
+      });
       taskList.appendChild(btn);
     });
     document.getElementById("todayBar").style.width = (done / tasks.length * 100) + "%";
@@ -4060,19 +4110,19 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         { label:"Independent creator", value:"creator", desc:"Content is the business. You need the system behind it — presence, follow-up, and payments.", adds:[] },
         { label:"Multiple locations or a team", value:"multi", desc:"More than one operation to keep in one routine, not a scramble per location.", adds:[] }
       ]},
-    { key:"structure", tag:"Structure", word:"Structure", clip:["02-workflows","Workflows"], multi:true,
+    { key:"structure", tag:"Your needs", word:"Pick services", clip:["02-workflows","Workflows"], multi:true,
       question:"What do you need?",
       sub:"Pick every piece that belongs in your build — tap to add or remove. Your package builds below as you go.",
       options:[
         { label:"Website & local presence", value:"website", desc:"A fast, credible website with local SEO, so your town finds you first.", adds:["Website & local presence"] },
-        { label:"OS access and setup", value:"os", desc:"Already have a website? We connect it. Select Website too for the full package with Film.", adds:["OS access and setup"] },
+        { label:"Customer tracking and setup", value:"os", desc:"Already have a website? We connect it. Select Website too for the full package with Film.", adds:["Customer tracking and setup"] },
         { label:"Social & content", value:"content", desc:"Profiles set up right, Spotlight clips, and a posting routine that stays fed.", adds:["Social setup & posting","Content — Spotlight clips & posts"] },
-        { label:"Lead follow-up routine", value:"followup", desc:"Every lead tracked with a next step — quotes chased, replies answered, nothing dropped.", adds:["Lead follow-up & CRM routine"] },
+        { label:"Lead follow-up routine", value:"followup", desc:"Every lead tracked with a next step — quotes chased, replies answered, nothing dropped.", adds:["Customer follow-up"] },
         { label:"Payments setup", value:"payments", desc:"Card processing set up properly, starting with a line-by-line statement review.", adds:["Payment processing setup"] },
         { label:"One-off piece", value:"oneoff", desc:"Pick an individual service such as a website, filming, posting or an audit.", adds:["One-off project"] }
       ]},
-    { key:"process", tag:"Process", word:"Process", clip:["05-playbook-clean","Morning 25"],
-      question:"What type of process are you looking for?",
+    { key:"process", tag:"Setup", word:"Your setup", clip:["05-playbook-clean","Morning 25"],
+      question:"How would you like us to help?",
       sub:"How the system gets built and run — with you in the shop, handed over running, or run alongside you.",
       options:[
         { label:"Set it up with me, in person", value:"inperson", desc:"Setup days in your business plus training until the routine sticks with the crew.", adds:["In-person setup & training"] },
@@ -4080,47 +4130,28 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         { label:"Run it with me, ongoing", value:"ongoing", desc:"The routine run with you week after week — leads, content, and follow-up handled.", adds:["Ongoing operator support"] },
         { label:"Start remote", value:"remote", desc:"Build, claim, and schedule first — scheduling unlocks Try the OS. No site days yet.", adds:[] }
       ]},
-    { key:"bump", tag:"iRRELEVANT OS", word:"iR", clip:["irrelevant-animation-bump","iR"], bump:true,
-      question:"Building your route…",
-      sub:"One more card — then you pick how this starts.",
-      options:[] },
     { key:"route", tag:"Your route", word:"Choose", clip:["01-landing","Build your position"], route:true,
-      question:"Ready to request your free Spotlight?",
-      sub:"Your build is done. Claim your free Spotlight and schedule the visit — scheduling unlocks the demo, where this build becomes your custom OS.",
+      question:"How would you like to start?",
+      sub:"Request a free video visit or ask us to call about your package. Neither signs you up for a paid plan.",
       options:[
         { label:"Claim + schedule my free Spotlight", value:"spotlight", free:true,
           desc:"Build done. We come to you, film the business, and leave the finished video plus the rundown. Scheduling unlocks the demo. Free either way.", adds:["Free Spotlight video"] },
-        { label:"Try the OS", value:"demo", locked:true,
-          desc:"Locked for now — claim and schedule your free Spotlight and the demo opens: build your custom OS, clear 4 tasks, reveal your tier rank.", adds:[] },
+        { label:"Request package", value:"demo", desc:"Ask for a call about your picks. No payment or commitment.", adds:[] },
       ]}
   ];
   var flowStep = 0;
   var flowDirection = "right";
   var flowAnswers = {};   /* work/process/route -> option; structure -> [options] */
   var flowStage = document.getElementById("flowStage");
-  var bumpTimer = null;
+
 
   function stepAnswered(step){
-    if (step.bump) return true;
+
     var a = flowAnswers[step.key];
     return step.multi ? !!(a && a.length) : !!a;
   }
-  function selectedPieces(){
-    var seen = {}, pieces = [];
-    FLOW_STEPS.forEach(function(step){
-      var a = flowAnswers[step.key];
-      if (!a) return;
-      (Array.isArray(a) ? a : [a]).forEach(function(opt){
-        opt.adds.forEach(function(piece){
-          if (!seen[piece]){ seen[piece] = true; pieces.push(piece); }
-        });
-      });
-    });
-    return pieces;
-  }
-
   function answersSummary(){
-    return FLOW_STEPS.filter(function(step){ return !step.bump && stepAnswered(step); })
+    return FLOW_STEPS.filter(function(step){ return stepAnswered(step); })
       .map(function(step){
         var a = flowAnswers[step.key];
         return Array.isArray(a) ? a.map(function(o){ return o.label; }).join(", ") : a.label;
@@ -4140,7 +4171,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     }
   }
   function renderPackage(){
-    var selected = selectedPieces();
+    var selected = FLOW_STEPS.filter(stepAnswered).flatMap(step=>[flowAnswers[step.key]].flat().map(opt=>opt.label));
     var tier = claimTier;
     var list = document.getElementById("buildingList");
     list.innerHTML = "";
@@ -4166,7 +4197,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     var readout = document.getElementById("packageReadoutText");
     readout.innerHTML = "";
     readout.appendChild(document.createTextNode(
-      (selected.length ? selected.join(" · ") : "No pieces selected yet") +
+      (answersSummary() || "No pieces selected yet") +
       " "
     ));
     var span = document.createElement("span");
@@ -4217,6 +4248,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   }
 
   /* Only unlock after the scheduled claim has a server receipt. */
+  function claimEmail(choice){
+    const body=[fieldVal("bizName"),fieldVal("yourName"),"Requested time: "+fieldVal("when"),"Package: "+answersSummary(),choice,"Please confirm the date with me."].join("\n");
+    return "mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent("Spotlight · "+choice)+"&body="+encodeURIComponent(body);
+  }
   function markSpotlightClaimed(){
     osGate.claimed = true;
     osGate.scheduled = true;
@@ -4231,7 +4266,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       if (window.__goToHand) window.__goToHand("demo", "demo");
       else document.getElementById("demo").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
       var msg = document.getElementById("demoChoiceMsg");
-      if (msg) msg.textContent = "Check your email for the six-digit code. Continue here or open Features on another device.";
+      if (msg) msg.textContent = "Tap Send in your email app. We’ll confirm the visit separately. Check your inbox for the six-digit code.";
     }, reduceMotion ? 60 : 700);
   }
   function goToRequest(type, message){
@@ -4241,12 +4276,14 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (rf){ rf.classList.remove("locked"); rf.classList.add("build-done"); delete rf.dataset.gateBypass; }
     if (window.__goToHand) window.__goToHand("spotlight", "spotlight");
     else document.getElementById("spotlight").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    rf.__qGoToField("reqType");
+    rf.__qSync();
     var msg = document.getElementById("requestMsg");
     msg.classList.remove("err");
     msg.textContent = message;
   }
-  var STEP_TABS = [{label:"Your work",step:0},{label:"Structure",step:1},
-    {label:"Process",step:2},{label:"Your route",step:4}];
+  var STEP_TABS = [{label:"Your work",step:0},{label:"Your needs",step:1},
+    {label:"Setup",step:2},{label:"Your route",step:3}];
   function pad2(n){ return (n < 10 ? "0" : "") + n; }
   function appCardHead(badgeText, onBack, onNext, nextDisabled){
     var head = document.createElement("div");
@@ -4303,7 +4340,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   function flowGoBack(){
     if (flowStep === 0) return;
     flowDirection = "left";
-    flowStep -= flowStep === 4 ? 2 : 1;
+    flowStep--;
     renderFlow();
     flowScrollIfNeeded();
   }
@@ -4312,26 +4349,24 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (!route) return;
     renderPackage();
     applyPlanToNotes();
-    goToRequest("Free Spotlight visit","Build complete. Your package is attached.");
+    goToRequest(route.value==="spotlight"?"Free Spotlight visit":"Consult call","Your package is attached.");
   }
   function renderFlow(){
     var total = FLOW_STEPS.length;
     var step = FLOW_STEPS[flowStep];
     var answered = stepAnswered(step);
-    if (bumpTimer){ window.clearTimeout(bumpTimer); bumpTimer = null; }
+
     document.getElementById("flowBar").style.width =
       (((flowStep + (answered ? 1 : 0)) / total) * 100) + "%";
-    var displayStep = flowStep < 3 ? flowStep + 1 : flowStep === 3 ? 3 : 4;
+    var displayStep = flowStep+1;
     document.getElementById("flowStep").textContent = "Card " + displayStep + " of 4";
     document.getElementById("flowRestart").hidden =
       flowStep === 0 && !Object.keys(flowAnswers).length;
     renderFlowTabs();
-    var panel = document.getElementById("packageFlow");
-    panel.classList.toggle("bump-mode", !!step.bump);
-    if (step.clip && !step.bump) setClip(document.querySelector("#packageFlow video.os-clip"), step.clip[0], step.clip[1]);
+    if (step.clip) setClip(document.querySelector("#packageFlow video.os-clip"), step.clip[0], step.clip[1]);
 
     var tabsPark = document.getElementById("flowTabs");
-    if (tabsPark) panel.appendChild(tabsPark);
+    if (tabsPark) document.getElementById("packageFlow").appendChild(tabsPark);
     flowStage.innerHTML = "";
     var card = document.createElement("div");
     card.className = "app-card flow-anim " + (flowDirection === "left" ? "from-left" : "from-right");
@@ -4343,60 +4378,6 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     title.className = "app-title";
     title.textContent = step.tag;
     card.appendChild(title);
-
-    if (step.bump){
-      var frame = document.createElement("div");
-      frame.className = "bump-frame";
-      var poster = document.createElement("img");
-      poster.src = "assets/os/4e7451440c.webp";
-      poster.alt = "iRRELEVANT OS animation bump";
-      frame.appendChild(poster);
-      var bump = document.createElement("video");
-      bump.className = "bump-video";
-      bump.src = "assets/os/irrelevant-animation-bump.mp4";
-      bump.poster = "assets/os/4e7451440c.webp";
-      bump.muted = true; bump.setAttribute("muted","");
-      bump.playsInline = true; bump.setAttribute("playsinline","");
-      bump.setAttribute("autoplay","");
-      bump.preload = "auto";
-      bump.setAttribute("aria-label", "iRRELEVANT animation bump");
-      if (reduceMotion) bump.controls = true;
-      frame.appendChild(bump);
-      var bcap = document.createElement("span");
-      bcap.className = "bump-cap";
-      bcap.textContent = "iR / iRRELEVANT OS";
-      frame.appendChild(bcap);
-      card.appendChild(frame);
-      var bsub = document.createElement("p");
-      bsub.className = "app-sub";
-      bsub.textContent = step.question + " " + (answersSummary() || "");
-      card.appendChild(bsub);
-      var bcta = document.createElement("button");
-      bcta.type = "button"; bcta.className = "wide-cta";
-      bcta.textContent = "Next card →";
-      bcta.addEventListener("click", flowGoNext);
-      card.appendChild(bcta);
-      flowStage.appendChild(card);
-      renderPackage();
-      if (!reduceMotion){
-        var advance = function(){
-          if (FLOW_STEPS[flowStep].bump && !document.hidden) flowGoNext();
-          else if (FLOW_STEPS[flowStep].bump) bumpTimer = window.setTimeout(advance, 900);
-        };
-        var tryPlay = function(){
-          var pr = bump.play(); if (pr && pr.catch) pr.catch(function(){});
-        };
-        bump.addEventListener("playing", function(){ frame.classList.add("is-playing"); });
-        bump.addEventListener("canplay", tryPlay);
-        bump.addEventListener("ended", function(){ bumpTimer = window.setTimeout(advance, 450); });
-        bump.load();
-        tryPlay();
-        bumpTimer = window.setTimeout(advance, 4600);
-      } else {
-        frame.classList.add("is-playing");
-      }
-      return;
-    }
 
     var big = document.createElement("div");
     big.className = "big-word" + (step.word.length > 9 ? " long" : "");
@@ -4417,7 +4398,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       rl.textContent = "Your package · Tier Rank locked";
 
       var rp = document.createElement("p");
-      rp.textContent = pkg.selected.length ? pkg.selected.join(" · ") : "Start free and we'll recommend from there.";
+      rp.textContent = answersSummary();
       var rs = document.createElement("span");
       rs.textContent = " Request a Spotlight time, then complete the demo to see your price.";
       rp.appendChild(rs);
@@ -4482,7 +4463,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (step.route){
       var route = flowAnswers.route;
       cta.textContent = !route ? "Pick your route to continue"
-        : "Claim my free Spotlight →";
+        : route.free?"Claim my free Spotlight →":"Request package →";
       cta.disabled = !route;
       cta.addEventListener("click", finishRoute);
     } else {
@@ -4501,6 +4482,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     }
     flowStage.appendChild(card);
     renderPackage();
+    if(window.__updateNav)window.__updateNav();
   }
   function flowScrollIfNeeded(){
     /* advancing a card re-aligns its top under the bars, so the new
@@ -4779,7 +4761,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         var meta = btn.querySelector("[data-task-meta]");
         var when = fieldVal("when");
         if (meta) meta.textContent = isDone
-          ? "Requested time: " + (when || "Flexible") + "."
+          ? "✓ Request reviewed · " + (when || "Flexible") + ". We’ll confirm separately."
           : "Tap to review your preference · " + (when || "Flexible") + ". We’ll confirm separately.";
       }
     });
@@ -4967,10 +4949,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if(stage==="plan"){
       var tier=TIERS[key];
       var choice=tier.name+(key==="launch" && includeFilm?" + Film":"")+" · "+tier.price+" "+tier.per;
-      status.textContent="Selected · "+choice+". No payment has been taken.";
+      status.textContent="Selected · "+choice+". Tap Send in your email app. No payment has been taken.";
       paymentOptions(choice,checkout);
       var email=document.getElementById("planEmail");
-      email.href="mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent("My tier choice · "+choice);
+      email.href=claimEmail(choice);
       email.hidden=false;
       if(!restored)email.scrollIntoView({block:"center"});
       return;
@@ -4979,8 +4961,12 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     status.textContent="Free Spotlight only. We’ll contact you to confirm the time.";
     paymentOptions("",null);
     document.getElementById("spotlightConfirmed").hidden=false;
-    document.getElementById("spotlightConfirmedText").textContent="Free Spotlight only. We’ll follow up to confirm "+fieldVal("when")+". Your OS setup is saved.";
-    if(!restored)window.__goToHand("rank","rank");
+    document.getElementById("spotlightConfirmedText").textContent="Free Spotlight only. Tap Send in your email app. We’ll confirm "+fieldVal("when")+". Your OS setup is saved.";
+    document.getElementById("freeMail").href=claimEmail("Free Spotlight only");
+    if(!restored){
+      window.__goToHand("rank","rank");
+      document.getElementById("freeMail").scrollIntoView({block:"center"});
+    }
     window.__updateNav();
   }
   document.querySelectorAll("[data-choose]").forEach(btn=>btn.addEventListener("click",()=>decide("plan",btn.closest("[data-tier]").dataset.tier)));
@@ -5439,12 +5425,16 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       }
       var receipt=await result.json();
       if(!receipt.id)throw Error();
-      msg.textContent="Request received. Check your email for the six-digit code and resume link.";
+      msg.textContent=read("reqType")==="Free Spotlight visit"?"Request received. Check your email for the six-digit code and resume link.":"Request received. We’ll contact you about the package.";
       if(JSON.parse(body).claim==="Free Spotlight visit" && packageSnapshot===JSON.stringify(flowAnswers)){
         if(claimKey!==submission.id)resetClaim();
         claimKey=submission.id;
 
         markSpotlightClaimed();
+        const draft=document.getElementById("claimDraft");
+        draft.href=claimEmail("Free Spotlight");
+        draft.hidden=false;
+        window.open(draft.href,"_blank","noopener,noreferrer");
       }
     } catch {
       msg.textContent="We couldn’t confirm receipt. Retry here or email "+CONTACT_EMAIL+".";
@@ -5784,6 +5774,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       document.body.classList.toggle("os-unlocked", osGate.unlocked);
     }
     window.__refreshOsGate = refreshOsGate;
+    window.explainFeature=function(message){
+      const dest=osGate.rankRevealed?["approved","approved"]:osNextStep();
+      window.__goToHand(dest[0],dest[1]);
+      showOsToast((!buildDone()?"Build your package first. ":!osGate.unlocked?"Request a Spotlight time first. ":!osGate.rankRevealed?"Finish four tasks first. ":"")+message);
+    };
     function pageOf(handIdx){ return pageByKey[hands[handIdx].page]; }
     function pageIndex(handIdx){ return pages.indexOf(pageOf(handIdx)); }
 
@@ -5857,6 +5852,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       }
       if(hand.key==="rank")return osGate.spotlightConfirmed ? null : document.getElementById("choosePlanBtn");
       if (hand.key === "approved") return document.getElementById("tierNext");
+      if (hand.key === "pay" && document.querySelector("#pay-intro .deck-slide.active #checkoutLinks"))return document.querySelector("#pay-intro a[href='#payForm']");
       var deck = deckOf(hand);
       if (deck){
         var slide = deck.querySelector(".deck-slide.active");
@@ -6015,6 +6011,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
          journey started from — never the prior page in sequence,
          and never the steps deck stacked above the form. */
       var onForm = formInView(hand);
+      document.getElementById("handNav").hidden=onForm && !formSection(hand).querySelector("form.locked");
       var origin = (onForm && journeyOrigin && journeyOrigin.hand !== current)
         ? journeyOrigin : branch[branch.length - 1];
       var canBackCard = !onForm && !!(card && card.idx > 1) &&
@@ -6080,7 +6077,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         return;
       }
       if(hands[i].page==="pay"&&(!selectedPlan||deciding)){
-        showOsToast("Choose a tier and wait for it to save first.");
+        if(!deciding)window.explainFeature("Choose a tier to open Pay.");
         return;
       }
       if (["rank","approved"].includes(hands[i].key) && !osGate.rankRevealed){

@@ -28,6 +28,10 @@ for (const [group, options] of [
     button.type = "button";
     button.onclick = () => {
       menu.close();
+      if (option.disabled) {
+        window.explainFeature(button.querySelector("small").textContent);
+        return;
+      }
       jump.value = option.value;
       jump.dispatchEvent(new Event("change"));
     };
@@ -40,7 +44,16 @@ function refresh() {
   for (const b of menu.querySelectorAll("[data-page]")) {
     const option = pages[Number(b.dataset.page)];
     b.textContent = option.textContent;
-    b.disabled = option.disabled;
+    if (option.disabled) {
+      const why = document.createElement("small");
+      why.textContent = [
+        "Request a Spotlight time to try the tools.",
+        "Build your package and finish four demo tasks to see your price.",
+        "Finish the demo to compare plans or stay free.",
+        "Choose a paid tier to open checkout.",
+      ][Number(b.dataset.page) - 8];
+      b.append(why);
+    }
     b.setAttribute("aria-current", option.selected ? "page" : "false");
     if (option.selected) b.closest("details").open = true;
   }

@@ -157,6 +157,11 @@ it("keeps the rail complete without granting operator or Trash to members", asyn
   expect(access("operator", true, false)).toBe(false);
   expect(access("requests", false, true)).toBe(false);
   expect(availability("connections")).toBe("Pending");
+  for (const v of views.filter((v) => availability(v) === "Pending")) {
+    expect(access(v, true, false)).toBe(false);
+    expect(access(v, false, true)).toBe(false);
+  }
+  expect(availability("schedule")).toBe("Preview");
   expect(previewPath("/dashboard/leads/trash")).toBe("/portal?view=trash");
 });
 it("places each workspace view once in stable rail groups", async () => {
@@ -168,4 +173,16 @@ it("places each workspace view once in stable rail groups", async () => {
   expect(groups[0][1]).toEqual(["playbook", "workflows", "replies"]);
   expect(groups[1][1]).toEqual(["command", "leads", "pipeline"]);
   expect(access("replies", false, false)).toBe(false);
+});
+
+it("uses the Eastern day through summer and winter UTC midnight", async () => {
+  const { easternDay, easternClock } =
+    await import("../../src/lib/neon/eastern");
+  expect(easternDay(new Date("2026-07-01T03:59Z"))).toBe("2026-06-30");
+  expect(easternDay(new Date("2026-07-01T04:00Z"))).toBe("2026-07-01");
+  expect(easternDay(new Date("2026-12-23T04:59Z"))).toBe("2026-12-22");
+  expect(easternDay(new Date("2026-12-23T05:00Z"))).toBe("2026-12-23");
+  expect(easternClock("2026-12-22 00:10")).toBe("12:10 AM");
+  expect(easternClock("2026-12-22 12:45")).toBe("12:45 PM");
+  expect(easternClock("2026-12-22 16:15")).toBe("4:15 PM");
 });

@@ -357,11 +357,22 @@ export function WorkspacePicker({
     </>
   );
 }
+export function AddFirstBusiness() {
+  return (
+    <Button
+      type="button"
+      onClick={() => document.getElementById("new-business")?.click()}
+    >
+      Add a business
+    </Button>
+  );
+}
 export function NewBusiness({ children }: { children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
       <Button
+        id="new-business"
         className="rounded-full"
         ref={opener}
         aria-haspopup="dialog"

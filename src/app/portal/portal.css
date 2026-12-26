@@ -708,7 +708,7 @@ aside.portal-rail {
 }
 @keyframes portal-in {
   from {
-    opacity: 0.25;
+    opacity: 0.9;
     translate: var(--travel, 24px) 0;
   }
   to {
@@ -837,5 +837,112 @@ aside.portal-rail {
   }
   to {
     transform: scale(1.08) translateX(-1%);
+  }
+}
+.portal-shell,
+.auth-frame:has(.portal-login) {
+  --primary: var(--ir-lime);
+  --muted-foreground: var(--ir-muted);
+}
+.portal-shell .command-poster,
+.auth-frame:has(.portal-login) .auth-card {
+  border: 1px solid #cdf46359;
+  box-shadow: var(--ir-glow);
+  background: var(--ir-center);
+}
+.portal-shell .command-poster::before {
+  background: url("../../../website/assets/os/e02c4b9b3b.webp") 50% 58% / cover;
+  filter: blur(7px) brightness(0.72);
+}
+.portal-shell .command-poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--ir-glass);
+}
+.auth-frame:has(.portal-login) .auth-card,
+.portal-shell main .surface-glass:focus-within {
+  background:
+    var(--ir-glass),
+    url("../../../website/assets/os/e02c4b9b3b.webp") center/cover;
+}
+.portal-shell main .surface-glass,
+.portal-shell .portal-under {
+  background: var(--ir-idle);
+  backdrop-filter: blur(16px);
+}
+.portal-shell .command-number h2 {
+  color: var(--ir-lime);
+  font-weight: 800;
+}
+.portal-shell .portal-call,
+.portal-shell .command-back {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ir-sage);
+  font-weight: 650;
+}
+.portal-shell .portal-modal select {
+  color-scheme: dark;
+  width: 100%;
+  font-size: 16px;
+  min-height: 48px;
+}
+.portal-shell .portal-modal option {
+  background: var(--ir-center);
+  color: white;
+}
+
+.workspace-shell.portal-shell.surface-canvas::before,
+.workspace-shell.portal-shell.surface-canvas::after {
+  filter: brightness(0.72);
+}
+.workspace-shell.portal-shell
+  main
+  :is(
+    .ir-stage-frame,
+    .ir-sequence[data-questions="true"],
+    .surface-glass,
+    .portal-under
+  ) {
+  background: var(--ir-idle);
+  border-color: #8fd14f45;
+  border-radius: var(--ir-card);
+}
+.workspace-shell.portal-shell
+  main
+  :is(.ir-stage-frame, .surface-glass):focus-within {
+  background: var(--ir-glass);
+  border-color: #cdf46370;
+}
+.portal-shell .command-tools > a,
+.portal-shell .command-description h3 {
+  color: var(--ir-lime);
+}
+.portal-shell .command-description a {
+  color: var(--ir-canvas);
+}
+.portal-shell .command-tabs .tab-fill {
+  background: var(--ir-lime);
+}
+.portal-shell .command-poster {
+  background: var(--ir-canvas);
+}
+.portal-shell .command-poster::after {
+  z-index: 0;
+}
+.portal-shell .command-poster .command-tools,
+.portal-shell .command-slide {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portal-shell .ir-slide:not([hidden]),
+  .portal-shell main .surface-glass {
+    animation: portal-in 0.22s ease-out;
+    --travel: 5px;
   }
 }

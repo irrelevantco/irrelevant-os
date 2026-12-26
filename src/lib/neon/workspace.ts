@@ -1,4 +1,5 @@
 import "server-only";
+import { easternDay } from "./eastern";
 import {
   presetSchema,
   blueprintSchema,
@@ -42,7 +43,7 @@ async function withWorkspace<T>(run: (tx: Tx, org: Workspace) => Promise<T>) {
   return database().begin(async (tx) => {
     const id = await redeem((sql, params) => tx.unsafe(sql, params), user);
     const [plan] =
-      await tx`select organization_id,plan from private.portal_plans
+      await tx`select organization_id,plan,capture_id from private.portal_plans
       where user_id=${id} and (expires_at is null or expires_at>now())`;
     if (!plan) throw Error("Invite required");
     return asUser(tx, id, crypto.randomUUID(), async () => {
@@ -55,7 +56,10 @@ async function withWorkspace<T>(run: (tx: Tx, org: Workspace) => Promise<T>) {
       if (!org) throw Error("Invite required");
       return run(tx, {
         ...org,
-        operator: org.role === "owner" && plan.plan === "operator",
+        operator:
+          org.role === "owner" &&
+          plan.plan === "operator" &&
+          plan.capture_id === null,
       });
     });
   });
@@ -106,7 +110,7 @@ export function readWorkspace({
             )[0].list,
           )
         : null;
-    const start = day ?? new Date().toISOString().slice(0, 10);
+    const start = day ?? easternDay();
     const calendar =
       view === "schedule"
         ? await tx<
@@ -118,8 +122,8 @@ export function readWorkspace({
               end: string;
             }[]
           >`
-      select id,name,kind,to_char(starts_at at time zone 'UTC','YYYY-MM-DD HH24:MI') as start,
-       to_char(ends_at at time zone 'UTC','YYYY-MM-DD HH24:MI') as "end" from (
+      select id,name,kind,to_char(starts_at at time zone 'America/New_York','YYYY-MM-DD HH24:MI') as start,
+       to_char(ends_at at time zone 'America/New_York','YYYY-MM-DD HH24:MI') as "end" from (
         select m.id,b.name,m.kind,m.starts_at,m.ends_at from public.sales_meetings m
         join public.leads l on (l.organization_id,l.id)=(m.organization_id,m.lead_id)
         join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
@@ -133,8 +137,8 @@ export function readWorkspace({
         select s.id,e.name,'shift',s.starts_at,s.ends_at from public.company_shifts s
         join public.company_employees e on (e.organization_id,e.id)=(s.organization_id,s.employee_id)
         where s.organization_id=${org.id} and s.status='scheduled'
-      ) events where starts_at < ((${start}::date+7)::timestamp at time zone 'UTC')
-        and ends_at > (${start}::timestamp at time zone 'UTC') order by starts_at,id`
+      ) events where starts_at < ((${start}::date+7)::timestamp at time zone 'America/New_York')
+        and ends_at > (${start}::timestamp at time zone 'America/New_York') order by starts_at,id`
         : null;
     type Entry = { id: string; title: string; detail: string };
     let entries: Entry[] | null = null;

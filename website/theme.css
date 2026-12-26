@@ -1,10 +1,41 @@
 :root {
-  --ir-canvas: #0d0e0d;
-  --ir-lime: #d7ff5f;
-  --ir-sage: #d9f99d;
+  --ir-canvas: #050807;
+  --ir-center: #071009;
+  --ir-deep: #12240f;
+  --ir-slime: #8fd14f;
+  --ir-lime: #cdf463;
+  --ir-sage: #e8ffb0;
+  --ir-muted: #9aa79b;
   --ir-type: "Archivo", system-ui, sans-serif;
   --ir-card: 28px;
   --ir-pill: 999px;
   --ir-pad: clamp(18px, 4vw, 44px);
   --ir-tap: 46px;
+  --ir-glass:
+    radial-gradient(
+      ellipse 30% 10% at 50% 0%,
+      #cdf463b8 3%,
+      #8fd14f8c 26%,
+      #8fd14f26 54%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 31% 10% at 50% 100%,
+      #cdf463b8 3%,
+      #8fd14f8c 26%,
+      #8fd14f26 54%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 65% 92% at 50% 50%,
+      #050807f7 18%,
+      #071009e6 55%,
+      #12240fad 100%
+    );
+  --ir-idle:
+    radial-gradient(ellipse 80% 24% at 50% -6%, #8fd14f30, transparent),
+    radial-gradient(ellipse 80% 24% at 50% 106%, #8fd14f30, transparent),
+    #071009de;
+  --ir-glow:
+    inset 0 1px 0 #e8ffb038, inset 0 -2px 24px #8fd14f12, 0 16px 48px #05080773;
 }

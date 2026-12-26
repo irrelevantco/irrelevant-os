@@ -94,7 +94,7 @@ try {
       });
       if (!link) {
         await p.click("#menuOpen");
-        await p.getByText("Enter email code", { exact: true }).click();
+        await p.locator("#siteMenu [data-resume-open]").click();
         await p.fill("#returnContact", email);
         await p.fill("#resumeCode", code);
         await p.click("#resumeSubmit");
