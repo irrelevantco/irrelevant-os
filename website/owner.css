@@ -107,12 +107,22 @@ html.pager .topbar-in .brand-mini {
   background: var(--ir-canvas);
 }
 #setLabel {
+  display: block;
+  position: static;
+  clip: auto;
+  width: auto;
+  height: auto;
+  flex: 0 1 auto;
+  text-align: right;
+  white-space: normal;
+  line-height: 1.15;
   margin-left: auto;
   color: var(--ir-lime);
   text-transform: uppercase;
 }
 #menuSlot #menuOpen,
 #setBackBtn {
+  width: auto;
   position: static;
   display: inline-flex;
   align-items: center;
