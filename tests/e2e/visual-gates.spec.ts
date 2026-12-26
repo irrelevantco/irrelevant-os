@@ -36,6 +36,7 @@ async function signIn(page: Page, seed = false) {
           payload: {
             organization_id: org.data,
             name: "Synthetic Cleaning",
+            estimated_value_cents: 50000,
             industry: "Cleaning",
             location: "Erie PA",
             website: "https://cleaning.example.org",
@@ -48,7 +49,7 @@ async function signIn(page: Page, seed = false) {
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Enter your workspace" }).click();
-  await expect(page.locator(".recap")).toBeVisible();
+  await expect(page.locator(".workspace-brief")).toBeVisible();
 }
 test("V1 login hierarchy and header clearance", async ({ page }) => {
   test.setTimeout(200000);
@@ -182,13 +183,13 @@ test("V2 depth, keyboard, dock and scroll surfaces", async ({ page }) => {
     );
     await expect(page.locator("main")).toHaveCSS("padding-bottom", "96px");
     if (size.width === 390)
-      await expect(page.locator(".recap-tabs")).toHaveCSS(
-        "mask-image",
-        /linear-gradient/,
+      await expect(page.locator(".workspace-links").first()).toHaveCSS(
+        "flex-wrap",
+        "wrap",
       );
     await launch.click();
     const dock = page.locator(".ir-agent-popover");
-    await expect(dock).toHaveCSS("background-color", "rgba(20, 22, 20, 0.84)");
+    await expect(dock).toHaveCSS("background-color", "rgb(20, 22, 20)");
     expect((await dock.boundingBox())!.height).toBeLessThanOrEqual(
       size.height * 0.7 + 1,
     );
@@ -303,21 +304,15 @@ test("V3A shared walkthroughs, steps and responsive surfaces", async ({
   for (const route of routes)
     await test.step(route || "home", async () => {
       await page.goto("/dashboard" + (route ? "/" + route : ""));
-      const hero = page.locator(".recap");
+      const hero = page.locator("main h1").first();
       await expect(hero).toBeVisible();
-      const tabs = hero.getByRole("tab");
-      const total = await tabs.count();
-      expect(total).toBeGreaterThan(1);
+      await expect(page.locator(".recap-panel")).toHaveCount(0);
       for (const size of sizes) {
         await page.setViewportSize(size);
         await page.evaluate(async () => {
           await document.fonts.ready;
           window.scrollTo(0, 0);
         });
-        await expect(hero.locator(".recap-panel")).toBeVisible();
-        await expect(hero.locator(".recap-tools span")).toHaveText(
-          "iR / 01 of " + String(total).padStart(2, "0"),
-        );
         await snapshot(
           page,
           (route.replaceAll("/", "-") || "home") + "-" + size.width,
@@ -330,87 +325,157 @@ test("V3A shared walkthroughs, steps and responsive surfaces", async ({
             route + size.width,
           )
           .toBeLessThanOrEqual(1);
-        expect
-          .soft(
-            await hero
-              .locator("button,a")
-              .evaluateAll((items) =>
-                items.every(
-                  (el) =>
-                    el.getBoundingClientRect().height >= 48 &&
-                    parseFloat(getComputedStyle(el).fontSize) >= 16,
-                ),
-              ),
-            route,
-          )
-          .toBe(true);
       }
-      const panel = hero.locator(".recap-panel");
-      const link = panel.getByRole("link");
-      const href = await link.getAttribute("href");
-      if (href?.startsWith("#"))
-        await expect.soft(page.locator(href)).toHaveCount(1, { timeout: 1500 });
       if (route === "leads/new") {
-        await link.click();
+        await page.locator(".workspace-links a").first().click();
         await expect(
           page.getByLabel("Business name", { exact: true }),
         ).toBeFocused();
       }
-      if (
-        ![
-          "",
-          "playbook",
-          "replies",
-          "workspace",
-          "studio",
-          "pipeline",
-          "grow",
-        ].includes(route)
-      )
-        return;
-      await hero.getByLabel("Next highlight").click();
-      await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-      await expect(hero.locator(".step-transition")).toHaveAttribute(
-        "data-direction",
-        "forward",
-      );
-      if (route === "playbook")
-        await expect(page.locator("#pb-panel-calls")).toBeVisible();
-      if (route === "replies") await expect(page).toHaveURL(/view=unmatched/);
-      await hero.getByLabel("Previous highlight").click();
-      await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-      await expect(hero.locator(".step-transition")).toHaveAttribute(
-        "data-direction",
-        "backward",
-      );
-      await tabs.first().press("ArrowRight");
-      await expect(tabs.nth(1)).toBeFocused();
-      await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-      await tabs.first().click();
-      await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await panel.dispatchEvent("touchstart", {
-        touches: [{ identifier: 0, clientX: 285, clientY: 320 }],
-      });
-      await panel.dispatchEvent("touchend", {
-        changedTouches: [{ identifier: 0, clientX: 60, clientY: 310 }],
-      });
-      await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-      await expect(hero.locator(".recap-light")).toHaveCSS(
-        "animation-name",
-        "none",
-      );
-      await expect(hero.locator(".step-transition")).toHaveCSS(
-        "transform",
-        "none",
-      );
-      await page.emulateMedia({ reducedMotion: "no-preference" });
-      if (route === "pipeline") {
-        await link.click();
-        await expect(page.locator("#pipeline-stage-1")).toHaveJSProperty(
-          "open",
-          true,
-        );
+      if (["playbook", "replies", "studio", "workspace"].includes(route)) {
+        const tabs = page.locator(".workspace-links").getByRole("tab");
+        if ((await tabs.count()) > 1) {
+          await tabs.first().press("ArrowRight");
+          await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+          if (route === "playbook")
+            await expect(page.locator("#pb-panel-calls")).toBeVisible();
+          if (route === "replies")
+            await expect(page).toHaveURL(/view=unmatched/);
+          await tabs.first().click();
+          await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+        }
       }
     });
+});
+
+test("P0 workspace navigation, readiness and summary", async ({ page }) => {
+  test.setTimeout(300000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await signIn(page, true);
+  const rail = page.locator(".workspace-sidebar");
+  await rail.hover();
+  const nav = rail.locator("nav");
+  for (const path of [
+    "",
+    "playbook",
+    "workflows",
+    "replies",
+    "leads",
+    "pipeline",
+    "schedule",
+    "grow",
+    "audits",
+    "research",
+    "agents",
+    "engine",
+    "studio",
+    "outreach",
+    "demand",
+    "workspace",
+    "imports",
+    "converter",
+    "connections",
+    "activity",
+    "settings",
+  ]) {
+    const link = nav.locator(
+      'a[href="/dashboard' + (path ? "/" + path : "") + '"]',
+    );
+    await link.scrollIntoViewIfNeeded();
+    await expect(link).toBeInViewport({ ratio: 0.9 });
+    expect(
+      await link.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(
+          document.elementFromPoint(r.x + 30, r.y + r.height / 2),
+        );
+      }),
+    ).toBeTruthy();
+  }
+  await page.mouse.move(900, 400);
+  await expect(
+    page.getByRole("region", { name: "Pipeline metrics" }),
+  ).toContainText("$500");
+  await expect(page.getByText(/Agreed meeting estimates/)).toContainText("$0");
+  await page.evaluate(() => {
+    new MutationObserver((events) => {
+      if (
+        events.some((e) =>
+          Array.from(e.addedNodes).some(
+            (x) =>
+              x instanceof Element &&
+              (x.matches(".liquid-mark") || x.querySelector(".liquid-mark")),
+          ),
+        )
+      )
+        document.documentElement.dataset.repeatSplash = "true";
+    }).observe(document.body, { subtree: true, childList: true });
+  });
+  for (const path of [
+    "",
+    "playbook",
+    "replies",
+    "studio",
+    "leads",
+    "grow",
+    "research",
+    "pipeline",
+    "outreach",
+  ]) {
+    if (path) {
+      await rail.hover();
+      await nav.locator('a[href="/dashboard/' + path + '"]').click();
+      await page.mouse.move(900, 400);
+      await page.waitForURL("**/dashboard/" + path);
+    }
+    await expect(page.locator("main h1").first()).toBeVisible();
+    await expect(
+      page.locator(".recap-panel,.startup-splash:visible"),
+    ).toHaveCount(0);
+    if (path === "playbook") {
+      const setup = page.getByRole("region", { name: "Sending setup" });
+      await expect(setup).toContainText("Approval locked");
+      await expect(setup).toContainText("PC Worker Offline");
+    }
+    await expect(page.locator("html")).not.toHaveAttribute(
+      "data-repeat-splash",
+      "true",
+    );
+    if (path === "grow")
+      await expect(
+        page.locator(
+          'a.workflow-step-link[href="/dashboard/research"] .workflow-step-count',
+        ),
+      ).toHaveText("1");
+    if (path === "research")
+      await expect(page.getByText(/1 awaiting research/)).toBeVisible();
+    if (path === "pipeline")
+      await expect(page.getByText(/13 stages/)).toBeVisible();
+    if (path === "outreach")
+      await expect(
+        page.getByText(/Showing 1 of 1 business records/),
+      ).toBeVisible();
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      await snapshot(page, (path || "command") + "-" + size.width);
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+  }
+  await page.goto("/dashboard/leads");
+  await expect(page.locator(".lead-rows tr").first()).toBeVisible();
+  await page.getByText("Synthetic Cleaning", { exact: true }).first().click();
+  await expect(page.getByText("Next move · Set follow-up")).toBeInViewport();
+  await expect(
+    page.locator('a[href="mailto:test@example.test"]').first(),
+  ).toBeInViewport();
+  await snapshot(page, "lead-detail");
+  await page
+    .getByRole("link", { name: "Outreach preparation", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Approve and send this email" }),
+  ).toBeDisabled();
+  await expect(page.locator("#outreach-draft")).not.toContainText(
+    "[Your name]",
+  );
 });

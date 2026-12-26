@@ -1,3 +1,4 @@
+import { Recap } from "@/components/workspace/recap";
 import { WindowsUpdates } from "@/components/windows-updates";
 import { Sessions } from "@/components/models/sessions";
 import { workspaceExperience, creatorProfile } from "@/lib/creator/data";
@@ -10,13 +11,6 @@ import { InstallApp } from "@/components/install-app";
 import Link from "next/link";
 import { PCSetupGuide } from "@/components/pc-setup-guide";
 export const metadata = { title: "Settings" };
-const categories = [
-  ["settings-pc", "PC & models"],
-  ["settings-workspace", "Workspace identity"],
-  ["settings-account", "Account & access"],
-  ["settings-phone", "Phone access"],
-  ["another-workspace", "Add a workspace"],
-];
 export default async function Settings() {
   const { organization, user, role } = await requireContext();
   const experience = await workspaceExperience();
@@ -31,59 +25,32 @@ export default async function Settings() {
   return (
     <>
       <PageHeading
-        chapters={categories.map(([id, label], i) => ({
-          label,
-          detail: [
-            "Connect your desktop tools",
-            "Choose how your team works",
-            "Manage access to your account",
-            "Set up your mobile device",
-            "Create another company space",
-          ][i],
-          href: "#" + id,
-          action: "Open settings",
-        }))}
         eyebrow="Workspace / Settings"
-        title="A solid foundation."
+        title="Settings"
         description="Choose what to change. Your workspace, sign-in, PC and connected services each have a clear place."
       />
-      <nav
-        aria-label="Settings categories"
-        className="mb-6 flex max-w-5xl flex-wrap gap-2"
-      >
-        {categories.map(([id, label]) => (
-          <a className="workflow-bubble" key={id} href={`#${id}`}>
-            {label}
-          </a>
-        ))}
-      </nav>
       <div className="grid max-w-5xl gap-3">
-        <WindowsUpdates />
-        <Sessions />
-        <details className="workspace-disclosure">
-          <summary>
-            PC & models{" "}
-            <span className="settings-summary-hint">
-              Desktop connection, Studio and Agent
-            </span>
-          </summary>
-          <div className="disclosure-body" id="settings-pc">
-            {role === "owner" ? (
-              <PCSetupGuide />
-            ) : (
-              <p>
-                Ask the workspace owner to configure the PC connection and
-                production runtime.
-              </p>
-            )}
-            <Link
-              href="/dashboard/agents?panel=settings&flow=setup"
-              className="mt-4 inline-flex min-h-11 items-center text-sm text-primary underline"
-            >
-              Open iR Agent settings and memory
-            </Link>
-          </div>
-        </details>
+        <Link
+          href="/dashboard/workspace#customize"
+          className="surface-glass rounded-3xl p-5 text-primary font-semibold"
+        >
+          Workspace setup and recovery →
+        </Link>
+        <Recap
+          navigationLabel="Settings categories"
+          chapters={[
+            ["Workspace identity", "settings-workspace"],
+            ["Account & access", "settings-account"],
+            ["Add a workspace", "another-workspace"],
+            ["PC & models", "settings-pc"],
+            ["Phone access", "settings-phone"],
+          ].map(([label, id]) => ({
+            label,
+            detail: label,
+            href: "#" + id,
+            action: "Open settings",
+          }))}
+        />
         <details className="workspace-disclosure">
           <summary>
             Workspace identity{" "}
@@ -174,6 +141,32 @@ export default async function Settings() {
                 Plan a client website login
               </Link>
             </div>
+          </div>
+        </details>
+        <WindowsUpdates />
+        <Sessions />
+        <details className="workspace-disclosure">
+          <summary>
+            PC & models{" "}
+            <span className="settings-summary-hint">
+              Desktop connection, Studio and Agent
+            </span>
+          </summary>
+          <div className="disclosure-body" id="settings-pc">
+            {role === "owner" ? (
+              <PCSetupGuide />
+            ) : (
+              <p>
+                Ask the workspace owner to configure the PC connection and
+                production runtime.
+              </p>
+            )}
+            <Link
+              href="/dashboard/agents?panel=settings&flow=setup"
+              className="mt-4 inline-flex min-h-11 items-center text-sm text-primary underline"
+            >
+              Open iR Agent settings and memory
+            </Link>
           </div>
         </details>
         <details className="workspace-disclosure">

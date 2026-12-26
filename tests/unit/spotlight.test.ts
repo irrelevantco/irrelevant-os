@@ -51,7 +51,7 @@ describe("supplied Spotlight copy", () => {
       ),
     ).toThrow(/too long/);
   });
-  it("preserves every supplied body, subject and metadata and the conversion paragraph verbatim", () => {
+  it("preserves every supplied body, subject and metadata without early quotes", () => {
     expect(createHash("sha256").update(source).digest("hex")).toBe(
       SPOTLIGHT_TEMPLATE_SOURCE.sha256,
     );
@@ -70,13 +70,11 @@ describe("supplied Spotlight copy", () => {
     const offer = SPOTLIGHT_TEMPLATES.find(
       (t) => t.id === "local-presence-offer",
     )!;
-    expect(offer.body).toContain(
-      "Founding Member conversion (after the free Spotlight video is delivered):",
-    );
-    expect(offer.body).toContain("Member access is not OS access:");
-    expect(offer.body).toContain(
-      "New websites, ongoing posting, extra travel, additional filming, and paid outside tools are quoted separately.",
-    );
+    for (const amount of ["$737", "$247/mo", "$1,470", "$3,580", "$7,530"])
+      expect(offer.body).not.toContain(amount);
+    expect(offer.body).toContain("unlock your Tier Rank");
+    expect(source.toString()).not.toMatch(/\$(500|750|250)\b/);
+    expect(offer.body).not.toMatch(/license|founding member/i);
   });
   it("blocks missing verified evidence and never substitutes imported hypotheses", () => {
     for (const template of SPOTLIGHT_TEMPLATES.filter(

@@ -87,7 +87,7 @@ export default async function Agents() {
           <Badge>
             {settings.data?.paused === false
               ? "Preparation enabled"
-              : "Agents paused"}
+              : "Preparation paused"}
           </Badge>
         }
       />
@@ -153,7 +153,9 @@ export default async function Agents() {
               />
             </Card>
             <Card className="min-w-0 p-5 sm:p-7 xl:col-span-2">
-              <h2 className="mb-5 text-lg">Limits and identity</h2>
+              <h2 id="sender-identity" className="mb-5 text-lg">
+                Limits and identity
+              </h2>
               <AgentSettingsForm settings={settings.data} />
               <p className="mt-4 text-xs leading-6 text-muted-foreground">
                 The built-in preparation provider uses deterministic rules and

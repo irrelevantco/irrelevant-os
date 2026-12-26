@@ -7,9 +7,10 @@ import type { Lead } from "@/lib/data";
 export const metadata = { title: "Outreach preparation" };
 export default async function Outreach() {
   const { db, organization, role } = await requireContext();
-  const { data, error } = await db
+  const { data, error, count } = await db
     .from("leads")
-    .select("*,business:businesses!inner(*)")
+    .select("*,business:businesses!inner(*)", { count: "exact" })
+    .is("deleted_at", null)
     .eq("organization_id", organization.id)
     .order("updated_at", { ascending: false })
     .limit(100);
@@ -20,7 +21,7 @@ export default async function Outreach() {
         chapters={[
           {
             label: "Drafts",
-            count: data?.length,
+
             detail: "Business records available to review",
             action: "Choose business",
             href: "#draft-list",
@@ -46,6 +47,9 @@ export default async function Outreach() {
         title="Start a thoughtful conversation."
         description="Every message here is a draft. Review approval only marks research ready; it never sends or authorizes an email."
       />
+      <p className="my-3 text-sm">
+        Showing {data?.length} of {count} business records · 100 maximum
+      </p>
       <Card id="draft-list" className="divide-y divide-border">
         {(data as Lead[]).map((lead) => (
           <Link

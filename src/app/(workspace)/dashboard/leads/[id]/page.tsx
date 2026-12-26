@@ -1,3 +1,5 @@
+import { Sequence } from "@/components/interaction/sequence";
+import { WorkflowRail } from "@/components/workflow-rail";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -50,6 +52,34 @@ export default async function LeadDetail({
   const notes = notesResult.data ?? [];
   return (
     <>
+      <PageHeading
+        eyebrow={`${b.industry} / ${b.location}`}
+        title={b.name}
+        description={`Added ${dateTime(lead.created_at)} · Source: ${b.source_type}`}
+        action={
+          <LeadItem
+            lead={{ id: lead.id, name: b.name, updatedAt: lead.updated_at }}
+            canDelete={role === "owner"}
+            returnTo="/dashboard/leads"
+            className="flex items-center gap-2"
+          >
+            <StatusBadge status={lead.status} />
+            <LeadMenuButton />
+          </LeadItem>
+        }
+      />
+      <div className="mb-4 flex flex-wrap gap-4 text-sm">
+        {b.email && <a href={"mailto:" + b.email}>{b.email}</a>}
+        {b.phone && <a href={"tel:" + b.phone}>{b.phone}</a>}
+        <a href="#next-move" className="underline">
+          Next move ·{" "}
+          {lead.next_follow_up
+            ? new Date(lead.next_follow_up + "T12:00:00").toLocaleDateString(
+                "en-US",
+              )
+            : "Set follow-up"}
+        </a>
+      </div>
       <div className="mb-5 flex flex-wrap gap-5 text-xs text-primary">
         <Link className="underline" href={`/dashboard/research/${id}`}>
           Growth Review
@@ -81,38 +111,8 @@ export default async function LeadDetail({
         <ArrowLeft className="size-3.5" />
         All leads
       </Link>
-      <PageHeading
-        chapters={[
-          {
-            label: "Business",
-            detail: "Review the record and next action",
-            action: "Open record",
-            href: "#page-tools",
-          },
-          {
-            label: "Pipeline",
-            detail: "Check the wider pipeline",
-            action: "Open Pipeline",
-            href: "/dashboard/pipeline",
-          },
-        ]}
-        eyebrow={`${b.industry} / ${b.location}`}
-        title={b.name}
-        description={`Added ${dateTime(lead.created_at)} · Source: ${b.source_type}`}
-        action={
-          <LeadItem
-            lead={{ id: lead.id, name: b.name, updatedAt: lead.updated_at }}
-            canDelete={role === "owner"}
-            returnTo="/dashboard/leads"
-            className="flex items-center gap-2"
-          >
-            <StatusBadge status={lead.status} />
-            <LeadMenuButton />
-          </LeadItem>
-        }
-      />
-      <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
-        <div className="min-w-0 space-y-6">
+      <Sequence label="Business cards">
+        <div className="space-y-4">
           <Card className="p-6">
             <h2 className="mb-5 text-base font-medium">Business at a glance</h2>
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
@@ -160,67 +160,6 @@ export default async function LeadDetail({
             </dl>
           </Card>
           <Card className="p-6">
-            <h2 className="mb-2 text-base font-medium">
-              Research & conversation
-            </h2>
-            <p className="mb-6 text-xs leading-5 text-muted-foreground">
-              Record evidence, decisions, and useful next steps. Notes are
-              append-only; add a correction when needed.
-            </p>
-            <NoteForm leadId={lead.id} />
-            <div className="mt-7 space-y-4">
-              {notes.length ? (
-                notes.map((n) => (
-                  <article
-                    key={n.id}
-                    className="rounded-md border border-border bg-background/40 p-4"
-                  >
-                    <p className="mb-3 flex items-center gap-2 text-[11px] text-muted-foreground">
-                      <Clock3 className="size-3" />
-                      {dateTime(n.created_at)} ·{" "}
-                      {n.created_by === user.id
-                        ? "You"
-                        : `Member ${n.created_by.slice(0, 8)}`}
-                    </p>
-                    <p className="whitespace-pre-wrap break-words text-sm leading-6">
-                      {n.body}
-                    </p>
-                  </article>
-                ))
-              ) : (
-                <p className="py-3 text-xs text-muted-foreground">
-                  No notes yet. The context you add here helps the next
-                  conversation.
-                </p>
-              )}
-              {notes.length === 100 && (
-                <p className="text-xs text-muted-foreground">
-                  Showing the latest 100 notes.
-                </p>
-              )}
-            </div>
-          </Card>
-          <Card className="p-6">
-            <details>
-              <summary className="cursor-pointer text-base font-medium">
-                Edit business information
-              </summary>
-              <div className="pt-6">
-                <BusinessForm business={b} />
-              </div>
-            </details>
-          </Card>
-        </div>
-        <aside className="space-y-6">
-          <Card className="p-6">
-            <h2 className="mb-5 text-base font-medium">Next move</h2>
-            <LeadForm lead={lead} />
-            <p className="mt-5 border-t border-border pt-4 text-[11px] leading-5 text-muted-foreground">
-              Pipeline updates record your progress. They do not send outreach,
-              deliver an audit, or verify a contract or payment.
-            </p>
-          </Card>
-          <Card className="p-6">
             <p className="eyebrow mb-4 text-muted-foreground">
               Source provenance
             </p>
@@ -248,8 +187,70 @@ export default async function LeadDetail({
               Record new evidence in a dated note.
             </p>
           </Card>
-        </aside>
-      </div>
+        </div>
+        <Card className="p-6">
+          <h2 className="mb-5 text-base font-medium" id="next-move">
+            Grow the business
+          </h2>
+          <LeadForm lead={lead} />
+          <p className="mt-5 border-t border-border pt-4 text-[11px] leading-5 text-muted-foreground">
+            Pipeline updates record your progress. They do not send outreach,
+            deliver an audit, or verify a contract or payment.
+          </p>
+        </Card>
+        <Card className="p-6">
+          <h2 className="mb-2 text-base font-medium">
+            Research and conversation
+          </h2>
+          <p className="mb-6 text-xs leading-5 text-muted-foreground">
+            Record evidence, decisions, and useful next steps. Notes are
+            append-only; add a correction when needed.
+          </p>
+          <NoteForm leadId={lead.id} />
+          <div className="mt-7 space-y-4">
+            {notes.length ? (
+              notes.map((n) => (
+                <article
+                  key={n.id}
+                  className="rounded-md border border-border bg-background/40 p-4"
+                >
+                  <p className="mb-3 flex items-center gap-2 text-[11px] text-muted-foreground">
+                    <Clock3 className="size-3" />
+                    {dateTime(n.created_at)} ·{" "}
+                    {n.created_by === user.id
+                      ? "You"
+                      : `Member ${n.created_by.slice(0, 8)}`}
+                  </p>
+                  <p className="whitespace-pre-wrap break-words text-sm leading-6">
+                    {n.body}
+                  </p>
+                </article>
+              ))
+            ) : (
+              <p className="py-3 text-xs text-muted-foreground">
+                No notes yet. The context you add here helps the next
+                conversation.
+              </p>
+            )}
+            {notes.length === 100 && (
+              <p className="text-xs text-muted-foreground">
+                Showing the latest 100 notes.
+              </p>
+            )}
+          </div>
+        </Card>
+        <Card className="p-6">
+          <details open>
+            <summary className="cursor-pointer text-base font-medium">
+              Edit business information
+            </summary>
+            <div className="pt-6">
+              <BusinessForm business={b} />
+            </div>
+          </details>
+        </Card>
+      </Sequence>
+      <WorkflowRail />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { question } from "./card-steps";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { assertLocalTestEnvironment } from "../integration/local-guard";
@@ -26,8 +27,11 @@ test("CRM business audit, private notes, approved PDF and authorized market feed
   ).toBeVisible();
   await page.getByRole("link", { name: "New business", exact: true }).click();
   await page.getByLabel("Business name", { exact: true }).fill(business);
+  await question(page, 2);
   await page.getByLabel("Industry", { exact: true }).fill("Cleaning");
+  await question(page, 3);
   await page.getByLabel("Location", { exact: true }).fill("Erie PA");
+  await question(page, 12);
   await page
     .getByRole("button", { name: "Add to pipeline", exact: true })
     .click();

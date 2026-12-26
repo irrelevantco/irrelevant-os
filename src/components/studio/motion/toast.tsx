@@ -55,9 +55,7 @@ export function StudioToast({
         transition: { duration: reduce ? 0.08 : 0.15, ease: "easeOut" },
       }}
       transition={
-        reduce
-          ? { duration: 0.1 }
-          : { type: "spring", stiffness: 500, damping: 35 }
+        reduce ? { duration: 0.1 } : { duration: 0.22, ease: "easeOut" }
       }
       onPointerEnter={() => setHover(true)}
       onPointerLeave={() => setHover(false)}

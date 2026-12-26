@@ -1,3 +1,5 @@
+import { workspaceBlueprint } from "@/lib/workspace/data";
+import { StudioPicks } from "@/components/workspace/studio-picks";
 import { ReferenceLibrary } from "@/components/studio/reference-library";
 import { NativeStudio } from "@/components/studio/native-entry";
 import { headers } from "next/headers";
@@ -13,6 +15,7 @@ export default async function StudioPage() {
   const { db, organization, role } = await requireContext();
   if (role !== "owner")
     return <p>Studio is available to the workspace owner.</p>;
+  const { blueprint } = await workspaceBlueprint();
   const h = await headers();
   const host = new URL(`http://${h.get("host") ?? "invalid"}`).hostname;
   const local = localStudioEnabled(host);
@@ -51,20 +54,25 @@ export default async function StudioPage() {
       {!local && (
         <PageHeading
           eyebrow="Studio / Powered by iRRELEVANT CUT"
-          title="Make work that moves people."
+          title="Studio"
           description="Edit clips, captions and audio with your PC. Project names sync to this workspace; media stays on the device."
+        />
+      )}
+      {blueprint?.navigation.generated && (
+        <StudioPicks
+          assets={refs.data.map(({ id, name, kind }) => ({ id, name, kind }))}
         />
       )}
       <StudioWalkthrough local={local} />
       {local && (
         <>
-          <h1 className="sr-only">Make work that moves people.</h1>
+          <h1 className="sr-only">Studio</h1>
           <div id="studio-editor">
             <NativeStudio key={organization.id} defaultRatio={ratio} />
           </div>
           <details className="mt-6 rounded-lg border border-border p-4 text-sm">
             <summary className="cursor-pointer">
-              Local runtime and media setup
+              Advanced · Local runtime and media setup
             </summary>
             <p className="mt-3 text-muted-foreground">
               An existing CUT Python runtime is detected on Windows. For a new

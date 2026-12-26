@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { admissionStateSchema } from "@/lib/admission/contracts";
 import { workspaceBlueprint } from "@/lib/workspace/data";
 import { BlueprintBuilder } from "@/components/workspace/blueprint-builder";
@@ -17,6 +18,16 @@ export default async function WorkspaceSetup({
   const { db, role, organization, user } = await requireContext();
   const settings = await studioPreferences();
   const profile = await workspaceBlueprint();
+  const savedSetup =
+    role === "owner" && user.app_metadata?.portal_invited === true
+      ? z
+          .object({
+            workspace: z.string(),
+            modules: z.array(z.string()),
+            plan: z.string(),
+          })
+          .safeParse((await db.rpc("portal_setup", { org: organization.id })).data)
+      : null;
   const admission = admissionStateSchema.safeParse(
     (await db.rpc("company_admission", { payload: { op: "state" } })).data,
   );
@@ -32,10 +43,26 @@ export default async function WorkspaceSetup({
         eyebrow="Workspace / Guided setup"
         title="Make this your studio."
       />
+      {savedSetup?.success && !profile.blueprint && (
+        <Card className="mb-6 space-y-2 p-5">
+          <h2 className="font-semibold">
+            {savedSetup.data.workspace} · {savedSetup.data.plan}
+          </h2>
+          <p>From your Spotlight demo</p>
+          <ul className="flex flex-wrap gap-2">
+            {savedSetup.data.modules.map((module) => (
+              <li key={module} className="rounded-full border px-3 py-1">
+                {module}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       <div className={welcome ? "mx-auto grid max-w-6xl gap-6" : "grid gap-6"}>
         <div>
           {role === "owner" ? (
             <BlueprintBuilder
+              key={profile.revision}
               afterHero={
                 <Link
                   href={
@@ -74,45 +101,47 @@ export default async function WorkspaceSetup({
             </>
           )}
         </div>
-        {!welcome && (
-          <Card id="payroll" className="space-y-4 p-6">
-            <h2 className="text-lg font-semibold">Payroll preparation</h2>
-            {role === "owner" && (
-              <details>
-                <summary className="min-h-11 cursor-pointer text-sm text-primary">
-                  Provider and pay cadence
-                </summary>
-                <StudioSetup
-                  settings={settings}
-                  locked={Boolean(profile.blueprint)}
-                />
-              </details>
-            )}
-            <p className="text-sm text-muted-foreground">
-              Keep your payroll provider while you organize work records here.
-            </p>
-            <ol className="list-inside list-decimal space-y-3 text-sm">
-              <li>Add employee work names and codes.</li>
-              <li>Plan shifts and review schedule conflicts.</li>
-              <li>Export planned shifts for reconciliation.</li>
-              <li>
-                Confirm actual attendance, pay rates and tax setup with your
-                payroll provider.
-              </li>
-            </ol>
-            <p className="text-xs text-muted-foreground">
-              Payroll calculation, tax filing, direct deposit and ADP/Kronos
-              integrations are not implemented. Schedule exports are not payroll
-              submissions.
-            </p>
-            <Link
-              className="inline-block text-primary underline"
-              href="/dashboard/company"
-            >
-              Open company operations →
-            </Link>
-          </Card>
-        )}
+        {!welcome &&
+          profile.blueprint &&
+          !profile.blueprint.navigation.generated && (
+            <Card id="payroll" className="space-y-4 p-6">
+              <h2 className="text-lg font-semibold">Payroll preparation</h2>
+              {role === "owner" && (
+                <details>
+                  <summary className="min-h-11 cursor-pointer text-sm text-primary">
+                    Provider and pay cadence
+                  </summary>
+                  <StudioSetup
+                    settings={settings}
+                    locked={Boolean(profile.blueprint)}
+                  />
+                </details>
+              )}
+              <p className="text-sm text-muted-foreground">
+                Keep your payroll provider while you organize work records here.
+              </p>
+              <ol className="list-inside list-decimal space-y-3 text-sm">
+                <li>Add employee work names and codes.</li>
+                <li>Plan shifts and review schedule conflicts.</li>
+                <li>Export planned shifts for reconciliation.</li>
+                <li>
+                  Confirm actual attendance, pay rates and tax setup with your
+                  payroll provider.
+                </li>
+              </ol>
+              <p className="text-xs text-muted-foreground">
+                Payroll calculation, tax filing, direct deposit and ADP/Kronos
+                integrations are not implemented. Schedule exports are not
+                payroll submissions.
+              </p>
+              <Link
+                className="inline-block text-primary underline"
+                href="/dashboard/company"
+              >
+                Open company operations →
+              </Link>
+            </Card>
+          )}
       </div>
       {!welcome && (
         <Card id="client-websites" className="mt-6 space-y-4 p-6">

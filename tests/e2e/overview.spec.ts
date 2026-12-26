@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { assertLocalTestEnvironment } from "../integration/local-guard";
 assertLocalTestEnvironment();
 
-test("Overview chapters navigate with keys, buttons and reduced motion", async ({
+test("Overview links stay accessible with keys and reduced motion", async ({
   page,
 }, info) => {
   const run = randomUUID().slice(0, 8);
@@ -24,57 +24,31 @@ test("Overview chapters navigate with keys, buttons and reduced motion", async (
   await expect(page).toHaveURL(/\/dashboard$/);
   if (info.project.name === "mobile")
     await page.setViewportSize({ width: 390, height: 844 });
-  const overview = page.getByLabel("Workspace highlights");
-  await expect(overview.getByRole("tabpanel")).toContainText(
-    "Businesses in your pipeline",
-  );
-  await expect(overview.getByRole("link")).toBeInViewport({ ratio: 1 });
-  await overview.getByRole("link").click({ trial: true });
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => {})),
-    ),
-  );
-  await page.screenshot({
-    path: "work/overview-" + info.project.name + ".png",
+  const overview = page.getByRole("group", {
+    name: "Workspace highlights",
   });
-  await overview.getByRole("tab", { name: "Leads" }).press("ArrowRight");
-  await expect(overview.getByRole("tabpanel")).toContainText(
-    "Leads ready for outreach",
-  );
-  await overview.getByRole("button", { name: "Next highlight" }).click();
-  await expect(overview.getByRole("tabpanel")).toContainText("Follow-ups due");
-  if (info.project.name === "mobile") {
-    const panel = overview.getByRole("tabpanel");
-    await panel.dispatchEvent("touchstart", {
-      touches: [{ identifier: 0, clientX: 270, clientY: 400 }],
-    });
-    await panel.dispatchEvent("touchend", {
-      changedTouches: [{ identifier: 0, clientX: 100, clientY: 400 }],
-    });
-    await expect(panel).toContainText("Synced Studio projects");
-  }
+  await expect(
+    page.getByRole("region", { name: "Pipeline metrics" }),
+  ).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await overview.getByRole("tab", { name: "Content" }).click();
-  await expect(overview.locator(".recap-light")).toHaveCSS(
-    "animation-name",
-    "none",
-  );
-  await expect(overview.getByRole("link")).toHaveAttribute(
-    "href",
-    "/dashboard/studio",
-  );
+  const links = overview.getByRole("button");
+  await links.first().focus();
+  await page.keyboard.press("Tab");
+  await expect(links.nth(1)).toBeFocused();
+  const action = page.locator(".ir-metric a");
+  const y = (await action.boundingBox())!.y;
+  await overview.getByRole("button", { name: "Content" }).click();
+  await expect(
+    page.getByRole("link", { name: "Open Studio", exact: true }).first(),
+  ).toHaveAttribute("href", "/dashboard/studio");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.reload();
-  await expect(overview.getByRole("tab", { name: "Content" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  await overview.getByRole("button", { name: "Drafts" }).click();
+  await expect(action).toHaveText("Open Playbook");
+  expect((await action.boundingBox())!.y).toBeCloseTo(y, 0);
+  await action.click();
+  await expect(page).toHaveURL(/dashboard\/playbook$/);
 });

@@ -1,3 +1,4 @@
+import { GeneratedCommand } from "@/components/workspace/generated-command";
 import { Recap } from "@/components/workspace/recap";
 import { workspaceBlueprint } from "@/lib/workspace/data";
 import { CompanyHome } from "@/components/workspace/company-home";
@@ -22,6 +23,8 @@ export const metadata = { title: "Command center" };
 export default async function Dashboard() {
   const { db, organization, role } = await requireContext();
   const { blueprint } = await workspaceBlueprint();
+  if (blueprint?.navigation.generated)
+    return <GeneratedCommand blueprint={blueprint} name={organization.name} />;
   if (blueprint && blueprint.preset !== "agency")
     return <CompanyHome blueprint={blueprint} />;
   const [setup, summary, recent, due, sales] = await Promise.all([
@@ -51,11 +54,9 @@ export default async function Dashboard() {
     .parse(sales.data);
   return (
     <>
-      <PageHeading
-        eyebrow={`Your workspace / ${day}`}
-        title="Command center"
-      />
+      <PageHeading eyebrow={`Your workspace / ${day}`} title="Command center" />
       <Recap
+        featured
         chapters={[
           {
             label: "Leads",
@@ -107,6 +108,13 @@ export default async function Dashboard() {
           },
         ]}
       />
+      <LiveMetrics
+        initial={{
+          organization_id: organization.id,
+          crm: summary,
+          sales: salesMetrics,
+        }}
+      />
       {!blueprint && (
         <Card className="mb-6 p-5">
           <Link
@@ -120,13 +128,6 @@ export default async function Dashboard() {
           </p>
         </Card>
       )}
-      <LiveMetrics
-        initial={{
-          organization_id: organization.id,
-          crm: summary,
-          sales: salesMetrics,
-        }}
-      />
       <div className="mb-7 grid gap-5 xl:grid-cols-[1.7fr_1fr]">
         <SpotlightQueue snapshot={spotlight} />
         <Card className="flex flex-col">
@@ -135,7 +136,9 @@ export default async function Dashboard() {
               <p className="eyebrow text-muted-foreground">
                 Keep things moving
               </p>
-              <h2 className="mt-1.5 text-base font-medium">Your follow-ups</h2>
+              <h2 className="mt-1.5 text-base font-medium">
+                Your follow-ups · up to 4
+              </h2>
             </div>
             <CalendarDays className="size-4 text-primary" strokeWidth={1.5} />
           </div>
@@ -195,7 +198,9 @@ export default async function Dashboard() {
             <p className="eyebrow text-muted-foreground">
               Relationships in motion
             </p>
-            <h2 className="mt-1.5 text-base font-medium">Recently updated</h2>
+            <h2 className="mt-1.5 text-base font-medium">
+              Recently updated · up to 5
+            </h2>
           </div>
           <Link
             href="/dashboard/leads"

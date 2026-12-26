@@ -1,3 +1,4 @@
+import { question } from "./card-steps";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
@@ -29,8 +30,11 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
   await expect(queue).toContainText("None recorded on open leads.");
   await page.getByRole("link", { name: "New business", exact: true }).click();
   await page.getByLabel("Business name", { exact: true }).fill(name);
+  await question(page, 2);
   await page.getByLabel("Industry", { exact: true }).fill("Bakery");
+  await question(page, 3);
   await page.getByLabel("Location", { exact: true }).fill("Corry PA");
+  await question(page, 12);
   await page
     .getByRole("button", { name: "Add to pipeline", exact: true })
     .click();
@@ -81,10 +85,10 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
     workflow.getByRole("link", { name: /Studio/ }).locator(".tabular-nums"),
   ).toHaveText("0");
   await page
-    .getByText("Local Presence Offer ($500 + $250 = $750)", { exact: true })
+    .getByText("Spotlight packages after delivery", { exact: true })
     .click();
   await expect(page.getByLabel("Spotlight reference material")).toContainText(
-    "Member access is not OS access:",
+    "unlock your Tier Rank",
   );
   await workflow.getByRole("link", { name: /Research/ }).click();
   await expect(page).toHaveURL(/dashboard\/research$/);
@@ -92,6 +96,9 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
   const original = await page
     .getByLabel("Personalized email draft", { exact: true })
     .inputValue();
+  await page
+    .getByRole("combobox", { name: "Outreach steps" })
+    .selectOption("1");
   await page
     .getByLabel("Use a template", { exact: true })
     .selectOption("spotlight-invite-email");
@@ -139,6 +146,9 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
   ).toBeVisible();
   // Do not approve the review: copying a template must not grant approval.
   await page.goto(`/dashboard/outreach/${lead}`);
+  await page
+    .getByRole("combobox", { name: "Outreach steps" })
+    .selectOption("1");
   await page
     .getByLabel("Use a template", { exact: true })
     .selectOption("spotlight-invite-email");
@@ -207,11 +217,13 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
   await body.fill(
     (await body.inputValue()) + "\nOperator correction: synthetic draft only.",
   );
+  await question(page, 3, "Question");
   await page
     .getByLabel("Call opening script", { exact: true })
     .fill(
       "Synthetic call opening for this business. This is preparation only; no call was made.",
     );
+  await question(page, 4, "Question");
   await page.getByLabel("Follow-up date", { exact: true }).fill("2040-01-02");
   await page
     .getByRole("button", { name: "Save draft preparation", exact: true })
@@ -269,7 +281,7 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
   await navigateWorkspace(page, "Calls & meetings");
   await expect(
     page.getByRole("heading", {
-      name: "Make time for the right conversation.",
+      name: "Schedule",
       exact: true,
     }),
   ).toBeVisible();

@@ -1,3 +1,7 @@
+import {
+  resolvedText,
+  placeholderError,
+} from "@/lib/acquisition/draft-validation";
 import { z } from "zod";
 import { followUpSchema, urlSchema } from "./domain";
 export const PILLARS = [
@@ -40,12 +44,17 @@ export const reviewSchema = z.object({
 });
 export const draftSchema = z.object({
   lead_id: z.uuid(),
-  email_draft: z.string().trim().max(12000),
+  email_draft: z
+    .string()
+    .trim()
+    .max(12000)
+    .refine(resolvedText, placeholderError),
   call_script: z
     .string()
     .trim()
     .min(60, "Use at least 60 characters for the call opening script.")
-    .max(6000),
+    .max(6000)
+    .refine(resolvedText, placeholderError),
   next_follow_up: followUpSchema,
 });
 export function initialOutreach(
@@ -54,7 +63,7 @@ export function initialOutreach(
   location: string,
 ) {
   return {
-    email_draft: `Hi ${name} team,\n\nI’m with iRRELEVANT CO. We help service businesses present their work and make it easier for prospective customers to get in touch.\n\nI’m reaching out to learn about your ${industry.toLowerCase()} business in ${location}. Would you be open to a short conversation about your current priorities?\n\n[Your name]\niRRELEVANT CO\n[Public business contact details]`,
-    call_script: `Hi, I’m [your name] with iRRELEVANT CO. Am I speaking with the person who looks after ${name}’s website or customer inquiries? I’d like to learn about your priorities before suggesting any work. Is there a good time for a brief conversation?`,
+    email_draft: `Hi ${name} team,\n\nI’m with iRRELEVANT CO. We help service businesses present their work and make it easier for prospective customers to get in touch.\n\nI’m reaching out to learn about your ${industry.toLowerCase()} business in ${location}. Would you be open to a short conversation about your current priorities?`,
+    call_script: `Hi, I’m with iRRELEVANT CO. Am I speaking with the person who looks after ${name}’s website or customer inquiries? I’d like to learn about your priorities before suggesting any work. Is there a good time for a brief conversation?`,
   };
 }

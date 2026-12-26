@@ -64,43 +64,57 @@ export default async function Connections({
           },
         ]}
         eyebrow="Operations / Connections"
-        title="Connected, with your approval."
-        description="Company Gmail, Calendar and bounded hourly discovery. External sends and invitations require a separate explicit approval."
+        title={
+          connected
+            ? "Google connected"
+            : google?.state === "disconnected"
+              ? "Google disconnected"
+              : "Connections"
+        }
+        description="Connect Gmail and Calendar. You approve each email and invitation separately."
       />
       <div className="grid gap-6 xl:grid-cols-2">
         <Card id="google-account" className="min-w-0 space-y-5 p-6">
           <h2 className="text-lg">Google account</h2>
-          <dl className="space-y-2 break-words text-sm">
-            <div>
-              <dt className="text-muted-foreground">Active runtime</dt>
-              <dd>{googleRuntime()}</dd>
-            </div>
-            {role === "owner" && (
-              <>
-                <div>
-                  <dt className="text-muted-foreground">
-                    Verified sender email
-                  </dt>
-                  <dd>{google?.sender_email ?? "Not verified"}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Connection state</dt>
-                  <dd>{google?.state ?? "disconnected"}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Last verified</dt>
-                  <dd>
-                    {google?.last_verified_at
-                      ? new Date(google.last_verified_at).toLocaleString(
-                          "en-US",
-                          { timeZone: "America/New_York" },
-                        ) + " ET"
-                      : "Never — verify or reconnect"}
-                  </dd>
-                </div>
-              </>
-            )}
-          </dl>
+          <p>
+            {google?.state === "connected"
+              ? "Google connected"
+              : "Check your Google connection before sending."}
+          </p>
+          <details>
+            <summary>Advanced · Account details</summary>
+            <dl className="space-y-2 break-words text-sm">
+              <div>
+                <dt className="text-muted-foreground">Active runtime</dt>
+                <dd>{googleRuntime()}</dd>
+              </div>
+              {role === "owner" && (
+                <>
+                  <div>
+                    <dt className="text-muted-foreground">
+                      Verified sender email
+                    </dt>
+                    <dd>{google?.sender_email ?? "Not verified"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Connection state</dt>
+                    <dd>{google?.state ?? "disconnected"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Last verified</dt>
+                    <dd>
+                      {google?.last_verified_at
+                        ? new Date(google.last_verified_at).toLocaleString(
+                            "en-US",
+                            { timeZone: "America/New_York" },
+                          ) + " ET"
+                        : "Never — verify or reconnect"}
+                    </dd>
+                  </div>
+                </>
+              )}
+            </dl>
+          </details>
           <p className="text-xs leading-6 text-muted-foreground">
             {connected
               ? "Verified mailbox and sender identity saved for this owner/runtime. Encrypted credentials remain server-only."
@@ -128,7 +142,8 @@ export default async function Connections({
                   autoStart={query.google === "signin"}
                 />
               ) : (
-                <div className="text-xs leading-6 text-muted-foreground">
+                <details className="text-xs leading-6 text-muted-foreground">
+                  <summary>Advanced · Set up Google sign-in</summary>
                   <p>
                     Google OAuth setup is still required. For a Windows bundle,
                     choose Workspace → Import Google OAuth setup… and select an
@@ -142,7 +157,7 @@ export default async function Connections({
                     host and register the exact callback shown in the setup
                     guide. Never paste secrets into chat.
                   </p>
-                </div>
+                </details>
               )}
               {saved && <VerifyGoogleConnection />}
               {saved && <DisconnectGoogleForm />}

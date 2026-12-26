@@ -1,3 +1,4 @@
+export const RESEARCH_STAGES = ["Discovered", "Researching"] as const;
 import { STATUSES } from "./domain";
 export type SpotlightCounts = Record<string, number>;
 export function spotlightTasks(
@@ -10,7 +11,7 @@ export function spotlightTasks(
     {
       title: "Research",
       href: "/dashboard/research",
-      count: count("Discovered", "Researching"),
+      count: count(...RESEARCH_STAGES),
       unit: "Discovered / Researching leads",
       description:
         "Research public sources and record an observation before verifying it.",

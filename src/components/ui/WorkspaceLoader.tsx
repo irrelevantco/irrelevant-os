@@ -1,6 +1,5 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
 
 export function LiquidMark() {
   return (
@@ -17,28 +16,17 @@ export function LiquidMark() {
   );
 }
 
-function LoadingDialog() {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
-  return (
-    <dialog ref={ref} className="liquid-screen" aria-label="Loading workspace">
-      <LiquidMark />
-      <span role="status" className="sr-only">
-        Opening workspace…
-      </span>
-    </dialog>
-  );
-}
-
 export function WorkspaceLoader() {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setVisible(true), 150);
-    return () => clearTimeout(timer);
-  }, []);
-  return visible ? <LoadingDialog /> : null;
+  return (
+    <div role="status" className="space-y-4 p-6 text-sm">
+      Loading workspace…
+      {[1, 2, 3].map((i) => (
+        <div
+          key={i}
+          className="h-16 rounded-xl bg-secondary motion-safe:animate-pulse"
+          aria-hidden="true"
+        />
+      ))}
+    </div>
+  );
 }

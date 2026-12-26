@@ -1,3 +1,7 @@
+import {
+  resolvedText,
+  placeholderError,
+} from "@/lib/acquisition/draft-validation";
 import "server-only";
 import { generateText, Output } from "ai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
@@ -16,8 +20,14 @@ const adviceSchema = z.object({
     .trim()
     .min(1)
     .max(160)
+    .refine(resolvedText, placeholderError)
     .refine((s) => !/[\r\n]/.test(s)),
-  email_draft: z.string().trim().min(1).max(4000),
+  email_draft: z
+    .string()
+    .trim()
+    .min(1)
+    .max(4000)
+    .refine(resolvedText, placeholderError),
 });
 export async function generatePlaybook(
   research: Awaited<ReturnType<typeof researchBusiness>>,

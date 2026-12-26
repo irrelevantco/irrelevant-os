@@ -1,3 +1,5 @@
+import { Sequence } from "@/components/interaction/sequence";
+import { cleanLegacyDraft } from "@/lib/acquisition/draft-validation";
 import { randomUUID } from "node:crypto";
 import { SendEmailForm } from "@/components/acquisition/forms";
 import { messageBody, encodeApprovalBody } from "@/lib/acquisition/contracts";
@@ -79,7 +81,9 @@ export default async function Preparation({
       sendingEnabled: sendingSettings.settings?.sending_enabled ?? false,
       agentsPaused: settings.data?.paused ?? true,
       reviewApproved: Boolean(review.approved_at),
-      savedDraft: result.data.email_draft,
+      savedDraft: result.data.email_draft.trim()
+        ? result.data.email_draft + "\n" + result.data.call_script
+        : "",
       recipient: lead.business.email,
       senderName: settings.data?.sender_name ?? "",
       senderEmail: settings.data?.sender_email ?? "",
@@ -90,7 +94,7 @@ export default async function Preparation({
   );
   const canSend = blockers.length === 0;
   const draft = result.data.email_draft
-    ? result.data
+    ? cleanLegacyDraft(result.data)
     : {
         ...result.data,
         ...initialOutreach(
@@ -187,130 +191,11 @@ export default async function Preparation({
           )}
         </li>
       </ol>
-      <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
-        <Card id="outreach-draft" className="min-w-0 p-5 sm:p-7">
-          <div className="mb-6">
-            <Badge>Draft status enforced</Badge>
-          </div>
-          <OutreachDraftForm
-            key={id}
-            draft={draft}
-            followUp={lead.next_follow_up}
-            businessName={lead.business.name}
-            verifiedDetails={verifiedDetails}
-          />
-          {role === "owner" && (
-            <details className="workspace-disclosure mt-6" open={canSend}>
-              <summary>
-                Delivery review{" "}
-                <span className="mr-auto text-xs font-normal text-muted-foreground">
-                  {canSend
-                    ? "Ready for exact approval"
-                    : `${blockers.length} requirements left`}
-                </span>
-              </summary>
-              <div id="delivery-approval" className="disclosure-body space-y-4">
-                <h2 className="text-lg">Send a separately approved email</h2>
-                <p className="text-xs leading-6 text-muted-foreground">
-                  Save your draft above first. This approval uses the saved
-                  version shown below. Google sending permission, enabled
-                  controls, sender identity, a public recipient and an approved
-                  sourced review are required. Maximum five attempts per day.
-                  Replies and opt-outs currently need manual logging.
-                </p>
-                {blockers.length > 0 ? (
-                  <div
-                    id="email-send-blockers"
-                    className="space-y-3 rounded border border-primary/30 p-4"
-                  >
-                    <h3 className="text-sm font-medium">
-                      Why email approval is locked
-                    </h3>
-                    <ul className="list-disc space-y-3 pl-5 text-xs leading-6">
-                      {blockers.map((blocker) => (
-                        <li key={blocker.code} className="break-words">
-                          {blocker.message}{" "}
-                          <Link
-                            href={blocker.href}
-                            className="text-primary underline"
-                          >
-                            {blocker.action}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="text-xs text-muted-foreground">
-                      After saving changes, return here and reload. The approval
-                      checkbox unlocks when every item above is complete.
-                    </p>
-                  </div>
-                ) : (
-                  <p className="text-xs text-primary">
-                    Ready for your exact-message approval. Sending will recheck
-                    the current review, suppression list and daily limit.
-                  </p>
-                )}
-                {approvedBody && lead.business.email ? (
-                  <SendEmailForm
-                    leadId={id}
-                    draftAt={result.data.updated_at}
-                    requestKey={randomUUID()}
-                    recipient={lead.business.email}
-                    body={approvedBody}
-                    bodySnapshot={encodeApprovalBody(approvedBody)}
-                    senderEmail={google?.sender_email ?? ""}
-                    enabled={canSend}
-                  />
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    Save a draft, public contact email and sender/postal details
-                    to prepare an approval.
-                  </p>
-                )}
-                <Link
-                  href="/dashboard/connections"
-                  className="inline-block text-sm text-primary underline"
-                >
-                  Google connection and delivery history
-                </Link>
-              </div>
-            </details>
-          )}
-          <details className="workspace-disclosure mt-4">
-            <summary>
-              Log contact &amp; history{" "}
-              <span className="mr-auto text-xs font-normal text-muted-foreground">
-                {events.data.length} recent events
-              </span>
-            </summary>
-            <div className="disclosure-body">
-              <h2 className="mb-4 text-lg">Actual contact history</h2>
-              <p className="mb-4 text-xs leading-6 text-muted-foreground">
-                Manually record conversations that took place outside this
-                application. Drafts do not count as outreach. Replies stop
-                follow-up preparation; opt-outs persist on the suppression list.
-              </p>
-              <ContactEventForm lead={id} />
-              <ul className="mt-5 space-y-4">
-                {events.data.map((e) => (
-                  <li
-                    key={e.id}
-                    className="border-t border-border pt-3 text-xs"
-                  >
-                    <p>
-                      {e.kind.replaceAll("_", " ")} /{" "}
-                      {e.occurred_at.slice(0, 10)} / manually logged
-                    </p>
-                    <p className="mt-2 whitespace-pre-wrap break-words text-muted-foreground">
-                      {e.note}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </details>
-        </Card>
-        <div className="min-w-0 space-y-4 xl:sticky xl:top-5 xl:self-start">
+      <Sequence
+        label="Outreach steps"
+        labels={["Evidence", "Write draft", "Delivery"]}
+      >
+        <div className="min-w-0 space-y-4">
           <Card className="p-5">
             <h2 className="mb-4 text-base">Public contact information</h2>
             <dl className="space-y-3 text-sm">
@@ -406,7 +291,142 @@ export default async function Preparation({
             </div>
           </details>
         </div>
-      </div>
+        <Card id="outreach-draft" className="min-w-0 p-5 sm:p-7">
+          <div className="mb-6">
+            <Badge>Draft status enforced</Badge>
+          </div>
+          <OutreachDraftForm
+            key={id}
+            draft={draft}
+            followUp={lead.next_follow_up}
+            businessName={lead.business.name}
+            verifiedDetails={verifiedDetails}
+          />
+        </Card>
+        <Card className="p-5">
+          {role === "owner" && (
+            <details className="workspace-disclosure mt-6" open>
+              <summary>
+                Delivery review{" "}
+                <span className="mr-auto text-xs font-normal text-muted-foreground">
+                  {canSend
+                    ? "Ready for exact approval"
+                    : `${blockers.length} requirements left`}
+                </span>
+              </summary>
+              <div id="delivery-approval" className="disclosure-body space-y-4">
+                <h2 className="text-lg">Send a separately approved email</h2>
+                <p className="text-xs leading-6 text-muted-foreground">
+                  Save your draft before approval. This approval uses the saved
+                  version shown below. Google sending permission, enabled
+                  controls, sender identity, a public recipient and an approved
+                  sourced review are required. Up to 25 attempts per day,
+                  subject to workspace limits. Replies and opt-outs currently
+                  need manual logging.
+                </p>
+                {blockers.length > 0 ? (
+                  <div
+                    id="email-send-blockers"
+                    className="space-y-3 rounded border border-primary/30 p-4"
+                  >
+                    <h3 className="text-sm font-medium">
+                      Why email approval is locked
+                    </h3>
+                    <ul className="list-disc space-y-3 pl-5 text-xs leading-6">
+                      {blockers.map((blocker) => (
+                        <li key={blocker.code} className="break-words">
+                          {blocker.message}{" "}
+                          <Link
+                            href={blocker.href}
+                            className="text-primary underline"
+                          >
+                            {blocker.action}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-xs text-muted-foreground">
+                      After saving changes, return here and reload. The approval
+                      checkbox unlocks when every item above is complete.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-xs text-primary">
+                    Ready for your exact-message approval. Sending will recheck
+                    the current review, suppression list and daily limit.
+                  </p>
+                )}
+                {approvedBody && lead.business.email ? (
+                  <SendEmailForm
+                    leadId={id}
+                    draftAt={result.data.updated_at}
+                    requestKey={randomUUID()}
+                    recipient={lead.business.email}
+                    body={approvedBody}
+                    bodySnapshot={encodeApprovalBody(approvedBody)}
+                    senderEmail={google?.sender_email ?? ""}
+                    enabled={canSend}
+                  />
+                ) : (
+                  <div>
+                    <button
+                      type="button"
+                      className="rounded-xl p-3"
+                      aria-describedby="email-send-blockers"
+                      disabled
+                    >
+                      Approve and send this email
+                    </button>
+                    <p className="text-xs text-muted-foreground">
+                      Save a draft, public contact email and sender/postal
+                      details to prepare an approval.
+                    </p>
+                  </div>
+                )}
+                <Link
+                  href="/dashboard/connections"
+                  className="inline-block text-sm text-primary underline"
+                >
+                  Google connection and delivery history
+                </Link>
+              </div>
+            </details>
+          )}
+          <details className="workspace-disclosure mt-4">
+            <summary>
+              Log contact &amp; history{" "}
+              <span className="mr-auto text-xs font-normal text-muted-foreground">
+                {events.data.length} recent events
+              </span>
+            </summary>
+            <div className="disclosure-body">
+              <h2 className="mb-4 text-lg">Actual contact history</h2>
+              <p className="mb-4 text-xs leading-6 text-muted-foreground">
+                Manually record conversations that took place outside this
+                application. Drafts do not count as outreach. Replies stop
+                follow-up preparation; opt-outs persist on the suppression list.
+              </p>
+              <ContactEventForm lead={id} />
+              <ul className="mt-5 space-y-4">
+                {events.data.map((e) => (
+                  <li
+                    key={e.id}
+                    className="border-t border-border pt-3 text-xs"
+                  >
+                    <p>
+                      {e.kind.replaceAll("_", " ")} /{" "}
+                      {e.occurred_at.slice(0, 10)} / manually logged
+                    </p>
+                    <p className="mt-2 whitespace-pre-wrap break-words text-muted-foreground">
+                      {e.note}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        </Card>
+      </Sequence>
     </>
   );
 }

@@ -1,10 +1,12 @@
 import { LinkSignIn } from "@/components/models/sign-in";
 import { safeNext } from "@/lib/models/links";
 import Link from "next/link";
+import { previewWorkspace } from "@/lib/neon/preview";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/forms";
 import { AuthShell } from "@/components/auth-shell";
 import { createClient, isConfigured } from "@/lib/supabase/server";
+import { portalAccess } from "@/lib/website/access";
 import { operatorAllowed } from "@/lib/operator-access";
 import { signOut } from "@/app/actions";
 // Desktop builds intentionally contain no backend credentials; read configuration per request.
@@ -14,6 +16,7 @@ export default async function Login({
 }: {
   searchParams: Promise<{ error?: string; entry?: string; next?: string }>;
 }) {
+  if (previewWorkspace()) redirect("/portal");
   if (!isConfigured()) redirect("/setup");
   const db = await createClient();
   const current = (await db.auth.getUser()).data.user;
@@ -32,7 +35,8 @@ export default async function Login({
     !Array.isArray(admission.data) &&
     admission.data.enabled === true,
   );
-  if (current && (allowed || companyEnabled))
+  const portal = await portalAccess(db, current);
+  if (current && (portal ?? (allowed || companyEnabled)))
     redirect(
       safeNext(next || (entry === "operator" ? "/operator" : "/dashboard")),
     );
@@ -45,7 +49,7 @@ export default async function Login({
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-300">
           {error === "google"
-            ? "Google app sign-in is unavailable. Check Supabase Google provider setup, or use your email link or password."
+            ? "Google sign-in is unavailable. Use your email link or password."
             : "This sign-in or connection link could not be verified. Request a new link or use your password."}
         </p>
       )}
@@ -76,9 +80,7 @@ export default async function Login({
       <footer className="auth-footer">
         <Link href="/signup">Create an account</Link>
         <Link href={entry === "operator" ? "/login" : "/login?entry=operator"}>
-          {entry === "operator"
-            ? "Company sign in"
-            : "Operator portal"}
+          {entry === "operator" ? "Company sign in" : "Operator portal"}
         </Link>
       </footer>
     </AuthShell>

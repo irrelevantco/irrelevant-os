@@ -1,21 +1,21 @@
 "use client";
-import { useActionState, useState, useEffect } from "react";
-import Link from "next/link";
-import { Recap } from "@/components/workspace/recap";
+import { useRef, useActionState, useState, useEffect } from "react";
+import { Progress } from "../interaction/sequence";
+import { Bumper } from "../interaction/bumper";
+
+import {
+  generateNavigation,
+  startingGoals,
+  focusLabels,
+  morning,
+} from "@/lib/workspace/generate";
 import { StepTransition } from "@/components/ui/StepTransition";
 import { GmailBadge } from "@/components/gmail-badge";
 import { previewCompanyBrand } from "@/app/brand-actions";
 import { WorkspaceProcessing } from "./processing";
-import { Brand } from "@/components/brand";
+
 import { saveBlueprint } from "@/app/blueprint-actions";
-import {
-  PRESETS,
-  GOALS,
-  INDUSTRIES,
-  defaultNavigation,
-  goalsForPreset,
-  type Blueprint,
-} from "@/lib/workspace/blueprint";
+import { PRESETS, INDUSTRIES, type Blueprint } from "@/lib/workspace/blueprint";
 import { toolCatalog, configuredNavigation } from "@/lib/workspace-navigation";
 import { Field, Feedback, Submit } from "@/components/forms";
 import { Input, Select } from "@/components/ui/input";
@@ -37,74 +37,84 @@ export function BlueprintBuilder({
   revision: number;
   workflow: "agency" | "company" | "creator";
 }) {
-  const preset = workflow === "company" ? "service" : workflow;
-  const [draft, setDraft] = useState<Blueprint>(
-    initial
-      ? {
-          ...initial,
-          navigation: {
-            ...initial.navigation,
-            items: initial.navigation.items.some((i) => i.id === "playbook")
-              ? initial.navigation.items
-              : [
-                  ...initial.navigation.items,
-                  {
-                    id: "playbook",
-                    visible: initial.goals.includes("growth"),
-                    pinned: false,
-                    group: "Growth",
-                  },
-                ],
-          },
-        }
-      : {
-          identity: {
-            website: verifiedWebsite ?? "",
-            socials: [],
-            reviewed: false,
-          },
-          preset,
-          industry: preset === "service" ? "general" : preset,
-          goals: goalsForPreset(preset),
-          team_size: "solo",
-          tips: true,
-          navigation: defaultNavigation(goalsForPreset(preset), preset),
-        },
-  );
-  const [customizing, setCustomizing] = useState(false);
+  const preset =
+    initial?.preset ?? (workflow === "company" ? "service" : workflow);
+  const [draft, setDraft] = useState<Blueprint>(() => {
+    const answers = {
+      preset,
+      goals: initial?.goals ?? startingGoals(preset),
+      team_size: initial?.team_size ?? "solo",
+    } as const;
+    return {
+      ...answers,
+      industry:
+        initial?.industry ?? (preset === "service" ? "general" : preset),
+      identity: initial?.identity ?? {
+        website: verifiedWebsite ?? "",
+        socials: [],
+        reviewed: false,
+      },
+      tips: initial?.tips ?? true,
+      navigation: generateNavigation(answers),
+    };
+  });
   const [step, setStep] = useState(0);
+  const [manual, setManual] = useState(false);
   const [reading, setReading] = useState(false);
   const [brandError, setBrandError] = useState("");
-
+  const [calendar, setCalendar] = useState("Checking Calendar…");
+  const touch = useRef<[number, number] | null>(null);
   useEffect(() => {
     const open = () => {
-      if (window.location.hash === "#customize") {
-        setStep(3);
-        setCustomizing(true);
+      if (initial && location.hash === "#customize") {
+        setDraft(initial);
+        setManual(true);
+        setStep(5);
       }
     };
     open();
     window.addEventListener("hashchange", open);
     return () => window.removeEventListener("hashchange", open);
-  }, []);
-  const [state, action] = useActionState(saveBlueprint, {});
+  }, [initial]);
+  useEffect(() => {
+    if (step !== 4) return;
+    let live = true;
+    async function check() {
+      try {
+        const r = await fetch("/api/integrations/google/status", {
+          cache: "no-store",
+        });
+        if (!r.ok) throw Error();
+        const d = await r.json();
+        if (live)
+          setCalendar(
+            d.state === "connected" &&
+              (d.has_calendar_scope ||
+                d.scopes?.includes(
+                  "https://www.googleapis.com/auth/calendar.events.owned",
+                ))
+              ? "Google Calendar connected"
+              : "Google Calendar not connected",
+          );
+      } catch {
+        if (live) setCalendar("Calendar status unavailable");
+      }
+    }
+    void check();
+    window.addEventListener("focus", check);
+    return () => {
+      live = false;
+      window.removeEventListener("focus", check);
+    };
+  }, [step]);
+  const [state, action, pending] = useActionState(saveBlueprint, {});
   const update = (patch: Partial<Blueprint>) =>
-    setDraft((d) => ({ ...d, ...patch }));
-  const choosePreset = (p: Blueprint["preset"]) => {
-    const goals = goalsForPreset(p);
-    update({
-      preset: p,
-      industry: p === "service" ? "general" : p,
-      goals,
-      navigation: defaultNavigation(goals, p),
+    setDraft((d) => {
+      const next = { ...d, ...patch };
+      return patch.preset || patch.goals || patch.team_size
+        ? { ...next, navigation: generateNavigation(next) }
+        : next;
     });
-  };
-  const changeGoal = (id: Blueprint["goals"][number], checked: boolean) => {
-    const goals = checked
-      ? [...draft.goals, id]
-      : draft.goals.filter((g) => g !== id);
-    update({ goals, navigation: defaultNavigation(goals, draft.preset) });
-  };
   const moveTarget = (index: number, delta: number) => {
     const item = draft.navigation.items[index];
     if (!item.visible) return undefined;
@@ -136,238 +146,212 @@ export function BlueprintBuilder({
         ),
       },
     });
+
+  const steps = [
+    "Business type",
+    "Organize",
+    "Team size",
+    "Brand",
+    "Connect",
+    "Review",
+  ];
+  const labels = [
+    "What kind of business do you run?",
+    "What do you organize?",
+    "How big is your team?",
+    "How should your brand appear?",
+    "Connect Google now?",
+    "Ready to build?",
+  ];
+  const blocked = reading || pending;
+  const positions = useRef<number[]>([]);
+  const go = (n: number) => {
+    if (blocked || n < 0 || n > 5 || manual) return;
+    const root = document.getElementById("customize");
+    positions.current[step] = window.scrollY;
+    if (positions.current[n] !== undefined)
+      requestAnimationFrame(() =>
+        window.scrollTo({ top: positions.current[n], behavior: "instant" }),
+      );
+    else if (root && root.getBoundingClientRect().top < 76)
+      window.scrollBy({
+        top: root.getBoundingClientRect().top - 80,
+        behavior: "instant",
+      });
+    setStep(!draft.goals.length && n > 1 ? 1 : n);
+  };
+  const tabs = configuredNavigation(draft.navigation)
+    .flatMap((g) => g.items)
+    .filter(
+      (t) => !["/dashboard/settings", "/dashboard/workspace"].includes(t.href),
+    );
+  const card =
+    "flex items-center gap-3 cursor-pointer min-h-14 rounded-2xl p-3 border border-border bg-background has-checked:border-primary has-checked:text-primary text-base";
   return (
-    <>
-      <Recap
-        active={step}
-        onSelect={setStep}
-        disabled={reading}
-        chapters={[
-          {
-            label: "Account",
-            detail: "Check your workspace identity",
-            action: "Review account",
-            href: "#customize",
-          },
-          {
-            label: "Business Type",
-            detail: "Choose the tools your team needs",
-            action: "Choose business",
-            href: "#customize",
-          },
-          {
-            label: "Connect Gmail",
-            title: "Gmail",
-            detail: "Check the mailbox for this workspace",
-            action: "Check Gmail",
-            href: "#customize",
-          },
-          {
-            label: "Brand & Launch",
-            detail: "Personalize your workspace",
-            action: "Review brand",
-            href: "#customize",
-          },
-        ]}
-      />
-      {afterHero}
+    <div className="mx-auto max-w-3xl" id="customize">
       <form
         action={action}
-        className="workspace-setup-stage surface-glass space-y-6"
-        id="customize"
+        onSubmit={(e) => {
+          if (step !== 5 || !draft.goals.length) e.preventDefault();
+        }}
+        className="space-y-4"
       >
         <WorkspaceProcessing />
-        {reading && (
-          <div className="setup-processing" role="status" aria-live="polite">
-            <div className="space-y-5 rounded-3xl border border-primary/30 bg-card p-8">
-              <Brand />
-              <p>Reading your public website profile…</p>
-            </div>
-          </div>
-        )}
         <input type="hidden" name="blueprint" value={JSON.stringify(draft)} />
         <input type="hidden" name="revision" value={revision} />
-        <div className="setup-layout">
+        {!manual && (
+          <div className="sticky top-20 z-10 rounded-3xl bg-background py-1">
+            <p className="text-center font-semibold">
+              Question {step + 1} of {steps.length}
+            </p>
+            <Progress index={step} total={steps.length} />
+            <Bumper
+              label="Setup step"
+              options={steps}
+              index={step}
+              onChange={go}
+              disabled={blocked}
+              disableNext={!draft.goals.length && step === 1}
+            />
+            {step === 1 && !draft.goals.length && (
+              <p className="text-center text-sm text-primary">
+                Choose at least one item to continue.
+              </p>
+            )}
+          </div>
+        )}
+        <div
+          className="surface-glass rounded-3xl p-4 sm:p-7"
+          onTouchStart={(e) => {
+            touch.current =
+              e.touches.length === 1 &&
+              !(e.target as HTMLElement).closest(
+                "input,textarea,select,button,a",
+              )
+                ? [e.touches[0].clientX, e.touches[0].clientY]
+                : null;
+          }}
+          onTouchEnd={(e) => {
+            const t = touch.current;
+            touch.current = null;
+            if (!t) return;
+            const dx = e.changedTouches[0].clientX - t[0];
+            if (
+              Math.abs(dx) > 65 &&
+              Math.abs(dx) > 2 * Math.abs(e.changedTouches[0].clientY - t[1])
+            )
+              go(step + (dx < 0 ? 1 : -1));
+          }}
+        >
           <StepTransition step={step} tab>
-            {step === 0 ? (
-              <section className="setup-hero space-y-5">
-                <Brand />
-                <p className="eyebrow text-primary">
-                  Your business. Your workspace.
-                </p>
-                <h2 className="setup-title">Build your position.</h2>
-                <p className="text-sm text-muted-foreground">
-                  Signed in as {email}. This setup belongs to{" "}
-                  <strong>{organization}</strong>.
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Your authenticated OS connection is active. Phone and PC share
-                  records when you use this same backend and company. Studio
-                  rendering runs on your PC.
-                </p>
-                {verifiedWebsite && (
-                  <p className="text-xs text-muted-foreground">
-                    Continue reads your verified public website to suggest
-                    company details and an accent color. Review or edit them in
-                    Brand &amp; Launch.
-                  </p>
-                )}
-                <p className="setup-note">One company. The tools that fit.</p>
-              </section>
-            ) : step === 1 ? (
-              <>
-                <section className="space-y-4">
-                  <h2 className="text-xl font-semibold">
-                    What kind of company is this?
-                  </h2>
+            <section className="space-y-4">
+              <p className="eyebrow text-primary" aria-live="polite">
+                {manual ? "Customize" : `${steps[step]}`}
+              </p>
+              <h2 className="text-2xl font-semibold tracking-tight">
+                {manual ? "Your workspace" : labels[step]}
+              </h2>
+              {step === 0 && (
+                <>
                   <p className="text-sm text-muted-foreground">
-                    Choose the closest starting point. You can change it later.
+                    {organization} · {email}
                   </p>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {Object.entries(PRESETS).map(([id, p]) => (
-                      <label
-                        key={id}
-                        className={`flex cursor-pointer gap-3 rounded-2xl border p-4 ${draft.preset === id ? "border-primary bg-primary/5" : "border-border"}`}
+                  {initial && (
+                    <p>
+                      Rebuilding replaces your tab names, order and visibility.
+                      Your records stay intact.{" "}
+                      <button
+                        type="button"
+                        className="underline"
+                        onClick={() => {
+                          setDraft(initial);
+                          setManual(true);
+                          setStep(5);
+                        }}
                       >
-                        <input
-                          type="radio"
-                          name="preset_choice"
-                          value={id}
-                          checked={draft.preset === id}
-                          onChange={() =>
-                            choosePreset(id as Blueprint["preset"])
-                          }
-                        />
-                        <span>
-                          <strong className="block text-sm">{p.label}</strong>
-                          <span className="text-xs text-muted-foreground">
-                            {p.detail}
-                          </span>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                  {draft.preset === "service" && (
-                    <Field label="Your service industry">
-                      <Select
-                        value={draft.industry}
-                        onChange={(e) =>
-                          update({
-                            industry: e.target.value as Blueprint["industry"],
-                          })
-                        }
-                      >
-                        {(
-                          [
-                            "general",
-                            "cleaning",
-                            "trades",
-                            "landscaping",
-                            "food",
-                            "beauty",
-                          ] as const
-                        ).map((id) => (
-                          <option key={id} value={id}>
-                            {INDUSTRIES[id]}
-                          </option>
-                        ))}
-                      </Select>
-                    </Field>
-                  )}
-                </section>{" "}
-                <div className="space-y-7">
-                  <section className="space-y-4">
-                    <h2 className="text-xl font-semibold">
-                      What do you want to organize?
-                    </h2>
-                    <p className="text-sm text-muted-foreground">
-                      Select one or more. Changing these choices resets the
-                      suggested navigation; customize it in Brand &amp; Launch.
+                        Customize existing tabs
+                      </button>
                     </p>
-                    {Object.entries(GOALS).map(([id, label]) => (
-                      <label
-                        key={id}
-                        className="flex min-h-11 items-center gap-3 rounded-2xl border border-border p-4"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={draft.goals.includes(
-                            id as Blueprint["goals"][number],
-                          )}
-                          onChange={(e) =>
-                            changeGoal(
-                              id as Blueprint["goals"][number],
-                              e.target.checked,
-                            )
-                          }
-                        />
-                        {label}
-                      </label>
-                    ))}
-                    {!draft.goals.length && (
-                      <p role="alert">Choose at least one type of work.</p>
+                  )}
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {(Object.keys(PRESETS) as Blueprint["preset"][]).map(
+                      (p) => (
+                        <label key={p} className={card}>
+                          <input
+                            type="radio"
+                            name="business"
+                            checked={draft.preset === p}
+                            onChange={() =>
+                              update({
+                                preset: p,
+                                industry: p === "service" ? "general" : p,
+                                goals: startingGoals(p),
+                              })
+                            }
+                          />
+                          {PRESETS[p].label}
+                        </label>
+                      ),
                     )}
-                  </section>
-
-                  <section className="space-y-5">
-                    <h2 className="text-xl font-semibold">
-                      How should the workspace help?
-                    </h2>
-                    <Field label="Team size">
-                      <Select
-                        value={draft.team_size}
-                        onChange={(e) =>
-                          update({
-                            team_size: e.target.value as Blueprint["team_size"],
-                          })
-                        }
-                      >
-                        <option value="solo">Just me</option>
-                        <option value="2-10">2–10 people</option>
-                        <option value="11-50">11–50 people</option>
-                        <option value="51+">51 or more</option>
-                      </Select>
-                    </Field>
-                    <label className="flex min-h-11 items-center gap-3">
+                  </div>
+                </>
+              )}
+              {step === 1 && (
+                <>
+                  <p>
+                    Choose all that apply. Your business tools stay included.
+                  </p>
+                  {(Object.keys(focusLabels) as Blueprint["goals"]).map((g) => (
+                    <label key={g} className={card}>
                       <input
                         type="checkbox"
-                        checked={draft.tips}
-                        onChange={(e) => update({ tips: e.target.checked })}
+                        checked={draft.goals.includes(g)}
+                        onChange={(e) =>
+                          update({
+                            goals: e.target.checked
+                              ? [...draft.goals, g]
+                              : draft.goals.filter((v) => v !== g),
+                          })
+                        }
                       />
-                      Show walkthroughs and contextual tips
+                      {focusLabels[g]}
                     </label>
-                    <p className="text-xs text-muted-foreground">
-                      This sets up the owner&apos;s workspace. Team invitations,
-                      employee logins and finer permissions are separate future
-                      work.
-                    </p>
-                  </section>
-                </div>
-              </>
-            ) : step === 2 ? (
-              <section className="space-y-4">
-                <h2 className="text-xl font-semibold">Connect Gmail</h2>
-                <GmailBadge />
-                <p>
-                  Open Connections in a new window to verify the sender for this
-                  workspace. Return here to continue. You can skip this step and
-                  connect later.
-                </p>
-                <a
-                  className="workflow-bubble"
-                  href="/dashboard/connections"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open Google connections ↗
-                </a>
-              </section>
-            ) : (
-              <>
-                <section className="space-y-5">
-                  <h2 className="text-xl font-semibold">
-                    Build your company profile
-                  </h2>
+                  ))}
+                  {!draft.goals.length && (
+                    <p role="alert">Choose at least one focus.</p>
+                  )}
+                </>
+              )}
+              {step === 2 &&
+                (["solo", "2-10", "11-50", "51+"] as const).map((n) => (
+                  <label key={n} className={card}>
+                    <input
+                      type="radio"
+                      name="team"
+                      checked={draft.team_size === n}
+                      onChange={() => update({ team_size: n })}
+                    />
+                    {n === "solo" ? "Just me" : n + " people"}
+                  </label>
+                ))}
+              {step === 3 && (
+                <>
+                  <Field label="Industry">
+                    <Select
+                      value={draft.industry}
+                      onChange={(e) =>
+                        update({
+                          industry: e.target.value as Blueprint["industry"],
+                        })
+                      }
+                    >
+                      {Object.entries(INDUSTRIES).map(([id, label]) => (
+                        <option key={id} value={id}>
+                          {label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
                   <p className="text-sm text-muted-foreground">
                     Optional public links help identify the company. These are
                     owner-provided references, not verified ownership or
@@ -537,287 +521,240 @@ export function BlueprintBuilder({
                     public-site restrictions. It does not connect a social
                     account or authorize outreach.
                   </p>
-                </section>
-                <section className="space-y-4">
-                  <h2 className="text-xl font-semibold">
-                    Your company, your starting tools.
-                  </h2>
-                  <p className="text-sm text-muted-foreground">
-                    {PRESETS[draft.preset].label} · {INDUSTRIES[draft.industry]}{" "}
-                    · {draft.team_size} people
-                  </p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setCustomizing(!customizing)}
-                    aria-expanded={customizing}
+                </>
+              )}
+              {step === 4 && (
+                <>
+                  <GmailBadge />
+                  <p>{calendar}</p>
+                  <a
+                    className="workflow-bubble"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href="/dashboard/connections"
                   >
-                    Customize tabs and sections
-                  </Button>
-                  {customizing && (
-                    <div className="space-y-4">
-                      <p className="text-xs leading-6 text-muted-foreground">
-                        Display names and visibility do not change record types
-                        or permissions. Overview, workspace setup and settings
-                        always remain reachable. Arrow controls reorder tabs
-                        within their section; stars place them in Pinned.
-                      </p>
-                      <h3 className="font-semibold">Sections</h3>
-                      {draft.navigation.groups.map((g, i) => (
-                        <div className="flex gap-2" key={g.id}>
-                          <Field label={`Section name: ${g.id}`}>
-                            <Input
-                              value={g.label}
-                              maxLength={40}
-                              onChange={(e) =>
+                    Open Connections ↗
+                  </a>
+                  <p>
+                    Return here after connecting, or choose Next to connect
+                    later.
+                  </p>
+                </>
+              )}
+              {step === 5 && (
+                <>
+                  <p>
+                    {draft.identity.brand?.name || organization} ·{" "}
+                    {PRESETS[draft.preset].label} · {draft.team_size}
+                  </p>
+                  <h3 className="font-semibold">Your tabs</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {tabs.map((t) => (
+                      <span
+                        key={t.href}
+                        className="rounded-full border border-primary/40 px-4 py-2 text-primary"
+                      >
+                        {t.label}
+                      </span>
+                    ))}
+                  </div>
+                  <p>Morning 25 · {morning[draft.preset]}</p>
+                  {initial && !manual && (
+                    <p role="alert">
+                      Building replaces saved tab names, order and visibility.
+                      Leads, drafts and other records stay intact.
+                    </p>
+                  )}
+                  <label className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={draft.tips}
+                      onChange={(e) => update({ tips: e.target.checked })}
+                    />
+                    Show tips
+                  </label>
+                  <Submit disabled={pending || !draft.goals.length}>
+                    {manual ? "Save changes" : "Build my workspace"}
+                  </Submit>
+                  {manual && (
+                    <>
+                      <div className="space-y-4">
+                        <p className="text-xs leading-6 text-muted-foreground">
+                          Display names and visibility do not change record
+                          types or permissions. Overview, workspace setup and
+                          settings always remain reachable. Arrow controls
+                          reorder tabs within their section; stars place them in
+                          Pinned.
+                        </p>
+                        <h3 className="font-semibold">Sections</h3>
+                        {draft.navigation.groups.map((g, i) => (
+                          <div className="flex gap-2" key={g.id}>
+                            <Field label={`Section name: ${g.id}`}>
+                              <Input
+                                value={g.label}
+                                maxLength={40}
+                                onChange={(e) =>
+                                  update({
+                                    navigation: {
+                                      ...draft.navigation,
+                                      groups: draft.navigation.groups.map(
+                                        (v, n) =>
+                                          n === i
+                                            ? { ...v, label: e.target.value }
+                                            : v,
+                                      ),
+                                    },
+                                  })
+                                }
+                              />
+                            </Field>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              disabled={i === 0}
+                              aria-label={`Move ${g.label} section up`}
+                              onClick={() => {
+                                const groups = [...draft.navigation.groups];
+                                [groups[i - 1], groups[i]] = [
+                                  groups[i],
+                                  groups[i - 1],
+                                ];
                                 update({
-                                  navigation: {
-                                    ...draft.navigation,
-                                    groups: draft.navigation.groups.map(
-                                      (v, n) =>
-                                        n === i
-                                          ? { ...v, label: e.target.value }
-                                          : v,
-                                    ),
-                                  },
-                                })
-                              }
-                            />
-                          </Field>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            disabled={i === 0}
-                            aria-label={`Move ${g.label} section up`}
-                            onClick={() => {
-                              const groups = [...draft.navigation.groups];
-                              [groups[i - 1], groups[i]] = [
-                                groups[i],
-                                groups[i - 1],
-                              ];
-                              update({
-                                navigation: { ...draft.navigation, groups },
-                              });
-                            }}
-                          >
-                            ↑
-                          </Button>
-                        </div>
-                      ))}
-                      <h3 className="font-semibold">Tools</h3>
-                      {draft.navigation.items.map((item, i) => {
-                        const canonical =
-                          toolCatalog.find((t) => t.id === item.id)?.label ??
-                          item.id;
-                        return (
-                          <details
-                            key={item.id}
-                            className="rounded-2xl border border-border p-3"
-                          >
-                            <summary className="min-h-11 cursor-pointer text-sm">
-                              {item.pinned ? "★ " : ""}
-                              {item.label || canonical} ·{" "}
-                              {item.visible ? "Shown" : "Hidden"}
-                            </summary>
-                            <div className="space-y-3 pt-3">
-                              <p className="text-xs text-muted-foreground">
-                                Original tool: {canonical}
-                              </p>
-                              <Field label={`Display name for ${canonical}`}>
-                                <Input
-                                  value={item.label ?? canonical}
-                                  maxLength={40}
-                                  onChange={(e) =>
-                                    itemChange(i, { label: e.target.value })
-                                  }
-                                />
-                              </Field>
-                              <Field label={`Section for ${canonical}`}>
-                                <Select
-                                  value={item.group}
-                                  onChange={(e) =>
-                                    itemChange(i, {
-                                      group: e.target
-                                        .value as typeof item.group,
-                                    })
-                                  }
-                                >
-                                  {draft.navigation.groups.map((g) => (
-                                    <option key={g.id} value={g.id}>
-                                      {g.label}
-                                    </option>
-                                  ))}
-                                </Select>
-                              </Field>
-                              <div className="flex flex-wrap gap-4">
-                                <label className="flex min-h-11 items-center gap-2">
-                                  <input
-                                    type="checkbox"
-                                    checked={item.visible}
-                                    disabled={[
-                                      "overview",
-                                      "workspace",
-                                      "settings",
-                                    ].includes(item.id)}
+                                  navigation: { ...draft.navigation, groups },
+                                });
+                              }}
+                            >
+                              ↑
+                            </Button>
+                          </div>
+                        ))}
+                        <h3 className="font-semibold">Tools</h3>
+                        {draft.navigation.items.map((item, i) => {
+                          if (item.id === "payroll") return null;
+                          const canonical =
+                            toolCatalog.find((t) => t.id === item.id)?.label ??
+                            item.id;
+                          return (
+                            <details
+                              key={item.id}
+                              className="rounded-2xl border border-border p-3"
+                            >
+                              <summary className="min-h-11 cursor-pointer text-sm">
+                                {item.pinned ? "★ " : ""}
+                                {item.label || canonical} ·{" "}
+                                {item.visible ? "Shown" : "Hidden"}
+                              </summary>
+                              <div className="space-y-3 pt-3">
+                                <p className="text-xs text-muted-foreground">
+                                  Original tool: {canonical}
+                                </p>
+                                <Field label={`Display name for ${canonical}`}>
+                                  <Input
+                                    value={item.label ?? canonical}
+                                    maxLength={40}
                                     onChange={(e) =>
-                                      itemChange(i, {
-                                        visible: e.target.checked,
-                                      })
+                                      itemChange(i, { label: e.target.value })
                                     }
                                   />
-                                  Show
-                                </label>
-                                <label className="flex min-h-11 items-center gap-2">
-                                  <input
-                                    type="checkbox"
-                                    checked={item.pinned}
+                                </Field>
+                                <Field label={`Section for ${canonical}`}>
+                                  <Select
+                                    value={item.group}
                                     onChange={(e) =>
                                       itemChange(i, {
-                                        pinned: e.target.checked,
-                                        visible:
-                                          e.target.checked || item.visible,
+                                        group: e.target
+                                          .value as typeof item.group,
                                       })
                                     }
-                                  />
-                                  ★ Pin
-                                </label>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  disabled={moveTarget(i, -1) === undefined}
-                                  onClick={() => move(i, -1)}
-                                  aria-label={`Move ${canonical} up`}
-                                >
-                                  ↑
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  disabled={moveTarget(i, 1) === undefined}
-                                  onClick={() => move(i, 1)}
-                                  aria-label={`Move ${canonical} down`}
-                                >
-                                  ↓
-                                </Button>
+                                  >
+                                    {draft.navigation.groups.map((g) => (
+                                      <option key={g.id} value={g.id}>
+                                        {g.label}
+                                      </option>
+                                    ))}
+                                  </Select>
+                                </Field>
+                                <div className="flex flex-wrap gap-4">
+                                  <label className="flex min-h-11 items-center gap-2">
+                                    <input
+                                      type="checkbox"
+                                      checked={item.visible}
+                                      disabled={[
+                                        "overview",
+                                        "workspace",
+                                        "settings",
+                                      ].includes(item.id)}
+                                      onChange={(e) =>
+                                        itemChange(i, {
+                                          visible: e.target.checked,
+                                        })
+                                      }
+                                    />
+                                    Show
+                                  </label>
+                                  <label className="flex min-h-11 items-center gap-2">
+                                    <input
+                                      type="checkbox"
+                                      checked={item.pinned}
+                                      onChange={(e) =>
+                                        itemChange(i, {
+                                          pinned: e.target.checked,
+                                          visible:
+                                            e.target.checked || item.visible,
+                                        })
+                                      }
+                                    />
+                                    ★ Pin
+                                  </label>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    disabled={moveTarget(i, -1) === undefined}
+                                    onClick={() => move(i, -1)}
+                                    aria-label={`Move ${canonical} up`}
+                                  >
+                                    ↑
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    disabled={moveTarget(i, 1) === undefined}
+                                    onClick={() => move(i, 1)}
+                                    aria-label={`Move ${canonical} down`}
+                                  >
+                                    ↓
+                                  </Button>
+                                </div>
                               </div>
-                            </div>
-                          </details>
-                        );
-                      })}
+                            </details>
+                          );
+                        })}
+                      </div>
                       <Button
                         type="button"
                         variant="outline"
-                        onClick={() =>
-                          update({
-                            navigation: defaultNavigation(
-                              draft.goals,
-                              draft.preset,
-                            ),
-                          })
-                        }
+                        onClick={() => {
+                          history.replaceState(null, "", location.pathname);
+                          setDraft({
+                            ...draft,
+                            navigation: generateNavigation(draft),
+                          });
+                          setManual(false);
+                          setStep(0);
+                        }}
                       >
-                        Reset navigation to these answers
+                        Run setup again
                       </Button>
-                    </div>
+                    </>
                   )}
-                  <p className="text-xs leading-6 text-muted-foreground">
-                    No existing records are deleted or converted. Payroll is
-                    preparation only; payment processing, tax filing and
-                    employee self-service are not enabled by setup.
-                  </p>
-                  <Submit disabled={!draft.goals.length}>
-                    Save my company workspace
-                  </Submit>
-                  <Feedback state={state} />
-                  {state.success && (
-                    <Link
-                      className="workflow-bubble border-primary text-primary"
-                      href="/dashboard"
-                    >
-                      Open my workspace →
-                    </Link>
-                  )}
-                </section>
-              </>
-            )}
+                </>
+              )}
+            </section>
           </StepTransition>
-          <aside
-            aria-label="Live workspace preview"
-            className="setup-preview surface-card"
-          >
-            <p className="text-primary">Workspace preview</p>
-            <strong>{draft.identity.brand?.name || organization}</strong>
-            <div key={draft.preset} className="preview-branches">
-              <p>{PRESETS[draft.preset].label}</p>
-              <GmailBadge />
-              <div className="grid gap-3">
-                {configuredNavigation(draft.navigation).map((g) => (
-                  <div
-                    key={g.title}
-                    className="rounded-2xl border border-border bg-background/60 p-4"
-                  >
-                    <h3 className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">
-                      {g.title}
-                    </h3>
-                    {g.items.map((i) => (
-                      <p key={i.id} className="py-1 text-sm">
-                        {i.label}
-                        {i.href === "/dashboard/studio" &&
-                          " · CUT Studio / Spotlight"}
-                      </p>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </aside>
         </div>
-        <div className="flex justify-between gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={reading || step === 0}
-            onClick={() => setStep((s) => s - 1)}
-          >
-            Back
-          </Button>
-          {step < 3 && (
-            <Button
-              type="button"
-              disabled={reading || (step === 1 && !draft.goals.length)}
-              onClick={async () => {
-                if (step === 0 && verifiedWebsite && !draft.identity.brand) {
-                  setReading(true);
-                  setBrandError("");
-                  try {
-                    const imported = await previewCompanyBrand(verifiedWebsite);
-                    update({
-                      identity: {
-                        ...draft.identity,
-                        website: verifiedWebsite,
-                        brand: imported.brand,
-                        socials: imported.socials,
-                        reviewed: false,
-                      },
-                    });
-                  } catch (error) {
-                    setBrandError(
-                      error instanceof Error
-                        ? error.message
-                        : "Website suggestions unavailable. Enter branding manually in Brand & Launch.",
-                    );
-                  } finally {
-                    setReading(false);
-                  }
-                }
-                setStep((s) => s + 1);
-              }}
-            >
-              Continue →
-            </Button>
-          )}
-        </div>
+        <Feedback state={state} />
       </form>
-    </>
+      {afterHero}
+    </div>
   );
 }

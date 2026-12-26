@@ -49,7 +49,7 @@ export function LeadsTable({
     );
   return (
     <div className="relative overflow-x-auto">
-      <table className="w-full min-w-[720px] text-left text-sm">
+      <table className="ir-leads w-full min-w-[720px] text-left text-sm">
         <thead className="border-b border-border bg-background/30 text-[10px] uppercase tracking-[.12em] text-muted-foreground">
           <tr>
             <th className="px-5 py-3.5 font-medium">Business</th>
@@ -61,7 +61,7 @@ export function LeadsTable({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
+        <tbody className="lead-rows divide-y divide-border">
           {leads.map((lead) => (
             <LeadItem
               key={lead.id}

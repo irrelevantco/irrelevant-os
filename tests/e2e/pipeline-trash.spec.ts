@@ -72,9 +72,9 @@ test("1205-lead vertical pipeline, context menu, removal and restoration", async
   await page.goto("/dashboard/pipeline");
   const board = page.getByRole("region", { name: "Pipeline board" });
   await expect(
-    board.getByText("1205 active leads · 12 cards per stage page"),
+    board.getByText(/1205 active leads · 12 cards per stage page/),
   ).toBeVisible();
-  const discovered = board.locator('details[data-stage="0"]');
+  const discovered = board.locator("section");
   await expect(discovered.locator("article")).toHaveCount(12);
   await page
     .getByRole("button", { name: "Next Discovered leads", exact: true })
@@ -90,29 +90,16 @@ test("1205-lead vertical pipeline, context menu, removal and restoration", async
   }));
   expect(layout.boardScroll).toBeLessThanOrEqual(layout.boardWidth);
   expect(layout.documentWidth).toBeLessThanOrEqual(layout.windowWidth);
-  const stages = await board
-    .locator("details")
-    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
-  expect(stages.every((top, i) => i === 0 || top > stages[i - 1])).toBe(true);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({
-    path: info.outputPath("vertical-pipeline.png"),
-    fullPage: true,
-  });
-  await page.getByLabel("Jump to stage").selectOption("2");
-  await expect(board.locator('details[data-stage="2"]')).toHaveAttribute(
-    "open",
-    "",
-  );
+  const stage = page.getByLabel("Choose stage");
+  await stage.selectOption("2");
   await expect(
-    page.getByRole("heading", { name: name(1), exact: true }),
+    board.getByRole("heading", { name: name(1), exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Collapse all", exact: true }).click();
-  await expect(board.locator("details[open]")).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Expand populated stages", exact: true })
-    .click();
-  await expect(board.locator("details[open]")).toHaveCount(2);
+  await expect(board.locator("section")).toHaveCount(1);
+  await board.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(stage).toHaveValue("1");
+  await board.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(stage).toHaveValue("2");
   await page.getByLabel("Search pipeline").fill(name(0));
   const card = board
     .getByRole("article")

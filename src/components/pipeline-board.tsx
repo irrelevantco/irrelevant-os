@@ -1,14 +1,19 @@
 "use client";
 
-import { Recap } from "@/components/workspace/recap";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { type PipelineStatus } from "@/lib/domain";
-import { pipelinePageSchema, type PipelinePage } from "@/lib/pipeline";
+import {
+  STAGE_PAGE_SIZE,
+  pipelinePageSchema,
+  type PipelinePage,
+} from "@/lib/pipeline";
 import { money } from "@/lib/utils";
 import { Button } from "./ui/button";
-import { Input, Select } from "./ui/input";
+import { useSwipe } from "./interaction/sequence";
+import { Bumper } from "./interaction/bumper";
+import { Input } from "./ui/input";
 import { LeadItem, LeadMenuButton } from "./lead-actions";
 
 export function PipelineBoard({
@@ -24,7 +29,17 @@ export function PipelineBoard({
   const [data, setData] = useState(initial);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const root = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(() =>
+    Math.max(
+      0,
+      initial.groups.findIndex((g) => g.count),
+    ),
+  );
+  const [direction, setDirection] = useState(1);
+  function choose(i: number) {
+    setDirection(i < index ? -1 : 1);
+    setIndex(i);
+  }
   const pending = useRef<AbortController | null>(null);
   const searched = useRef(initial.query);
   const load = useCallback(async (search: string, stage?: string, page = 1) => {
@@ -46,6 +61,13 @@ export function PipelineBoard({
       if (!response.ok) throw Error();
       const next = pipelinePageSchema.parse(await response.json());
       if (controller.signal.aborted) return;
+      if (!stage)
+        setIndex(
+          Math.max(
+            0,
+            next.groups.findIndex((g) => g.count),
+          ),
+        );
       setData((old) =>
         stage && old.query === next.query
           ? {
@@ -77,196 +99,107 @@ export function PipelineBoard({
   }, [query, load]);
   useEffect(() => () => pending.current?.abort(), []);
   const groups = data.groups;
-  const first = groups.find((g) => g.count)?.status;
-  const totals = Object.fromEntries(groups.map((g) => [g.status, g.count]));
-  const matches = data.total;
-  function toggleAll(expand: boolean) {
-    root.current
-      ?.querySelectorAll<HTMLDetailsElement>("details[data-stage]")
-      .forEach((el) => {
-        el.open = expand && Number(el.dataset.count) > 0;
-      });
-  }
+  const group = groups[index];
+  const scrolls = useRef(new Map<string, number>());
+  const key = JSON.stringify([group.status, group.page, data.query]);
+  const swipe = useSwipe((d) => {
+    if (groups[index + d]) choose(index + d);
+  });
   return (
-    <div
-      ref={root}
-      role="region"
-      aria-label="Pipeline board"
-      className="min-w-0 space-y-4"
-    >
-      <Recap
-        chapters={groups.map((group, i) => ({
-          label: group.status,
-          count: group.count,
-          detail: query ? "Matches in this stage" : "Businesses in this stage",
-          href: "#pipeline-stage-" + i,
-          action: "View stage",
-        }))}
-      />
-      <div className="walkthrough-intro">
-        <p>Expand a stage, search, or jump to a business.</p>
+    <div role="region" aria-label="Pipeline board" className="ir-board">
+      <div className="ir-board-tools">
+        <Input
+          id="pipeline-search"
+          type="search"
+          aria-label="Search pipeline"
+          placeholder="Search all stages…"
+          maxLength={160}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         {tools}
       </div>
-      <div className="sticky top-2 z-20 space-y-3 rounded-lg border border-border bg-card p-4 shadow-lg">
-        <div className="flex flex-wrap gap-3">
-          <div className="min-w-0 flex-1 basis-52">
-            <label htmlFor="pipeline-search" className="sr-only">
-              Search pipeline
-            </label>
-            <Input
-              id="pipeline-search"
-              type="search"
-              placeholder="Search business, industry or location…"
-              value={query}
-              maxLength={160}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-          <div className="min-w-0 flex-1 basis-48 sm:max-w-64">
-            <label htmlFor="pipeline-jump" className="sr-only">
-              Jump to stage
-            </label>
-            <Select
-              id="pipeline-jump"
-              defaultValue=""
-              onChange={(event) => {
-                const i = Number(event.target.value);
-                if (event.target.value === "") return;
-                const stage = root.current?.querySelector<HTMLDetailsElement>(
-                  `details[data-stage="${i}"]`,
-                );
-                if (stage) {
-                  stage.open = true;
-                  stage.scrollIntoView({ block: "start" });
-                  stage.querySelector("summary")?.focus();
-                }
-                event.target.value = "";
-              }}
-            >
-              <option value="">Jump to stage…</option>
-              {groups.map((g, i) => (
-                <option value={i} key={g.status}>
-                  {g.status} ({totals[g.status] ?? 0})
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <p role="status">
-            {query
-              ? `${matches} matching leads across the full workspace`
-              : `${initial.total} active leads · 12 cards per stage page`}
+      <div className="ir-stage-frame" {...swipe}>
+        <Bumper
+          options={groups.map((g) => g.status + " (" + g.count + ")")}
+          index={index}
+          label="Choose stage"
+          onChange={choose}
+        />
+        <p role="status" className="ir-stage-status">
+          {loading
+            ? "Refreshing pipeline…"
+            : index +
+              1 +
+              " of " +
+              groups.length +
+              " stages · " +
+              data.total +
+              (data.query ? " matches" : " active leads") +
+              " · " +
+              STAGE_PAGE_SIZE +
+              " cards per stage page"}
+        </p>
+        {error && (
+          <p role="alert">
+            {error} <button onClick={() => void load(query)}>Retry</button>
           </p>
-          <div className="flex gap-3">
-            <button
-              type="button"
-              className="hover:text-primary underline"
-              onClick={() => toggleAll(true)}
-            >
-              Expand populated stages
-            </button>
-            <button
-              type="button"
-              className="hover:text-primary underline"
-              onClick={() => toggleAll(false)}
-            >
-              Collapse all
-            </button>
-          </div>
+        )}
+        <div
+          className="ir-stage-window"
+          key={key}
+          ref={(el) => {
+            if (el) el.scrollTop = scrolls.current.get(key) ?? 0;
+          }}
+          onScroll={(e) => scrolls.current.set(key, e.currentTarget.scrollTop)}
+          data-direction={direction}
+          tabIndex={0}
+          aria-label={group.status + " leads"}
+        >
+          <Stage
+            status={group.status}
+            group={group}
+            loading={loading || query !== data.query}
+            onPage={(page) => void load(data.query, group.status, page)}
+            canDelete={canDelete}
+            searching={!!data.query}
+          />
         </div>
       </div>
-      {loading && (
-        <p role="status" className="text-sm text-muted-foreground">
-          Refreshing the full pipeline…
-        </p>
-      )}
-      {error && (
-        <div role="alert" className="text-sm text-red-300">
-          {error}{" "}
-          <button className="underline" onClick={() => void load(query)}>
-            Retry
-          </button>
-        </div>
-      )}
-      {query && matches === 0 && (
-        <p className="py-4 text-sm text-muted-foreground">
-          No leads match this search.
-        </p>
-      )}
-      {groups.map((group, index) => (
-        <Stage
-          key={`${group.status}:${query}`}
-          status={group.status}
-          index={index}
-          group={group}
-          loading={loading}
-          onPage={(page) => void load(query, group.status, page)}
-          defaultOpen={group.status === first}
-          canDelete={canDelete}
-          searching={!!query}
-        />
-      ))}
     </div>
   );
 }
 
 function Stage({
   status,
-  index,
   group,
   loading,
   onPage,
-  defaultOpen,
   canDelete,
   searching,
 }: {
   status: PipelineStatus;
-  index: number;
   group: PipelinePage["groups"][number];
   loading: boolean;
   onPage: (page: number) => void;
-  defaultOpen: boolean;
   canDelete: boolean;
   searching: boolean;
 }) {
-  const [expanded, setExpanded] = useState(defaultOpen);
   const leads = group.leads,
     total = group.count;
   const current = {
     items: leads,
     page: group.page,
     pages: group.pages,
-    start: (group.page - 1) * 12,
+    start: (group.page - 1) * STAGE_PAGE_SIZE,
   };
   return (
-    <details
-      id={"pipeline-stage-" + index}
-      data-stage={index}
-      data-count={total}
-      open={expanded}
-      onToggle={(e) => setExpanded(e.currentTarget.open)}
-      className="group/stage scroll-mt-52 min-w-0 rounded-lg border border-border bg-card/70 sm:scroll-mt-36"
-    >
-      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
-        <span className="eyebrow text-muted-foreground">
-          /{String(index + 1).padStart(2, "0")}
-        </span>
-        <h2 className="min-w-0 flex-1 text-sm font-medium sm:text-base">
-          {status}
-        </h2>
-        <span className="shrink-0 rounded bg-secondary px-2 py-1 text-xs tabular-nums text-muted-foreground">
-          {searching ? `${total} match` : total}
-        </span>
-        <ChevronDown
-          aria-hidden="true"
-          className="size-4 shrink-0 text-muted-foreground transition-transform group-open/stage:rotate-180"
-        />
-      </summary>
-      <div className="border-t border-border p-3 sm:p-5">
+    <section>
+      <h2 className="sr-only">{status}</h2>
+      <div>
         {leads.length ? (
           <>
-            <div className="edge-scroll grid min-w-0 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid min-w-0 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
               {current.items.map((lead) => (
                 <LeadItem
                   key={lead.id}
@@ -346,10 +279,10 @@ function Stage({
           <p className="py-5 text-center text-xs text-muted-foreground">
             {searching
               ? "No matching leads in this stage."
-              : "No leads in this stage."}
+              : "No leads here yet. Choose another stage or add a business."}
           </p>
         )}
       </div>
-    </details>
+    </section>
   );
 }

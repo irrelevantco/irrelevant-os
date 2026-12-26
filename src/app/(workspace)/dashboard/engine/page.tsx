@@ -116,7 +116,7 @@ export default async function Engine() {
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           [
-            "Active leads / goal",
+            "Active leads · goal is not a limit",
             `${total.toLocaleString()} / ${(settings?.target_leads ?? 1000).toLocaleString()}`,
           ],
           [
@@ -156,7 +156,7 @@ export default async function Engine() {
       )}
       {role === "owner" && (
         <div className="mb-7">
-          <EngineButtons />
+          <EngineButtons paused={state.paused} active={active} />
         </div>
       )}
       <InventoryCard />

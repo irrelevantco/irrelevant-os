@@ -1,4 +1,5 @@
 "use client";
+import { Sequence } from "@/components/interaction/sequence";
 import { WorkflowToggle } from "./workflow-toggle";
 import { useActionState } from "react";
 import {
@@ -121,43 +122,53 @@ export function ShiftForm({
   const [state, action] = useActionState(scheduleShift, {});
   return (
     <form action={action} className="grid gap-4 sm:grid-cols-2">
-      <Field label="Employee">
-        <Select name="employee_id" required>
-          <option value="">Choose an employee</option>
-          {employees
-            .filter((e) => e.status === "active")
-            .map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.name}
-              </option>
-            ))}
-        </Select>
-      </Field>
-      <Field label="Shift date (Eastern)">
-        <Input type="date" name="date" required />
-      </Field>
-      <Field label="Shift template">
-        <Select name="preset" defaultValue="morning">
-          <option value="morning">Morning · 7 am–3 pm</option>
-          <option value="afternoon">Afternoon · 3 pm–11 pm</option>
-          <option value="night">Night · 11 pm–7 am next day</option>
-          <option value="custom">Custom times below</option>
-        </Select>
-      </Field>
-      <div className="flex gap-3">
-        <Field label="Custom start">
-          <Input name="start" type="time" defaultValue="07:00" />
-        </Field>
-        <Field label="Custom end">
-          <Input name="end" type="time" defaultValue="15:00" />
-        </Field>
-      </div>
-      <div className="sm:col-span-2">
-        <Submit disabled={!employees.some((e) => e.status === "active")}>
-          Schedule shift
-        </Submit>
-        <Feedback state={state} />
-      </div>
+      <Sequence questions label="Question">
+        <div className="space-y-4">
+          <Field label="Employee">
+            <Select name="employee_id" required>
+              <option value="">Choose an employee</option>
+              {employees
+                .filter((e) => e.status === "active")
+                .map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.name}
+                  </option>
+                ))}
+            </Select>
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <Field label="Shift date (Eastern)">
+            <Input type="date" name="date" required />
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <Field label="Shift template">
+            <Select name="preset" defaultValue="morning">
+              <option value="morning">Morning · 7 am–3 pm</option>
+              <option value="afternoon">Afternoon · 3 pm–11 pm</option>
+              <option value="night">Night · 11 pm–7 am next day</option>
+              <option value="custom">Custom times below</option>
+            </Select>
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <div className="flex gap-3">
+            <Field label="Custom start">
+              <Input name="start" type="time" defaultValue="07:00" />
+            </Field>
+            <Field label="Custom end">
+              <Input name="end" type="time" defaultValue="15:00" />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
+            <Submit disabled={!employees.some((e) => e.status === "active")}>
+              Schedule shift
+            </Submit>
+            <Feedback state={state} />
+          </div>
+        </div>
+      </Sequence>
     </form>
   );
 }

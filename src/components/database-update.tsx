@@ -1,6 +1,18 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 export function DatabaseUpdate() {
+  if (process.env.IRRELEVANT_DESKTOP !== "true")
+    return (
+      <Card className="max-w-3xl p-6 sm:p-8">
+        <h1 className="editorial text-3xl">
+          We’re preparing this part of your workspace.
+        </h1>
+        <p>Try again later or contact iRRELEVANT CO for help.</p>
+        <Link href="/dashboard" className="text-primary underline">
+          Return to overview
+        </Link>
+      </Card>
+    );
   return (
     <Card className="max-w-3xl p-6 sm:p-8">
       <p className="eyebrow text-primary">Workspace / Database version</p>

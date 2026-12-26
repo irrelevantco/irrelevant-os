@@ -1,4 +1,5 @@
 "use client";
+import { Sequence } from "@/components/interaction/sequence";
 import { useActionState, useState } from "react";
 import {
   configureAgents,
@@ -295,28 +296,40 @@ export function ContactEventForm({ lead }: { lead: string }) {
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="lead" value={lead} />
-      <Field label="Actual contact event">
-        <Select name="kind">
-          <option value="outbound_email">Email sent outside this app</option>
-          <option value="outbound_call">Call made outside this app</option>
-          <option value="reply">Reply received</option>
-          <option value="positive_reply">Positive reply received</option>
-          <option value="opt_out">Opt-out / suppress prospect</option>
-        </Select>
-      </Field>
-      <Field label="Contact date">
-        <Input type="date" name="date" required />
-      </Field>
-      <Field label="Contact note">
-        <Textarea name="note" required maxLength={2000} />
-      </Field>
-      <label className="flex gap-3 text-xs leading-6">
-        <input name="confirm" type="checkbox" required />
-        This event actually occurred. I understand an opt-out stops preparation
-        and suppresses this business.
-      </label>
-      <Feedback state={state} />
-      <Submit>Record actual contact</Submit>
+      <Sequence questions label="Question">
+        <div className="space-y-4">
+          <Field label="Actual contact event">
+            <Select name="kind">
+              <option value="outbound_email">
+                Email sent outside this app
+              </option>
+              <option value="outbound_call">Call made outside this app</option>
+              <option value="reply">Reply received</option>
+              <option value="positive_reply">Positive reply received</option>
+              <option value="opt_out">Opt-out / suppress prospect</option>
+            </Select>
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <Field label="Contact date">
+            <Input type="date" name="date" required />
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <Field label="Contact note">
+            <Textarea name="note" required maxLength={2000} />
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <label className="flex gap-3 text-xs leading-6">
+            <input name="confirm" type="checkbox" required />
+            This event actually occurred. I understand an opt-out stops
+            preparation and suppresses this business.
+          </label>
+          <Feedback state={state} />
+          <Submit>Record actual contact</Submit>
+        </div>
+      </Sequence>
     </form>
   );
 }

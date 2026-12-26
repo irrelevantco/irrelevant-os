@@ -19,11 +19,11 @@ function Panel({
       role="menu"
       inert={!present}
       className="ir-menu-panel"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+      initial={{ opacity: 0, y: reduce ? 0 : -8, scale: reduce ? 1 : 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0 }}
       transition={{
-        duration: present ? (reduce ? 0.08 : 0.15) : reduce ? 0.06 : 0.1,
+        duration: present ? 0.22 : 0,
         ease: "easeOut",
       }}
       onKeyDown={onKeyDown}
