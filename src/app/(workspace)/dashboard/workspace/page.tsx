@@ -1,3 +1,4 @@
+import { WorkflowRail } from "@/components/workflow-rail";
 import { z } from "zod";
 import { admissionStateSchema } from "@/lib/admission/contracts";
 import { workspaceBlueprint } from "@/lib/workspace/data";
@@ -12,12 +13,16 @@ import { DatabaseUpdate } from "@/components/database-update";
 export default async function WorkspaceSetup({
   searchParams,
 }: {
-  searchParams: Promise<{ setup?: string }>;
+  searchParams: Promise<{ setup?: string; flow?: string }>;
 }) {
-  const welcome = (await searchParams).setup === "welcome";
+  const { setup, flow } = await searchParams;
+  const welcome = setup === "welcome";
   const { db, role, organization, user } = await requireContext();
   const settings = await studioPreferences();
   const profile = await workspaceBlueprint();
+  const guidedPayroll = !welcome && flow === "company" && role === "owner";
+  const legacyPayroll =
+    profile.blueprint && !profile.blueprint.navigation.generated;
   const savedSetup =
     role === "owner" && user.app_metadata?.portal_invited === true
       ? z
@@ -43,6 +48,7 @@ export default async function WorkspaceSetup({
         eyebrow="Workspace / Guided setup"
         title="Make this your studio."
       />
+      {guidedPayroll && <WorkflowRail />}
       {savedSetup?.success && !profile.blueprint && (
         <Card className="mb-6 space-y-2 p-5">
           <h2 className="font-semibold">
@@ -101,12 +107,10 @@ export default async function WorkspaceSetup({
             </>
           )}
         </div>
-        {!welcome &&
-          profile.blueprint &&
-          !profile.blueprint.navigation.generated && (
+        {!welcome && (legacyPayroll || guidedPayroll) && (
             <Card id="payroll" className="space-y-4 p-6">
               <h2 className="text-lg font-semibold">Payroll preparation</h2>
-              {role === "owner" && (
+              {role === "owner" && legacyPayroll && (
                 <details>
                   <summary className="min-h-11 cursor-pointer text-sm text-primary">
                     Provider and pay cadence

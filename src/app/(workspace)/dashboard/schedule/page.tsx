@@ -1,3 +1,4 @@
+import { WorkflowRail } from "@/components/workflow-rail";
 import { Calendar } from "@/components/workspace/calendar";
 import { workspaceBlueprint } from "@/lib/workspace/data";
 import { ShiftForm } from "@/components/studio/company-forms";
@@ -21,7 +22,7 @@ export const metadata = { title: "Calls and meetings" };
 export default async function Schedule({
   searchParams,
 }: {
-  searchParams: Promise<{ prospect?: string; view?: string }>;
+  searchParams: Promise<{ prospect?: string; view?: string; flow?: string }>;
 }) {
   const eastern = (date: Date) =>
     date.toLocaleDateString("sv-SE", { timeZone: "America/New_York" });
@@ -178,6 +179,7 @@ export default async function Schedule({
         title="Schedule"
         description="Book agreed times only · Mon–Fri, 7 am–3 pm Eastern."
       />
+      {query.flow && <WorkflowRail />}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-start">
         <Card className="min-w-0 p-3 sm:p-6">
           <Calendar
