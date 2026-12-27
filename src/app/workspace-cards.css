@@ -667,6 +667,10 @@
     gap: 0;
   }
   .workspace-shell .shell-tools {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 56px;
+    justify-content: center;
     padding-inline: 4px;
     gap: 2px;
   }
