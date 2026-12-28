@@ -254,7 +254,7 @@ test("CSV preview, mapping, import, research approval and draft preparation", as
   await expect(blockers).toContainText(
     "Google is not connected for this CRM account and workspace",
   );
-  await expect(blockers).toContainText("Agents are paused");
+  await expect(blockers).toContainText("Preparation paused.");
   await expect(blockers).toContainText(
     "The saved sender email must be contact.irrelevantcollective@gmail.com",
   );
