@@ -140,7 +140,12 @@ export default async function Preparation({
         eyebrow="Outreach / Exact-message approval"
         title={lead.business.name}
         description="Write a sourced introduction, save it, then review delivery separately."
-        action={<StatusBadge status={lead.status} />}
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={lead.status} />
+            <Badge>Draft status enforced</Badge>
+          </div>
+        }
       />
       <ol
         aria-label="Draft workflow"
@@ -292,9 +297,6 @@ export default async function Preparation({
           </details>
         </div>
         <Card id="outreach-draft" className="min-w-0 p-5 sm:p-7">
-          <div className="mb-6">
-            <Badge>Draft status enforced</Badge>
-          </div>
           <OutreachDraftForm
             key={id}
             draft={draft}
