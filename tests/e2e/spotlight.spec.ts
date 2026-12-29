@@ -91,9 +91,18 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
   await expect(page.getByLabel("Spotlight reference material")).toContainText(
     "unlock your Tier Rank",
   );
+  // Qualified leads count on the dashboard but are outside the research queue.
+  const researchLead = await db
+    .from("leads")
+    .update({ status: "Researching" })
+    .eq("id", lead)
+    .select("id")
+    .single();
+  expect(researchLead.error).toBeNull();
   await workflow.getByRole("link", { name: /Research/ }).click();
   await expect(page).toHaveURL(/dashboard\/research$/);
   await page.getByRole("link", { name: "Outreach draft", exact: true }).click();
+  await expect(page).toHaveURL(`/dashboard/outreach/${lead}`);
   const original = await page
     .getByLabel("Personalized email draft", { exact: true })
     .inputValue();
