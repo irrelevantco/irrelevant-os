@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { ArrowUpRight } from "lucide-react";
 import { type PipelineStatus } from "@/lib/domain";
 import {
@@ -16,6 +22,9 @@ import { Bumper } from "./interaction/bumper";
 import { Input } from "./ui/input";
 import { LeadItem, LeadMenuButton } from "./lead-actions";
 
+// The first page is server-rendered before the pagination handlers are attached.
+const subscribe = () => () => {};
+
 export function PipelineBoard({
   initial,
   tools,
@@ -25,6 +34,11 @@ export function PipelineBoard({
   tools: React.ReactNode;
   canDelete: boolean;
 }) {
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   const [query, setQuery] = useState(initial.query);
   const [data, setData] = useState(initial);
   const [loading, setLoading] = useState(false);
@@ -159,7 +173,7 @@ export function PipelineBoard({
           <Stage
             status={group.status}
             group={group}
-            loading={loading || query !== data.query}
+            loading={!hydrated || loading || query !== data.query}
             onPage={(page) => void load(data.query, group.status, page)}
             canDelete={canDelete}
             searching={!!data.query}
