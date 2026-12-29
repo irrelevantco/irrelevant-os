@@ -26,7 +26,8 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
   await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await expect(page).toHaveURL(/dashboard$/);
   const queue = page.getByLabel("Spotlight queue", { exact: true });
-  await expect(queue).toContainText("Qualified first · 0");
+  const qualified = queue.getByRole("heading", { name: /^Qualified stage ·/ });
+  await expect(qualified).toContainText("Qualified stage · 0 total");
   await expect(queue).toContainText("None recorded on open leads.");
   await page.getByRole("link", { name: "New business", exact: true }).click();
   await page.getByLabel("Business name", { exact: true }).fill(name);
@@ -62,7 +63,7 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
     ).error,
   ).toBeNull();
   await page.goto("/dashboard");
-  await expect(queue).toContainText("Qualified first · 1");
+  await expect(qualified).toContainText("Qualified stage · 1 total");
   await expect(queue.getByRole("link", { name, exact: true })).toHaveCount(1);
   await expect(queue).toContainText("2040-01-02");
   await navigateWorkspace(page, "Grow");
