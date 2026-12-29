@@ -280,6 +280,10 @@ test("CSV preview, mapping, import, research approval and draft preparation", as
       exact: true,
     }),
   ).toBeDisabled();
+  // Return from Delivery to Evidence before opening the review.
+  await page
+    .getByRole("combobox", { name: "Outreach steps" })
+    .selectOption("0");
   await page
     .locator("details")
     .filter({
