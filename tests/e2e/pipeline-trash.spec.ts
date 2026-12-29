@@ -157,6 +157,10 @@ test("1205-lead vertical pipeline, context menu, removal and restoration", async
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await row.getByRole("link").first().click();
+  await expect(page).toHaveURL(`/dashboard/leads/${ids[0]}`);
+  await expect(
+    page.getByRole("heading", { name: name(0), exact: true }),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: `Actions for ${name(0)}`, exact: true })
     .click();
