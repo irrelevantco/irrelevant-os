@@ -350,7 +350,9 @@ test("large previews count and paginate beyond the hosted 1000-row response limi
   await page.getByRole("button", { name: "Enter your workspace" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto(`/dashboard/imports/${batch.data}`);
-  await expect(page.getByText("1205 valid", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("1205 valid", { exact: true }),
+  ).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Import preview pages" }),
   ).toContainText("Showing 1–100 of 1205 rows");
