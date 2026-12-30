@@ -3421,9 +3421,14 @@ dialog.liquid-screen {
   .workspace-sidebar .workspace-nav-link{gap:9px;padding:6px 8px;min-height:39px}
   .workspace-sidebar .nav-caption{white-space:normal}
   .shell-tools{gap:8px;padding:10px 14px}
-  .workspace-identity strong{max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .shell-status{font-size:13px;min-width:fit-content;padding-inline:9px}
+  .shell-tools > .workspace-search{flex-shrink:1;min-width:80px}
+  .workspace-identity > :is(span,strong){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .shell-status{font-size:13px;padding-inline:9px}
+  .shell-tools .shell-status:has(.worker-detail){flex-shrink:0}
   .shell-tools .worker-detail{display:none}
+}
+@media(min-width:1200px){
+  .shell-tools .shell-status [data-online]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media(min-width:1280px){.workspace-shell .shell-tools .workspace-sidebar{width:230px!important}}
 @media(max-width:1100px) and (min-width:768px){
