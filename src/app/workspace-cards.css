@@ -123,6 +123,7 @@
 }
 .workspace-shell
   :is(
+    .ir-agent-popover,
     .ir-stage-window,
     [role="tabpanel"],
     [role="alert"],
