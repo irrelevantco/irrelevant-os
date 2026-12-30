@@ -49,7 +49,10 @@ async function signIn(page: Page, seed = false) {
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Enter your workspace" }).click();
-  await expect(page.locator(".workspace-brief")).toBeVisible();
+  await expect(page).toHaveURL("/dashboard");
+  await expect(
+    page.getByRole("region", { name: "Command cards", exact: true }),
+  ).toBeVisible();
 }
 test("V1 login hierarchy and header clearance", async ({ page }) => {
   test.setTimeout(200000);
