@@ -175,6 +175,8 @@ export function Sequence({
           e.key === "Enter" &&
           e.target instanceof HTMLInputElement &&
           !e.nativeEvent.isComposing &&
+          e.keyCode !== 229 &&
+          !e.defaultPrevented &&
           index < total - 1
         ) {
           e.preventDefault();
