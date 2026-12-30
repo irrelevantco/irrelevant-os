@@ -29,7 +29,9 @@ export function Bumper({
       </button>
       <div className="ir-choice">
         <span aria-hidden>{options[index]}</span>
+        {/* Navigation follows the active card, even when a parent form resets. */}
         <select
+          form=""
           aria-label={label}
           disabled={disabled}
           value={index}
