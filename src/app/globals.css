@@ -3478,7 +3478,7 @@ dialog[open]::backdrop{animation:ir-fade 200ms ease-out}
 .workspace-shell details::details-content{interpolate-size:allow-keywords;block-size:0;opacity:0;overflow:clip;transition:block-size 220ms ease-out,opacity 200ms ease-out,content-visibility 220ms allow-discrete}
 .workspace-shell details[open]::details-content{block-size:auto;opacity:1}
 @media(max-width:767px){
-  .workspace-shell #main{padding:16px 14px 40px}
+  .workspace-shell #main{padding-top:16px;padding-inline:14px}
   .ir-bumper{gap:5px}
   .ir-bumper button,.workspace-shell .ir-bumper select{min-height:46px;font-size:14px;padding-inline:6px;gap:0}
   .ir-stage-status{font-size:12px}
