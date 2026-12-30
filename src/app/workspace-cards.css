@@ -530,6 +530,9 @@
 .workspace-shell .ir-status > summary {
   display: list-item;
 }
+.walkthrough > .ir-status > summary {
+  font-size: 16px;
+}
 @media (max-width: 767px) {
   .workspace-shell .walkthrough:has(.ir-morning) > .ir-status {
     display: block;
@@ -540,7 +543,6 @@
     line-height: 48px;
   }
   .walkthrough:has(.ir-morning) > .ir-status > summary {
-    font-size: 14px;
     padding-inline: 10px;
   }
   .ir-morning .ir-bumper button svg {
