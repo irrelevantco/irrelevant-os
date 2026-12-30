@@ -225,7 +225,10 @@ test("Spotlight uses live counts and templates remain editable drafts behind all
     ).data?.email_draft,
   ).toBe(draftBeforeInsertion);
   await body.fill(
-    (await body.inputValue()) + "\nOperator correction: synthetic draft only.",
+    (await body.inputValue())
+      .replace("{{sender_email}}", email)
+      .replace("{{postal_address}}", "123 Example St, Corry, PA 16407") +
+      "\nOperator correction: synthetic draft only.",
   );
   await question(page, 3, "Question");
   await page
