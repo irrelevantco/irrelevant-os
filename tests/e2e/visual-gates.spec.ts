@@ -186,10 +186,9 @@ test("V2 depth, keyboard, dock and scroll surfaces", async ({ page }) => {
     );
     await expect(page.locator("main")).toHaveCSS("padding-bottom", "96px");
     if (size.width === 390)
-      await expect(page.locator(".workspace-links").first()).toHaveCSS(
-        "flex-wrap",
-        "wrap",
-      );
+      await expect(
+        page.getByRole("group", { name: "Workspace highlights", exact: true }),
+      ).toHaveCSS("flex-wrap", "wrap");
     await launch.click();
     const dock = page.locator(".ir-agent-popover");
     await expect(dock).toHaveCSS("background-color", "rgb(20, 22, 20)");
