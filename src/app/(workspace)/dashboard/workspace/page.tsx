@@ -21,8 +21,9 @@ export default async function WorkspaceSetup({
   const settings = await studioPreferences();
   const profile = await workspaceBlueprint();
   const guidedPayroll = !welcome && flow === "company" && role === "owner";
-  const legacyPayroll =
-    profile.blueprint && !profile.blueprint.navigation.generated;
+  const legacyPayroll = profile.blueprint
+    ? !profile.blueprint.navigation.generated
+    : role === "owner";
   const savedSetup =
     role === "owner" && user.app_metadata?.portal_invited === true
       ? z
