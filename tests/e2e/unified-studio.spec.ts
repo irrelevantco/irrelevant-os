@@ -95,10 +95,9 @@ test("guided company mode preserves tools and supports people, shifts and export
   await navigateWorkspace(page, "Imports");
   await expect(page).toHaveURL(/dashboard\/imports/);
   await navigateWorkspace(page, "Studio");
+  await expect(page).toHaveURL("/dashboard/studio");
   await expect(
-    page.getByRole("heading", {
-      name: "Make work that moves people.",
-    }),
+    page.getByRole("heading", { name: "Studio", level: 1, exact: true }),
   ).toBeVisible();
 });
 test("local Studio creates, analyzes, captions and renders real footage through the signed-in app", async ({
