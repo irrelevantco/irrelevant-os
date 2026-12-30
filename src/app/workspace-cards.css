@@ -115,7 +115,7 @@
   overflow-anchor: none;
 }
 .workspace-shell .shell-tools :is(.shell-status, .workspace-identity) {
-  min-height: 44px;
+  min-height: 48px;
   font-size: 14px;
 }
 .workspace-shell details::details-content {
