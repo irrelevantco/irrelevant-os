@@ -266,6 +266,17 @@ test("V2 depth, keyboard, dock and scroll surfaces", async ({ page }) => {
   }
 });
 
+async function expectCommandPanel(page: Page, route: string) {
+  const home = route === "";
+  await expect(page.locator(".recap-panel")).toHaveCount(home ? 1 : 0);
+  if (home)
+    await expect(
+      page
+        .getByRole("region", { name: "Command cards" })
+        .locator(".recap-panel"),
+    ).toBeVisible();
+}
+
 test("V3A shared walkthroughs, steps and responsive surfaces", async ({
   page,
 }) => {
@@ -306,7 +317,7 @@ test("V3A shared walkthroughs, steps and responsive surfaces", async ({
       await page.goto("/dashboard" + (route ? "/" + route : ""));
       const hero = page.locator("main h1").first();
       await expect(hero).toBeVisible();
-      await expect(page.locator(".recap-panel")).toHaveCount(0);
+      await expectCommandPanel(page, route);
       for (const size of sizes) {
         await page.setViewportSize(size);
         await page.evaluate(async () => {
@@ -429,9 +440,8 @@ test("P0 workspace navigation, readiness and summary", async ({ page }) => {
       await page.waitForURL("**/dashboard/" + path);
     }
     await expect(page.locator("main h1").first()).toBeVisible();
-    await expect(
-      page.locator(".recap-panel,.startup-splash:visible"),
-    ).toHaveCount(0);
+    await expectCommandPanel(page, path);
+    await expect(page.locator(".startup-splash:visible")).toHaveCount(0);
     if (path === "playbook") {
       const setup = page.getByRole("region", { name: "Sending setup" });
       await expect(setup).toContainText("Approval locked");
