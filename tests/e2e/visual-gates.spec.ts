@@ -219,8 +219,6 @@ test("V2 depth, keyboard, dock and scroll surfaces", async ({ page }) => {
       await page.locator("[aria-controls=pb-panel-calls]").click();
     else await page.goto("/dashboard/" + route);
     const list = page.locator(selector).first();
-    if (route === "pipeline" && (await list.isHidden()))
-      await page.locator("details:has(.edge-scroll) summary").first().click();
     await expect(list).toBeVisible();
     for (const size of sizes) {
       await page.setViewportSize(size);

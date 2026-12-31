@@ -160,7 +160,7 @@ export function PipelineBoard({
           </p>
         )}
         <div
-          className="ir-stage-window"
+          className="ir-stage-window edge-scroll"
           key={key}
           ref={(el) => {
             if (el) el.scrollTop = scrolls.current.get(key) ?? 0;
