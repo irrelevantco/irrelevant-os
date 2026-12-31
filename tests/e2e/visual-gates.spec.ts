@@ -338,7 +338,7 @@ test("V3A shared walkthroughs, steps and responsive surfaces", async ({
           .toBeLessThanOrEqual(1);
       }
       if (route === "leads/new") {
-        await page.locator(".workspace-links a").first().click();
+        await page.getByText("Business name", { exact: true }).click();
         await expect(
           page.getByLabel("Business name", { exact: true }),
         ).toBeFocused();
