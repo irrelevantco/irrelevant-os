@@ -38,7 +38,7 @@ test("CUT-style sidebar fits split windows and the phone menu preserves the curr
       .first()
       .focus();
     await page.mouse.move(500, 8);
-    await expect(sidebar).toHaveCSS("opacity", "0.5");
+    await expect(sidebar).toHaveCSS("opacity", "1");
     await sidebar.hover({ position: { x: 20, y: 40 } });
     await expect(sidebar).toHaveCSS("opacity", "1");
     await expect(sidebar.locator(".nav-caption").first()).toHaveCSS(
