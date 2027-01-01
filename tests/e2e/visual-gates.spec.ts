@@ -443,9 +443,12 @@ test("P0 workspace navigation, readiness and summary", async ({ page }) => {
     await expectCommandPanel(page, path);
     await expect(page.locator(".startup-splash:visible")).toHaveCount(0);
     if (path === "playbook") {
+      const toggle = page.locator('summary[aria-label="Sending setup"]');
+      await toggle.click();
       const setup = page.getByRole("region", { name: "Sending setup" });
       await expect(setup).toContainText("Approval locked");
       await expect(setup).toContainText("PC Worker Offline");
+      await toggle.click();
     }
     await expect(page.locator("html")).not.toHaveAttribute(
       "data-repeat-splash",
