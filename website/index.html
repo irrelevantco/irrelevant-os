@@ -2364,6 +2364,24 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <style>/*owner-layout*/</style>
 </head>
 <body>
+<dialog id="irSplash" aria-label="Loading"><img src="./assets/brand-ir.svg" alt="" width="96" height="96"><span class="sr-only" role="status">Loading</span></dialog>
+<script>
+(function(){
+  const overlay=document.getElementById("irSplash");
+  let active=0;
+  overlay.oncancel=e=>e.preventDefault();
+  window.irBusy=async function(request){
+    if(!active++)overlay.showModal();
+    try{return await request;}finally{if(!--active)overlay.close();}
+  };
+  window.irRequest=(...args)=>window.irBusy(fetch(...args));
+  window.irSplash=ms=>window.irBusy(new Promise(resolve=>setTimeout(resolve,ms)));
+  if(location.hash==="#rinse-return")document.addEventListener("DOMContentLoaded",()=>{
+    document.getElementById("resumeNotice").hidden=false;
+    document.getElementById("resumeNotice").textContent="Return to the original tab to complete and verify Rinse. You can also resume by email.";
+  });
+})();
+</script>
   <nav id="ownerRail" aria-label="Website shortcuts">
 <a href="#start" aria-label="Home">iR</a>
 <button data-group="0" aria-label="Home" title="Home">⌂</button>
@@ -2409,7 +2427,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     <button type="button" id="closeCalendar">Close calendar</button>
   </dialog>
   <script type="module" src="./picker.mjs"></script>
-<a class="skip-link" href="#spotlight">Skip to Claim your free Spotlight</a>
+<a class="skip-link" href="#spotlight">Skip to Claim your free website + Spotlight</a>
 
 <!-- ============ MAIN (no sidebar: top bar + pill tabs + card flow) ============ -->
   <div class="main" id="top">
@@ -2450,16 +2468,16 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
               <button class="arrow-btn" type="button" data-deck-next aria-label="Next card">→</button></span></div>
               <div data-clip="05-playbook-clean" class="deck-slide active">
                 <p class="label" style="color:var(--accent);text-align:center;margin:0 0 14px"><span class="dot" aria-hidden="true"></span>Corry · Erie · Meadville — Northwestern PA</p>
-                <h1>Get more calls.<br><em>Start local.</em></h1>
-                <p class="app-sub">Nate films a <b>free Spotlight video</b> at your business. You keep it. Want help turning inquiries into jobs? Try four simple tasks to see prices. <b>No purchase required.</b></p>
+                <h1>Free website<br><em>+ Spotlight</em></h1>
+                <p class="app-sub">We build your site, audit your online presence and film your business for free. <b>Hosting and upkeep are separate.</b> Choose a tier or skip it.</p>
 
-                <a class="wide-cta" href="#spotlight">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+                <a class="wide-cta" href="#spotlight">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
               </div>
               <div data-clip="06-schedule" class="deck-slide">
                 <h2 class="app-title">Start free</h2>
                 <div class="big-word">Spotlight</div>
                 <p class="app-sub">Build your package first, then claim and schedule it: we come to you, film the business, and leave you the finished video. <b>Request a time to try the demo. Both are free.</b></p>
-                <a class="wide-cta" href="#spotlight-steps">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+                <a class="wide-cta" href="#spotlight-steps">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
               </div>
               <div data-clip="03-leads-new" class="deck-slide">
                 <h2 class="app-title">Card by card</h2>
@@ -2501,25 +2519,25 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <h2 class="app-title">What we build</h2>
 <div class="big-word ">Presence</div>
 <p class="app-sub">A fast, credible website with local SEO. Help neighbors <b>find your business</b> — with a clear way to call, book, or buy.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="What we build — Presence">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="What we build — Presence">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="06-replies" class="deck-slide ">
 <h2 class="app-title">What we build</h2>
 <div class="big-word long">Follow-up</div>
 <p class="app-sub">Every lead tracked, every conversation answered, every quote chased. One simple daily routine so <b>work stops slipping through the cracks</b> between jobs.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="What we build — Follow-up">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="What we build — Follow-up">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="09-studio-clean" class="deck-slide ">
 <h2 class="app-title">What we build</h2>
 <div class="big-word ">Content</div>
 <p class="app-sub">Spotlight videos and steady social posts showing the real work, the real people, the real town. <b>Proof over hype</b> — filmed on site, posted on schedule.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="What we build — Content">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="What we build — Content">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="08-operations-clean" class="deck-slide ">
 <h2 class="app-title">What we build</h2>
 <div class="big-word ">Payments</div>
 <p class="app-sub">Card processing set up properly, your current statement reviewed line by line. Overpaying on fees? <b>You'll see the number in writing</b> before anything changes.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="What we build — Payments">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="What we build — Payments">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 </div>
 <figure class="clip-phone deck-clip"><video class="os-clip" data-clip="01-landing" src="assets/os/01-landing.mp4" poster="assets/os/01-landing.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Presence"></video><figcaption class="clip-cap">iR / OS · Presence</figcaption></figure>
@@ -2785,7 +2803,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       </section>
 
       <!-- SPOTLIGHT / CONTACT FORM -->
-      <section id="spotlight-steps" style="padding-bottom:14px" aria-label="Claim your free Spotlight steps" data-hand="spotlight" data-hand-name="Claim Spotlight" data-page="spotlight" data-page-name="Claim Spotlight">
+      <section id="spotlight-steps" style="padding-bottom:14px" aria-label="Claim your free website + Spotlight steps" data-hand="spotlight" data-hand-name="Claim Spotlight" data-page="spotlight" data-page-name="Claim Spotlight">
 <div class="wrap">
 <div class="panel deck-shell" data-deck>
 <div class="app-card deck-card">
@@ -2796,19 +2814,19 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <h2 class="app-title">Pick a time</h2>
 <div class="big-word ">01</div>
 <p class="app-sub">Build your package, claim, then schedule a day that works around your jobs, <b>within about an hour of Corry</b> — scheduling unlocks the follow-up demo.</p>
-<a class="wide-cta" href="#requestForm" >Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#requestForm" >Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="09-studio-clean" class="deck-slide ">
 <h2 class="app-title">We film on site</h2>
 <div class="big-word ">02</div>
 <p class="app-sub"><b>Thirty to forty-five minutes.</b> Your shop, your crew, your work — shot and edited into a Spotlight video you can post anywhere.</p>
-<a class="wide-cta" href="#requestForm" >Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#requestForm" >Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="05-grow" class="deck-slide ">
 <h2 class="app-title">Video + the rundown</h2>
 <div class="big-word ">03</div>
 <p class="app-sub">The finished video is <b>yours to keep</b>, plus a plain-English rundown of what we'd fix first — and what it would cost. You decide from there.</p>
-<a class="wide-cta" href="#requestForm" >Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#requestForm" >Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 </div>
 <figure class="clip-phone deck-clip"><video class="os-clip" data-clip="06-schedule" src="assets/os/06-schedule.mp4" poster="assets/os/06-schedule.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Schedule"></video><figcaption class="clip-cap">iR / OS · Schedule</figcaption></figure>
@@ -2822,7 +2840,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
               <div class="mini-stat"><p class="label">Where</p><b>We come to you</b><span>Corry, Erie, Meadville — in person, on your schedule.</span></div>
             </div>
 </div></div></section>
-      <section id="spotlight" aria-label="Claim your free Spotlight" style="padding-top:14px" data-hand="spotlight" data-hand-name="Claim Spotlight" data-page="spotlight" data-page-name="Claim Spotlight">
+      <section id="spotlight" aria-label="Claim your free website + Spotlight" style="padding-top:14px" data-hand="spotlight" data-hand-name="Claim Spotlight" data-page="spotlight" data-page-name="Claim Spotlight">
         <div class="wrap" style="max-width:880px">
           <form class="panel card qform locked" id="requestForm" novalidate data-qform autocomplete="on">
             <input type="text" id="faxNumber" tabindex="-1" aria-hidden="true" autocomplete="off" hidden />
@@ -2831,7 +2849,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
               <span class="badge-pill">iR / Apply</span>
               <span class="badge-pill" data-q-badge>Build first</span>
             </div>
-            <h3 class="app-title" id="requestTitle">Claim your free Spotlight</h3>
+            <h3 class="app-title" id="requestTitle">Claim your free website + Spotlight</h3>
             <div class="big-word form-big" id="requestBig">Start free.</div>
             <p class="app-sub">One question at a time — type your answer, slide to the next. Claim and schedule here, and the follow-up demo unlocks with your build already loaded into it.</p>
 
@@ -2997,11 +3015,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
               <div class="rank-name" id="rankName">Your tier</div>
               <p class="owner-terms">Your site, domain, content and leads stay yours. If results fall short, review them with Nate. Cancel monthly with notice and keep your data.</p>
               <p class="rank-price" aria-live="polite" id="rankPrice"></p>
-              <label id="rankFilm" hidden class="film-option"><input type="checkbox" data-film><span>Add Film <span data-film-price></span></span></label>
               <p class="rank-detail" id="rankDetail"></p>
               <div class="rank-choices">
                 <a class="btn btn-accent" href="#approved" id="choosePlanBtn">Choose your Tier →</a>
-                <button class="btn btn-ghost" type="button" id="confirmSpotlightBtn">Keep only my free Spotlight</button>
+                <button class="btn btn-ghost" type="button" id="confirmSpotlightBtn">Skip tiers · Website + Spotlight</button>
               </div>
               <p class="deck-secondary"><button class="flow-restart" type="button" id="copyProfileBtn">Copy my details →</button></p>
               <div class="spotlight-confirmed" id="spotlightConfirmed" hidden>
@@ -3039,8 +3056,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                   <h3>Website</h3>
                   <p class="tier-for">A new site for your business.</p>
                   <p class="tier-price" aria-live="polite"></p>
-                  <ul class="tier-feats"><li><span>Website and local presence</span></li><li><span>Film is optional and separate from your free Spotlight.</span></li></ul>
-                  <label class="film-option"><input type="checkbox" data-film><span>Add Film <span data-film-price></span></span></label>
+                  <ul class="tier-feats"><li><span>Website and local presence</span></li><li><span>No setup charge. Your website build is free.</span></li></ul>
                   <button type="button" class="tier-cta" data-choose>Choose this tier</button>
                 </article>
                 <article class="tier-card" data-tier="transfer">
@@ -3059,22 +3075,32 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
                   <h3>Website + Film + follow-up</h3>
                   <p class="tier-for">The complete package.</p>
                   <p class="tier-price" aria-live="polite"></p>
-                  <ul class="tier-feats"><li><span>Website and Film included</span></li><li><span>Your login, follow-up plan and setup</span></li><li><span>Your login costs less with a new site than on its own.</span></li></ul>
+                  <ul class="tier-feats"><li><span>Website and Film included</span></li><li><span>Your login, follow-up plan and setup</span></li><li><span>We connect your website to your follow-up workflow.</span></li></ul>
 
                   <button type="button" class="tier-cta" data-choose>Choose this tier</button>
                 </article>
               </div>
-              <details class="service-terms">
+              <section class="offer-note">
+<strong>Every tier includes hosting. Your first month of hosting is free.</strong>
+<p>12 posts per month, up to 3 film slots per month, Google Business Profile and social upkeep, form checks and a monthly report.</p>
+<p id="hostingTerms"></p>
+<p>Portfolio, License and Acquisition are custom. Contact Nate for details.</p>
+<p id="rinseTerms"></p>
+<button class="btn" id="rinseStart" hidden>Open separate Rinse checkout ↗</button>
+<button class="btn" id="rinseCheck" hidden>Complete and verify Rinse</button>
+<p id="rinseStatus" role="status"></p>
+</section>
+<details class="service-terms">
 <summary>What <span id="monthlyCost"></span> a month covers</summary>
 <p>For a new site, we host it, keep it updated and put the domain in your name. Already have a site? We connect it. We’ll set up company email, including a no-reply address for forms if needed.</p>
 <p>Use your website login to see your leads, follow-ups and schedule. Your data stays with your site. We follow rules you approve. Nothing goes out without approval. We plan posts ahead, you approve them, then we publish.</p>
 <p>Each month you see how many inquiries came in, got answers and booked. If results fall short, call Nathanael to review the numbers and adjust the plan.</p>
 </details>
-<p class="owner-terms">You own your website, domain, content and lead list. Cancel monthly service with notice and keep your data. No lead guarantees. Ads cost extra and require approval. We quote extra filming first.</p>
+<p class="owner-terms">You own your website, domain, content and lead list. Cancel monthly service and export your data at any time. No lead guarantees. Ads cost extra and require approval. We quote extra filming first.</p>
 <div class="approved-foot">
-<p id="planStatus" role="status">Choose one tier to continue to Pay, or keep your free Spotlight.</p>
+<p id="planStatus" role="status">Choose one tier to continue to Pay, or keep your free website, audit and Spotlight.</p>
 <a id="planEmail" target="_blank" rel="noopener noreferrer" class="btn" hidden>Email my claim + schedule date + package</a>
-<button type="button" id="onlyFree" class="btn btn-ghost">Keep only my free Spotlight</button>
+<button type="button" id="onlyFree" class="btn btn-ghost">Skip tiers · Website + Spotlight</button>
 <a class="btn btn-accent" hidden id="tierNext" href="#pay">Pay an agreed invoice →</a>
 </div><div class="included-strip">
                 <span class="label">Every route starts with</span>
@@ -3119,25 +3145,25 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <h2 class="app-title">At Your Request Cleaning</h2>
 <div class="big-word ">Local work</div>
 <p class="app-sub">Visitors can check services and request a quote <b>while the crew is on the job</b>.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="At Your Request Cleaning — Local work">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="At Your Request Cleaning — Local work">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="04-audits" class="deck-slide ">
 <h2 class="app-title">At Your Request Cleaning</h2>
 <div class="big-word long">Local SEO</div>
 <p class="app-sub">Help neighbors find a cleaning service by showing <b>where the crew works</b> and what they clean.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="At Your Request Cleaning — Local SEO">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="At Your Request Cleaning — Local SEO">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="09-studio-clean" class="deck-slide ">
 <h2 class="app-title">At Your Request Cleaning</h2>
 <div class="big-word ">Social</div>
 <p class="app-sub">Give customers a look at the work with <b>short job videos and photos</b>.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="At Your Request Cleaning — Social">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="At Your Request Cleaning — Social">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="02-workflows" class="deck-slide ">
 <h2 class="app-title">At Your Request Cleaning</h2>
 <div class="big-word ">Routine</div>
 <p class="app-sub">Use one weekly list to <b>update your site, share a job and follow up on quotes</b>.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="At Your Request Cleaning — Routine">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="At Your Request Cleaning — Routine">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 </div>
 <figure class="clip-phone deck-clip"><video class="os-clip" data-clip="08-company" src="assets/os/08-company.mp4" poster="assets/os/08-company.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Records"></video><figcaption class="clip-cap">iR / OS · Records</figcaption></figure>
@@ -3167,18 +3193,18 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <h2 class="app-title faq-q">Is the Spotlight really free? What's the catch?</h2>
 <div class="big-word ">Free.</div>
 <p class="app-sub">Free means free. We film for thirty to forty-five minutes and leave you the finished video plus a rundown of what we'd fix first. <b>The video is yours either way.</b> It's how we earn the right to pitch the paid work — by doing real work first.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Is the Spotlight really free? What's the catch? — Free.">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="Is the Spotlight really free? What's the catch? — Free.">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="05-playbook-clean" class="deck-slide">
 <h2 class="app-title faq-q">Do I have to buy anything after?</h2>
 <div class="big-word ">No.</div>
-<p class="app-sub">You get the video and the rundown with what the full package would cost, and you decide from there. <b>No contract is signed at a Spotlight visit.</b> After the demo you can pick a plan — or tap “Keep only my free Spotlight” and just keep the video.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Do I have to buy anything after? — No.">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<p class="app-sub">You get the Spotlight, audit and free website build. Hosting is separate. You decide from there. <b>No contract is signed at a Spotlight visit.</b> After the demo you can pick a plan — or tap “Skip tiers · Website + Spotlight” and we’ll set up your website for you.</p>
+<a class="wide-cta" href="#spotlight"  data-apply-context="Do I have to buy anything after? — No.">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="05-playbook-clean" class="deck-slide">
 <h2 class="app-title faq-q">What does it cost after the free Spotlight?</h2>
 <div class="big-word long">Start free.</div>
-<p class="app-sub">Build your package and request your free Spotlight. Finish four hands-on tasks in Try the OS to see your Tier Rank and compare prices. You can keep just the free Spotlight.</p>
+<p class="app-sub">Build your package and request your free Spotlight. Finish four hands-on tasks in Try the OS to see your Tier Rank and compare prices. You can keep the free website build, audit and Spotlight.</p>
 <a class="wide-cta" href="#build">Build Package <span aria-hidden="true">→</span></a>
 
 
@@ -3187,7 +3213,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <h2 class="app-title faq-q">Where do you work?</h2>
 <div class="big-word ">Corry, PA</div>
 <p class="app-sub">Based around <b>Corry, Pennsylvania</b>, in person across the Erie–Meadville corridor — roughly within an hour of Corry. Outside that radius, start with a consult call and we'll tell you straight if in-person work makes sense.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Where do you work? — Corry, PA">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="Where do you work? — Corry, PA">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 </div>
 <figure class="clip-phone deck-clip"><video class="os-clip" data-clip="05-playbook-clean" src="assets/os/05-playbook-clean.mp4" poster="assets/os/05-playbook-clean.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Morning 25"></video><figcaption class="clip-cap">iR / OS · Morning 25</figcaption></figure>
@@ -3210,25 +3236,25 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <h2 class="app-title faq-q">I already have a website / social / card reader. Can you just fix the broken part?</h2>
 <div class="big-word long">Fix the part</div>
 <p class="app-sub">Yes — that's most packages. Mark anything <b>“already covered”</b> in the card flow and skip it. We connect what's already working instead of replacing it for a bigger invoice.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="I already have a website / social / card reader. Can you just fix the broken part? — Fix the part">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="I already have a website / social / card reader. Can you just fix the broken part? — Fix the part">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="05-playbook-clean" class="deck-slide">
 <h2 class="app-title faq-q">How does the payment / statement review work?</h2>
 <div class="big-word long">Effective rate</div>
 <p class="app-sub">Bring a recent statement. We work out your <b>real effective rate — total fees ÷ total volume</b> — and show you in writing what you'd save. Already priced fairly? We'll say so and change nothing.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="How does the payment / statement review work? — Effective rate">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="How does the payment / statement review work? — Effective rate">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="05-playbook-clean" class="deck-slide">
 <h2 class="app-title faq-q">Who actually does the work?</h2>
 <div class="big-word long">Local operator</div>
 <p class="app-sub">A local operator, not a call center. iRRELEVANT CO. is built and run by <b>Nathanael Merry</b> — sales, systems, web, and content under one roof, in person in your business. Call <a class="direct-call" href="tel:+18145047100">(814) 504-7100</a> and you're calling the person who'd be standing in your shop.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Who actually does the work? — Local operator">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="Who actually does the work? — Local operator">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="05-playbook-clean" class="deck-slide">
 <h2 class="app-title faq-q">I'm a creator, not a storefront. Is this for me?</h2>
 <div class="big-word ">Yes.</div>
 <p class="app-sub">The same system — <b>presence, follow-up, content, payments</b> — built for independent creators who need enterprise-level infrastructure without an enterprise team. Start with a consult.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="I'm a creator, not a storefront. Is this for me? — Yes.">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="I'm a creator, not a storefront. Is this for me? — Yes.">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 </div>
 <figure class="clip-phone deck-clip"><video class="os-clip" data-clip="05-playbook-clean" src="assets/os/05-playbook-clean.mp4" poster="assets/os/05-playbook-clean.webp" muted loop playsinline preload="none" aria-label="iRRELEVANT OS card animation: Morning 25"></video><figcaption class="clip-cap">iR / OS · Morning 25</figcaption></figure>
@@ -3253,7 +3279,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <h2 class="app-title">About iRRELEVANT CO.</h2>
 <div class="big-word long">Small-town first</div>
 <p class="app-sub">Enterprise-level systems — website, follow-up, content, payments — built at <b>small-town scale</b> for the businesses and creators big platforms overlook.</p>
-<a class="wide-cta" href="#spotlight" data-apply-context="About — Small-town first">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight" data-apply-context="About — Small-town first">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 </div>
 <div data-clip="09-creator" class="deck-slide">
 <h2 class="app-title">Who runs it</h2>
@@ -3431,21 +3457,21 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <h2 class="app-title">Talk to Nathanael</h2>
 <div class="big-word ">Call</div>
 <p class="app-sub"><a class="direct-call" href="tel:+18145047100">(814) 504-7100</a> — fastest way to book a Spotlight visit. Based around Corry, working the Erie–Meadville corridor.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Talk to Nathanael — Call">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="Talk to Nathanael — Call">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 <p class="deck-secondary"><a href="tel:+18145047100">Call or text (814) 504-7100 →</a></p>
 </div>
 <div data-clip="05-outreach" class="deck-slide ">
 <h2 class="app-title">Talk to Nathanael</h2>
 <div class="big-word ">Email</div>
 <p class="app-sub"><b>contact.irrelevantcollective@gmail.com</b> — consults, demos, statements, questions. We reply from a real inbox.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Talk to Nathanael — Email">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="Talk to Nathanael — Email">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 <p class="deck-secondary"><a href="mailto:contact.irrelevantcollective@gmail.com">Email us instead →</a></p>
 </div>
 <div data-clip="09-creator" class="deck-slide ">
 <h2 class="app-title">Talk to Nathanael</h2>
 <div class="big-word long">Instagram</div>
 <p class="app-sub"><b>@irrelevantcollective</b> — the build, in public. Local work as it happens.</p>
-<a class="wide-cta" href="#spotlight"  data-apply-context="Talk to Nathanael — Instagram">Claim your free Spotlight <span aria-hidden="true">→</span></a>
+<a class="wide-cta" href="#spotlight"  data-apply-context="Talk to Nathanael — Instagram">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 <p class="deck-secondary"><a href="https://instagram.com/irrelevantcollective" target="_blank" rel="noopener">Follow along →</a></p>
 </div>
 </div>
@@ -3457,7 +3483,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 </div>
 </div></div></section>
       <!-- FINAL CTA -->
-      <section id="finalCta" aria-label="Claim your free Spotlight" data-hand="contact" data-hand-name="Contact" data-page="contact" data-page-name="Contact">
+      <section id="finalCta" aria-label="Claim your free website + Spotlight" data-hand="contact" data-hand-name="Contact" data-page="contact" data-page-name="Contact">
         <div class="wrap">
           <div class="panel final-cta">
             <div class="app-card">
@@ -3476,7 +3502,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       </section>
       <footer data-hand="contact" data-hand-name="Contact" data-page="contact" data-page-name="Contact">
       <div class="wrap foot-in">
-        <span><strong style="color:var(--ink)">iRRELEVANT CO.</strong> · Business infrastructure for small-town businesses &amp; independent creators · © <span id="footYear">2026</span></span>
+        <span><strong style="color:var(--ink)">iRRELEVANT CO.</strong> · Websites, Spotlight films and local business support · © <span id="footYear">2026</span></span>
         <span>
           <a href="#demo" data-os-label="Try the OS">Try the OS · Locked</a>
           <a href="#build">Build a package</a>
@@ -3495,7 +3521,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     <div class="os-gate-toast" id="osGateToast" role="status" aria-live="polite" hidden></div>
     <nav class="hand-nav" id="handNav" aria-label="Back and route navigation">
       <button class="hand-btn hand-back" id="handBack" type="button">← Back</button>
-      <button class="hand-btn hand-next" id="handNext" type="button">Claim your free Spotlight →</button>
+      <button class="hand-btn hand-next" id="handNext" type="button">Claim your free website + Spotlight →</button>
     </nav>
 </div>
 
@@ -3535,10 +3561,9 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     document.getElementById("freeMail").removeAttribute("href");
     document.getElementById("saveRetry").hidden=true;
     document.getElementById("saveStatus").textContent="";
-    claimKey=claimTier=rankSave=priceList=filmCost=null;
-    includeFilm=false;
-    document.querySelectorAll("[data-film]").forEach(el=>{el.checked=false;el.disabled=false;});
-    document.querySelectorAll("[data-film-price]").forEach(el=>el.textContent="");
+    claimKey=claimTier=rankSave=priceList=null;
+    for(const id of ["hostingTerms","monthlyCost","rinseTerms","rinseStatus"])document.getElementById(id).textContent="";
+    for(const id of ["rinseStart","rinseCheck"])document.getElementById(id).hidden=true;
     document.getElementById("rankStatus").textContent="";
     document.getElementById("planEmail").removeAttribute("href");
     document.getElementById("rankPrice").textContent="";
@@ -3574,7 +3599,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   /* the Apply form's heading + big CTA always match the chosen route:
      demo reads demo, Spotlight reads Spotlight */
   var REQUEST_COPY = {
-    "Free Spotlight visit": ["Claim + schedule your free Spotlight", "Start free.", "Email my claim + schedule date + package"],
+    "Free Spotlight visit": ["Claim website + Spotlight", "Start free.", "Email my claim + schedule date + package"],
     "Consult call": ["Book a consult call", "Talk it through.", "Send my consult request →"],
     "iRRELEVANT OS demo walkthrough": ["Request a demo walkthrough", "See it running.", "Send my demo request →"],
     "Payment / statement review": ["Payment / statement review", "Check the fees.", "Send my statement review request →"],
@@ -3699,7 +3724,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (next) next.addEventListener("click", function(){ show(idx + 1, "right"); });
     tabs.forEach(function(t, j){ t.addEventListener("click", function(){
       if(t.hasAttribute("data-os-label")){
-        if(!osGate.unlocked)window.explainFeature("Claim your free Spotlight to try the demo.");
+        if(!osGate.unlocked)window.explainFeature("Claim your free website + Spotlight to try the demo.");
         else window.__goToHand("demo","demo");
         return;
       }
@@ -4099,44 +4124,58 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
      work -> structure -> process -> iR bump -> route.
      Prices arrive only with the successful rank response. */
   var TIERS = {
-    launch: {name:"Tier 1 · Website",days:"Website setup",scope:"Start with a website. Add Film if you want it."},
+    launch: {name:"Tier 1 · Website",days:"Free build",scope:"Free website build with monthly service. No setup fee."},
     transfer: {name:"Tier 2 · Existing website",days:"Connect your site",scope:"Already have a website? We connect it and set up your login."},
     operator: {name:"Tier 3 · Website + Film + follow-up",days:"Complete package",scope:"Your website, Film, your login and follow-up setup together."}
   };
-  var priceList, filmCost, includeFilm=false;
-  function paintPrices(){
-    document.querySelectorAll("[data-film]").forEach(input=>input.checked=includeFilm);
-    document.querySelectorAll("[data-film-price]").forEach(el=>el.textContent="+$"+filmCost);
+  var priceList;
+  function paintPrices(offer){
+    priceList=offer.fees;
+    const paid=offer.verifiedRinse===true;
+    const money=n=>"$"+n.toLocaleString("en-US");
+    const discount=k=>priceList[k][0]-offer.rinseDiscount;
+    document.getElementById("hostingTerms").textContent="Skipping tiers? Website build, audit and Spotlight are free. Hosting and upkeep only: "+money(offer.hosting)+"/mo after launch.";
+    document.getElementById("rinseTerms").textContent=paid?"Rinse verified · Free film and discounted setup apply to Tier 2 and Tier 3.":"Rinse is a separate content pack. It’s a "+money(offer.rinsePrice)+" purchase. Once verified, Film is free on Tier 2 or 3 and you save "+money(offer.rinseDiscount)+" on setup. Tier 2 becomes "+money(discount("transfer"))+" and Tier 3 becomes "+money(discount("operator"))+".";
+    for(const id of ["rinseStart","rinseCheck"])document.getElementById(id).hidden=paid||!offer.rinseAvailable;
+    document.getElementById("monthlyCost").textContent=money(priceList.launch[1]);
     Object.keys(TIERS).forEach(function(k){
       var tier=TIERS[k], pair=priceList[k];
-      var total=pair[0]+(k==="launch" && includeFilm ? filmCost : 0);
-      tier.price="$"+total.toLocaleString("en-US");
-      tier.per="+ $"+pair[1].toLocaleString("en-US")+"/mo";
-      if(k==="launch")document.getElementById("monthlyCost").textContent="$"+pair[1];
+      tier.price=k==="launch"?"No setup fee":money(paid?discount(k):pair[0])+" setup";
+      tier.per="· "+money(pair[1])+"/mo";
       var slot=document.querySelector('[data-tier="'+k+'"] .tier-price');
       slot.textContent=tier.price+" ";
       var small=document.createElement("small");
       small.textContent=tier.per;
       slot.appendChild(small);
     });
-    document.getElementById("rankFilm").hidden=claimTier!==TIERS.launch;
     renderRank();
     renderPackage();
   }
-  document.querySelectorAll("[data-film]").forEach(input=>input.addEventListener("change",function(){
-    if(!osGate.rankRevealed || deciding)return;
-    var before=includeFilm;
-    includeFilm=this.checked;
-    if(chosenTier==="launch"){
-      paintPrices();
-      decide("plan","launch").then(ok=>{
-        if(!ok && chosenTier==="launch"){includeFilm=before;paintPrices();}
-      });
-      return;
-    }
-    storePosition(this.closest("#rank")?"rank":"approved");
-    paintPrices();
-  }));
+  async function rinse(action){
+    if(!claimKey||!osGate.rankRevealed||deciding)return;
+    const key=claimKey, msg=document.getElementById("rinseStatus");
+    const tab=action==="start"?window.open("about:blank","_blank"):null;
+    if(tab)tab.opener=null;
+    deciding=true;
+    try{
+      const res=await window.irRequest("__PORTAL__/api/website/capture",{method:"POST",credentials:"omit",headers:{"Content-Type":"application/json","Idempotency-Key":key},body:JSON.stringify({rinse:action}),signal:AbortSignal.timeout(24000)});
+      if(!res.ok)throw Error();
+      const result=await res.json();
+      if(key!==claimKey){tab?.close();return;}
+      if(result.verifiedRinse){
+        tab?.close();
+        paintPrices(result);
+        if(selectedPlan)showDecision("plan",chosenTier,true,result.checkout);
+        msg.textContent="Verified in sandbox. No real payment taken.";
+      }else if(tab&&new URL(result.url).origin==="https://www.sandbox.paypal.com"){
+        tab.location.replace(result.url);
+        msg.textContent="Approve Rinse in PayPal, then return here and choose Complete and verify Rinse. Sandbox only.";
+      }else throw Error();
+    }catch{tab?.close();if(key===claimKey)msg.textContent="Rinse not verified. Check PayPal approval and allow pop-ups, then retry.";}
+    finally{deciding=false;window.__updateNav();}
+  }
+  document.getElementById("rinseStart").onclick=()=>rinse("start");
+  document.getElementById("rinseCheck").onclick=()=>rinse("confirm");
   function tierPrice(tier){ return tier.price + " " + tier.per + " · " + tier.days; }
   /* the claim is locked to the build: work + structure + process answered */
   function buildDone(){
@@ -4175,10 +4214,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       ]},
     { key:"route", tag:"Your route", word:"Choose", clip:["01-landing","Build your position"], route:true,
       question:"How would you like to start?",
-      sub:"Request a free video visit or ask us to call about your package. Neither signs you up for a paid plan.",
+      sub:"We build your website, audit your presence and film your Spotlight for free. Hosting is separate. No billing starts here.",
       options:[
-        { label:"Claim + schedule my free Spotlight", value:"spotlight", free:true,
-          desc:"Build done. We come to you, film the business, and leave the finished video plus the rundown. Scheduling unlocks the demo. Free either way.", adds:["Free Spotlight video"] },
+        { label:"Claim website + Spotlight", value:"spotlight", free:true,
+          desc:"Schedule your free visit, then try the OS to compare tiers.", adds:["Free Spotlight video"] },
+        { label:"Skip tiers · Website + Spotlight", value:"site", free:true, desc:"We set up your website after the visit. Hosting and upkeep are separate. No tier or demo required.", adds:["Free website build, audit and Spotlight · hosting only"] },
         { label:"Request package", value:"demo", desc:"Ask for a call about your picks. No payment or commitment.", adds:[] },
       ]}
   ];
@@ -4275,7 +4315,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (done){
       label.textContent = "★ Recommended for you · from your build";
       name.innerHTML = "";
-      name.appendChild(document.createTextNode(tier.name + (includeFilm && tier===TIERS.launch ? " + Film" : "") + " — "));
+      name.appendChild(document.createTextNode(tier.name + " — "));
       var price = document.createElement("span");
       price.className = "rec-price";
       price.textContent = tier.price + " " + tier.per;
@@ -4305,6 +4345,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (window.__seedDemoProfile) window.__seedDemoProfile();
     if (window.__refreshOsGate) window.__refreshOsGate();
     if (window.__updateChallenge) window.__updateChallenge();
+    if(flowAnswers.route?.value==="site")return;
     window.setTimeout(function(){
       if (window.__goToHand) window.__goToHand("demo", "demo");
       else document.getElementById("demo").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
@@ -4377,6 +4418,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (!stepAnswered(FLOW_STEPS[flowStep])) return;
     flowDirection = "right";
     flowStep++;
+    if(flowStep===FLOW_STEPS.length-1)window.irSplash(260);
     renderFlow();
     flowScrollIfNeeded();
   }
@@ -4392,7 +4434,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (!route) return;
     renderPackage();
     applyPlanToNotes();
-    goToRequest(route.value==="spotlight"?"Free Spotlight visit":"Consult call","Your package is attached.");
+    goToRequest(route.free?"Free Spotlight visit":"Consult call","Your package is attached.");
   }
   function renderFlow(){
     var total = FLOW_STEPS.length;
@@ -4471,14 +4513,14 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       top.appendChild(optTag); top.appendChild(check);
       var optTitle = document.createElement("b");
       optTitle.textContent = opt.label;
-      if (opt.free){
+      if (opt.free && opt.value!=="site"){
         var pill = document.createElement("span");
         pill.className = "free-pill";
         pill.textContent = "Free";
         optTitle.appendChild(pill);
       }
       var desc = document.createElement("p");
-      desc.textContent = opt.desc;
+      desc.textContent = chosen && opt.value==="site" ? "Free build. Hosting and upkeep are $97/month after launch." : opt.desc;
       var state = document.createElement("span");
       state.className = "opt-state";
       state.textContent = opt.locked ? "Locked · Claim + schedule first"
@@ -4506,7 +4548,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if (step.route){
       var route = flowAnswers.route;
       cta.textContent = !route ? "Pick your route to continue"
-        : route.free?"Claim my free Spotlight →":"Request package →";
+        : route.free?"Claim website + Spotlight →":"Request package →";
       cta.disabled = !route;
       cta.addEventListener("click", finishRoute);
     } else {
@@ -4678,7 +4720,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   }
   function storePosition(page){
     if(restoring||!claimKey||!osGate.rankRevealed||osGate.spotlightConfirmed)return;
-    if(["rank","approved"].includes(page) || (selectedPlan && page==="pay"))enqueue({page,film:includeFilm});
+    if(["rank","approved"].includes(page) || (setupDue() && page==="pay"))enqueue({page});
   }
   document.getElementById("saveRetry").onclick=async function(){
     if(await flushProgress()){
@@ -4729,10 +4771,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       progressSnapshot=taskValues();
       renderTasks();renderPipeline();renderDrafts();renderDemoModules();renderDemoProfileSummary();
       if(saved.tier){
-        priceList=saved.fees;filmCost=saved.filmAddon;
-        claimTier=TIERS[saved.tier];includeFilm=!!state.film;
+
+        claimTier=TIERS[saved.tier];
         osGate.rankRevealed=true;
-        paintPrices();
+        paintPrices(saved);
         document.getElementById("viewRank").hidden=false;
       }
       if(["free","plan"].includes(saved.stage))showDecision(saved.stage,state.selection,true,saved.checkout);
@@ -4747,7 +4789,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         notice.append("The invitation email doesn’t match this request. Transfer is blocked. Contact iRRELEVANT CO.");
       }else notice.append("Workspace access requires a separate invitation.");
       refreshAfterResume();
-      const page=state.page || (saved.tier?"rank":"demo");
+      if(saved.answers.route==="site"&&!saved.tier)notice.append(" Website, audit and Spotlight requested. No tier needed. Hosting and upkeep after launch are $97/month.");
+      const page=state.page==="pay"&&!setupDue()?"approved":state.page || (saved.tier?"rank":saved.answers.route==="site"?"start":"demo");
       window.__goToHand(page,page);
     }finally{restoring=false}
     updateChallenge();
@@ -4817,12 +4860,12 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     var name = document.getElementById("rankName");
     var price = document.getElementById("rankPrice");
     var detail = document.getElementById("rankDetail");
-    if (name) name.textContent = pkg.tier.name + (includeFilm && pkg.tier===TIERS.launch ? " + Film" : "");
-    if (price) price.textContent = pkg.tier.price + " " + pkg.tier.per + " · " + pkg.tier.days;
+    if (name) name.textContent = pkg.tier.name;
+    if (price) price.textContent = pkg.tier.price + " " + pkg.tier.per + " · " + pkg.tier.days + " · First month of hosting free";
     if (detail) detail.innerHTML = "That's your tier rank — the tier your build earned. <b>" +
       pkg.tier.scope + "</b> Your follow-up plan (" +
       (demoProfile.modules.join(", ") || "core pieces") +
-      ") is saved with your request. Choose a tier or keep only your free Spotlight.";
+      ") is saved with your request. Choose a tier or skip tiers for the free website, audit and Spotlight.";
   }
   function demoProfileText(decision){
     var pkg = renderPackage();
@@ -4884,22 +4927,21 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     retry.hidden=true;
     msg.textContent="Saving your progress…";
     rankSave=saveProfile("ranked");
-    var result=await rankSave;
+    var result=await window.irBusy(rankSave);
     if(key!==claimKey)return;
-    if(!result || !Number.isSafeInteger(result.filmAddon) || result.filmAddon<=0 || !Object.hasOwn(TIERS,result.tier) || !Object.keys(TIERS).every(function(k){
+    if(!result || !Object.hasOwn(TIERS,result.tier) || !Object.keys(TIERS).every(function(k){
       var pair=result.fees?.[k];
-      return Array.isArray(pair)&&pair.length===2&&pair.every(n=>Number.isSafeInteger(n)&&n>0);
+      return Array.isArray(pair)&&pair.length===2&&pair.every((n,i)=>Number.isSafeInteger(n)&&(i===0&&k==="launch"?n===0:n>0));
     })){
       rankSave=null;
       retry.hidden=false;
       msg.textContent="Your Tier Rank couldn’t be saved. Please retry.";
       return;
     }
-    priceList=result.fees;
-    filmCost=result.filmAddon;
+
     claimTier=TIERS[result.tier];
     osGate.rankRevealed=true;
-    paintPrices();
+    paintPrices(result);
     updateChallenge();
     window.__refreshOsGate();
     document.getElementById("viewRank").hidden=false;
@@ -4912,9 +4954,9 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     if(!claimKey)return false;
     try {
       if(!await flushProgress())return false;
-      var response=await fetch("__PORTAL__/api/website/capture",{
+      var response=await window.irRequest("__PORTAL__/api/website/capture",{
         method:"POST", credentials:"omit", headers:{"Content-Type":"application/json","Idempotency-Key":claimKey},
-        body:JSON.stringify({selection,film:selection==="launch"?includeFilm:undefined,completed:stage==="ranked"?challengeState():undefined,profile:{workspace:demoProfile.workspace,modules:demoProfile.modules,stage}}),
+        body:JSON.stringify({selection,completed:stage==="ranked"?challengeState():undefined,profile:{workspace:demoProfile.workspace,modules:demoProfile.modules,stage}}),
         signal:AbortSignal.timeout(15000)
       });
       if(!response.ok)throw Error();
@@ -4925,6 +4967,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     }
   }
   var deciding=false, chosenTier=null;
+  function setupDue(){return selectedPlan && chosenTier!=="launch";}
   function markChoice(key){
     chosenTier=key;
     document.querySelectorAll("[data-choose]").forEach(btn=>{
@@ -4933,13 +4976,14 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       btn.textContent=active?"✓ Selected":"Choose this tier";
     });
     document.getElementById("onlyFree").setAttribute("aria-pressed",String(key==="free"));
-    document.getElementById("tierNext").hidden=!selectedPlan;
+    document.getElementById("tierNext").hidden=!setupDue();
   }
   function paymentOptions(choice,checkout){
     const setup=document.getElementById("paypalSetup"),test=document.getElementById("paypalTest");
     document.getElementById("checkoutSummary").textContent=choice;
     document.getElementById("invoicePlan").textContent=choice;
     document.getElementById("checkoutLinks").hidden=!checkout;
+    document.querySelectorAll('#pay-intro a[href="#payForm"],#payForm').forEach(el=>el.hidden=chosenTier==="launch");
     setup.removeAttribute("href");test.removeAttribute("href");
     const invoice=document.getElementById("payForm");
     invoice.reset();
@@ -4951,6 +4995,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       : "PayPal test checkout is unavailable. You can still copy the details.";
     const msg=document.getElementById("checkoutStatus");
     msg.textContent="Preview only · Checkout is waiting for a test seller. No payment has been taken.";
+    if(chosenTier==="launch"){
+      msg.textContent="No setup payment due. We’ll contact you to arrange your monthly service. Your first month of hosting is free.";
+      return;
+    }
     if(!checkout)return;
     setup.href=checkout.setup;test.href=checkout.test;
     document.getElementById("payAmount").value=new URL(setup.href).searchParams.get("amount");
@@ -4965,12 +5013,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     controls.forEach(b=>b.disabled=true);
     document.getElementById("planStatus").textContent="Saving your choice…";
     window.__updateNav();
-    document.querySelectorAll("[data-film]").forEach(el=>el.disabled=true);
     var saved=await saveProfile(stage,key);
     deciding=false;
     if(original!==claimKey)return;
     controls.forEach(b=>b.disabled=false);
-    document.querySelectorAll("[data-film]").forEach(el=>el.disabled=false);
     window.__updateNav();
     var status=document.getElementById("planStatus");
     if(!saved){
@@ -4985,7 +5031,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     selectedPlan=stage==="plan";
     osGate.spotlightConfirmed=!selectedPlan;
     markChoice(selectedPlan?key:"free");
-    if(key!=="launch" && includeFilm){includeFilm=false;paintPrices();}
+
     document.getElementById("spotlightConfirmed").hidden=selectedPlan;
     document.getElementById("choosePlanBtn").hidden=false;
     document.getElementById("planEmail").hidden=true;
@@ -4993,7 +5039,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     window.__updateNav();
     if(stage==="plan"){
       var tier=TIERS[key];
-      var choice=tier.name+(key==="launch" && includeFilm?" + Film":"")+" · "+tier.price+" "+tier.per;
+      var choice=tier.name+" · "+tier.price+" "+tier.per;
       status.textContent="Selected · "+choice+". Tap Send in your email app. No payment has been taken.";
       paymentOptions(choice,checkout);
       var email=document.getElementById("planEmail");
@@ -5003,11 +5049,11 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       return;
     }
     osGate.spotlightConfirmed=true;
-    status.textContent="Free Spotlight only. We’ll contact you to confirm the time.";
+    status.textContent="Website, audit and Spotlight requested. No tier selected. Hosting and upkeep after launch are $97/month. We’ll contact you to confirm the time.";
     paymentOptions("",null);
     document.getElementById("spotlightConfirmed").hidden=false;
-    document.getElementById("spotlightConfirmedText").textContent="Free Spotlight only. Tap Send in your email app. We’ll confirm "+fieldVal("when")+". Your follow-up plan is saved.";
-    document.getElementById("freeMail").href=claimEmail("Free Spotlight only");
+    document.getElementById("spotlightConfirmedText").textContent="Website, audit and Spotlight requested. No tier selected. Hosting and upkeep after launch are $97/month. Tap Send in your email app. We’ll confirm "+fieldVal("when")+". Your follow-up plan is saved.";
+    document.getElementById("freeMail").href=claimEmail("Website, audit and Spotlight · no tier · hosting only after launch");
     if(!restored){
       window.__goToHand("rank","rank");
       document.getElementById("freeMail").scrollIntoView({block:"center"});
@@ -5459,7 +5505,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
     msg.textContent="Sending…";
     try {
       if (!submission || submission.body!==body) submission={body,id:crypto.randomUUID()};
-      var result=await fetch("__PORTAL__/api/website/capture",{
+      var result=await window.irRequest("__PORTAL__/api/website/capture",{
         method:"POST",credentials:"omit",headers:{"Content-Type":"application/json","Idempotency-Key":submission.id},body,
         signal:AbortSignal.timeout(18000)
       });
@@ -5477,12 +5523,15 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 
         markSpotlightClaimed();
         const draft=document.getElementById("claimDraft");
-        draft.href=claimEmail("Free Spotlight");
+        const siteOnly=flowAnswers.route?.value==="site";
+        draft.href=claimEmail(siteOnly?"Website + Spotlight + audit · skip tiers, hosting only":"Free website + Spotlight + audit");
         draft.hidden=false;
         const receiptDialog=document.getElementById("claimReceipt");
         const requested=read("when");
         document.getElementById("receiptTime").textContent=requested==="Flexible"?"Flexible · We’ll call to pick a time":requested.replace(/ ET$/, " Eastern");
         if(!receiptDialog.querySelector(".owner-contact"))receiptDialog.append(contactPills());
+        receiptDialog.querySelector("button").textContent=siteOnly?"Done":"Continue to the demo →";
+        receiptDialog.querySelector("p").textContent=siteOnly?"Website, audit and Spotlight requested. We’ll confirm your visit and arrange setup. Hosting and upkeep are $97/month after launch. No tier selected.":"We saved your package and visit request.";
         receiptDialog.showModal();
         window.open(draft.href,"_blank","noopener,noreferrer");
       }
@@ -5510,7 +5559,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   }
   document.getElementById("payPalInvoice").addEventListener("click",function(){
     const source=document.getElementById("paypalSetup").getAttribute("href");
-    if(!selectedPlan || deciding || !source)return;
+    if(!setupDue() || deciding || !source)return;
     const invoice=reviewInvoice();
     if(!invoice)return;
     const url=new URL(source);
@@ -5720,7 +5769,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 
      The middle pill in each card is Next card: click through the
      options first. The lime button at the bottom is the route that
-     card jumps to (Claim your free Spotlight, Fill out the short
+     card jumps to (Claim your free website + Spotlight, Fill out the short
      build, Open the demo…) — tap it when you're ready to advance. */
   (function(){
     var handEls = Array.prototype.slice.call(document.querySelectorAll("[data-hand]"));
@@ -5797,10 +5846,10 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         demoPage.opt.textContent = osGate.unlocked ? demoPage.name
           : demoPage.name + " · Locked";
       }
-      pageByKey.pay.opt.disabled=!selectedPlan;
-      pageByKey.pay.opt.textContent=selectedPlan?"Pay":"Pay · Locked";
-      document.body.classList.toggle("pay-unlocked",selectedPlan);
-      document.querySelectorAll('a[href="#pay"]').forEach(a=>a.textContent=selectedPlan?"Next · Pay →":"Pay · Locked");
+      pageByKey.pay.opt.disabled=!setupDue();
+      pageByKey.pay.opt.textContent=setupDue()?"Pay":"Pay · Locked";
+      document.body.classList.toggle("pay-unlocked",setupDue());
+      document.querySelectorAll('a[href="#pay"]').forEach(a=>a.textContent=setupDue()?"Next · Pay →":"Pay · Locked");
       var rank=pageByKey.rank;
       rank.opt.disabled=!osGate.rankRevealed;
       rank.opt.textContent=rank.name+(osGate.rankRevealed?"":" · Locked");
@@ -6021,8 +6070,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         setNextBtn.textContent = narrow ? "Locked →" : "Try the OS · Locked →";
       }
       if(nextPage && nextPage.key==="pay"){
-        setNextBtn.disabled=!selectedPlan||deciding;
-        setNextBtn.textContent=selectedPlan?"Next · Pay →":chosenTier==="free"?"Free ✓":"Pay · Locked";
+        setNextBtn.disabled=!setupDue()||deciding;
+        setNextBtn.textContent=setupDue()?"Next · Pay →":chosenTier==="launch"?"Saved ✓":chosenTier==="free"?"Free ✓":"Pay · Locked";
       }
       if (nextPage && ["rank","approved"].includes(nextPage.key) && !osGate.rankRevealed){
         setNextBtn.textContent = narrow ? "Locked →" : nextPage.name+" · Locked →";
@@ -6049,8 +6098,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       /* bottom lime button = this card's route */
       var route = routeSource();
       if(hand.key==="approved"){
-        routeBtn.disabled=!selectedPlan||deciding;
-        routeBtn.textContent=deciding?"Saving…":selectedPlan?"Next · Pay →":chosenTier==="free"?"Free Spotlight saved":"Choose a tier first";
+        routeBtn.disabled=!setupDue()||deciding;
+        routeBtn.textContent=deciding?"Saving…":setupDue()?"Next · Pay →":chosenTier==="launch"?"No setup due":chosenTier==="free"?"Claim saved":"Choose a tier first";
       } else if (hand.key === "rank" && osGate.spotlightConfirmed){
         routeBtn.disabled=true;
         routeBtn.textContent="Free Spotlight requested";
@@ -6062,13 +6111,13 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         routeBtn.textContent = osGate.spotlightConfirmed ? "Free Spotlight requested" : "View Tier Rank →";
       } else if (route){
         routeBtn.disabled = !!route.disabled;
-        routeBtn.textContent = routeLabel(route) || "Claim your free Spotlight →";
+        routeBtn.textContent = routeLabel(route) || "Claim your free website + Spotlight →";
       } else if (!buildDone()){
         routeBtn.disabled = false;
-        routeBtn.textContent = "Claim your free Spotlight →";
+        routeBtn.textContent = "Claim your free website + Spotlight →";
       } else {
         routeBtn.disabled = false;
-        routeBtn.textContent = "Claim your free Spotlight →";
+        routeBtn.textContent = "Claim your free website + Spotlight →";
       }
       /* Both controls trigger the same saved route. */
       hand.els.forEach(function(el){
@@ -6096,7 +6145,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
         if (dest) showHand(hands.indexOf(dest), dir, step[1], opts);
         return;
       }
-      if(hands[i].page==="pay"&&(!selectedPlan||deciding)){
+      if(hands[i].page==="pay"&&(!setupDue()||deciding)){
         if(!deciding)window.explainFeature("Choose a tier to open Pay.");
         return;
       }
@@ -6311,7 +6360,7 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
       var host = wanted && wanted.closest ? wanted.closest("[data-hand]") : null;
       if (host){
         startIdx = hands.indexOf(byKey[host.getAttribute("data-hand")]);
-        if(hands[startIdx].page==="pay"&&!selectedPlan){startIdx=0;hashId="top";}
+        if(hands[startIdx].page==="pay"&&!setupDue()){startIdx=0;hashId="top";}
         startTarget = hashId;
       }
     }

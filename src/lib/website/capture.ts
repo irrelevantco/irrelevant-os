@@ -88,7 +88,9 @@ export async function capture(req: Request, db: ReturnType<typeof previewDB>) {
           to: [to],
           subject: "Website request · " + record.claim,
           ...transactionalEmail([
-            record.claim,
+            record.answers.route === "site" && record.claim === "Free Spotlight visit"
+              ? "Free website build + audit + Spotlight · no tier · hosting and upkeep requested after launch"
+              : record.claim,
             record.name + " · " + record.contact,
             [record.business, record.town].filter(Boolean).join(" · "),
             "Preferred time — " + (record.preferred || "To arrange"),

@@ -243,13 +243,14 @@ export function Rail({
         {contents()}
       </aside>
       <Button
-        className="lg:hidden rounded-full"
+        className="portal-menu lg:hidden rounded-full"
+        aria-label="Menu"
         ref={opener}
         aria-haspopup="dialog"
         onClick={() => drawer.current?.showModal()}
       >
         <PanelLeft />
-        Menu
+        <span>Menu</span>
       </Button>
       <dialog
         ref={drawer}
@@ -373,13 +374,14 @@ export function NewBusiness({ children }: { children: React.ReactNode }) {
     <>
       <Button
         id="new-business"
+        aria-label="New business"
         className="rounded-full"
         ref={opener}
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
         <Plus />
-        New business
+        New<span className="hidden sm:inline">business</span>
       </Button>
       <dialog
         ref={dialog}

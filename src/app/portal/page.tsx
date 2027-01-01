@@ -242,90 +242,6 @@ export default async function Preview({
       <div className="portal-top">
         <Rail current={view} org={org} counts={counts} />
         <WorkspacePicker org={org} save={back} />
-        <form action="/portal" className="portal-search">
-          <input type="hidden" name="view" value="leads" />
-          <input
-            name="query"
-            type="search"
-            aria-label="Find a business"
-            placeholder="Find a business"
-            maxLength={160}
-            defaultValue={view === "leads" ? query : ""}
-            key={view + query}
-          />
-          <Button variant="ghost">Search</Button>
-        </form>
-        {owner && (
-          <NewBusiness>
-            {" "}
-            <form action={save.bind(null, "/portal?view=leads")}>
-              <input name="op" type="hidden" value="create" />
-              <Sequence questions>
-                <label>
-                  Business name
-                  <input
-                    className={field}
-                    name="name"
-                    minLength={2}
-                    maxLength={160}
-                    required
-                  />
-                </label>
-                <label>
-                  Industry
-                  <select
-                    name="industry"
-                    className={field}
-                    required
-                    defaultValue=""
-                  >
-                    <option value="" disabled>
-                      Choose a business type
-                    </option>
-                    {[
-                      "Cleaning",
-                      "Heating & cooling",
-                      "Landscaping",
-                      "Painting",
-                      "Pressure washing",
-                      "Carpet care",
-                      "Food & drink",
-                      "Retail",
-                      "Health & wellness",
-                      "Photo & creative",
-                      "Hardware",
-                      "Farm",
-                      "Other",
-                    ].map((name) => (
-                      <option key={name}>{name}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Location
-                  <input
-                    className={field}
-                    name="location"
-                    minLength={2}
-                    maxLength={160}
-                    required
-                  />
-                </label>
-                <div className="space-y-4">
-                  <label>
-                    Follow-up date (optional)
-                    <input
-                      className={field}
-                      name="next_follow_up"
-                      type="date"
-                    />
-                  </label>
-                  <Button>Add business</Button>
-                </div>
-              </Sequence>
-            </form>
-          </NewBusiness>
-        )}
         <form className="portal-signout" action={signOut}>
           <Button variant="outline" className="rounded-full">
             Sign out
@@ -341,6 +257,91 @@ export default async function Preview({
       >
         <h1 className="sr-only">{org.name}</h1>
         <div className="portal-links">
+          {" "}
+          <form action="/portal" className="portal-search">
+            <input type="hidden" name="view" value="leads" />
+            <input
+              name="query"
+              type="search"
+              aria-label="Find a business"
+              placeholder="Find a business"
+              maxLength={160}
+              defaultValue={view === "leads" ? query : ""}
+              key={view + query}
+            />
+            <Button variant="ghost">Search</Button>
+          </form>
+          {owner && (
+            <NewBusiness>
+              {" "}
+              <form action={save.bind(null, "/portal?view=leads")}>
+                <input name="op" type="hidden" value="create" />
+                <Sequence questions>
+                  <label>
+                    Business name
+                    <input
+                      className={field}
+                      name="name"
+                      minLength={2}
+                      maxLength={160}
+                      required
+                    />
+                  </label>
+                  <label>
+                    Industry
+                    <select
+                      name="industry"
+                      className={field}
+                      required
+                      defaultValue=""
+                    >
+                      <option value="" disabled>
+                        Choose a business type
+                      </option>
+                      {[
+                        "Cleaning",
+                        "Heating & cooling",
+                        "Landscaping",
+                        "Painting",
+                        "Pressure washing",
+                        "Carpet care",
+                        "Food & drink",
+                        "Retail",
+                        "Health & wellness",
+                        "Photo & creative",
+                        "Hardware",
+                        "Farm",
+                        "Other",
+                      ].map((name) => (
+                        <option key={name}>{name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Location
+                    <input
+                      className={field}
+                      name="location"
+                      minLength={2}
+                      maxLength={160}
+                      required
+                    />
+                  </label>
+                  <div className="space-y-4">
+                    <label>
+                      Follow-up date (optional)
+                      <input
+                        className={field}
+                        name="next_follow_up"
+                        type="date"
+                      />
+                    </label>
+                    <Button>Add business</Button>
+                  </div>
+                </Sequence>
+              </form>
+            </NewBusiness>
+          )}
           {view === "command" ? (
             <time>
               {new Date().toLocaleDateString("en-US", {
@@ -358,8 +359,12 @@ export default async function Preview({
           ) : (
             <BackToCommand org={org.id} card={card} />
           )}
-          <a className="portal-call" href="tel:+18145047100">
-            Call (814) 504-7100
+          <a
+            className="portal-call"
+            aria-label="Call Nate at (814) 504-7100"
+            href="tel:+18145047100"
+          >
+            Call Nate
           </a>
         </div>
         {params.result && (

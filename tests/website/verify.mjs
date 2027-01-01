@@ -1,4 +1,9 @@
-import { fees, filmAddon } from "../../src/lib/website/intake.ts";
+import {
+  fees,
+  hosting,
+  rinsePrice,
+  rinseDiscount,
+} from "../../src/lib/website/intake.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { capture as handle } from "../../src/lib/website/capture.ts";
@@ -83,7 +88,7 @@ export async function verify(query, prefix) {
     capture(
       {
         selection: stage === "plan" ? "launch" : undefined,
-        film: stage === "plan" ? true : undefined,
+
         completed:
           stage === "ranked"
             ? { schedule: true, lead: true, followup: true, draft: true }
@@ -120,7 +125,17 @@ export async function verify(query, prefix) {
   for (const step of ["ranked", "free", "free"])
     assert.deepEqual(
       await (await update(step)).json(),
-      step === "ranked" ? { tier: "launch", fees, filmAddon } : row,
+      step === "ranked"
+        ? {
+            tier: "launch",
+            fees,
+            hosting,
+            rinsePrice,
+            rinseDiscount,
+            verifiedRinse: false,
+            rinseAvailable: false,
+          }
+        : row,
     );
   assert.equal(
     await first(
@@ -157,12 +172,17 @@ export async function verify(query, prefix) {
   assert.equal((await capture(fixture, second)).status, 200);
   assert.equal((await update("built", second)).status, 200);
   assert.equal((await update("plan", second)).status, 409);
+  assert.equal((await capture({ rinse: "start" }, second)).status, 409);
+  assert.equal(
+    (await capture({ page: "rank", rinsePaid: true }, second)).status,
+    400,
+  );
   await recordTasks(second);
   assert.equal((await update("ranked", second)).status, 200);
   assert.equal((await update("plan", second)).status, 200);
   const plan = await (await verifyLink()).json();
   assert.equal(plan.state.selection, "launch");
-  assert.equal(plan.state.film, true);
+  assert.equal(plan.checkout, null);
   const resend = () => capture({ action: "email", email: fixture.contact });
   assert.equal((await resend()).status, 202);
   assert.equal((await resend()).status, 429);

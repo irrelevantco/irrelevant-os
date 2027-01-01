@@ -1,10 +1,15 @@
-import { fees, filmAddon } from "../../src/lib/website/intake.ts";
+import {
+  fees,
+  hosting,
+  rinsePrice,
+  rinseDiscount,
+} from "../../src/lib/website/intake.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
-  for (const decision of ["free", "plan"]) {
+  for (const decision of ["free", "plan", "site"]) {
     const posts = [],
       errors = [];
     const p = await b.newPage({
@@ -34,7 +39,15 @@ try {
           },
           json:
             posts.at(-1)?.[1]?.profile?.stage === "ranked"
-              ? { tier: "launch", fees, filmAddon }
+              ? {
+                  tier: "launch",
+                  fees,
+                  hosting,
+                  rinsePrice,
+                  rinseDiscount,
+                  verifiedRinse: false,
+                  rinseAvailable: false,
+                }
               : { id: crypto.randomUUID() },
         });
       }
@@ -57,10 +70,14 @@ try {
     if (decision === "free" && process.env.REVIEW_DIR)
       await p.screenshot({ path: process.env.REVIEW_DIR + "/v4-build.png" });
     const picks = [];
-    for (let i of [0, 0, 1, 0]) {
+    for (let i of [0, 0, 1, decision === "site" ? 1 : 0]) {
       const choice = p.locator("#flowStage .choice-card").nth(i);
       picks.push(await choice.locator("b").first().innerText());
+      if (picks.length === 4)
+        assert(!/\$[0-9]/.test(await p.innerText("#flowStage")));
       await choice.click();
+      if (picks.length === 4 && decision === "site")
+        assert.match(await p.innerText("#flowStage"), /\$97/);
       if (picks.length === 3) {
         assert.equal(await p.locator("#flowStage .bump-frame").count(), 0);
       }
@@ -159,6 +176,15 @@ try {
     assert(await p.isVisible("#claimReceipt"));
     assert.match(await p.innerText("#receiptTime"), /Flexible|Eastern/);
     await p.click("#claimReceipt button");
+    if (decision === "site") {
+      assert.equal(posts[0][1].answers.route, "site");
+      await locked(3);
+      assert.match(await p.textContent("#claimReceipt"), /\$97/);
+      assert.equal(await p.isVisible("#demo"), false);
+      await p.close();
+      console.log("Website and Spotlight without a tier passed");
+      continue;
+    }
     await locked(3);
     assert.equal(await p.inputValue("#demoWorkspace"), "Test Company");
     assert.deepEqual(
@@ -191,7 +217,10 @@ try {
       if (sel === ".draft button") await locked(3);
       if (sel === "#choosePlanBtn" || sel === "#confirmSpotlightBtn") {
         assert.equal(await p.locator("#setJump option:disabled").count(), 1);
-        assert.match(await p.innerText("#rankPrice"), /^\$494 \+ \$247\/mo/);
+        assert.match(
+          await p.innerText("#rankPrice"),
+          /^No setup fee · \$247\/mo/,
+        );
         assert.equal(
           await p.evaluate(
             () => document.documentElement.scrollWidth - innerWidth,
@@ -206,11 +235,9 @@ try {
       for (const [key, pair] of Object.entries(fees)) {
         assert.equal(
           await p.textContent('[data-tier="' + key + '"] .tier-price'),
-          "$" +
-            pair[0].toLocaleString("en-US") +
-            " + $" +
-            pair[1].toLocaleString("en-US") +
-            "/mo",
+          (key === "launch"
+            ? "No setup fee"
+            : "$" + pair[0].toLocaleString("en-US") + " setup") + " · $247/mo",
         );
       }
       assert.equal(await p.locator("[data-tier]").count(), 3);
@@ -218,28 +245,19 @@ try {
         await p.locator('[data-tier="transfer"] a').getAttribute("href"),
         "http://127.0.0.1:3432/portal",
       );
-      const film = p.locator('[data-tier="launch"] [data-film]');
-      await film.check();
-      assert.equal(
-        await p.textContent('[data-tier="launch"] .tier-price'),
-        "$737 + $247/mo",
+      assert.match(
+        await p.innerText("#rinseTerms"),
+        /\$49.*\$243.*\$1,227.*\$3,337/,
       );
-      assert.equal(await p.locator("#rankFilm input").isChecked(), true);
-      await film.uncheck();
-      assert.match(await p.textContent("#rankPrice"), /^\$494 /);
-      await film.check();
       await p.click('[data-tier="launch"] [data-choose]');
       await p.waitForSelector("#planEmail:visible");
       assert.match(
         decodeURIComponent(await p.getAttribute("#planEmail", "href")),
-        /Website \+ Film · \$737 \+ \$247\/mo/,
+        /Website · No setup fee · \$247\/mo/,
       );
       await p.waitForTimeout(300);
     }
-    assert.equal(
-      await p.textContent("#rankName"),
-      decision === "plan" ? "Tier 1 · Website + Film" : "Tier 1 · Website",
-    );
+    assert.equal(await p.textContent("#rankName"), "Tier 1 · Website");
     assert.deepEqual(
       posts
         .slice(1)

@@ -1,4 +1,4 @@
-import { fees, filmAddon } from "./intake";
+import { fees, rinseDiscount } from "./intake";
 
 function sandboxSeller() {
   if (process.env.IS_PULL_REQUEST !== "true") return null;
@@ -17,18 +17,19 @@ export function sandboxConfigured() {
 export function sandboxCheckout(
   id: string,
   selection: string | undefined,
-  film: boolean,
+  verifiedRinse: boolean,
 ) {
   const business = sandboxSeller() ?? "";
   if (!business || !selection || !Object.hasOwn(fees, selection)) return null;
   const tier = selection as keyof typeof fees;
-  const amount = fees[tier][0] + (tier === "launch" && film ? filmAddon : 0);
+  if (tier === "launch") return null;
+  const amount = fees[tier][0] - (verifiedRinse ? rinseDiscount : 0);
   const reference =
     "IR-" +
     id.replaceAll("-", "").slice(0, 16).toUpperCase() +
     "-" +
     tier +
-    (tier === "launch" && film ? "-film" : "");
+    (verifiedRinse ? "-rinse-credit" : "");
   function link(test: boolean) {
     const url = new URL("https://www.sandbox.paypal.com/cgi-bin/webscr");
     url.search = new URLSearchParams({
@@ -40,7 +41,7 @@ export function sandboxCheckout(
         ? "iRRELEVANT CO. checkout test"
         : "iRRELEVANT CO. setup · " +
           tier +
-          (tier === "launch" && film ? " + Film" : ""),
+          (verifiedRinse ? " · Rinse credit" : ""),
       item_number: reference + (test ? "-TEST" : ""),
       no_shipping: "1",
       no_note: "1",

@@ -110,7 +110,7 @@ async function run(body) {
   submit.disabled = el("newCode").disabled = true;
   resumeStatus.textContent = "Checking…";
   try {
-    const result = await fetch(endpoint, {
+    const result = await window.irRequest(endpoint, {
       method: "POST",
       credentials: "omit",
       headers: { "Content-Type": "application/json" },

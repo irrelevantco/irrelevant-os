@@ -514,3 +514,138 @@ html.pager .topbar-in .brand-mini {
     font-size: 13px;
   }
 }
+
+html.pager .topbar-in,
+#siteMenu[open],
+#ownerRail {
+  background: var(--ir-band);
+  border: var(--ir-edge);
+  box-shadow: var(--ir-glow);
+  backdrop-filter: blur(24px) saturate(135%);
+}
+html.pager .topbar-in {
+  border-radius: 30px;
+  width: calc(100% - 16px);
+  margin-block: 6px;
+}
+#siteMenu[open] {
+  border-radius: 28px;
+}
+#siteMenu summary {
+  border-bottom: 1px solid #8fd14f30;
+}
+html.pager .owner-contact a,
+html.pager #claimReceipt .owner-contact a,
+html.pager
+  :is(
+    #menuOpen,
+    #setBackBtn,
+    #menuClose,
+    #resumeClose,
+    .btn,
+    .return-launch,
+    .arrow-btn
+  ) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: var(--ir-pill);
+  border: 1px solid #cdf463af;
+  background: var(--ir-idle);
+  box-shadow:
+    inset 0 0 11px #8fd14f1c,
+    0 0 14px #8fd14f14;
+  color: var(--ir-sage);
+}
+html.pager .owner-contact a,
+html.pager #claimReceipt .owner-contact a {
+  font: italic 700 clamp(13px, 3vw, 15px) var(--ir-type);
+  padding: 6px clamp(9px, 3vw, 18px);
+}
+html.pager #flowStage .choice-card,
+html.pager .q-choice,
+html.pager #timePills button {
+  background: var(--ir-idle);
+  color: #dce9d4;
+  min-height: 46px;
+  font-weight: 750;
+  border-radius: 26px;
+  border: 2px solid #8fd14fa8;
+  box-shadow: var(--ir-raised);
+}
+html.pager #flowStage .choice-card[aria-pressed="true"],
+html.pager .q-choice[aria-pressed="true"],
+html.pager #timePills button[aria-pressed="true"],
+html.pager
+  :is(.btn-accent, .wide-cta, .middle-next, .tier-cta, .return-primary):not(
+    :disabled
+  ),
+html.pager #menuGroups button[aria-current="page"] {
+  background: var(--ir-lime);
+  border: 2px solid var(--ir-lime);
+  color: var(--ir-center);
+  font-weight: 850;
+  box-shadow: var(--ir-raised);
+  min-height: 46px;
+  border-radius: 28px;
+}
+html.pager #flowStage .choice-card[aria-pressed="true"] :is(p, b, span),
+html.pager .q-choice[aria-pressed="true"] * {
+  color: var(--ir-center);
+}
+html.pager [hidden] {
+  display: none !important;
+}
+.offer-note {
+  background: var(--ir-band);
+  border: var(--ir-edge);
+  border-radius: 24px;
+  padding: clamp(16px, 3vw, 30px);
+  margin: 20px 0;
+  color: #e1edd7;
+  line-height: 1.5;
+}
+.offer-note strong,
+.offer-note #rinseTerms {
+  color: var(--ir-lime);
+}
+.offer-note p {
+  margin: 10px 0;
+}
+.offer-note button {
+  max-width: 100%;
+  white-space: normal;
+}
+html.pager #approvedTierGrid .tier-price {
+  font-size: clamp(24px, 2.4vw, 34px);
+  line-height: 1.12;
+}
+html.pager #approvedTierGrid .tier-price small {
+  display: block;
+  margin-top: 8px;
+}
+html.pager #approvedTierGrid .tier-cta[aria-pressed="true"] {
+  outline: 3px solid var(--ir-lime);
+  outline-offset: 3px;
+}
+html.pager #approvedTierGrid .tier-card:has([aria-pressed="true"]) {
+  border-color: var(--ir-lime);
+  box-shadow:
+    inset 0 0 0 2px var(--ir-lime),
+    var(--ir-glow);
+}
+@media (max-width: 420px) {
+  html.pager .topbar-in .brand-mini b {
+    display: none;
+  }
+  html.pager .topbar-in {
+    flex-wrap: nowrap;
+  }
+  html.pager .topbar-in .build-tag {
+    flex: 0 1 auto;
+    max-width: 66px;
+    order: 0;
+  }
+}

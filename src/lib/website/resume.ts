@@ -1,7 +1,16 @@
 import { sandboxCheckout } from "./checkout";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { demoUpdate, fees, filmAddon, quote, type intake } from "./intake";
+import { rinseAvailable, rinseOrder } from "./rinse";
+import {
+  demoUpdate,
+  fees,
+  hosting,
+  rinsePrice,
+  rinseDiscount,
+  quote,
+  type intake,
+} from "./intake";
 import { transactionalEmail } from "./transactional-email";
 import type { Query, websiteRPC } from "./rpc";
 
@@ -34,7 +43,7 @@ async function sendEmail(
 ) {
   const q = db.query;
   const [row] = await q(
-    "select request_id::text,extract(epoch from created_at)::bigint::text as created from private.website_requests where id=$1",
+    "select submission->'answers'->>'route' as route,request_id::text,extract(epoch from created_at)::bigint::text as created from private.website_requests where id=$1",
     [id],
   );
   const expiry =
@@ -70,7 +79,9 @@ async function sendEmail(
   });
   const link = url.href;
   const content = transactionalEmail([
-    "Your free Spotlight request is saved.",
+    row.route === "site"
+      ? "Your free website build, audit and Spotlight are requested. We’ll arrange setup with you. Hosting and upkeep are $97/month after launch. No tier required."
+      : "Your free website, audit and Spotlight request is saved.",
     "Requested time · " + preferred,
     "We’ll confirm the appointment separately. This request does not reserve a time.",
     "On the website, open Menu → Features → Enter email code. Use the email on your request and this six-digit code within 10 minutes:",
@@ -230,6 +241,17 @@ export async function recover(
   return reply(202);
 }
 
+function pricing(state: Progress) {
+  return {
+    fees,
+    hosting,
+    rinsePrice,
+    rinseDiscount,
+    verifiedRinse: state.rinsePaid === true,
+    rinseAvailable: rinseAvailable(),
+  };
+}
+
 async function restore(q: Query, id: string) {
   await q(
     "delete from private.website_passes where capture_id=$1 and purpose in ('email','code')",
@@ -275,12 +297,12 @@ async function restore(q: Query, id: string) {
           checkout: sandboxCheckout(
             id,
             (row.state as Progress).selection,
-            !!(row.state as Progress).film,
+            (row.state as Progress).rinsePaid === true,
           ),
         }
       : {}),
     ...(stage === "ranked" || stage === "free" || stage === "plan"
-      ? { tier: quote(answers).tier, fees, filmAddon }
+      ? { tier: quote(answers).tier, ...pricing(row.state as Progress) }
       : {}),
   };
 }
@@ -305,7 +327,6 @@ const task = z.discriminatedUnion("task", [
 ]);
 const position = z.strictObject({
   page: z.enum(["rank", "approved", "pay"]),
-  film: z.boolean(),
 });
 type Progress = {
   schedule?: boolean;
@@ -314,7 +335,8 @@ type Progress = {
   lead?: number[];
   page?: string;
   selection?: string;
-  film?: boolean;
+  rinseOrder?: string;
+  rinsePaid?: boolean;
 };
 const initialLeads = [0, 0, 1, 1, 2];
 function complete(state: Progress) {
@@ -332,12 +354,16 @@ export async function progress(
   body: unknown,
   headers: HeadersInit,
 ) {
+  const rinse = z
+    .strictObject({ rinse: z.enum(["start", "confirm"]) })
+    .safeParse(body);
   const event = task.safeParse(body),
     page = position.safeParse(body),
     update = demoUpdate.safeParse(body);
   const reply = (status = 409, data: object = {}) =>
     Response.json(data, { status, headers });
-  if (!event.success && !page.success && !update.success) return reply(400);
+  if (!rinse.success && !event.success && !page.success && !update.success)
+    return reply(400);
   return db.transaction(async (q) => {
     const [row] = await q(
       `select s.capture_id as id,s.state,r.submission,d.stage,d.workspace,d.modules
@@ -357,6 +383,32 @@ export async function progress(
         "update private.website_resume set state=$2::text::jsonb,updated_at=now() where capture_id=$1",
         [id, JSON.stringify(state)],
       );
+    if (rinse.success) {
+      if (
+        !["ranked", "plan", "free"].includes(String(row.stage)) ||
+        !rinseAvailable()
+      )
+        return reply();
+      if (!state.rinsePaid) {
+        const order = await rinseOrder(
+          id,
+          state.rinseOrder,
+          rinse.data.rinse === "confirm",
+        );
+        state.rinseOrder = order.order;
+        if (order.paid) state.rinsePaid = true;
+        await persist();
+        if (order.url) return reply(200, { url: order.url });
+      }
+      return reply(200, {
+        ...pricing(state),
+        checkout: sandboxCheckout(
+          id,
+          state.selection,
+          state.rinsePaid === true,
+        ),
+      });
+    }
     if (event.success) {
       if (row.stage !== "built") return reply();
       const e = event.data;
@@ -378,13 +430,17 @@ export async function progress(
     if (page.success) {
       if (row.stage === "ranked" && page.data.page !== "pay")
         Object.assign(state, page.data);
-      else if (row.stage === "plan") state.page = page.data.page;
+      else if (
+        row.stage === "plan" &&
+        (page.data.page !== "pay" || state.selection !== "launch")
+      )
+        state.page = page.data.page;
       else return reply();
       await persist();
       return reply(200, { saved: true });
     }
     if (!update.success) return reply(400);
-    const { profile, selection, film } = update.data;
+    const { profile, selection } = update.data;
     const stage = profile.stage;
     if (
       row.stage &&
@@ -412,9 +468,7 @@ export async function progress(
           return reply();
         if (
           row.stage !== "ranked" &&
-          (row.stage !== stage ||
-            state.selection !== selection ||
-            state.film !== !!film)
+          (row.stage !== stage || state.selection !== selection)
         ) {
           const [linked] = await q(
             "select 1 from auth.preview_invites where capture_id=$1",
@@ -422,13 +476,8 @@ export async function progress(
           );
           if (linked) return reply();
         }
-        if (
-          stage === "plan" &&
-          (!selection || (film && selection !== "launch"))
-        )
-          return reply(400);
+        if (stage === "plan" && !selection) return reply(400);
         state.selection = selection;
-        state.film = !!film;
         state.page = stage === "plan" ? "approved" : "rank";
       }
       await q(
@@ -442,11 +491,17 @@ export async function progress(
       stage === "ranked"
         ? {
             tier: quote((row.submission as Submission).answers).tier,
-            fees,
-            filmAddon,
+            ...pricing(state),
           }
         : stage === "plan"
-          ? { id, checkout: sandboxCheckout(id, selection, !!film) }
+          ? {
+              id,
+              checkout: sandboxCheckout(
+                id,
+                selection,
+                state.rinsePaid === true,
+              ),
+            }
           : { id },
     );
   });

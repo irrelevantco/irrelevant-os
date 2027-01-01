@@ -137,7 +137,7 @@ try {
     }
     for (const selector of ["#setNextBtn", "#handNext"])
       assert(await p.isDisabled(selector));
-    await p.check('[data-tier="launch"] [data-film]');
+
     await p.click('[data-tier="launch"] [data-choose]');
     await p.waitForSelector("#planEmail:visible");
     await p.close();
@@ -147,20 +147,20 @@ try {
     await resend();
     p = await open(true);
     await p.waitForSelector("#planEmail:visible");
-    assert((await p.innerText("#planStatus")).includes("$737"));
-    assert.equal(await p.locator("#setJump option:disabled").count(), 0);
+    assert((await p.innerText("#planStatus")).includes("No setup fee"));
+    assert.equal(await p.locator("#setJump option:disabled").count(), 1);
     assert.equal(
       await p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
       0,
     );
-    assert(await p.isEnabled("#setNextBtn"));
+    assert(await p.isDisabled("#setNextBtn"));
     const choose = (tier) =>
       p.locator('[data-tier="' + tier + '"] [data-choose]');
     assert.equal(await choose("launch").getAttribute("aria-pressed"), "true");
+    assert.equal(await p.getAttribute("#paypalSetup", "href"), null);
     for (const [key, price] of [
       ["operator", "3580.00"],
       ["transfer", "1470.00"],
-      ["launch", "494.00"],
     ]) {
       await choose(key).click();
       await p.waitForSelector('[data-tier="' + key + '"] [aria-pressed=true]');
@@ -174,17 +174,14 @@ try {
       assert.equal(url.searchParams.get("business"), "merchant@example.test");
       assert(url.searchParams.get("item_number").endsWith(key));
     }
-    await p.check('[data-tier="launch"] [data-film]');
-    await p.waitForFunction(() =>
-      document.querySelector("#paypalSetup").href.includes("737.00"),
-    );
+
     await p.click("#handNext");
     await p.waitForSelector("#paypalSetup:visible", { timeout: 4000 });
     const test = new URL(await p.getAttribute("#paypalTest", "href"));
     assert.equal(test.searchParams.get("amount"), "1.00");
     await p.locator("#pay-intro a[href='#payForm']").first().click();
-    assert.equal(await p.inputValue("#payAmount"), "737.00");
-    assert((await p.inputValue("#payRef")).endsWith("launch-film"));
+    assert.equal(await p.inputValue("#payAmount"), "1470.00");
+    assert((await p.inputValue("#payRef")).endsWith("transfer"));
     const next = () => p.click("#payForm [data-q-next]");
     await p.fill("#payAmount", "1.001");
     await next();
@@ -249,7 +246,7 @@ try {
     assert.equal(await p.locator("#setJump option:disabled").count(), 4);
     assert.equal(errors.length, 0);
     console.log(
-      "New browser restored plan, Film and Pay without portal access",
+      "New browser restored plan and Pay without portal access",
     );
     throw rollback;
   });

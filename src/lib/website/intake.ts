@@ -1,10 +1,12 @@
 import { scheduleError } from "../../../website/schedule.mjs";
 import { z } from "zod";
-export const filmAddon = 243;
+export const rinsePrice = 49;
+export const rinseDiscount = 243;
+export const hosting = 97;
 export const fees = {
-  launch: [494, 247],
+  launch: [0, 247],
   transfer: [1470, 247],
-  operator: [3580, 397],
+  operator: [3580, 247],
 } as const;
 const answers = z.strictObject({
   work: z.enum(["multi", "service", "storefront", "creator"]).optional(),
@@ -15,7 +17,7 @@ const answers = z.strictObject({
     .max(6)
     .refine((a) => new Set(a).size === a.length),
   process: z.enum(["inperson", "handoff", "ongoing", "remote"]).optional(),
-  route: z.enum(["demo", "spotlight"]).optional(),
+  route: z.enum(["demo", "spotlight", "site"]).optional(),
 });
 export function quote(a: z.infer<typeof answers>) {
   const website = a.structure.includes("website");
@@ -99,7 +101,6 @@ export const intake = z
 export const demoUpdate = z
   .strictObject({
     selection: z.enum(["launch", "transfer", "operator"]).optional(),
-    film: z.boolean().optional(),
     completed: z
       .strictObject({
         schedule: z.literal(true),
@@ -129,10 +130,7 @@ export const demoUpdate = z
       stage: z.enum(["built", "ranked", "plan", "free"]),
     }),
   })
-  .refine(
-    ({ profile, selection, film }) =>
-      profile.stage === "plan" || (!selection && !film),
-  )
+  .refine(({ profile, selection }) => profile.stage === "plan" || !selection)
   .refine(
     ({ profile, completed }) => profile.stage !== "ranked" || !!completed,
   );

@@ -39,3 +39,151 @@
   --ir-glow:
     inset 0 1px 0 #e8ffb038, inset 0 -2px 24px #8fd14f12, 0 16px 48px #05080773;
 }
+
+:root {
+  --ir-spring: cubic-bezier(0.22, 1.32, 0.36, 1);
+  --ir-time: 240ms;
+  --ir-edge: 1px solid #cdf46352;
+  --ir-raised: inset 0 1px 1px #e8ffb04a, 0 4px 0 #294318, 0 7px 20px #8fd14f1a;
+  --ir-band:
+    radial-gradient(ellipse 45% 30% at 50% -10%, #8fd14f70, transparent),
+    linear-gradient(155deg, #12240fee, #071009f2 60%, #12240feb);
+}
+#irSplash[open],
+.ir-loading,
+.startup-splash.studio-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ir-glass), var(--ir-center);
+  backdrop-filter: blur(26px);
+}
+#irSplash:not([open]) {
+  display: none;
+}
+#irSplash img,
+.ir-loading img,
+.studio-splash img {
+  border-radius: 22%;
+  box-shadow: 0 0 55px #8fd14f54;
+}
+@keyframes ir-arrive {
+  from {
+    opacity: 0;
+    translate: 0 9px;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+@keyframes ir-rise {
+  from {
+    translate: 0 38px;
+    opacity: 0;
+  }
+  to {
+    translate: 0;
+    opacity: 1;
+  }
+}
+@keyframes ir-logo {
+  from {
+    scale: 0.77;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #irSplash[open] img,
+  .ir-loading img,
+  .studio-splash img {
+    animation: ir-logo var(--ir-time) var(--ir-spring);
+  }
+  :is(html.pager, .portal-shell) dialog[open]:not(#irSplash) {
+    animation: ir-rise 270ms var(--ir-spring);
+  }
+  :is(html.pager, .portal-shell)
+    :is(
+      button,
+      .btn,
+      .wide-cta,
+      .owner-contact a,
+      .portal-call,
+      .tier-cta,
+      .command-description a
+    ) {
+    transition:
+      scale var(--ir-time) var(--ir-spring),
+      translate var(--ir-time) var(--ir-spring),
+      box-shadow 210ms ease,
+      background-color 210ms ease;
+  }
+  :is(html.pager, .portal-shell)
+    :is(
+      button:enabled,
+      .btn,
+      .wide-cta,
+      .owner-contact a,
+      .portal-call,
+      .tier-cta,
+      .command-description a
+    ):active {
+    scale: 0.96;
+    translate: 0 3px;
+    box-shadow: inset 0 2px 6px #07100944;
+  }
+  :is(html.pager, .portal-shell)
+    :is(.choice-card, .tier-card, .rail-links section, .q-choice) {
+    animation: ir-arrive var(--ir-time) var(--ir-spring) backwards;
+  }
+  :is(html.pager, .portal-shell)
+    :is(.choice-card, .tier-card, .rail-links section, .q-choice):nth-child(2) {
+    animation-delay: 25ms;
+  }
+  :is(html.pager, .portal-shell)
+    :is(.choice-card, .tier-card, .rail-links section, .q-choice):nth-child(
+      n + 3
+    ) {
+    animation-delay: 40ms;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(html.pager, .portal-shell)
+    :is(.deck-card, .tier-card, .command-poster, .portal-under) {
+    transition:
+      scale var(--ir-time) var(--ir-spring),
+      translate var(--ir-time) var(--ir-spring),
+      box-shadow var(--ir-time);
+  }
+  :is(html.pager, .portal-shell)
+    :is(.deck-card, .tier-card, .command-poster, .portal-under):hover {
+    translate: 0 -2px;
+    scale: 1.003;
+    box-shadow:
+      var(--ir-glow),
+      0 6px 30px #8fd14f21;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(html.pager, .portal-shell) *,
+  :is(html.pager, .portal-shell) *::before,
+  :is(html.pager, .portal-shell) *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 it("matches the public Muse recommendation boundaries", () => {
   expect(intake.parse(claim).recommendation).toEqual({
     tier: "launch",
-    setup: 494,
+    setup: 0,
     monthly: 247,
   });
   expect(quote({ structure: ["os"], process: "inperson" })).toEqual({
@@ -17,11 +17,11 @@ it("matches the public Muse recommendation boundaries", () => {
   expect(quote({ structure: ["website", "os"], process: "ongoing" })).toEqual({
     tier: "operator",
     setup: 3580,
-    monthly: 397,
+    monthly: 247,
   });
   expect(quote({ work: "multi", structure: ["website"] })).toEqual({
     tier: "launch",
-    setup: 494,
+    setup: 0,
     monthly: 247,
   });
 });
@@ -56,9 +56,9 @@ it("rejects mismatched pricing, incomplete claims, trap fields and privileged pl
 it("keeps the pricing gate and portal destination in the export", () => {
   const site = readFileSync("website/index.html", "utf8");
   expect(fees).toEqual({
-    launch: [494, 247],
+    launch: [0, 247],
     transfer: [1470, 247],
-    operator: [3580, 397],
+    operator: [3580, 247],
   });
   expect(
     intake.parse({ ...claim, recommendation: undefined }).recommendation,
