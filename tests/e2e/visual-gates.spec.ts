@@ -485,6 +485,9 @@ test("P0 workspace navigation, readiness and summary", async ({ page }) => {
   await page
     .getByRole("link", { name: "Outreach preparation", exact: true })
     .click();
+  await page
+    .getByRole("combobox", { name: "Outreach steps" })
+    .selectOption("2");
   await expect(
     page.getByRole("button", { name: "Approve and send this email" }),
   ).toBeDisabled();
