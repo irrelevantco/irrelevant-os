@@ -16,11 +16,26 @@ export function LiquidMark() {
   );
 }
 
-export function WorkspaceLoader() {
+export function PortalLoader() {
   return (
     <div className="ir-loading" role="status">
       <LiquidMark />
       <span className="sr-only">Loading workspace…</span>
+    </div>
+  );
+}
+
+export function WorkspaceLoader() {
+  return (
+    <div role="status" className="space-y-4 p-6 text-sm">
+      Loading workspace…
+      {[1, 2, 3].map((i) => (
+        <div
+          key={i}
+          className="h-16 rounded-xl bg-secondary motion-safe:animate-pulse"
+          aria-hidden="true"
+        />
+      ))}
     </div>
   );
 }

@@ -1,1 +1,1 @@
-export { WorkspaceLoader as default } from "@/components/ui/WorkspaceLoader";
+export { PortalLoader as default } from "@/components/ui/WorkspaceLoader";
