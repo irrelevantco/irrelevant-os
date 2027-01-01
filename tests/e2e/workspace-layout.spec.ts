@@ -71,13 +71,16 @@ test("CUT-style sidebar fits split windows and the phone menu preserves the curr
       await expect(
         sidebar.getByRole("link", { name: label, exact: true }),
       ).toHaveCount(1);
-    const tools = sidebar.locator('details[data-nav-group="Workspace tools"]');
-    await expect(tools).toHaveJSProperty("open", false);
-    await tools.locator(":scope > summary").click();
-    await expect(
-      sidebar.getByRole("link", { name: "Settings", exact: true }),
-    ).toBeVisible();
-    await tools.locator(":scope > summary").click();
+    const tools = sidebar.getByText("Workspace tools", { exact: true });
+    const settings = sidebar.getByRole("link", {
+      name: "Settings",
+      exact: true,
+    });
+    await expect(settings).toBeVisible();
+    await tools.click();
+    await expect(settings).toBeHidden();
+    await tools.click();
+    await expect(settings).toBeVisible();
     const first = await links.nth(0).boundingBox(),
       second = await links.nth(1).boundingBox();
     expect(second!.x).toBe(first!.x);
