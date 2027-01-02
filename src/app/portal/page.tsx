@@ -468,7 +468,7 @@ export default async function Preview({
             <p>
               Preview ·{" "}
               {view === "studio"
-                ? "Projects only. Asset editing and uploads aren’t available."
+                ? "Projects and delivered links. Editing and uploads aren’t available."
                 : view === "outreach"
                   ? "Saved drafts and call scripts. Sending isn’t available."
                   : "Changes aren’t available here yet."}

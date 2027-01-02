@@ -1,4 +1,5 @@
 import "server-only";
+import { saveOrder } from "./work-orders";
 import { deliveryData, deliveryWrite } from "./delivery";
 import { easternDay } from "./eastern";
 import {
@@ -259,7 +260,7 @@ export function readWorkspace({
         : [];
     return {
       org,
-      delivery: await deliveryData(tx, view),
+      delivery: await deliveryData(tx, view, org.id),
       counts,
       recent,
       trash,
@@ -367,4 +368,8 @@ export async function writeWorkspace(form: FormData) {
 
 export async function saveDelivery(form: FormData) {
   return withWorkspace((tx, org) => deliveryWrite(tx, org, form));
+}
+
+export async function saveWorkOrder(form: FormData) {
+  return withWorkspace((tx, org) => saveOrder(tx, org, form));
 }

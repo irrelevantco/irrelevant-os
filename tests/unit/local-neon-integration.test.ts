@@ -5,6 +5,7 @@ import {
   readWorkspace,
   writeWorkspace,
   saveDelivery,
+  saveWorkOrder,
   filters,
 } from "../../src/lib/neon/workspace";
 import { database } from "../../src/lib/neon/database";
@@ -317,7 +318,46 @@ it.skipIf(!process.env.TEST_PG_SOCKET)(
         expect(
           await deliver("file", { url: "https://example.invalid/file" }),
         ).toBe("saved");
+        const order = (view: string, fields: Record<string, string>) => {
+          const form = new FormData();
+          for (const [key, value] of Object.entries({ view, ...fields }))
+            form.set(key, value);
+          return saveWorkOrder(form);
+        };
+        const job = {
+          action: "new",
+          client: orgId,
+          category: "Spotlight",
+          name: "Site",
+          due: "2027-03-01",
+        };
+        for (const view of ["jobs", "production"]) {
+          await expect(
+            order(view, { ...job, client: crypto.randomUUID() }),
+          ).rejects.toThrow();
+          expect(await order(view, job)).toBe("saved");
+          const [first] = (await get(view))!.delivery!.orders;
+          expect(first.customer).toContain(orgId);
+          const next = {
+            action: "advance",
+            id: first.id,
+            status: first.status,
+          };
+          expect(await order(view, next)).toBe("saved");
+          expect(await order(view, next)).toBe("refresh");
+          expect(await order(view, { ...next, status: "in_progress" })).toBe(
+            "saved",
+          );
+          expect((await get(view))!.delivery!.orders[0].status).toBe(
+            "complete",
+          );
+        }
         user = client;
+        await expect(get("offer")).rejects.toThrow();
+        await expect(order("jobs", job)).rejects.toThrow();
+        expect(
+          (await get("studio"))!.delivery!.items.some((e) => e.kind === "file"),
+        ).toBe(true);
         const updates = (await get("notifications"))!.delivery!;
         expect(updates.clients.map((c) => c.org)).toEqual([orgId]);
         expect(updates.items.filter((e) => e.mail === "queued")).toHaveLength(

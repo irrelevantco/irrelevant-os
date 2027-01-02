@@ -1,3 +1,4 @@
+import { Offer, WorkOrders } from "./work-orders";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,9 @@ export function Delivery({
   staff: boolean;
 }) {
   const { clients, items, claims } = data;
+  if (view === "offer") return staff ? <Offer clients={clients} /> : null;
+  if (view === "jobs" || view === "production")
+    return staff ? <WorkOrders data={data} view={view} /> : null;
   const queue = view === "operator";
   const names = new Map(clients.map((c) => [c.org, c.business]));
   const done = new Map(items.filter((e) => e.parent).map((e) => [e.parent, e]));
@@ -181,7 +185,7 @@ export function Delivery({
           ))}
         </>
       )}
-      {view === "files" && (
+      {(view === "files" || view === "studio") && (
         <>
           <p>You own your delivered content. Open each link to save a copy.</p>
           {staff &&

@@ -1,3 +1,4 @@
+import { workOrders } from "./work-orders";
 import type postgres from "postgres";
 import { z } from "zod";
 import type { View } from "./navigation";
@@ -41,13 +42,17 @@ type Claim = {
 };
 type Tx = postgres.TransactionSql;
 export const deliveryViews: View[] = [
+  "jobs",
+  "production",
+  "studio",
+  "offer",
   "clients",
   "requests",
   "files",
   "notifications",
   "operator",
 ];
-export async function deliveryData(tx: Tx, view: View) {
+export async function deliveryData(tx: Tx, view: View, org: string) {
   if (!deliveryViews.includes(view)) return null;
   const clients = await tx<Client[]>`select * from public.delivery_clients()`;
   const items = await tx<
@@ -57,7 +62,7 @@ export async function deliveryData(tx: Tx, view: View) {
     view === "operator"
       ? await tx<Claim[]>`select * from public.delivery_claims()`
       : [];
-  return { clients, items, claims };
+  return { clients, items, claims, orders: await workOrders(tx, view, org) };
 }
 export async function deliveryWrite(
   tx: Tx,
