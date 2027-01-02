@@ -187,3 +187,8 @@
     scroll-behavior: auto !important;
   }
 }
+.ir-loading {
+  background:
+    radial-gradient(circle at center, #071009ed, #07100962),
+    url("/art/liquid.webp") 75% center / cover;
+}

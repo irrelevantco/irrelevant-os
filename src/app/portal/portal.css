@@ -1187,3 +1187,180 @@ aside.portal-rail {
       background-color 210ms;
   }
 }
+
+/* Keep the sharp wave outside the reading surface. */
+.workspace-shell.portal-shell.surface-canvas::before {
+  background:
+    linear-gradient(100deg, #030704c9 14%, #07100924 90%),
+    url("/art/liquid.webp") 75% center/cover no-repeat;
+  opacity: 0.63;
+  filter: none;
+}
+.workspace-shell.portal-shell.surface-canvas::after {
+  opacity: 0.24;
+}
+.auth-frame.surface-canvas:has(.portal-login) {
+  background:
+    linear-gradient(100deg, #040904e6, #04090445),
+    url("/art/liquid.webp") 74% center/cover;
+}
+.portal-shell .pb-lanes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 7px;
+  border-radius: 32px;
+  background: #061007ed;
+  border: 1px solid #8fd14f63;
+  box-shadow: 0 10px 28px #0005;
+}
+.portal-shell .pb-lanes a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 48px;
+  padding: 7px 9px;
+  font-weight: 750;
+  color: #dfebd6;
+  border-radius: 26px;
+  line-height: 1.25;
+}
+.portal-shell .pb-lanes b {
+  display: grid;
+  place-items: center;
+  padding: 4px 7px;
+  min-width: 28px;
+  border-radius: 50px;
+  background: #8fd14f25;
+  font-size: 0.9rem;
+}
+.portal-shell .pb-lanes a[aria-current] {
+  background: var(--ir-lime);
+  box-shadow:
+    0 3px #76ac46,
+    0 0 18px #cdf46330;
+  color: #071009;
+}
+.portal-shell .pb-lanes a[aria-current] b {
+  background: #07100917;
+}
+.portal-shell .pb-desk {
+  color: #eef6eb;
+  border: 1px solid #cdf46340;
+  background: linear-gradient(135deg, #10200fef, #060c09f2);
+  backdrop-filter: blur(22px);
+  padding: clamp(14px, 2vw, 24px);
+  border-radius: 26px;
+  min-width: 0;
+}
+.portal-shell .pb-desk > * + * {
+  margin-top: 12px;
+}
+.portal-shell .pb-desk details {
+  border-top: 1px solid #cdf46336;
+}
+.portal-shell .pb-desk summary {
+  padding: 12px 0;
+  font-weight: 730;
+  color: var(--ir-lime);
+}
+.portal-shell .pb-desk :is(form, label) {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.portal-shell .pb-desk label:has([type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.portal-shell
+  .pb-desk
+  :is(textarea, select, input:not([type="checkbox"], [type="hidden"])) {
+  background: #030904;
+  border: 1px solid #8fd14f77;
+  padding: 12px;
+  font-size: 16px;
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 17px;
+}
+.portal-shell .pb-desk button {
+  min-height: 46px;
+  border-radius: 32px;
+  white-space: normal;
+  height: auto;
+}
+.portal-shell .pb-desk blockquote {
+  border-left: 3px solid #cdf463;
+  padding: 8px 16px;
+  line-height: 1.6;
+}
+.portal-shell .hot-star {
+  color: #cdf463;
+  text-shadow: 0 0 20px #cdf46355;
+}
+@media (max-width: 880px) {
+  .portal-shell .pb-lanes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .portal-shell .pb-lanes a {
+    font-size: 15px;
+    padding-inline: 4px;
+  }
+  .portal-shell .pb-desk select {
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portal-shell .pb-desk details[open] > :not(summary) {
+    animation: portal-in 0.24s ease-out;
+  }
+}
+.portal-shell .pb-business {
+  background: linear-gradient(130deg, #081009f5, #112214d9);
+  border-radius: 26px;
+  border: 1px solid #cdf46344;
+  padding: clamp(12px, 2vw, 24px);
+  backdrop-filter: blur(20px);
+}
+.portal-shell .pb-business h2 {
+  color: var(--ir-lime);
+}
+.portal-shell .pb-business .pb-desk {
+  background: transparent;
+  backdrop-filter: none;
+  border: none;
+  padding: 0;
+}
+.portal-shell .pb-business > details > summary {
+  display: flex;
+  align-items: center;
+  color: var(--ir-lime);
+}
+.portal-shell .pb-business > details > summary::before {
+  content: "+";
+  margin-right: 8px;
+}
+.portal-shell .pb-business > details[open] > summary::before {
+  content: "−";
+}
+@media (max-width: 420px) {
+  .portal-shell .pb-lanes a {
+    min-height: 56px;
+  }
+  .portal-shell .pb-lanes b {
+    font-size: 13px;
+    min-width: 22px;
+    padding-inline: 4px;
+  }
+  .portal-shell .pb-business > * {
+    margin-block-end: 8px;
+  }
+}

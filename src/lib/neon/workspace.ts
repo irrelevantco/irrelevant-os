@@ -1,4 +1,5 @@
 import "server-only";
+import { saveDesk } from "./desk";
 import { saveOrder } from "./work-orders";
 import { deliveryData, deliveryWrite } from "./delivery";
 import { easternDay } from "./eastern";
@@ -76,9 +77,27 @@ export const filters = z.object({
     .catch(undefined),
   query: z.string().trim().max(160).catch(""),
   page: z.coerce.number().int().min(1).max(100000).catch(1),
+  lane: z
+    .enum(["morning", "follow", "hot", "drafts"])
+    .optional()
+    .catch(undefined),
   stage: statusSchema.optional().catch(undefined),
 });
-type Lead = {
+export type Lead = {
+  hot: boolean;
+  callable: boolean;
+  script: string;
+  draft: string;
+  stamp: string;
+  version: number;
+  offer: string;
+  points: {
+    pillar: string;
+    observation: string;
+    recommendation: string;
+    source: string;
+    verification: string;
+  }[];
   id: string;
   name: string;
   status: string;
@@ -96,6 +115,7 @@ export function readWorkspace({
   query,
   page,
   stage,
+  lane = "morning",
   day,
 }: z.infer<typeof filters>) {
   return withWorkspace(async (tx, org) => {
@@ -122,77 +142,55 @@ export function readWorkspace({
               kind: string;
               start: string;
               end: string;
+              cancellable: boolean;
             }[]
           >`
-      select id,name,kind,to_char(starts_at at time zone 'America/New_York','YYYY-MM-DD HH24:MI') as start,
+      select id,name,kind,cancellable,to_char(starts_at at time zone 'America/New_York','YYYY-MM-DD HH24:MI') as start,
        to_char(ends_at at time zone 'America/New_York','YYYY-MM-DD HH24:MI') as "end" from (
-        select m.id,b.name,m.kind,m.starts_at,m.ends_at from public.sales_meetings m
+        select m.id,b.name,m.kind,m.starts_at,m.ends_at,m.status='agreed' and m.starts_at>now() and m.provider_event_id is null as cancellable from public.sales_meetings m
         join public.leads l on (l.organization_id,l.id)=(m.organization_id,m.lead_id)
         join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
         where m.organization_id=${org.id} and l.deleted_at is null and m.status<>'cancelled'
         union all
-        select k.id,b.name,'booking',k.starts_at,k.ends_at from public.lead_bookings k
+        select k.id,b.name,'booking',k.starts_at,k.ends_at,false from public.lead_bookings k
         join public.leads l on (l.organization_id,l.id)=(k.organization_id,k.lead_id)
         join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
         where k.organization_id=${org.id} and l.deleted_at is null and k.status='confirmed'
         union all
-        select s.id,e.name,'shift',s.starts_at,s.ends_at from public.company_shifts s
+        select s.id,e.name,'shift',s.starts_at,s.ends_at,false from public.company_shifts s
         join public.company_employees e on (e.organization_id,e.id)=(s.organization_id,s.employee_id)
         where s.organization_id=${org.id} and s.status='scheduled'
       ) events where starts_at < ((${start}::date+7)::timestamp at time zone 'America/New_York')
         and ends_at > (${start}::timestamp at time zone 'America/New_York') order by starts_at,id`
         : null;
-    type Entry = { id: string; title: string; detail: string };
+    type Entry = {
+      revision?: string;
+      reviewed?: boolean;
+      id: string;
+      title: string;
+      detail: string;
+    };
     let entries: Entry[] | null = null;
-    if (view === "grow" || view === "research") {
-      entries = await tx<Entry[]>`select g.id,b.name as title,
-   concat_ws(chr(10),nullif(g.suggested_offer,''),string_agg(
-    concat_ws(' · ',p.pillar,p.verification_status,nullif(p.observation,''),nullif(p.recommendation,'')),chr(10) order by p.pillar)
-    filter(where p.observation<>'' or p.recommendation<>'')) as detail
-   from public.growth_reviews g
-   join public.leads l on (l.organization_id,l.id)=(g.organization_id,g.lead_id)
-   join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
-   left join public.growth_review_points p on (p.organization_id,p.review_id)=(g.organization_id,g.id)
-   where g.organization_id=${org.id} and l.deleted_at is null
-   group by g.id,b.name
-   having (not ${view === "research"}::boolean and g.suggested_offer<>'') or bool_or(p.observation<>'' or p.recommendation<>'')
-   order by g.updated_at desc,g.id limit 13 offset ${(page - 1) * 12}`;
-    }
-    if (view === "prep") {
-      entries = await tx<
-        Entry[]
-      >`select d.id,b.name as title,d.call_script as detail from public.outreach_drafts d
-  join public.leads l on (l.organization_id,l.id)=(d.organization_id,d.lead_id)
-  join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
-  where d.organization_id=${org.id} and l.deleted_at is null and d.call_script<>'' order by d.updated_at desc,d.id limit 13 offset ${(page - 1) * 12}`;
-    }
     if (view === "studio")
       entries = await tx<
         Entry[]
-      >`select id,name as title,client as detail from public.studio_projects where organization_id=${org.id} order by updated_at desc,id limit 13 offset ${(page - 1) * 12}`;
+      >`select id,xmin::text as revision,name as title,client as detail from public.studio_projects where organization_id=${org.id} order by updated_at desc,id limit 13 offset ${(page - 1) * 12}`;
     if (view === "company")
       entries = await tx<
         Entry[]
-      >`select id,name as title,department as detail from public.company_employees where organization_id=${org.id} and status='active' order by name,id limit 13 offset ${(page - 1) * 12}`;
+      >`select id,xmin::text as revision,name as title,department as detail from public.company_employees where organization_id=${org.id} and status='active' order by name,id limit 13 offset ${(page - 1) * 12}`;
     if (view === "activity")
       entries = await tx<
         Entry[]
-      >`select id,entity_type as title,action||' · '||created_at::date::text as detail from public.audit_events where organization_id=${org.id} order by created_at desc,id limit 13 offset ${(page - 1) * 12}`;
+      >`select id,entity_type as title,action||' · '||created_at::date::text as detail from public.audit_events where organization_id=${org.id} and position(lower(${query}::text) in lower(entity_type||' '||action))>0 order by created_at desc,id limit 13 offset ${(page - 1) * 12}`;
     if (view === "replies")
       entries = await tx<
         Entry[]
-      >`select t.id,b.name as title,concat_ws(' · ',t.channel,t.received_at::date,t.subject,nullif(t.snippet,'')) as detail
+      >`select t.id,t.updated_at::text as revision,t.reviewed_at is not null as reviewed,b.name as title,concat_ws(' · ',t.channel,t.received_at::date,t.subject,nullif(t.snippet,'')) as detail
  from public.lead_reply_threads t join public.leads l on (l.organization_id,l.id)=(t.organization_id,t.lead_id)
  join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
  where t.organization_id=${org.id} and l.deleted_at is null and t.classification='genuine'
  order by t.reviewed_at nulls first,t.received_at desc,t.id limit 13 offset ${(page - 1) * 12}`;
-    if (view === "outreach")
-      entries = await tx<
-        Entry[]
-      >`select d.id,b.name as title,concat_ws(chr(10),d.email_draft,d.call_script) as detail from public.outreach_drafts d
-       join public.leads l on (l.organization_id,l.id)=(d.organization_id,d.lead_id)
-       join public.businesses b on (b.organization_id,b.id)=(l.organization_id,l.business_id)
-       where d.organization_id=${org.id} and l.deleted_at is null and (d.email_draft<>'' or d.call_script<>'') order by d.updated_at desc,d.id limit 13 offset ${(page - 1) * 12}`;
     const [counts] = await tx<
       {
         total: number;
@@ -219,7 +217,7 @@ export function readWorkspace({
  (select count(*)::int from public.sales_meetings m join public.leads l on (l.organization_id,l.id)=(m.organization_id,m.lead_id)
  where m.organization_id=${org.id} and l.deleted_at is null and m.kind='call' and m.status in ('agreed','scheduled') and m.ends_at>now()) as calls,
       (select count(*)::int from public.outreach_drafts d join public.leads l on (l.organization_id,l.id)=(d.organization_id,d.lead_id)
-       where d.organization_id=${org.id} and l.deleted_at is null and (d.email_draft<>'' or d.call_script<>'')) as drafts,
+       where d.organization_id=${org.id} and l.deleted_at is null and public.portal_callable(l.organization_id,l.id) and (d.email_draft<>'' or d.call_script<>'')) as drafts,
       (select count(*)::int from public.studio_projects where organization_id=${org.id}) as projects,
       count(*) filter(where next_follow_up<=(now() at time zone 'America/New_York')::date and status not in ('Won','Lost','Suppressed'))::int as due,
       count(*) filter(where status='Qualified')::int as qualified from public.leads where organization_id=${org.id} and deleted_at is null`;
@@ -247,19 +245,56 @@ export function readWorkspace({
           )
         : null;
     const daily = view === "playbook";
+    const desk = ["prep", "outreach", "research", "grow"].includes(view);
     const size = daily ? 25 : 12;
+    const work =
+      org.role === "owner" &&
+      ["notifications", "workflows", "offer"].includes(view)
+        ? await tx<
+            { kind: string; item: string; detail: string }[]
+          >`select kind,item,detail from public.portal_work where organization_id=${org.id} and user_id=auth.uid() and kind=${view === "notifications" ? "read" : view === "offer" ? "offer" : "workflow"} order by saved_at desc`
+        : [];
+    const [totals] = daily
+      ? await tx<
+          { hot: number; follow: number; morning: number }[]
+        >`select count(*) filter(where h.lead_id is not null)::int as hot,count(l.next_follow_up)::int as follow,count(*) filter(where l.next_follow_up<=${easternDay()}::date or (l.next_follow_up is null and l.status in ('Discovered','Qualified','Researching','Ready for Outreach')))::int as morning from public.leads l left join public.portal_hot h on (h.organization_id,h.lead_id)=(l.organization_id,l.id) where l.organization_id=${org.id} and l.deleted_at is null and public.portal_callable(l.organization_id,l.id)`
+      : [];
+
     const rows =
-      view === "leads" || daily
+      view === "leads" || daily || desk
         ? await tx<Lead[]>`
-      select l.id,b.name,l.status,b.location,b.industry,b.email,b.phone,b.website,b.updated_at::text as "businessRevision",l.next_follow_up::text as due,l.updated_at::text as revision
+      select l.id,b.name,l.status,b.location,b.industry,b.email,b.phone,b.website,
+      h.lead_id is not null as hot,public.portal_callable(l.organization_id,l.id) as callable,
+      d.call_script as script,d.email_draft as draft,d.updated_at::text as stamp,g.revision as version,g.suggested_offer as offer,
+      coalesce((select jsonb_agg(jsonb_build_object('pillar',p.pillar,'observation',p.observation,'recommendation',p.recommendation,'source',p.source_url,'verification',p.verification_status) order by p.pillar)
+       from public.growth_review_points p where (p.organization_id,p.review_id)=(g.organization_id,g.id)),'[]'::jsonb) as points,
+      b.updated_at::text as "businessRevision",l.next_follow_up::text as due,l.updated_at::text as revision
       from public.leads l join public.businesses b on b.organization_id=l.organization_id and b.id=l.business_id
+      left join public.portal_hot h on (h.organization_id,h.lead_id)=(l.organization_id,l.id)
+      left join public.outreach_drafts d on (d.organization_id,d.lead_id)=(l.organization_id,l.id)
+      left join public.growth_reviews g on (g.organization_id,g.lead_id)=(l.organization_id,l.id)
       where l.organization_id=${org.id} and l.deleted_at is null
       and position(lower(${query}::text) in lower(b.name||' '||b.location||' '||b.industry))>0
-      and (not ${daily}::boolean or (l.next_follow_up<=(now() at time zone 'America/New_York')::date and l.status not in ('Won','Lost','Suppressed')))
-      order by l.next_follow_up nulls last,b.name,l.id limit ${size + 1} offset ${(page - 1) * size}`
+      and (not ${daily || desk}::boolean or public.portal_callable(l.organization_id,l.id))
+      and (not ${daily}::boolean or case ${lane}::text
+        when 'hot' then h.lead_id is not null
+        when 'follow' then l.next_follow_up is not null
+        when 'drafts' then d.email_draft<>'' or d.call_script<>''
+        else l.next_follow_up<=${easternDay()}::date or (l.next_follow_up is null and l.status in ('Discovered','Qualified','Researching','Ready for Outreach')) end)
+      order by case when ${daily} then h.lead_id is not null end desc,
+      case when ${desk} then d.updated_at end desc,l.next_follow_up nulls last,b.name,l.id limit ${size + 1} offset ${(page - 1) * size}`
         : [];
+    if (view === "outreach")
+      entries = rows.map((l) => ({
+        id: l.id,
+        title: l.name,
+        detail: [l.draft, l.script].join("\n"),
+      }));
     return {
       org,
+      work,
+      totals,
+      desk,
       delivery: await deliveryData(tx, view, org.id),
       counts,
       recent,
@@ -306,6 +341,8 @@ export const change = z.discriminatedUnion("op", [
   }),
 ]);
 export async function writeWorkspace(form: FormData) {
+  if (form.has("task"))
+    return withWorkspace((tx, org) => saveDesk(tx, org, form));
   const input = change.parse(Object.fromEntries(form));
   return withWorkspace(async (tx, org) => {
     if (org.role !== "owner") throw Error("Owner required");

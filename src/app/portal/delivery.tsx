@@ -1,3 +1,4 @@
+import { Hidden, type Action } from "./desk";
 import { Offer, WorkOrders } from "./work-orders";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -21,13 +22,20 @@ export function Delivery({
   data,
   view,
   staff,
+  action,
+  work,
 }: {
+  action: Action;
+  work: { item: string; detail: string }[];
   data: Data;
   view: View;
   staff: boolean;
 }) {
   const { clients, items, claims } = data;
-  if (view === "offer") return staff ? <Offer clients={clients} /> : null;
+  if (view === "offer")
+    return staff ? (
+      <Offer action={action} work={work} clients={clients} />
+    ) : null;
   if (view === "jobs" || view === "production")
     return staff ? <WorkOrders data={data} view={view} /> : null;
   const queue = view === "operator";
@@ -230,6 +238,14 @@ export function Delivery({
                   })}{" "}
                   · Email {e.mail}
                 </p>
+                {work.some((w) => w.item === e.id) ? (
+                  <p>Read</p>
+                ) : (
+                  <form action={action}>
+                    <Hidden values={{ task: "read", id: e.id }} />
+                    <Button>Mark read</Button>
+                  </form>
+                )}
               </article>
             ))}
         </>

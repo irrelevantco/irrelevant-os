@@ -1,3 +1,4 @@
+import { Hidden, type Action } from "./desk";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,15 @@ const field = "block w-full min-w-0 rounded-xl border p-3 bg-black/50";
 const card = "surface-glass rounded-3xl p-5 space-y-3 wrap-anywhere";
 const money = (n: number) => "$" + n.toLocaleString("en-US");
 
-export function Offer({ clients }: { clients: Data["clients"] }) {
+export function Offer({
+  clients,
+  action,
+  work,
+}: {
+  clients: Data["clients"];
+  action: Action;
+  work: { item: string; detail: string }[];
+}) {
   return (
     <section className={card}>
       <h3 className="text-xl">Prepare a tier summary</h3>
@@ -18,6 +27,16 @@ export function Offer({ clients }: { clients: Data["clients"] }) {
         Internal estimate only. Confirm the unlocked tier and any verified Rinse
         credit before quoting.
       </p>
+      {work.length > 0 && (
+        <details>
+          <summary>Saved offers · {work.length}</summary>
+          {work.map((w) => (
+            <p className="p-3 whitespace-pre-wrap" key={w.item}>
+              {w.detail}
+            </p>
+          ))}
+        </details>
+      )}
       {clients.map((c) => (
         <details key={c.org}>
           <summary className="cursor-pointer py-3 font-bold text-primary">
@@ -46,6 +65,16 @@ export function Offer({ clients }: { clients: Data["clients"] }) {
                   First month of hosting free. You own your domain, content and
                   data. Cancel monthly service and export your data at any time.
                 </p>
+                <form action={action} className="space-y-3">
+                  <Hidden
+                    values={{ task: "offer", client: c.org, tier: key }}
+                  />
+                  <label>
+                    Scope and next steps
+                    <textarea className={field} maxLength={800} name="note" />
+                  </label>
+                  <Button>Save internal offer</Button>
+                </form>
               </details>
             );
           })}

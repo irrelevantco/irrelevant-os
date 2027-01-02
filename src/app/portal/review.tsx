@@ -11,7 +11,17 @@ import {
   reviewURL,
 } from "@/lib/neon/command";
 
-export function DailyReview({ step }: { step?: string }) {
+export function DailyReview({
+  step,
+  today,
+  done,
+  action,
+}: {
+  step?: string;
+  today: string;
+  done: string[];
+  action?: (form: FormData) => Promise<void>;
+}) {
   const [index, setIndex] = useState(() => reviewIndex(step));
   return (
     <Sequence
@@ -36,6 +46,22 @@ export function DailyReview({ step }: { step?: string }) {
           <Button asChild>
             <Link href={reviewTarget(i)}>Open {sections[v]}</Link>
           </Button>
+          {action && (
+            <form action={action}>
+              <input type="hidden" name="task" value="workflow" />
+              <input type="hidden" name="day" value={today} />
+              <input type="hidden" name="step" value={i + 1} />
+              <Button
+                variant="outline"
+                name="flag"
+                value={done.includes(today + "-" + (i + 1)) ? "off" : "on"}
+              >
+                {done.includes(today + "-" + (i + 1))
+                  ? "✓ Done · Undo"
+                  : "Mark reviewed"}
+              </Button>
+            </form>
+          )}
         </article>
       ))}
     </Sequence>

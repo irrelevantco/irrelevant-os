@@ -1,3 +1,4 @@
+import { easternDay } from "../../src/lib/neon/eastern";
 import { websiteRPC } from "../../src/lib/website/rpc";
 import claim from "../website/claim.json";
 import { it, expect, vi } from "vitest";
@@ -56,6 +57,7 @@ function identity() {
 }
 it.skipIf(!process.env.TEST_PG_SOCKET)(
   "checks portal access, trash, related records and restore against disposable local PostgreSQL",
+  { timeout: 30000 },
   async () => {
     const db = database();
     expect(
@@ -182,6 +184,83 @@ it.skipIf(!process.env.TEST_PG_SOCKET)(
         "trash",
       ])
         expect(await get(v)).toBeTruthy();
+      const current = async () =>
+        (await get("playbook", { query: "Company 13" }))!.leads[0];
+      const flagged = await current();
+      const identityFor = async () => ({
+        id: flagged.id,
+        revision: (await current()).revision,
+      });
+      expect(
+        await save({ task: "hot", ...(await identityFor()), flag: "on" }),
+      ).toBe("saved");
+      expect(
+        (await get("playbook", { lane: "hot" }))!.leads.map((l) => l.id),
+      ).toEqual([flagged.id]);
+      const draftForm = {
+        task: "draft",
+        ...(await identityFor()),
+        stamp: flagged.stamp,
+        email: "A personal note",
+        script: "May I speak with the owner?",
+      };
+      expect(await save(draftForm)).toBe("saved");
+      expect(await save(draftForm)).toBe("refresh");
+      expect((await current()).script).toContain("owner");
+      expect(
+        await save({
+          task: "review",
+          ...(await identityFor()),
+          version: String(flagged.version),
+          pillar: "Digital Presence",
+          source: "https://example.invalid/",
+          observation: "Home",
+          recommendation: "Review",
+        }),
+      ).toBe("saved");
+      expect(
+        (await current()).points.find((p) => p.pillar === "Digital Presence")
+          ?.observation,
+      ).toBe("Home");
+      expect(
+        await save({
+          task: "growth",
+          ...(await identityFor()),
+          version: String((await current()).version),
+          offer: "Website audit",
+        }),
+      ).toBe("saved");
+      expect((await current()).offer).toBe("Website audit");
+      expect(
+        await save({
+          task: "workflow",
+          day: easternDay(),
+          step: "1",
+          flag: "on",
+        }),
+      ).toBe("saved");
+      expect((await get("workflows"))!.work).toHaveLength(1);
+      expect(
+        await save({ task: "project", name: "Film", detail: "Local" }),
+      ).toBe("saved");
+      expect(
+        await save({ task: "employee", name: "Staff", detail: "Local" }),
+      ).toBe("saved");
+      expect((await get("company"))!.entries![0].title).toBe("Staff");
+      expect((await get("studio"))!.entries![0].title).toBe("Film");
+      for (const view of ["company", "studio"]) {
+        const [record] = (await get(view))!.entries!;
+        const edit = {
+          task: "record",
+          view,
+          id: record.id,
+          revision: record.revision!,
+          name: "Updated",
+          detail: "Test",
+        };
+        expect(await save(edit)).toBe("saved");
+        expect(await save(edit)).toBe("refresh");
+      }
       const owner = user;
       const target = (await get("leads"))!.leads[1];
       const org = (await get("leads"))!.org.id;
@@ -268,6 +347,52 @@ it.skipIf(!process.env.TEST_PG_SOCKET)(
         "saved",
       ]);
       expect((await get("playbook"))?.leads).toHaveLength(13);
+      expect(await save({ task: "phone", ...(await identityFor()) })).toBe(
+        "saved",
+      );
+      expect((await get("replies"))!.entries!.length).toBeGreaterThan(0);
+      expect(
+        await save({
+          task: "call",
+          ...(await identityFor()),
+          key: crypto.randomUUID(),
+          outcome: "Left Voicemail",
+        }),
+      ).toBe("saved");
+      const next = new Date(Date.now() + 8 * 86400000);
+      while ([0, 6].includes(next.getUTCDay()))
+        next.setUTCDate(next.getUTCDate() + 1);
+      const [book] = (await get("leads", { query: "Company 13" }))!.leads;
+      const when = next.toISOString().slice(0, 10);
+      expect(
+        await save({
+          task: "meeting",
+          id: book.id,
+          revision: book.revision,
+          key: crypto.randomUUID(),
+          day: when,
+          time: "10:00",
+          confirmed: "yes",
+          kind: "call",
+          note: "Confirmed with business",
+        }),
+      ).toBe("saved");
+      expect(
+        (await get("schedule", { day: when }))!.calendar!.some(
+          (e) => e.kind === "call",
+        ),
+      ).toBe(true);
+      const event = (await get("schedule", { day: when }))!.calendar!.find(
+        (e) => e.cancellable,
+      )!;
+      expect(
+        await save({ task: "cancel", id: event.id, confirmation: "yes" }),
+      ).toBe("saved");
+      expect(
+        (await get("schedule", { day: when }))!.calendar!.some(
+          (e) => e.id === event.id,
+        ),
+      ).toBe(false);
       user = { ...user, id: crypto.randomUUID() };
       await expect(get("command")).rejects.toThrow();
       await make("launch");
@@ -305,6 +430,15 @@ it.skipIf(!process.env.TEST_PG_SOCKET)(
         await expect(deliver("request")).rejects.toThrow();
         await make("operator");
         const queue = (await get("operator"))!.delivery!;
+        expect(
+          await save({
+            task: "offer",
+            client: orgId,
+            tier: "transfer",
+            note: "Review",
+          }),
+        ).toBe("saved");
+        expect((await get("offer"))!.work[0].detail).toContain("$1470 setup");
         expect(queue.claims.length).toBeGreaterThan(0);
         expect(queue.items.some((e) => e.id === event)).toBe(true);
         await expect(
@@ -359,6 +493,8 @@ it.skipIf(!process.env.TEST_PG_SOCKET)(
           (await get("studio"))!.delivery!.items.some((e) => e.kind === "file"),
         ).toBe(true);
         const updates = (await get("notifications"))!.delivery!;
+        expect(await save({ task: "read", id: event })).toBe("saved");
+        expect((await get("notifications"))!.work[0].item).toBe(event);
         expect(updates.clients.map((c) => c.org)).toEqual([orgId]);
         expect(updates.items.filter((e) => e.mail === "queued")).toHaveLength(
           4,

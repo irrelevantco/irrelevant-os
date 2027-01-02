@@ -7,7 +7,11 @@ export function Calendar({
   calendar,
   start,
   reviewing,
-}: Pick<Week, "calendar" | "start"> & { reviewing: boolean }) {
+  action,
+}: Pick<Week, "calendar" | "start"> & {
+  reviewing: boolean;
+  action?: (form: FormData) => Promise<void>;
+}) {
   function date(offset: number) {
     const d = new Date(start + "T00:00:00Z");
     d.setUTCDate(d.getUTCDate() + offset);
@@ -39,7 +43,11 @@ export function Calendar({
         ))}
       </div>
       <p>
-        Preview · Meetings and shifts in Eastern time. Call{" "}
+        Meetings and shifts in Eastern time.{" "}
+        <Link className="underline" href="/portal?view=prep">
+          Choose a business to book an agreed call
+        </Link>{" "}
+        or call{" "}
         <a className="underline" href="tel:+18145047100">
           (814) 504-7100
         </a>{" "}
@@ -74,6 +82,26 @@ export function Calendar({
                     <p>
                       {e.name} · {e.kind}
                     </p>
+                    {action && e.cancellable && (
+                      <details className="pb-desk">
+                        <summary>Cancel</summary>
+                        <form action={action}>
+                          <input type="hidden" name="task" value="cancel" />
+                          <input type="hidden" name="id" value={e.id} />
+                          <label>
+                            <input
+                              required
+                              type="checkbox"
+                              name="confirmation"
+                              value="yes"
+                            />{" "}
+                            Cancel this {e.kind} with {e.name}? No message will
+                            be sent.
+                          </label>
+                          <Button>Confirm cancellation</Button>
+                        </form>
+                      </details>
+                    )}
                   </div>
                 ))
               ) : (

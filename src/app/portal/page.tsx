@@ -1,3 +1,5 @@
+import { AddRecord, LeadDesk, Lanes, Hidden } from "./desk";
+import { easternDay } from "@/lib/neon/eastern";
 import { Delivery } from "./delivery";
 import { SupportLinks } from "@/components/support-links";
 import "../workspace-cards.css";
@@ -51,6 +53,11 @@ async function signOut() {
 }
 async function save(back: string, form: FormData) {
   "use server";
+  if (
+    form.get("task") === "workflow" &&
+    /^(1|2|3)$/.test(String(form.get("step")))
+  )
+    back = "/portal?view=workflows&card=workflows&step=" + form.get("step");
   const outcome = await writeWorkspace(form).catch(() => null);
   if (outcome) revalidatePath("/portal");
   redirect(back + "&result=" + (outcome ?? "failed"));
@@ -78,18 +85,30 @@ export default async function Preview({
     else console.info("Portal runtime settings present");
   }
   const params = await searchParams;
-  const { view, query, page, stage, day } = filters.parse(params);
+  const {
+    view,
+    query,
+    page,
+    stage,
+    day,
+    lane = "morning",
+  } = filters.parse(params);
   if (!configured()) {
     console.warn("Portal settings to review", missingSettings().join(", "));
     return <Setup />;
   }
-  const result = await readWorkspace({ view, query, page, stage, day }).catch(
-    (error: unknown) => {
-      if (error instanceof Error && error.message === "Unavailable")
-        redirect("/portal");
-      return false as const;
-    },
-  );
+  const result = await readWorkspace({
+    view,
+    query,
+    page,
+    stage,
+    day,
+    lane,
+  }).catch((error: unknown) => {
+    if (error instanceof Error && error.message === "Unavailable")
+      redirect("/portal");
+    return false as const;
+  });
   if (params.signedIn && !result)
     console.info(
       "Portal return",
@@ -167,11 +186,19 @@ export default async function Preview({
       view,
       query,
       page: String(n),
+      ...(view === "playbook" ? { lane } : {}),
+      ...(day ? { day } : {}),
       stage: s ?? "",
       ...(previous ? { card: "workflows", step: step! } : {}),
     });
+  const today = easternDay();
   const back = save.bind(null, href(page));
   const owner = org.role === "owner";
+  const listSearch =
+    result.desk ||
+    view === "playbook" ||
+    view === "activity" ||
+    view === "pipeline";
   const card = typeof params.card === "string" ? params.card : undefined;
   function firstAction() {
     const empty = !counts.total;
@@ -253,7 +280,7 @@ export default async function Preview({
       {org.operator && <Agent />}
       <main
         data-card-scroll
-        key={JSON.stringify([view, page, query, stage, day])}
+        key={JSON.stringify([view, page, query, stage, day, lane])}
         id="main"
         className="mx-auto w-full space-y-4 p-4 md:px-8"
       >
@@ -261,14 +288,24 @@ export default async function Preview({
         <div className="portal-links">
           {" "}
           <form action="/portal" className="portal-search">
-            <input type="hidden" name="view" value="leads" />
+            <Hidden
+              values={{
+                view: listSearch ? view : "leads",
+                ...(view === "playbook" ? { lane } : {}),
+                ...(previous ? { card: "workflows", step: step! } : {}),
+              }}
+            />
             <input
               name="query"
               type="search"
-              aria-label="Find a business"
-              placeholder="Find a business"
+              aria-label={
+                view === "activity" ? "Find an action" : "Find a business"
+              }
+              placeholder={
+                view === "activity" ? "Find an action" : "Find a business"
+              }
               maxLength={160}
-              defaultValue={view === "leads" ? query : ""}
+              defaultValue={view === "leads" || listSearch ? query : ""}
               key={view + query}
             />
             <Button variant="ghost">Search</Button>
@@ -387,7 +424,7 @@ export default async function Preview({
             ) : params.result === "refresh" ? (
               "The details changed. Review them before trying again."
             ) : (
-              "We couldn’t save your change. Check for upcoming meetings or work in progress and try again."
+              "Couldn’t save. Check the details, availability and any contact restrictions, then try again."
             )}
           </p>
         )}
@@ -398,7 +435,13 @@ export default async function Preview({
           </h2>
         )}
         {result.delivery && (
-          <Delivery view={view} data={result.delivery} staff={org.operator} />
+          <Delivery
+            action={back}
+            work={result.work}
+            view={view}
+            data={result.delivery}
+            staff={org.operator}
+          />
         )}
         {view === "roadmap" && org.operator && (
           <section className="surface-glass rounded-3xl p-5">
@@ -454,31 +497,68 @@ export default async function Preview({
         {view === "workflows" && (
           <>
             <p>
-              Daily review · Open each list to check your work. Automated
-              workflows aren’t available here yet.
+              Daily review ·{" "}
+              {result.work.filter((w) => w.item.startsWith(today + "-")).length}{" "}
+              of 3 complete today
             </p>
-            <DailyReview step={step} key={step} />
+            <DailyReview
+              action={owner ? back : undefined}
+              today={today}
+              done={result.work.map((w) => w.item)}
+              step={step}
+              key={step}
+            />
           </>
         )}
         {calendar && (
-          <Calendar calendar={calendar} start={start} reviewing={!!previous} />
+          <Calendar
+            action={owner ? back : undefined}
+            calendar={calendar}
+            start={start}
+            reviewing={!!previous}
+          />
         )}
-        {entries && (
+        {owner && (view === "company" || view === "studio") && (
+          <AddRecord action={back} view={view} />
+        )}
+        {entries && !result.desk && (
           <>
-            <p>
-              Preview ·{" "}
-              {view === "studio"
-                ? "Projects and delivered links. Editing and uploads aren’t available."
-                : view === "outreach"
-                  ? "Saved drafts and call scripts. Sending isn’t available."
-                  : "Changes aren’t available here yet."}
-            </p>
             {entries.length ? (
               <Sequence key={view + page}>
                 {entries.slice(0, 12).map((e) => (
                   <article key={e.id} className="space-y-3 wrap-anywhere">
                     <h3 className="editorial text-2xl">{e.title}</h3>
                     <p className="whitespace-pre-wrap">{e.detail}</p>
+                    {owner && (view === "studio" || view === "company") && (
+                      <AddRecord action={back} view={view} record={e} />
+                    )}
+                    {view === "replies" &&
+                      owner &&
+                      (e.reviewed ? (
+                        <p>Reviewed</p>
+                      ) : (
+                        <form className="pb-desk" action={back}>
+                          <Hidden
+                            values={{
+                              task: "reply",
+                              id: e.id,
+                              revision: e.revision!,
+                            }}
+                          />
+                          <label>
+                            Follow up later · choose a future date except Sunday
+                            <input type="date" min={today} name="date" />
+                          </label>
+                          <div className="flex gap-3 flex-wrap">
+                            <Button name="choice" value="interested">
+                              Interested · follow up today
+                            </Button>
+                            <Button name="choice" value="not_now">
+                              Save for later
+                            </Button>
+                          </div>
+                        </form>
+                      ))}
                   </article>
                 ))}
               </Sequence>
@@ -530,35 +610,52 @@ export default async function Preview({
             save={back}
           />
         )}
-        {view === "pipeline" && (
-          <form action="/portal" className="flex items-center gap-2">
-            <input type="hidden" name="view" value="pipeline" />
-            <input
-              className={field + " min-w-0"}
-              aria-label="Search pipeline"
-              placeholder="Search pipeline"
-              name="query"
-              maxLength={160}
-              defaultValue={query}
-            />
-            <Button>Search</Button>
-          </form>
-        )}
-        {(view === "leads" || view === "playbook") && (
+        {(view === "leads" || view === "playbook" || result.desk) && (
           <>
             {view === "playbook" && (
-              <h2 className="text-2xl">Today’s 25 calls · Follow-ups due</h2>
+              <>
+                <Lanes
+                  totals={result.totals}
+                  lane={lane}
+                  drafts={counts.drafts}
+                  step={step}
+                />
+                <p className="sr-only">
+                  {lane === "morning"
+                    ? "Today’s 25 calls · Hot leads first, then due and new businesses."
+                    : lane === "follow"
+                      ? "Follow-ups · Earliest date first"
+                      : lane === "hot"
+                        ? "Flagged for personal attention"
+                        : "Saved drafts and scripts"}
+                </p>
+              </>
             )}
             {leads.length ? (
-              <Sequence key={JSON.stringify([view, page, query])}>
+              <Sequence key={JSON.stringify([view, page, query, lane])}>
                 {leads.map((l) => (
-                  <article className="space-y-4 wrap-anywhere" key={l.id}>
+                  <article
+                    className="pb-business space-y-4 wrap-anywhere"
+                    key={l.id}
+                  >
                     <h2 className="editorial text-3xl wrap-anywhere">
+                      {l.hot && (
+                        <span className="hot-star" aria-label="Hot lead">
+                          ★{" "}
+                        </span>
+                      )}
                       {l.name}
                     </h2>
                     <p>
                       {l.industry} · {l.location} · {l.status}
                     </p>
+                    <LeadDesk
+                      l={l}
+                      owner={owner}
+                      view={view}
+                      action={back}
+                      lane={lane}
+                    />
                     <details className="wrap-anywhere">
                       <summary className="cursor-pointer min-h-11">
                         Business details
@@ -648,7 +745,7 @@ export default async function Preview({
                     ) : (
                       <p>{l.due ?? "No follow-up scheduled"}</p>
                     )}
-                    {owner && (
+                    {owner && !result.desk && (
                       <DeleteLead
                         id={l.id}
                         name={l.name}
@@ -666,6 +763,13 @@ export default async function Preview({
                   </article>
                 ))}
               </Sequence>
+            ) : view === "playbook" && counts.total ? (
+              <div className="surface-glass p-5">
+                <p>No matching calls in this list.</p>
+                <Link className="underline" href="/portal?view=leads">
+                  Open Leads to flag a business or set a date
+                </Link>
+              </div>
             ) : (
               firstAction()
             )}

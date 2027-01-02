@@ -70,19 +70,19 @@ export function availability(view: View) {
     case "pipeline":
     case "playbook":
     case "trash":
-      return "";
     case "offer":
-    case "notifications":
     case "prep":
     case "research":
     case "grow":
     case "replies":
     case "workflows":
-    case "studio":
     case "schedule":
     case "outreach":
     case "activity":
     case "company":
+      return "";
+    case "notifications":
+    case "studio":
       return "Preview";
     case "workspace":
     case "settings":

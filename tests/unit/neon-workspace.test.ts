@@ -161,7 +161,7 @@ it("keeps the rail complete without granting operator or Trash to members", asyn
     expect(access(v, true, false)).toBe(false);
     expect(access(v, false, true)).toBe(false);
   }
-  expect(availability("schedule")).toBe("Preview");
+  expect(availability("schedule")).toBe("");
   expect(previewPath("/dashboard/leads/trash")).toBe("/portal?view=trash");
 });
 it("places each workspace view once in stable rail groups", async () => {
