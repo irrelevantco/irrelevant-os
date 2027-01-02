@@ -7,12 +7,24 @@
   display: none !important;
 }
 #siteMenu summary {
-  padding: 0 12px;
+  padding: 5px 12px;
   min-height: 50px;
   align-items: center;
+  gap: 10px;
+}
+#siteMenu summary::after {
+  flex: none;
+}
+#menuGroups button,
+#menuGroups summary {
+  min-width: 0;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 #menuGroups summary button {
-  padding: 0;
+  padding: 9px 18px;
   text-align: left;
   font: inherit;
   background: none;
@@ -232,12 +244,17 @@ html.pager .topbar-in .brand-mini {
   right: auto;
   transform: none;
 }
+.contact-address {
+  overflow-wrap: anywhere;
+  color: var(--ir-lime);
+  font-weight: bold;
+}
 .owner-contact,
 #claimReceipt .owner-contact {
   display: flex;
   justify-content: center;
   gap: 9px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   margin: 9px auto;
 }
 .owner-contact a,

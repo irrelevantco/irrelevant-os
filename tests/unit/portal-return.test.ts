@@ -166,6 +166,9 @@ it("brands both mail formats with no-reply support and escapes submitted content
       expect(part).toContain("iRRELEVANT CO.");
       expect(part).toContain("Replies aren’t monitored");
       expect(part).toContain("/spotlight/index.html#contact");
+      expect(part).toContain("contact.irrelevantcollective@gmail.com");
+      expect(part).toContain("(814) 504-7100");
+      expect(part).toContain("@irrelevantcollective");
     }
     expect(mail.html).not.toContain("<img");
     expect(mail.html.includes('href="' + previewOrigin + '/portal"')).toBe(

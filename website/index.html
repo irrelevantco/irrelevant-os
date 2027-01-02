@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="assets/os/5ea56ecb34.webp" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D7FF5F'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='800' text-anchor='middle' fill='%23141614'%3EiR%3C/text%3E%3C/svg%3E" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"LocalBusiness","name":"iRRELEVANT CO.","description":"Business infrastructure for small-town businesses and independent creators: websites, local SEO, lead follow-up, content, and payment setups.","telephone":"+1-814-504-7100","email":"contact.irrelevantcollective@gmail.com","areaServed":["Corry, PA","Erie, PA","Meadville, PA","Northwestern Pennsylvania"],"sameAs":["https://instagram.com/irrelevantcollective"]}
+{"@context":"https://schema.org","@type":"LocalBusiness","name":"iRRELEVANT CO.","description":"Business infrastructure for small-town businesses and independent creators: websites, local SEO, lead follow-up, content, and payment setups.","telephone":"+18145047100","email":"contact.irrelevantcollective@gmail.com","areaServed":["Corry, PA","Erie, PA","Meadville, PA","Northwestern Pennsylvania"],"sameAs":["https://instagram.com/irrelevantcollective"]}
 </script>
 <title>iRRELEVANT CO. — Free local Spotlight videos and help following up</title>
 <script>
@@ -3463,14 +3463,14 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
 <div data-clip="05-outreach" class="deck-slide ">
 <h2 class="app-title">Talk to Nathanael</h2>
 <div class="big-word ">Email</div>
-<p class="app-sub"><b>contact.irrelevantcollective@gmail.com</b> — consults, demos, statements, questions. We reply from a real inbox.</p>
+<p class="app-sub"><a class="contact-address" href="mailto:contact.irrelevantcollective@gmail.com">contact.irrelevantcollective@gmail.com</a> — consults, demos, statements, questions. We reply from a real inbox.</p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="Talk to Nathanael — Email">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 <p class="deck-secondary"><a href="mailto:contact.irrelevantcollective@gmail.com">Email us instead →</a></p>
 </div>
 <div data-clip="09-creator" class="deck-slide ">
 <h2 class="app-title">Talk to Nathanael</h2>
 <div class="big-word long">Instagram</div>
-<p class="app-sub"><b>@irrelevantcollective</b> — the build, in public. Local work as it happens.</p>
+<p class="app-sub"><a class="contact-address" href="https://instagram.com/irrelevantcollective" target="_blank" rel="noopener noreferrer">@irrelevantcollective</a> — the build, in public. Local work as it happens.</p>
 <a class="wide-cta" href="#spotlight"  data-apply-context="Talk to Nathanael — Instagram">Claim your free website + Spotlight <span aria-hidden="true">→</span></a>
 <p class="deck-secondary"><a href="https://instagram.com/irrelevantcollective" target="_blank" rel="noopener">Follow along →</a></p>
 </div>
@@ -3535,8 +3535,8 @@ body:not(.rank-unlocked) :is(#rank,#approved),body:not(.os-unlocked) :is(#demo,#
   function contactPills(){
     const links=document.createElement("div");
     links.className="owner-contact";
-    links.innerHTML='<a href="tel:+18145047100">Call Nate</a><a data-owner-email>Email Nathanael</a>';
-    links.lastChild.href="mailto:"+CONTACT_EMAIL;
+    links.innerHTML='<a href="tel:+18145047100">Call Nate</a><a data-owner-email>Email Nathanael</a><a href="https://instagram.com/irrelevantcollective" aria-label="Instagram @irrelevantcollective" target="_blank" rel="noopener noreferrer">IG</a>';
+    links.querySelector("[data-owner-email]").href="mailto:"+CONTACT_EMAIL;
     return links;
   }
   document.querySelectorAll(".deck-slide .wide-cta, .approved-foot, #demoChallenge, #rank .app-card, #requestForm, #payForm").forEach(el=>el.after(contactPills()));

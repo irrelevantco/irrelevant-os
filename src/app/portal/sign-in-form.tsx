@@ -1,4 +1,5 @@
 "use client";
+import { SupportLinks } from "@/components/support-links";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 export function SignInForm({ children }: { children: React.ReactNode }) {
@@ -45,7 +46,7 @@ export function SignInForm({ children }: { children: React.ReactNode }) {
       </p>
       <Button>Send sign-in link</Button>
       {children}
-      <a href="/spotlight/index.html#contact">Contact iRRELEVANT CO.</a>
+      <SupportLinks />
     </form>
   );
 }

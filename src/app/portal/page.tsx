@@ -1,3 +1,4 @@
+import { SupportLinks } from "@/components/support-links";
 import "../workspace-cards.css";
 import { revalidatePath } from "next/cache";
 import { sections, availability } from "@/lib/neon/navigation";
@@ -98,12 +99,7 @@ export default async function Preview({
         <Link className="underline" href="/portal">
           Try again
         </Link>
-        <a
-          className="block underline py-3"
-          href="/spotlight/index.html#contact"
-        >
-          Contact iRRELEVANT CO.
-        </a>
+        <SupportLinks />
         <form action={signOut}>
           <Button variant="outline">Sign out</Button>
         </form>
@@ -399,10 +395,10 @@ export default async function Preview({
           <section className="surface-glass p-6 rounded-3xl space-y-3">
             <p>{sections[view]} isn’t available in this workspace yet.</p>
             {view === "requests" && (
-              <p>
-                Website requests are handled separately. Contact iRRELEVANT CO.
-                to check a request.
-              </p>
+              <>
+                <p>Website requests are handled separately.</p>
+                <SupportLinks />
+              </>
             )}
           </section>
         )}
@@ -411,10 +407,8 @@ export default async function Preview({
             <h3 className="text-xl">
               {org.name} · {org.role}
             </h3>
-            <p>
-              Access by invitation. For help getting back in, contact iRRELEVANT
-              CO.
-            </p>
+            <p>Access by invitation. Need help getting back in?</p>
+            <SupportLinks />
             {view === "settings" && <p>Gmail and PC Worker are unavailable.</p>}
             <p>Custom tabs · {org.setup?.modules?.join(" · ") || "None set"}</p>
             <p>

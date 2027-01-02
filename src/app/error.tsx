@@ -1,4 +1,5 @@
 "use client";
+import { SupportLinks } from "@/components/support-links";
 import { Button } from "@/components/ui/button";
 export default function ErrorPage({
   reset,
@@ -12,8 +13,9 @@ export default function ErrorPage({
       <h1 className="editorial mt-5 text-4xl">Let’s try that again.</h1>
       <p className="my-6 text-sm leading-6 text-muted-foreground">
         Your workspace could not load. Check your last change before trying
-        again. If this continues, contact iRRELEVANT CO.
+        again.
       </p>
+      <SupportLinks />
       <Button onClick={reset}>Try again</Button>
     </main>
   );

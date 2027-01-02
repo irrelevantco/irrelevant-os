@@ -1,3 +1,4 @@
+import { SupportLinks } from "@/components/support-links";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 export function DatabaseUpdate() {
@@ -7,7 +8,8 @@ export function DatabaseUpdate() {
         <h1 className="editorial text-3xl">
           We’re preparing this part of your workspace.
         </h1>
-        <p>Try again later or contact iRRELEVANT CO for help.</p>
+        <p>Try again later or contact us for help.</p>
+        <SupportLinks />
         <Link href="/dashboard" className="text-primary underline">
           Return to overview
         </Link>
