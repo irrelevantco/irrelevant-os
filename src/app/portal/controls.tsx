@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  access,
+  railVisible,
   availability,
   sections,
   type View,
@@ -104,6 +104,7 @@ const icons: Partial<Record<View, typeof Grid2X2>> = {
   clients: Handshake,
   jobs: ListChecks,
   operator: Shield,
+  roadmap: Map,
   requests: Inbox,
   onboarding: SlidersHorizontal,
   workspace: PanelsTopLeft,
@@ -172,7 +173,9 @@ export function Rail({
           className="rail-links"
         >
           {groups.map(([name, items]) => {
-            const allowed = items.filter((v) => access(v, owner, org.operator));
+            const allowed = items.filter((v) =>
+              railVisible(v, owner, org.operator),
+            );
             return allowed.length ? (
               <section key={name}>
                 <h2>{name}</h2>

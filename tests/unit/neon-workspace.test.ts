@@ -186,3 +186,18 @@ it("uses the Eastern day through summer and winter UTC midnight", async () => {
   expect(easternClock("2026-12-22 12:45")).toBe("12:45 PM");
   expect(easternClock("2026-12-22 16:15")).toBe("4:15 PM");
 });
+
+it("keeps unfinished links off both rails and limits the roadmap to operator owners", async () => {
+  const { views, railVisible, availability, roadmapStatus } =
+    await import("../../src/lib/neon/navigation");
+  for (const v of views.filter((v) => availability(v) === "Pending")) {
+    expect(railVisible(v, true, false)).toBe(false);
+    expect(railVisible(v, true, true)).toBe(false);
+    expect(roadmapStatus(v)).toBe("Planned");
+  }
+  expect(railVisible("roadmap", true, false)).toBe(false);
+  expect(railVisible("roadmap", false, true)).toBe(false);
+  expect(railVisible("roadmap", true, true)).toBe(true);
+  expect(roadmapStatus("leads")).toBe("Available");
+  expect(roadmapStatus("studio")).toBe("In progress");
+});

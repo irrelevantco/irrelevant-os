@@ -1,7 +1,12 @@
 import { SupportLinks } from "@/components/support-links";
 import "../workspace-cards.css";
 import { revalidatePath } from "next/cache";
-import { sections, availability } from "@/lib/neon/navigation";
+import {
+  sections,
+  availability,
+  views,
+  roadmapStatus,
+} from "@/lib/neon/navigation";
 import "./portal.css";
 import { SignInForm } from "./sign-in-form";
 import { BackToCommand } from "./trail";
@@ -390,6 +395,29 @@ export default async function Preview({
             {sections[view]}
             {trash ? " · " + trash.count : ""}
           </h2>
+        )}
+        {view === "roadmap" && org.operator && (
+          <section className="surface-glass rounded-3xl p-5">
+            <ul className="divide-y divide-white/15">
+              {views
+                .filter((v) => v !== "unavailable" && v !== "roadmap")
+                .map((v) => (
+                  <li
+                    key={v}
+                    className="flex flex-wrap justify-between gap-2 py-3"
+                  >
+                    {availability(v) === "Pending" ? (
+                      <span>{sections[v]}</span>
+                    ) : (
+                      <Link className="underline" href={"/portal?view=" + v}>
+                        {sections[v]}
+                      </Link>
+                    )}
+                    <span>{roadmapStatus(v)}</span>
+                  </li>
+                ))}
+            </ul>
+          </section>
         )}
         {availability(view) === "Pending" && (
           <section className="surface-glass p-6 rounded-3xl space-y-3">
