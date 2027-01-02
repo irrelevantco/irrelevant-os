@@ -1,3 +1,4 @@
+import { acquisitionSchema } from "../acquisition/state";
 import "server-only";
 import type { Json } from "../supabase/database.types";
 import type { requireContext } from "../context";
@@ -17,14 +18,18 @@ export async function playbookRpc(c: Context, payload: Json) {
   return result.data;
 }
 export async function playbookState(c: Context, page = 1) {
-  const [raw, health, capabilities] = await Promise.all([
+  const [raw, health, capabilities, acquisition] = await Promise.all([
     playbookRpc(c, { op: "state", call_page: page }),
     googleStatus(c.db, c.organization.id),
     chatCapabilities(),
+    c.db.rpc("acquisition_state", { org: c.organization.id }),
   ]);
   return stateSchema.parse({
     ...z.record(z.string(), z.unknown()).parse(raw),
     sender: { state: health.state, sender_email: health.sender_email },
+    sending_enabled:
+      acquisitionSchema.pick({ settings: true }).safeParse(acquisition.data)
+        .data?.settings?.sending_enabled ?? false,
     local_runtime: capabilities.local,
   });
 }

@@ -1,4 +1,5 @@
 "use client";
+import { Sequence } from "@/components/interaction/sequence";
 import {
   cloneElement,
   useActionState,
@@ -217,9 +218,9 @@ export function OrganizationForm({ name }: { name?: string }) {
     </form>
   );
 }
-function BusinessFields({ business }: { business?: Business }) {
+function businessFields(business?: Business) {
   return (
-    <div className="grid gap-5 sm:grid-cols-2">
+    <>
       <div className="sm:col-span-2">
         <Field label="Business name">
           <Input
@@ -307,63 +308,61 @@ function BusinessFields({ business }: { business?: Business }) {
           />
         </Field>
       </div>
-    </div>
+    </>
   );
 }
 export function ProspectForm() {
   const [state, action] = useActionState(createProspect, {});
   return (
     <form action={action} className="space-y-8">
-      <BusinessFields />
-      <div className="border-t border-border pt-7">
-        <h2 className="mb-5 text-lg font-medium">Source & opportunity</h2>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <Field
-              label="Source URL"
-              hint="Record where you found the business. The time of entry is saved automatically."
-            >
-              <Input
-                id="prospect-source"
-                name="source_url"
-                type="url"
-                maxLength={2048}
-                placeholder="https://"
-              />
-            </Field>
-          </div>
+      <Sequence questions label="Business question">
+        {businessFields().props.children}
+
+        <div className="sm:col-span-2">
           <Field
-            label="Estimated contract value (USD)"
-            hint="Your estimate, not booked revenue."
+            label="Source URL"
+            hint="Record where you found the business. The time of entry is saved automatically."
           >
             <Input
-              name="estimated_value_cents"
-              inputMode="decimal"
-              placeholder="e.g. 3000"
+              id="prospect-source"
+              name="source_url"
+              type="url"
+              maxLength={2048}
+              placeholder="https://"
             />
           </Field>
-          <Field label="Next follow-up">
-            <Input name="next_follow_up" type="date" />
-          </Field>
-          <div className="sm:col-span-2">
-            <Field
-              label="Source notes"
-              hint="Separate what you observed from what you assume. No private customer data."
-            >
-              <Textarea
-                name="source_notes"
-                maxLength={2000}
-                placeholder="Where did this opportunity come from?"
-              />
-            </Field>
-          </div>
         </div>
-      </div>
-      <Feedback state={state} />
-      <Submit>
-        <Plus />
-        Add to pipeline
-      </Submit>
+        <Field
+          label="Estimated contract value (USD)"
+          hint="Your estimate, not booked revenue."
+        >
+          <Input
+            name="estimated_value_cents"
+            inputMode="decimal"
+            placeholder="e.g. 3000"
+          />
+        </Field>
+        <Field label="Next follow-up">
+          <Input name="next_follow_up" type="date" />
+        </Field>
+        <div className="space-y-4">
+          <Field
+            label="Source notes"
+            hint="Separate what you observed from what you assume. No private customer data."
+          >
+            <Textarea
+              name="source_notes"
+              maxLength={2000}
+              placeholder="Where did this opportunity come from?"
+            />
+          </Field>
+          <Feedback state={state} />
+          <Submit>
+            <Plus />
+            Add to pipeline
+          </Submit>
+        </div>
+      </Sequence>
     </form>
   );
 }
@@ -372,33 +371,41 @@ export function LeadForm({ lead }: { lead: Lead }) {
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="id" value={lead.id} />
-      <Field label="Pipeline status">
-        <Select name="status" defaultValue={lead.status}>
-          {STATUSES.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </Select>
-      </Field>
-      <Field label="Estimated contract value (USD)">
-        <Input
-          name="estimated_value_cents"
-          inputMode="decimal"
-          defaultValue={
-            lead.estimated_value_cents === null
-              ? ""
-              : lead.estimated_value_cents / 100
-          }
-        />
-      </Field>
-      <Field label="Next follow-up">
-        <Input
-          name="next_follow_up"
-          type="date"
-          defaultValue={lead.next_follow_up ?? ""}
-        />
-      </Field>
-      <Feedback state={state} />
-      <Submit>Save lead</Submit>
+      <Sequence questions label="Question">
+        <div className="space-y-4">
+          <Field label="Pipeline status">
+            <Select name="status" defaultValue={lead.status}>
+              {STATUSES.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <Field label="Estimated contract value (USD)">
+            <Input
+              name="estimated_value_cents"
+              inputMode="decimal"
+              defaultValue={
+                lead.estimated_value_cents === null
+                  ? ""
+                  : lead.estimated_value_cents / 100
+              }
+            />
+          </Field>
+        </div>
+        <div className="space-y-4">
+          <Field label="Next follow-up">
+            <Input
+              name="next_follow_up"
+              type="date"
+              defaultValue={lead.next_follow_up ?? ""}
+            />
+          </Field>
+          <Feedback state={state} />
+          <Submit>Save lead</Submit>
+        </div>
+      </Sequence>
     </form>
   );
 }
@@ -407,9 +414,13 @@ export function BusinessForm({ business }: { business: Business }) {
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="id" value={business.id} />
-      <BusinessFields business={business} />
-      <Feedback state={state} />
-      <Submit>Save business</Submit>
+      <Sequence questions label="Business question">
+        {businessFields(business).props.children}
+        <div>
+          <Feedback state={state} />
+          <Submit>Save business</Submit>
+        </div>
+      </Sequence>
     </form>
   );
 }

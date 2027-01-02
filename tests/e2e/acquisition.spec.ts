@@ -1,3 +1,4 @@
+import { question } from "./card-steps";
 import { navigateWorkspace } from "./navigation";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
@@ -27,8 +28,11 @@ test("agreed appointments update opportunity value without a page reload", async
   await page.getByRole("link", { name: "Set up later", exact: true }).click();
   await page.getByRole("link", { name: "New business", exact: true }).click();
   await page.getByLabel("Business name", { exact: true }).fill(business);
+  await question(page, 2);
   await page.getByLabel("Industry", { exact: true }).fill("Cleaning");
+  await question(page, 3);
   await page.getByLabel("Location", { exact: true }).fill("Erie PA");
+  await question(page, 12);
   await page.getByRole("button", { name: "Add to pipeline" }).click();
   await expect(
     page.getByRole("heading", { name: business, exact: true }),
@@ -41,7 +45,7 @@ test("agreed appointments update opportunity value without a page reload", async
   await expect(valueCard).toContainText("$0");
   await navigateWorkspace(page, "Calls & meetings");
   await page
-    .getByLabel("Appointment prospect")
+    .getByLabel("Appointment prospect", { exact: true })
     .selectOption({ label: business });
   const date = new Date(Date.now() + 7 * 86400000);
   while ([0, 6].includes(date.getUTCDay()))
@@ -60,17 +64,21 @@ test("agreed appointments update opportunity value without a page reload", async
       .formatToParts(date)
       .map((p) => [p.type, p.value]),
   );
+  await question(page, 3, "Question");
   await page
     .getByLabel("Agreed start · Eastern Time")
     .fill(
       `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`,
     );
+  await question(page, 4, "Question");
   await page.getByLabel("Potential scope value (USD)").fill("5000");
+  await question(page, 5, "Question");
   await page
     .getByLabel("How was this time agreed?")
     .fill(
       "Synthetic browser fixture agreement; no real business was contacted.",
     );
+  await question(page, 6, "Question");
   await page.getByRole("checkbox", { name: /The business agreed/ }).check();
   await page
     .getByRole("button", { name: "Record agreed appointment", exact: true })
@@ -86,6 +94,7 @@ test("agreed appointments update opportunity value without a page reload", async
     }),
   ).toBeVisible();
   await page.bringToFront();
+  await page.getByRole("button", { name: "All", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Add / reconcile Google Calendar" }),
   ).toBeDisabled();
@@ -100,6 +109,7 @@ test("agreed appointments update opportunity value without a page reload", async
       { exact: false },
     ),
   ).toBeVisible();
+  await page.getByText("Advanced · Account details", { exact: true }).click();
   await expect(page.getByText("web", { exact: true })).toBeVisible();
   await expect(page.getByText("Not verified", { exact: true })).toBeVisible();
   const googleHealth = await page.request.get(
@@ -123,10 +133,7 @@ test("agreed appointments update opportunity value without a page reload", async
     page.getByRole("checkbox", { name: /Enable hourly discovery/ }),
   ).not.toBeChecked();
   await navigateWorkspace(page, "Settings");
-  await page
-    .getByRole("navigation", { name: "Settings categories" })
-    .getByRole("link", { name: "Phone access", exact: true })
-    .click();
+  await page.locator("summary").filter({ hasText: "Phone access" }).click();
   await expect(
     page.getByText("Phone hosting is not connected yet.", { exact: true }),
   ).toBeVisible();

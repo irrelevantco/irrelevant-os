@@ -39,12 +39,6 @@ export default async function Agent({
             href: "/dashboard/agents/workflows",
             action: "View controls",
           },
-          {
-            label: "Models",
-            detail: "Manage your connections",
-            href: "/dashboard/agents?panel=settings",
-            action: "Open settings",
-          },
         ]}
       />
       <div id="agent-chat">

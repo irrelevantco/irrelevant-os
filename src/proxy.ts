@@ -1,7 +1,46 @@
+import {
+  previewWorkspace,
+  previewPath,
+  previewOrigin,
+} from "./lib/neon/preview";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseConfig } from "./lib/supabase/config";
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  if (path === "/") {
+    if (previewWorkspace() && process.env.RENDER_EXTERNAL_URL === previewOrigin)
+      return NextResponse.redirect(
+        new URL("/spotlight/index.html", previewOrigin),
+        307,
+      );
+    return NextResponse.next();
+  }
+  if (previewWorkspace()) {
+    const origin =
+      process.env.RENDER_EXTERNAL_URL === previewOrigin ||
+      request.headers.get("host") === new URL(previewOrigin).host
+        ? previewOrigin
+        : request.nextUrl.origin;
+    const away = (location: string) =>
+      NextResponse.redirect(new URL(location, origin), {
+        status: 303,
+        headers: { "Cache-Control": "private, no-store" },
+      });
+    if (path !== "/portal") return away(previewPath(path));
+    if (request.nextUrl.searchParams.has("neon_auth_session_verifier")) {
+      return away("/portal?issue=expired");
+    }
+    return NextResponse.next({
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
+  if (
+    ["/setup", "/operator", "/auth/", "/connect/"].some((prefix) =>
+      path.startsWith(prefix),
+    )
+  )
+    return NextResponse.next();
   let response = NextResponse.next({ request });
   const { url, key } = supabaseConfig();
   if (!url || !key) return response;
@@ -27,5 +66,17 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 export const config = {
-  matcher: ["/dashboard/:path*", "/onboarding", "/login", "/signup"],
+  matcher: [
+    "/",
+    "/setup",
+    "/operator",
+    "/auth/:path*",
+    "/connect/:path*",
+    "/neon",
+    "/portal",
+    "/dashboard/:path*",
+    "/onboarding",
+    "/login",
+    "/signup",
+  ],
 };

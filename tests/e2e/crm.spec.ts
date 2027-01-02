@@ -1,3 +1,4 @@
+import { question } from "./card-steps";
 import { navigateWorkspace, openWorkspaceAccount } from "./navigation";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
@@ -35,20 +36,29 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
   ).toBeVisible();
   await page.getByRole("link", { name: "New business", exact: true }).click();
   await page.getByLabel("Business name", { exact: true }).fill(business);
+  await question(page, 2);
   await page
     .getByLabel("Industry", { exact: true })
     .fill("Commercial cleaning");
+  await question(page, 3);
   await page.getByLabel("Location", { exact: true }).fill("New York, NY");
+  await question(page, 4);
   await page.getByLabel("Website", { exact: true }).fill(website);
+  await question(page, 6);
   await page.getByLabel("Public business email").fill("hello@example.test");
+  await question(page, 10);
   await page.getByLabel("Estimated contract value (USD)").fill("3000.25");
+  await question(page, 11);
   await page.getByLabel("Next follow-up").fill("2000-01-01");
+  await question(page, 9);
   await page
     .getByLabel("Source URL", { exact: true })
     .fill("https://example.test/source");
+  await question(page, 12);
   await page
     .getByLabel("Source notes", { exact: true })
     .fill("Synthetic local browser-test fixture. No actual business claims.");
+  await question(page, 12);
   await page.getByRole("button", { name: "Add to pipeline" }).click();
   await expect(
     page.getByRole("heading", { name: business, exact: true }),
@@ -62,6 +72,9 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
   ).toBe(true);
   const leadUrl = page.url();
   await page
+    .getByRole("combobox", { name: "Business cards" })
+    .selectOption("2");
+  await page
     .getByLabel("Add a note", { exact: true })
     .fill("Synthetic test note: research verified locally.");
   await page.getByRole("button", { name: "Add note", exact: true }).click();
@@ -70,17 +83,27 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
       .getByRole("article")
       .filter({ hasText: "Synthetic test note: research verified locally." }),
   ).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Business cards" })
+    .selectOption("1");
   await page.getByLabel("Pipeline status").selectOption("Qualified");
+  await question(page, 3, "Question");
   await page.getByRole("button", { name: "Save lead", exact: true }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "Lead updated." }),
   ).toBeVisible();
-  await page.getByText("Edit business information", { exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Business cards" })
+    .selectOption("3");
+  await question(page, 7);
   await page.getByLabel("Public business phone").fill("212-555-0100");
+  await question(page, 9);
   await page
     .getByRole("button", { name: "Save business", exact: true })
     .click();
-  await expect(page.getByText("212-555-0100", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "212-555-0100", exact: true }),
+  ).toBeVisible();
   await navigateWorkspace(page, "Command center");
   await expect(
     page
@@ -107,6 +130,10 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
     fullPage: true,
   });
   await navigateWorkspace(page, "Leads");
+  await page
+    .locator("summary")
+    .filter({ hasText: "Search and filter" })
+    .click();
   await page.getByLabel("Business name", { exact: true }).fill(run);
   await page
     .getByLabel("Pipeline status", { exact: true })
@@ -158,9 +185,13 @@ test("authentication, CRM, follow-ups, tenant switching and sign-out", async ({
   await page
     .getByLabel("Business name", { exact: true })
     .fill("Same domain, different label");
+  await question(page, 2);
   await page.getByLabel("Industry", { exact: true }).fill("Services");
+  await question(page, 3);
   await page.getByLabel("Location", { exact: true }).fill("New York, NY");
+  await question(page, 4);
   await page.getByLabel("Website", { exact: true }).fill(website);
+  await question(page, 12);
   await page.getByRole("button", { name: "Add to pipeline" }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "This business already exists" }),

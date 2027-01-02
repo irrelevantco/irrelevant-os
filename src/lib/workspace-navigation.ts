@@ -204,6 +204,7 @@ export function studioNavigation(workflow: "agency" | "company" | "creator") {
 }
 
 export const toolCatalog = [
+  { id: "replies", href: "/dashboard/replies", label: "Replies", icon: Mail },
   ...workspaceNavigation
     .flatMap((g) => g.items)
     .map((item) => ({
@@ -261,6 +262,7 @@ export const toolCatalog = [
 ];
 export function configuredNavigation(config: NavigationConfig) {
   const items =
+    config.generated ||
     config.items.some((i) => i.id === "playbook") ||
     !config.items.some((i) => i.id === "grow" && i.visible)
       ? config.items
@@ -278,6 +280,7 @@ export function configuredNavigation(config: NavigationConfig) {
       (i) => i.visible || ["overview", "settings", "workspace"].includes(i.id),
     )
     .flatMap((i) => {
+      if (config.generated && i.id === "payroll") return [];
       const tool = toolCatalog.find((t) => t.id === i.id);
       return tool
         ? [

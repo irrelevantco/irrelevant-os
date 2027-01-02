@@ -24,7 +24,7 @@ export function Sessions() {
     <section className="directive-ui" aria-label="Active sign-in sessions">
       <h3>Signed-in devices</h3>
       {sessions.map((s) => (
-        <div key={s.id}>
+        <div className="ir-session" key={s.id}>
           <p>
             {s.current ? "This device" : s.user_agent || "Other device"} · Last
             seen {new Date(s.last_seen).toLocaleString()}

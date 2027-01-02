@@ -1,3 +1,4 @@
+import { workspaceBlueprint } from "@/lib/workspace/data";
 import Link from "next/link";
 import { requireContext } from "@/lib/context";
 import { Card } from "@/components/ui/card";
@@ -15,6 +16,7 @@ export default async function CompanyPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
+  const { blueprint } = await workspaceBlueprint();
   const q = (await searchParams).q?.trim().slice(0, 120) ?? "";
   const { db, organization, role } = await requireContext();
   if (role !== "owner")
@@ -93,12 +95,14 @@ export default async function CompanyPage({
             Use work contact details. Tax IDs, bank details and medical
             information do not belong here.
           </p>
-          <Link
-            className="mt-4 inline-flex min-h-11 items-center text-sm text-primary underline"
-            href="/dashboard/workspace#payroll"
-          >
-            Payroll setup reference
-          </Link>
+          {!blueprint?.navigation.generated && (
+            <Link
+              className="mt-4 inline-flex min-h-11 items-center text-sm text-primary underline"
+              href="/dashboard/workspace#payroll"
+            >
+              Payroll setup reference
+            </Link>
+          )}
         </Card>
         <Card id="schedule" className="p-6">
           <h2 className="mb-4 text-xl font-semibold">Schedule a shift</h2>

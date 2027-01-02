@@ -137,6 +137,24 @@ async function prospect(label: string) {
     })
   ).data!;
   assert.ok(lead);
+  const seeded = await owner
+    .from("outreach_drafts")
+    .select("email_draft,call_script")
+    .eq("lead_id", lead)
+    .single();
+  assert.equal(seeded.error, null);
+  assert.doesNotMatch(
+    JSON.stringify(seeded.data),
+    /\[your name\]|\[public business contact details\]/i,
+  );
+  const invalid = await owner.rpc("save_outreach_draft", {
+    org,
+    lead,
+    email_body: "Hi [Company]",
+    opening_script: "Synthetic draft only for this test.",
+  });
+  assert.match(invalid.error?.message ?? "", /placeholders/);
+
   const review = (
     await owner
       .from("growth_reviews")

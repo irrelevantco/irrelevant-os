@@ -26,10 +26,28 @@ describe("email approval readiness", () => {
     ["gmailSendGranted", false, "scope", "/dashboard/connections"],
     ["agentsPaused", true, "paused", "/dashboard/agents"],
     ["reviewApproved", false, "review", "/dashboard/research/synthetic-lead"],
+    ...["[Your name]", "[Company]", "[Your role]", "{{name}}"].map(
+      (text): [string, string, string, string] => [
+        "savedDraft",
+        text,
+        "placeholder",
+        "#outreach-draft",
+      ],
+    ),
     ["savedDraft", "   ", "draft", "#outreach-draft"],
-    ["senderName", " ", "name", "/dashboard/agents"],
-    ["senderEmail", "other@example.test", "sender", "/dashboard/agents"],
-    ["postalAddress", " ", "address", "/dashboard/agents"],
+    ["senderName", " ", "name", "/dashboard/agents/advanced#sender-identity"],
+    [
+      "senderEmail",
+      "other@example.test",
+      "sender",
+      "/dashboard/agents/advanced#sender-identity",
+    ],
+    [
+      "postalAddress",
+      " ",
+      "address",
+      "/dashboard/agents/advanced#sender-identity",
+    ],
     [
       "recipient",
       "invalid-email",
@@ -60,4 +78,25 @@ describe("email approval readiness", () => {
       ]);
     },
   );
+});
+
+import {
+  cleanLegacyDraft,
+  resolvedText,
+} from "../../src/lib/acquisition/draft-validation";
+it("cleans only the editable copy of saved templates and preserves clean drafts", () => {
+  const saved = {
+    email_subject: "Hello {{business}}",
+    email_draft:
+      "Hello [Name]\n\n[Your name]\niRRELEVANT CO\n[Public business contact details]",
+    call_script: "Hi, I’m [your name] with iR",
+  };
+  const edit = cleanLegacyDraft(saved);
+  expect(edit).toEqual({
+    email_subject: "Hello",
+    email_draft: "Hello",
+    call_script: "Hi, I’m with iR",
+  });
+  expect(resolvedText(saved.email_draft)).toBe(false);
+  expect(cleanLegacyDraft(edit)).toBe(edit);
 });

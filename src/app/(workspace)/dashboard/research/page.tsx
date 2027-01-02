@@ -1,3 +1,4 @@
+import { RESEARCH_STAGES } from "@/lib/spotlight";
 import Link from "next/link";
 import { requireContext } from "@/lib/context";
 import type { Lead } from "@/lib/data";
@@ -22,7 +23,8 @@ export default async function Research({
     .from("leads")
     .select("*, business:businesses!inner(*)", { count: "exact" })
     .eq("organization_id", organization.id)
-    .not("status", "in", "(Won,Lost,Suppressed)");
+    .in("status", RESEARCH_STAGES)
+    .is("deleted_at", null);
   if (priority) query = query.eq("research_priority", priority);
   const { data, error, count } = await query
     .order("research_priority", { ascending: true, nullsFirst: false })
@@ -124,7 +126,7 @@ export default async function Research({
         </div>
         <div className="flex items-center justify-between border-t border-border p-4 text-xs text-muted-foreground">
           <span>
-            {count ?? 0} open prospects · Page {page}
+            {count ?? 0} awaiting research · 25 per page · Page {page}
           </span>
           <div className="flex gap-5">
             {page > 1 && (

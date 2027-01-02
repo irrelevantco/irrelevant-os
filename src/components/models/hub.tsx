@@ -324,19 +324,31 @@ export function ModelHub() {
             {state.queued} drafts waiting. PC preparation uses local Ollama;
             automatic preparation never opts into cloud billing.
           </p>
-          {state.workers
-            .filter((w) => !w.revoked_at)
-            .map((w) => (
-              <p key={w.id}>
-                {w.name}
-                <button
-                  disabled={busy}
-                  onClick={() => void run({ op: "revoke_worker", id: w.id })}
-                >
-                  Revoke PC access
-                </button>
-              </p>
-            ))}
+          {state.workers.some((w) => !w.revoked_at) && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const id = new FormData(e.currentTarget).get("worker");
+                if (typeof id === "string" && id)
+                  void run({ op: "revoke_worker", id });
+              }}
+            >
+              <label>
+                Paired PC
+                <select required name="worker" defaultValue="">
+                  <option value="">Choose a PC</option>
+                  {state.workers
+                    .filter((w) => !w.revoked_at)
+                    .map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.name} · {w.id.slice(0, 6)}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <button disabled={busy}>Revoke PC access</button>
+            </form>
+          )}
         </>
       )}
       {state && (

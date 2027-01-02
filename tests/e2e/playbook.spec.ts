@@ -126,9 +126,7 @@ test("Playbook cards save inline, progress one by one, and provide large tap-to-
     .click();
   await expect(page).toHaveURL(/dashboard/);
   await page.goto("/dashboard/playbook");
-  await expect(
-    page.getByRole("heading", { name: "One conversation at a time." }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Morning 25" })).toBeVisible();
   await expect(
     page.getByRole("status").filter({ hasText: "Card 1 of 25" }),
   ).toBeVisible();
@@ -137,12 +135,32 @@ test("Playbook cards save inline, progress one by one, and provide large tap-to-
     page.getByRole("status").filter({ hasText: "Card 2 of 25" }),
   ).toBeVisible();
   const card = page.getByRole("article", { name: "Morning draft card" });
+  const setup = page.locator('summary[aria-label="Sending setup"]');
+  await setup.click();
+  await expect(
+    page.getByRole("region", { name: "Sending setup" }),
+  ).toContainText("Gmail · Disconnected");
+  await setup.click();
+  const step = card.getByRole("combobox", { name: "Draft step" });
+  await step.selectOption("4");
+  const approve = card.getByRole("button", { name: "Approve & Send in Gmail" });
+  await expect(approve).toBeDisabled();
+  await expect(approve).toHaveCSS("background-color", "rgb(38, 41, 38)");
+  await expect(card).toContainText("Approval locked");
+  await step.selectOption("3");
   const oldBody = await card
     .getByRole("textbox", { name: "Email draft", exact: true })
     .inputValue();
+  expect(oldBody).not.toContain("[Your name]");
   const oldSubject = await card
     .getByRole("textbox", { name: "Email subject", exact: true })
     .inputValue();
+  await card
+    .getByRole("textbox", { name: "Email subject", exact: true })
+    .fill("Hello [Company]");
+  await expect(
+    card.getByRole("button", { name: "Save Edit", exact: true }),
+  ).toBeDisabled();
   const currentName = await card
     .getByRole("heading", { level: 2 })
     .textContent();
@@ -173,6 +191,12 @@ test("Playbook cards save inline, progress one by one, and provide large tap-to-
     .fill(
       "Hello, would a free 15-minute Spotlight visit be useful? We will agree on permission and timing first.",
     );
+  await page.getByRole("button", { name: "Previous card" }).click();
+  await page.getByRole("button", { name: "Next card" }).click();
+  await expect(card.getByLabel("Email subject")).toHaveValue(
+    "Updated free Spotlight invitation",
+  );
+  await step.selectOption("4");
   await expect(
     card.getByRole("button", { name: "Approve & Send in Gmail" }),
   ).toBeDisabled();

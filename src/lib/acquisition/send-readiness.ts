@@ -1,3 +1,4 @@
+import { resolvedText, placeholderError } from "./draft-validation";
 import { z } from "zod";
 import { SENDER_EMAIL } from "./contracts";
 
@@ -50,7 +51,7 @@ export function sendBlockers(input: SendReadiness, leadId: string) {
   if (input.agentsPaused)
     add(
       "paused",
-      "Agents are paused. Resume preparation, then return to this saved draft.",
+      "Preparation paused. Resume preparation, then return to this saved draft.",
       "/dashboard/agents",
       "Open Agent control",
     );
@@ -58,21 +59,21 @@ export function sendBlockers(input: SendReadiness, leadId: string) {
     add(
       "name",
       "Your sender name has not been saved.",
-      "/dashboard/agents",
+      "/dashboard/agents/advanced#sender-identity",
       "Save sender identity",
     );
   if (input.senderEmail.toLowerCase() !== SENDER_EMAIL)
     add(
       "sender",
       `The saved sender email must be ${SENDER_EMAIL}.`,
-      "/dashboard/agents",
+      "/dashboard/agents/advanced#sender-identity",
       "Save sender email",
     );
   if (!input.postalAddress.trim())
     add(
       "address",
       "Your business postal address has not been saved.",
-      "/dashboard/agents",
+      "/dashboard/agents/advanced#sender-identity",
       "Save postal address",
     );
   if (!z.email().safeParse(input.recipient).success)
@@ -88,6 +89,17 @@ export function sendBlockers(input: SendReadiness, leadId: string) {
       "The email draft has not been saved. Save the draft above before approving delivery.",
       "#outreach-draft",
       "Go to draft",
+    );
+  if (
+    ![input.savedDraft, input.senderName, input.postalAddress].every(
+      resolvedText,
+    )
+  )
+    add(
+      "placeholder",
+      placeholderError,
+      "#outreach-draft",
+      "Check message and signature",
     );
   if (!input.reviewApproved)
     add(

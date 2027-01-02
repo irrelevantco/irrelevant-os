@@ -1,4 +1,5 @@
 "use server";
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireContext } from "@/lib/context";
@@ -46,10 +47,6 @@ export async function saveBlueprint(
         "Setup could not be saved. Reload to check for another owner's changes or apply the database update.",
       );
     revalidatePath("/dashboard", "layout");
-    return {
-      success:
-        "Company setup saved. Your navigation and starting workflows are ready.",
-    };
   } catch (e) {
     return {
       error:
@@ -60,6 +57,7 @@ export async function saveBlueprint(
             : "Could not save setup.",
     };
   }
+  redirect("/dashboard");
 }
 export async function saveOperationsRecord(
   _: ActionState,

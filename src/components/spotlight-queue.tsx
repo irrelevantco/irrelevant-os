@@ -22,7 +22,7 @@ export function SpotlightQueue({ snapshot }: { snapshot: SpotlightSnapshot }) {
         className="my-5 border-y border-border py-4"
       >
         <h3 className="text-sm font-semibold">
-          Qualified first · {snapshot.qualifiedCount}
+          Qualified stage · {snapshot.qualifiedCount} total · showing up to 5
         </h3>
         {snapshot.qualified.length ? (
           <ul className="mt-3 space-y-2">
@@ -68,7 +68,7 @@ export function SpotlightQueue({ snapshot }: { snapshot: SpotlightSnapshot }) {
         <summary>
           Pipeline breakdown{" "}
           <span className="mr-auto text-xs font-normal text-muted-foreground">
-            12 CRM stages
+            {snapshot.stages.length} CRM stages
           </span>
         </summary>
         <div className="disclosure-body">

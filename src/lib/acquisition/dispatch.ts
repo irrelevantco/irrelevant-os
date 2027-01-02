@@ -1,3 +1,4 @@
+import { resolvedText, placeholderError } from "./draft-validation";
 import "server-only";
 import { z } from "zod";
 import { approvedPayloadHash } from "./approval";
@@ -67,6 +68,8 @@ async function verifiedSender(c: Context) {
 }
 export async function approveOutreach(c: Context, value: unknown) {
   const input = approvalInput.parse(value);
+  if (!resolvedText(input.subject) || !resolvedText(input.expected_body))
+    throw new DispatchConflict(placeholderError);
   const sender = await verifiedSender(c);
   if (sender !== input.sender_email.toLowerCase())
     throw new DispatchConflict(
@@ -121,6 +124,8 @@ export async function sendOutreach(
     .parse(claimed);
   // Defense against an adapter returning a different payload than the DB claim.
   if (
+    !resolvedText(message.subject) ||
+    !resolvedText(message.body) ||
     message.sender_email !== sender ||
     approvedPayloadHash({
       organization_id: c.organization.id,

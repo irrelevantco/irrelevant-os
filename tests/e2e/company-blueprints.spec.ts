@@ -1,3 +1,4 @@
+import { question } from "./card-steps";
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -33,36 +34,34 @@ test("manufacturing setup, customization, real records and restore after reload"
   page,
 }, info) => {
   await company(page);
-  await expect(
-    page.getByRole("heading", { name: "Build your position.", exact: true }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Continue →", exact: true }).click();
-  await expect(
-    page.locator(".setup-layout > .step-transition"),
-  ).toHaveAttribute("data-direction", "forward");
-  await page.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(
-    page.locator(".setup-layout > .step-transition"),
-  ).toHaveAttribute("data-direction", "backward");
-  await page.getByRole("button", { name: "Continue →", exact: true }).click();
+  const step = page.getByLabel("Setup step", { exact: true });
   await page.getByRole("radio", { name: /Manufacturing/ }).check();
-  await expect(page.locator(".setup-preview")).toContainText(
-    "Production orders",
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.locator("#customize .step-transition")).toHaveAttribute(
+    "data-direction",
+    "forward",
   );
   await expect(
-    page.getByRole("checkbox", { name: "Plan production", exact: true }),
+    page.getByRole("checkbox", { name: "Production", exact: true }),
   ).toBeChecked();
-  await page.getByRole("button", { name: "Continue →", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Connect Gmail" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Continue →", exact: true }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.locator("#customize .step-transition")).toHaveAttribute(
+    "data-direction",
+    "backward",
+  );
+  await step.selectOption("3");
   await page
     .getByLabel("Company website (optional)")
     .fill("https://example.test/");
-  await page
-    .getByRole("button", { name: "Customize tabs and sections", exact: true })
-    .click();
+  await step.selectOption("4");
+  await expect(
+    page.getByRole("heading", { name: "Connect Google now?" }),
+  ).toBeVisible();
+  await step.selectOption("5");
+  await expect(page.locator("#customize")).toContainText("Production");
+  await page.getByRole("button", { name: "Build my workspace" }).click();
+  await expect(page).toHaveURL(/dashboard$/);
+  await page.goto("/dashboard/workspace#customize");
   const production = page.locator("details").filter({
     has: page.getByText("Original tool: Production orders", { exact: true }),
   });
@@ -70,31 +69,19 @@ test("manufacturing setup, customization, real records and restore after reload"
   await page
     .getByLabel("Display name for Production orders", { exact: true })
     .fill("Shop floor");
-  await page
-    .getByRole("button", { name: "Save my company workspace", exact: true })
-    .click();
-  await expect(
-    page.getByText(
-      "Company setup saved. Your navigation and starting workflows are ready.",
-      { exact: true },
-    ),
-  ).toBeVisible();
-  await page
-    .getByRole("link", { name: "Open my workspace →", exact: true })
-    .click();
-  await expect(
-    page.getByRole("heading", {
-      name: "Your work, in one place.",
-      exact: true,
-    }),
-  ).toBeVisible();
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(page).toHaveURL(/dashboard$/);
   await navigateWorkspace(page, "Shop floor");
   await page
     .getByLabel("Work name", { exact: true })
     .fill("Synthetic assembly run");
+  await question(page, 2, "Question");
   await page.getByLabel("Work center / line").fill("Line A");
+  await question(page, 3, "Question");
   await page.getByLabel("Planned quantity").fill("12");
+  await question(page, 4, "Question");
   await page.getByLabel("Planned date").fill("2026-12-20");
+  await question(page, 5, "Question");
   await page.getByRole("button", { name: "Add record", exact: true }).click();
   await expect(page.getByText("Record saved.", { exact: true })).toBeVisible();
   await page.reload();
@@ -110,22 +97,12 @@ test("local service industries and private creative profile imports", async ({
   page,
 }) => {
   await company(page);
-  await page.getByRole("tab", { name: "Business Type", exact: true }).click();
   await page.getByRole("radio", { name: /Service business/ }).check();
-  await page.getByLabel("Your service industry").selectOption("beauty");
-  await page.getByRole("tab", { name: "Brand & Launch", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Save my company workspace", exact: true })
-    .click();
-  await expect(
-    page.getByText(
-      "Company setup saved. Your navigation and starting workflows are ready.",
-      { exact: true },
-    ),
-  ).toBeVisible();
-  await page
-    .getByRole("link", { name: "Open my workspace →", exact: true })
-    .click();
+  await page.getByLabel("Setup step").selectOption("3");
+  await page.getByLabel("Industry", { exact: true }).selectOption("beauty");
+  await page.getByLabel("Setup step").selectOption("5");
+  await page.getByRole("button", { name: "Build my workspace" }).click();
+  await expect(page).toHaveURL(/dashboard$/);
   await expect(page.getByText(/Salon \/ barber \/ beauty/)).toBeVisible();
   await page.goto("/dashboard/studio");
   await page

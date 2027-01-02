@@ -1,15 +1,20 @@
 "use client";
 import { useEffect, useState } from "react";
 import { workerOnline } from "@/lib/models/contracts";
-export function WorkerStatus() {
+export function WorkerStatus({
+  onStatus,
+}: { onStatus?: (online: boolean) => void } = {}) {
   const [online, setOnline] = useState(false);
+  useEffect(() => {
+    onStatus?.(online);
+  }, [online, onStatus]);
   useEffect(() => {
     let alive = true;
     const check = async () => {
       if (document.hidden) return;
       try {
         const r = await fetch("/api/agent/models", { cache: "no-store" });
-        if (!r.ok) return;
+        if (!r.ok) throw Error("Worker status unavailable");
         const data = await r.json();
         if (alive)
           setOnline(
@@ -41,7 +46,7 @@ export function WorkerStatus() {
       <span className="status-detail">
         {online ? "PC Worker Online" : "PC Worker Offline"}
         <span className="worker-detail">
-          {online ? " (RTX 3060 8GB)" : " — Drafts queued for desktop"}
+          {online ? "" : " — Connect your PC for local preparation"}
         </span>
       </span>
     </span>

@@ -1,3 +1,4 @@
+import { question } from "./card-steps";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -59,20 +60,26 @@ test("guided company mode preserves tools and supports people, shifts and export
   await expect(page.getByRole("option", { name: "Synthetic Ada" })).toHaveCount(
     1,
   );
+  await question(page, 1, "Question");
   await page
     .getByLabel("Employee", { exact: true })
     .selectOption({ label: "Synthetic Ada" });
+  await question(page, 2, "Question");
   await page.getByLabel("Shift date (Eastern)").fill("2026-12-04");
+  await question(page, 4, "Question");
   await page
     .getByRole("button", { name: "Schedule shift", exact: true })
     .click();
   await expect(
     page.getByText("Shift scheduled in Eastern Time.", { exact: true }),
   ).toBeVisible();
+  await question(page, 1, "Question");
   await page
     .getByLabel("Employee", { exact: true })
     .selectOption({ label: "Synthetic Ada" });
+  await question(page, 2, "Question");
   await page.getByLabel("Shift date (Eastern)").fill("2026-12-04");
+  await question(page, 4, "Question");
   await page
     .getByRole("button", { name: "Schedule shift", exact: true })
     .click();
@@ -88,10 +95,9 @@ test("guided company mode preserves tools and supports people, shifts and export
   await navigateWorkspace(page, "Imports");
   await expect(page).toHaveURL(/dashboard\/imports/);
   await navigateWorkspace(page, "Studio");
+  await expect(page).toHaveURL("/dashboard/studio");
   await expect(
-    page.getByRole("heading", {
-      name: "Make work that moves people.",
-    }),
+    page.getByRole("heading", { name: "Studio", level: 1, exact: true }),
   ).toBeVisible();
 });
 test("local Studio creates, analyzes, captions and renders real footage through the signed-in app", async ({

@@ -23,3 +23,23 @@ for (const entry of await readdir(target)) {
     await rm(path.join(target, entry), { force: true });
 }
 console.log("Standalone static assets staged; environment files excluded.");
+
+// Serve the existing website on the isolated PR origin. No credentials go into static files.
+const portal = "https://irrelevant-os-personal-pr-7.onrender.com";
+if (
+  process.env.RENDER &&
+  process.env.IS_PULL_REQUEST === "true" &&
+  process.env.RENDER_EXTERNAL_URL === portal
+) {
+  const { execFileSync } = await import("node:child_process");
+  execFileSync(process.execPath, ["website/build.mjs"], {
+    env: {
+      PORTAL_ORIGIN: portal,
+      PREVIEW_COMMIT: process.env.RENDER_GIT_COMMIT,
+    },
+    stdio: "inherit",
+  });
+  await cp("website/dist", path.join(target, "public", "spotlight"), {
+    recursive: true,
+  });
+}

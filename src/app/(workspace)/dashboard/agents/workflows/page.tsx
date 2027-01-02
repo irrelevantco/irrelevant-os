@@ -195,7 +195,7 @@ export default async function Agent({
           {Number((total.data as { total: number }).total).toLocaleString()}{" "}
           active leads
         </p>
-        <p>{state.paused ? "Agents paused" : "Preparation enabled"}</p>
+        <p>{state.paused ? "Preparation paused" : "Preparation enabled"}</p>
         <p>
           Campaign:{" "}
           {state.settings?.campaign_until &&
@@ -345,7 +345,14 @@ export default async function Agent({
               always-on worker.
             </p>
             <EngineSettingsForm settings={state.settings} paidCap={paidCap} />
-            <EngineButtons />
+            <EngineButtons
+              paused={state.paused}
+              active={Boolean(
+                state.settings?.campaign_until &&
+                new Date(state.settings.campaign_until) > new Date() &&
+                !state.paused,
+              )}
+            />
           </div>
         )}
         {query.task === "campaign" && owner && (

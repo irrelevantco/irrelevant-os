@@ -40,7 +40,7 @@
    "subject": null
   },
   {
-   "body": "Hook: two tabs, one slow/unreachable, one credible and bookable. Problem: owners didn't start a business to be content managers; patchwork site/social/outreach/scheduling lets leads slip through. Pitch: iRRELEVANT CO turns local attention into booked jobs via presence, social, follow-up, and booking \u2014 do not promise a new website inside the $500 setup; websites are quoted separately. Close: offer a quick look together, no hard sell, with a specific next step (teardown, audit, or Spotlight video).",
+   "body": "Hook: two tabs, one slow/unreachable, one credible and bookable. Problem: owners didn't start a business to be content managers; patchwork site/social/outreach/scheduling lets leads slip through. Pitch: iRRELEVANT CO turns local attention into booked jobs via presence, social, follow-up, and booking \u2014 start with a free Spotlight. Quote websites separately. Close: offer a quick look together, no hard sell, with a specific next step (teardown, audit, or Spotlight video).",
    "channel": "in-person",
    "id": "pitch-3-minute",
    "name": "3-minute pitch (guide)",
@@ -49,23 +49,23 @@
    "subject": null
   },
   {
-   "body": "Local Presence Setup \u2014 $500 one-time: review existing presence and improve or set up one social page; establish one contact or booking route; provide two enquiry-response templates; show you how to use your page and hand over access; one round of corrections included.\n\nAdd on-site content \u2014 $250 with setup: filming visit up to one hour within agreed local travel area; three short vertical videos and a caption each, plus one round of revisions; videos are yours to post.\n\nSetup + filming: $750 one-time. New websites, ongoing posting, extra travel, additional filming, and paid outside tools are quoted separately. Account/subscription fees are separate. Payroll and similar operational products are not available yet \u2014 do not offer them.\n\nFounding Member conversion (after the free Spotlight video is delivered): the video unlocks a 30-day Founding Member preview (templates, booking/contact route check, social/Google check, one 30-minute check-in, priority filming refresh; no full OS login or automation build). Conversion is the $750 Local Presence Setup paid plus a $250/month retainer locked for 12 months, capped at 6 members, with a testimonial/case-study required to keep the locked rate. Local-scope features only: monthly content pack, monthly check-in, route monitoring, and one video refresh per quarter within one hour of Corry. Member access is not OS access: full OS license, CRM/automation, custom integrations, multi-user/multi-location, and week on-site training stay high-ticket only.",
+   "body": "Your Spotlight is free. Build your package and request a Spotlight time to try the OS. Complete the four demo tasks to unlock your Tier Rank and compare a website with optional Film, OS setup for an existing site, or Website + Film + OS. You can also keep just your free Spotlight.",
    "channel": "email",
    "id": "local-presence-offer",
-   "name": "Local Presence Offer ($500 + $250 = $750)",
+   "name": "Spotlight packages after delivery",
    "requires_verified_detail": false,
    "stage": "Offer",
-   "subject": "Local Presence Setup \u2014 details"
+   "subject": "Your Spotlight follow-up"
   },
   {
    "body": "A. First enquiry reply: Hi {{contact_name}}, thanks for getting in touch with {{business_name}}. {{answer_sentence}} Would {{proposed_next_step}} work for a quick chat or visit? You can also reach us at {{phone_or_booking_route}}. Thanks, {{owner_name}}\n\nB. Follow-up after no reply: Hi {{contact_name}}, just following up on your enquiry to {{business_name}}. No problem if the timing isn't right \u2014 would you like me to {{hold_time_or_send_details_or_close}}? Thanks, {{owner_name}}",
    "channel": "email",
    "id": "enquiry-response-templates",
-   "name": "Enquiry-response templates (included in $500 setup)",
+   "name": "Enquiry-response templates for Launch",
    "requires_verified_detail": false,
    "stage": "Offer",
    "subject": null
   }
  ],
- "version": "1.0.0"
+ "version": "1.2.0"
 }

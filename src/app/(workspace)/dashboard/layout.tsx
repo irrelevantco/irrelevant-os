@@ -1,3 +1,4 @@
+import "../../workspace-cards.css";
 import { Tide } from "@/components/workspace/tide";
 import { WorkerStatus } from "@/components/models/worker-status";
 import { PRESETS } from "@/lib/workspace/blueprint";
@@ -119,12 +120,15 @@ export default async function WorkspaceLayout({
           }
         />
       )}
-      <div className="min-w-0 md:ml-[96px]">
+      <div className="min-w-0 md:ml-[222px] xl:ml-[246px]">
         <header className="shell-tools">
           <Sidebar
             counts={{
               playbook: brief?.cards
-                ? brief.cards.length + " ready · " + brief.calls_due + " calls"
+                ? brief.cards.length +
+                  " drafts · " +
+                  brief.calls_due +
+                  (brief.calls_due === 1 ? " call" : " calls")
                 : undefined,
               replies: counts?.[1].count ?? undefined,
               booked: counts?.[2].count ?? undefined,
@@ -164,7 +168,10 @@ export default async function WorkspaceLayout({
                 workspace
               </span>
             </span>
-            <strong>{organization.name}</strong>
+            <strong>
+              <span className="hidden sm:inline">{organization.name}</span>
+              <span className="sm:hidden">Account</span>
+            </strong>
             <ChevronDown size={16} aria-hidden />
           </button>
           <div
@@ -207,7 +214,8 @@ export default async function WorkspaceLayout({
               </Link>
             </>
           )}
-          <Button asChild size="sm">
+          {role === "owner" && <AgentDock />}
+          <Button asChild variant="outline" size="sm">
             <Link
               href={
                 blueprint?.preset === "manufacturing"
@@ -255,7 +263,6 @@ export default async function WorkspaceLayout({
         {role === "owner" && (
           <>
             <DirectiveAutoPreparation />
-            <AgentDock />
           </>
         )}
         <footer className="mx-5 flex flex-wrap justify-between gap-2 border-t border-border py-5 text-[10px] text-muted-foreground md:mx-7">

@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: irrelevant-co-website
+    runtime: static
+    rootDir: website
+    buildCommand: node build.mjs
+    staticPublishPath: ./dist
+    autoDeployTrigger: off
+    previews:
+      generation: manual
+    envVars:
+      - key: PORTAL_ORIGIN
+        sync: false
+    headers:
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Content-Security-Policy
+        value: "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"

@@ -11,7 +11,7 @@ export const metadata = { title: "Company operations" };
 export default async function Operations({
   searchParams,
 }: {
-  searchParams: Promise<{ kind?: string; page?: string }>;
+  searchParams: Promise<{ kind?: string; record?: string; page?: string }>;
 }) {
   const params = await searchParams;
   const parsed = z
@@ -42,10 +42,13 @@ export default async function Operations({
     clients: "Staffing clients",
     jobs: "Service jobs",
   };
-  const r = await db
+  const focused = z.uuid().safeParse(params.record);
+  const query = db
     .from(table[kind])
     .select("*", { count: "exact" })
-    .eq("organization_id", organization.id)
+    .eq("organization_id", organization.id);
+  if (focused.success) query.eq("id", focused.data);
+  const r = await query
     .order("created_at", { ascending: false })
     .range((page - 1) * 25, page * 25 - 1);
   if (missingDatabaseMigration(r.error)) return <DatabaseUpdate />;
@@ -90,9 +93,11 @@ export default async function Operations({
         <Link className="workflow-bubble" href="/dashboard/company">
           Employees & planned shifts
         </Link>
-        <Link className="workflow-bubble" href="/dashboard/workspace#payroll">
-          Payroll preparation
-        </Link>
+        {!blueprint?.navigation.generated && (
+          <Link className="workflow-bubble" href="/dashboard/workspace#payroll">
+            Payroll preparation
+          </Link>
+        )}
       </nav>
       {blueprint?.tips && (
         <Card className="mb-6 p-5">
@@ -133,7 +138,12 @@ export default async function Operations({
           </p>
         ) : (
           r.data.map((record) => (
-            <details className="border-t border-border py-4" key={record.id}>
+            <details
+              id={"record-" + record.id}
+              open={focused.success}
+              className="border-t border-border py-4"
+              key={record.id}
+            >
               <summary className="min-h-11 cursor-pointer">
                 <span className="font-medium">{record.name}</span>
                 <span className="ml-3 text-xs text-muted-foreground">

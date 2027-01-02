@@ -28,10 +28,7 @@ export default async function Pipeline({
   if (!initial) return <DatabaseUpdate />;
   return (
     <>
-      <PageHeading
-        eyebrow="Acquisition / Pipeline"
-        title="Progress, in perspective."
-      />
+      <PageHeading eyebrow="Acquisition / Pipeline" title="Pipeline" />
       {params.removed === "1" && (
         <p role="status" className="mb-5 text-sm text-primary">
           Lead moved to Trash. Queued work was cancelled.{" "}

@@ -189,14 +189,10 @@ export function useDialogMotion(
           ...(reduce
             ? {}
             : variant === "modal"
-              ? { scale: [0.92, 1] }
+              ? { scale: [0.98, 1], y: [16, 0] }
               : { x: [variant === "left" ? "-100%" : "100%", "0%"] }),
         },
-        reduce
-          ? { duration: 0.1 }
-          : variant === "modal"
-            ? { type: "spring", stiffness: 500, damping: 32 }
-            : { duration: 0.3, ease: [0.32, 0.72, 0, 1] },
+        { duration: reduce ? 0.18 : 0.22, ease: [0.22, 1, 0.36, 1] },
       );
       void control
         .then(() => {
