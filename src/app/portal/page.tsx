@@ -1,3 +1,4 @@
+import { Delivery } from "./delivery";
 import { SupportLinks } from "@/components/support-links";
 import "../workspace-cards.css";
 import { revalidatePath } from "next/cache";
@@ -395,6 +396,9 @@ export default async function Preview({
             {sections[view]}
             {trash ? " · " + trash.count : ""}
           </h2>
+        )}
+        {result.delivery && (
+          <Delivery view={view} data={result.delivery} staff={org.operator} />
         )}
         {view === "roadmap" && org.operator && (
           <section className="surface-glass rounded-3xl p-5">

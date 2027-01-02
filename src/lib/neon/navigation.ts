@@ -44,7 +44,10 @@ export const sections = {
 export type View = keyof typeof sections;
 export const views = Object.keys(sections) as [View, ...View[]];
 export function access(view: View, owner: boolean, operator: boolean) {
-  if (view === "roadmap") return owner && operator;
+  if (view === "roadmap" || view === "operator" || view === "clients")
+    return owner && operator;
+  if (view === "requests" || view === "notifications" || view === "files")
+    return owner;
   if (view === "trash" || view === "company" || view === "replies")
     return owner;
   if (availability(view) === "Pending")
@@ -53,6 +56,10 @@ export function access(view: View, owner: boolean, operator: boolean) {
 }
 export function availability(view: View) {
   switch (view) {
+    case "operator":
+    case "requests":
+    case "clients":
+    case "files":
     case "roadmap":
     case "command":
     case "leads":
@@ -60,6 +67,7 @@ export function availability(view: View) {
     case "playbook":
     case "trash":
       return "";
+    case "notifications":
     case "prep":
     case "research":
     case "grow":

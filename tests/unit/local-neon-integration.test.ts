@@ -4,6 +4,7 @@ import { it, expect, vi } from "vitest";
 import {
   readWorkspace,
   writeWorkspace,
+  saveDelivery,
   filters,
 } from "../../src/lib/neon/workspace";
 import { database } from "../../src/lib/neon/database";
@@ -103,7 +104,7 @@ it.skipIf(!process.env.TEST_PG_SOCKET)(
       await transferStatus(query, { ...input, company: "different" }),
     ).toMatch(/do not reinvite/);
     await expect(invite(query, input)).rejects.toThrow();
-    const make = async (plan: "demo" | "launch") => {
+    const make = async (plan: "demo" | "launch" | "operator") => {
       identity();
       await invite((q, p) => db.unsafe(q, p), {
         email: user.email,
@@ -266,11 +267,66 @@ it.skipIf(!process.env.TEST_PG_SOCKET)(
         "saved",
       ]);
       expect((await get("playbook"))?.leads).toHaveLength(13);
-      user.id = crypto.randomUUID();
+      user = { ...user, id: crypto.randomUUID() };
       await expect(get("command")).rejects.toThrow();
       await make("launch");
       expect((await get("leads"))?.leads).toHaveLength(0);
       expect(await save(follow)).toBe("refresh");
+      if (
+        (
+          await db`select to_regclass('private.portal_delivery') is not null as installed`
+        )[0].installed
+      ) {
+        const client = user;
+        const orgId = (await get("requests"))!.org.id;
+        const event = crypto.randomUUID();
+        const deliver = (
+          action: string,
+          fields: Record<string, string> = {},
+        ) => {
+          const form = new FormData();
+          for (const [key, value] of Object.entries({
+            org: orgId,
+            event: crypto.randomUUID(),
+            body: "Local test",
+            action,
+            ...fields,
+          }))
+            form.set(key, value);
+          return saveDelivery(form);
+        };
+        await expect(get("operator")).rejects.toThrow();
+        await expect(deliver("done", { parent: event })).rejects.toThrow();
+        expect(await deliver("request", { event })).toBe("saved");
+        await expect(deliver("request", { event })).rejects.toThrow();
+        user = owner;
+        expect((await get("requests"))!.delivery!.items).toHaveLength(0);
+        await expect(deliver("request")).rejects.toThrow();
+        await make("operator");
+        const queue = (await get("operator"))!.delivery!;
+        expect(queue.claims.length).toBeGreaterThan(0);
+        expect(queue.items.some((e) => e.id === event)).toBe(true);
+        await expect(
+          deliver("file", { url: "javascript:alert(1)" }),
+        ).rejects.toThrow();
+        await expect(deliver("done", { org, parent: event })).rejects.toThrow();
+        expect(await deliver("done", { parent: event })).toBe("saved");
+        await expect(deliver("done", { parent: event })).rejects.toThrow();
+        expect(await deliver("profile")).toBe("saved");
+        expect(await deliver("approval")).toBe("saved");
+        expect(
+          await deliver("file", { url: "https://example.invalid/file" }),
+        ).toBe("saved");
+        user = client;
+        const updates = (await get("notifications"))!.delivery!;
+        expect(updates.clients.map((c) => c.org)).toEqual([orgId]);
+        expect(updates.items.filter((e) => e.mail === "queued")).toHaveLength(
+          4,
+        );
+        expect(updates.items.find((e) => e.kind === "file")?.link).toBe(
+          "https://example.invalid/file",
+        );
+      }
       await make("demo");
       expect((await get("leads"))?.leads).toHaveLength(3);
       await expect(save(follow)).rejects.toThrow();

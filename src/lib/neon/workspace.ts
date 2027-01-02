@@ -1,4 +1,5 @@
 import "server-only";
+import { deliveryData, deliveryWrite } from "./delivery";
 import { easternDay } from "./eastern";
 import {
   presetSchema,
@@ -258,6 +259,7 @@ export function readWorkspace({
         : [];
     return {
       org,
+      delivery: await deliveryData(tx, view),
       counts,
       recent,
       trash,
@@ -361,4 +363,8 @@ export async function writeWorkspace(form: FormData) {
     }
     return "saved";
   });
+}
+
+export async function saveDelivery(form: FormData) {
+  return withWorkspace((tx, org) => deliveryWrite(tx, org, form));
 }
