@@ -37,7 +37,10 @@ function identities(row: Key) {
 
 // Candidate overlaps are review flags, never merge instructions. Include archived
 // businesses so a deleted or suppressed lead cannot silently re-enter a queue.
-export function playbookReview(data: unknown, existing: Key[]) {
+export function playbookBatches(data: unknown, existing: Key[]) {
+  const hotBatch: number[] = [];
+  const standard: number[] = [];
+  const held: number[] = [];
   const { leads, doneLeads, scheduled } = input.parse(data);
   const all = [...leads, ...doneLeads];
   const linked = new Set(scheduled.map((s) => s.leadId));
@@ -84,13 +87,27 @@ export function playbookReview(data: unknown, existing: Key[]) {
       overlap ||
       match ||
       missing ||
-      r.hot ||
       r.suppressed ||
       i >= leads.length ||
       linked.has(r.id)
     )
-      report.hold++;
-    else report.candidates++;
+      held.push(r.id);
+    else if (r.hot) hotBatch.push(r.id);
+    else standard.push(r.id);
   }
-  return report;
+  report.candidates = standard.length;
+  report.hold = held.length + hotBatch.length;
+  return {
+    standard,
+    hotBatch,
+    held,
+    report: {
+      ...report,
+      eligibleHot: hotBatch.length,
+      remainingHolds: held.length,
+    },
+  };
+}
+export function playbookReview(data: unknown, existing: Key[]) {
+  return playbookBatches(data, existing).report;
 }

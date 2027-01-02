@@ -42,3 +42,34 @@ it("holds both sides of an overlap, scheduled, hot, suppressed, incomplete and c
   });
   expect(JSON.stringify(review)).not.toContain("Shop");
 });
+
+it("isolates hot leads without overriding duplicate, suppression, completed or scheduled holds", async () => {
+  const { playbookBatches } = await import("../../src/lib/imports/playbook");
+  const row = (id: number) => ({
+    id,
+    business: "Business " + id,
+    city: "Town",
+    phone: "",
+    email: null,
+    hot: true,
+    suppressed: false,
+    contactEvents: [],
+  });
+  const b = playbookBatches(
+    {
+      leads: [
+        row(1),
+        row(2),
+        row(3),
+        { ...row(4), suppressed: true },
+        { ...row(5), hot: false },
+      ],
+      doneLeads: [row(6)],
+      scheduled: [{ leadId: 2 }],
+    },
+    [{ name: "Business 3", location: "Town", phone: null, email: null }],
+  );
+  expect(b.standard).toEqual([5]);
+  expect(b.hotBatch).toEqual([1]);
+  expect(b.held).toEqual([2, 3, 4, 6]);
+});

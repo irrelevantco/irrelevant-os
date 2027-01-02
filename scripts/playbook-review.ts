@@ -12,7 +12,7 @@ async function review() {
         await tx`select p.user_id,p.organization_id from private.portal_plans p
         join public.organizations o on o.id=p.organization_id
         join public.organization_members m on m.organization_id=o.id and m.user_id=p.user_id
-        where p.plan='operator' and m.role='owner' and (p.expires_at is null or p.expires_at>now())
+        where p.plan='operator' and p.capture_id is null and m.role='owner' and (p.expires_at is null or p.expires_at>now())
         and lower(o.name) in ('irrelevant co.', 'irrelevant co. (founder acct)', 'irrelevant co')`;
       if (owners.length !== 1) throw Error("Ambiguous target");
       const [owner] = owners;
